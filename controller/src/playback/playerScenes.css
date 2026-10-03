@@ -1,0 +1,215 @@
+/* Full player scenes share one scroll area, transport, and queue panel. */
+.now-playing-sheet.layout-full {
+  --scene-tint: 99 81 168;
+  --queue-panel-width: 360px;
+}
+
+.now-playing-workspace {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.now-playing-workspace[hidden] { display: none; }
+
+.now-playing-workspace > .now-playing-scroll {
+  min-width: 0;
+  width: 0;
+  container-name: player-scroll;
+  container-type: inline-size;
+}
+
+.now-playing-workspace > .queue-panel {
+  position: relative;
+  inset: auto;
+  flex: 0 0 var(--queue-panel-width);
+  width: var(--queue-panel-width);
+  height: 100%;
+  z-index: 2;
+  animation: scene-queue-enter .2s ease-out both;
+}
+
+.player-scene-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 8px;
+  padding: 3px;
+  border: 1px solid #e5e0eb;
+  border-radius: 12px;
+  background: #f1edf5;
+}
+
+.now-playing-header .player-scene-toolbar .icon-button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 9px;
+  border-radius: 8px;
+  color: #817888;
+  transition: color .15s, background-color .15s;
+}
+
+.player-scene-toolbar .icon-button[aria-pressed="true"] {
+  color: #6551b0;
+  background: #fff;
+  box-shadow: 0 1px 4px #30254113;
+}
+
+.player-scene-toolbar .icon-button:hover { color: #544663; }
+.player-scene-toolbar .icon-button:focus-visible { outline: 2px solid #8572ca; outline-offset: 2px; }
+.now-playing-header .player-queue-toggle[aria-expanded="true"] { color: #6551b0; background: #eee8fb; }
+.player-scene-cover .player-cover-button .artwork { width:100%;height:auto;aspect-ratio:1;border-radius:12px;box-shadow:0 18px 42px #302c381c; }
+.player-scene-cover .album-artwork-actions { display:block; }
+.player-scene-info .expanded-artist {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.scene-flow .now-playing-details {max-width:1096px;margin:18px auto 28px;}
+@media(max-width:1160px){.scene-flow .now-playing-details{margin-left:32px;margin-right:32px;}}
+@media(max-width:760px){.scene-flow .now-playing-details{margin-left:16px;margin-right:16px;}}
+
+.player-scene-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "cover cover" "info info" "album lyrics";
+  gap: 22px;
+  align-items: start;
+  min-width: 0;
+}
+
+.player-scene-cover { grid-area: cover; justify-self: center; align-self: end; width: min(100%, 500px, 46dvh); min-width: 0; }
+.player-scene-cover .player-cover-button > .artwork { border-radius: 12px; box-shadow: 0 18px 42px #302c381c; }
+.player-scene-info { grid-area: info; justify-self: center; width: min(100%, 650px); min-width: 0; text-align: center; padding-bottom: 30px; }
+.player-scene-info .playing-song-heading { justify-content: center; position: relative; margin-bottom: 4px; }
+.player-scene-info .playing-song-heading .expanded-album { max-width: calc(100% - 72px); }
+.player-scene-info .playing-song-heading > .icon-button { position: absolute; right: 0; }
+.player-scene-info .playing-song-info h2 { font-size: clamp(24px, 2.8vw, 36px); line-height: 1.24; margin-bottom: 6px; }
+.player-scene-info .expanded-artist { font-size: 15px; line-height: 1.55; margin-bottom: 0; }
+.player-scene-info .track-preferences { margin: 10px 0 0; }
+.player-scene-info .track-preferences > .row { justify-content: center; gap: 12px; }
+.player-scene-info .player-metadata-link { text-align: inherit; }
+
+.album-tracks-card { grid-area: album; }
+.lyrics-card { grid-area: lyrics; }
+
+.player-scene-card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e6e1e8;
+  border-radius: 16px;
+  background: #fff;
+  scroll-margin-top: 24px;
+}
+
+.player-scene-card > h3,
+.player-scene-card-title { font-size: 17px; line-height: 1.4; margin: 0 0 16px; font-weight: 600; }
+.player-scene-card .playing-album { border: 0; padding: 0; }
+.player-scene-card .playing-album-list { max-height: none; overflow: visible; }
+.player-scene-card .lyrics-panel { margin: 0; padding: 0; }
+.player-scene-card .lyrics-panel > summary { padding-top: 0; }
+.player-scene-card .lyrics-preview .plain-lyrics { max-height: none; overflow: visible; }
+.player-scene-card .lyrics-preview .lyric-lines button { font-size: 15px; line-height: 1.8; }
+.player-scene-card .lyrics-full { max-height: 440px; overflow: auto; overscroll-behavior: contain; }
+.scene-basic .now-playing-content { max-width: 1360px; padding-bottom: 32px; }
+.scene-basic .player-scene-stage { grid-template-columns: minmax(240px, .95fr) minmax(0, 1fr); grid-template-areas: "cover info" "lyrics album"; column-gap: clamp(28px, 5vw, 72px); row-gap: 20px; }
+.scene-basic .player-scene-cover { width: min(100%, 360px); align-self: start; }
+.scene-basic .player-scene-info { width: 100%; justify-self: stretch; text-align: left; padding-bottom: 0; }
+.scene-basic .player-scene-info .playing-song-heading { justify-content: space-between; }
+.scene-basic .player-scene-info .playing-song-heading > .icon-button { position: static; }
+.scene-basic .player-scene-info .track-preferences > .row { justify-content: flex-start; }
+.scene-basic .player-scene-card { background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.scene-basic .lyrics-card { width: min(100%, 500px); justify-self: center; }
+
+.scene-cover .now-playing-content { max-width: 1180px; padding-top: 8px; }
+.scene-cover .player-scene-stage { grid-template-rows: max(360px, calc(100dvh - 440px)) auto auto; }
+
+.scene-flow .now-playing-content { max-width: none; padding: 0 0 32px; }
+.scene-flow .player-scene-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: max(380px, calc(100dvh - 480px)) auto auto;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 32px 0;
+}
+.scene-flow .now-playing-scroll { background: linear-gradient(180deg, rgb(var(--scene-tint) / .22), rgb(var(--scene-tint) / .1) 480px, #faf9f7 850px); }
+.scene-flow .player-scene-cover { width: min(100%, 560px, 49dvh); }
+.scene-flow .player-scene-info { width: min(100%, 720px); }
+.scene-flow .player-scene-info .playing-song-info h2 { font-size: clamp(26px, 3vw, 40px); }
+.scene-flow .player-scene-card { background: #fff; box-shadow: 0 4px 16px #30254104; }
+.scene-flow .player-licenses { margin-left: max(32px, calc((100% - 1096px) / 2)); }
+
+@keyframes scene-queue-enter { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes scene-cover-scroll { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: .14; transform: translateY(44px) scale(.92); } }
+@keyframes scene-info-scroll { from { opacity: 1; transform: translateY(0); } to { opacity: .18; transform: translateY(22px); } }
+
+/* Chromium scroll timelines animate only as the user scrolls. Other browsers keep a static hero. */
+@supports (animation-timeline: scroll()) {
+  .scene-flow .now-playing-scroll { scroll-timeline-name: --player-scene-scroll; scroll-timeline-axis: block; }
+  .scene-flow .player-scene-cover {
+    animation: scene-cover-scroll linear both;
+    animation-timeline: --player-scene-scroll;
+    animation-range: 0px 540px;
+    transform-origin: center bottom;
+  }
+  .scene-flow .player-scene-info {
+    animation: scene-info-scroll linear both;
+    animation-timeline: --player-scene-scroll;
+    animation-range: 0px 540px;
+  }
+}
+
+@container player-scroll (max-width: 780px) {
+  .player-scene-stage,
+  .scene-basic .player-scene-stage,
+  .scene-flow .player-scene-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cover" "info" "album" "lyrics"; }
+  .scene-basic .player-scene-info { width: min(100%, 640px); justify-self: center; }
+  .scene-basic .lyrics-card { width: 100%; }
+  .scene-flow .player-scene-stage { padding-left: 22px; padding-right: 22px; }
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+  .now-playing-sheet.layout-full { --queue-panel-width: 320px; }
+  .now-playing-header { gap: 10px; }
+  .now-playing-shortcuts { gap: 3px; }
+  .player-scene-toolbar { margin-right: 3px; }
+}
+
+@media (max-width: 760px) {
+  .now-playing-workspace > .queue-panel { position: absolute; inset: 0 0 0 auto; width: min(360px, 100%); height: auto; box-shadow: -12px 0 32px #30254120; }
+  .now-playing-sheet.layout-full .now-playing-header { gap: 8px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .layout-full .now-playing-header h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .layout-full .now-playing-shortcuts { gap: 2px; margin-left: auto; align-items: center; }
+  .layout-full .now-playing-header .icon-button { min-width: 32px; min-height: 36px; padding: 7px; }
+  .layout-full .now-playing-header .player-scene-toolbar .icon-button { min-width: 32px; min-height: 32px; padding: 7px; }
+  .player-scene-toolbar { margin-right: 3px; gap: 0; padding: 2px; border-radius: 10px; }
+  .player-scene-stage,
+  .scene-basic .player-scene-stage,
+  .scene-flow .player-scene-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cover" "info" "album" "lyrics"; gap: 18px; }
+  .player-scene-card { padding: 20px; border-radius: 14px; }
+  .player-scene-cover { width: min(100%, 350px, 43dvh); }
+  .player-scene-info { padding-bottom: 26px; }
+  .player-scene-info .playing-song-info h2 { font-size: 24px; }
+  .player-scene-info .expanded-artist { font-size: 13px; }
+  .player-scene-info .track-preferences > .row { gap: 8px; }
+  .player-scene-info .playing-song-heading .expanded-album { max-width: calc(100% - 64px); font-size: 11px; }
+  .scene-cover .now-playing-content { padding-top: 0; }
+  .scene-cover .player-scene-stage { grid-template-rows: max(330px, calc(100dvh - 430px)) auto auto auto; }
+  .scene-flow .player-scene-stage { grid-template-rows: max(350px, calc(100dvh - 416px)) auto auto auto; padding: 20px 16px 0; }
+  .scene-flow .player-scene-cover { width: min(100%, 350px, 43dvh); }
+  .scene-flow .player-scene-info .playing-song-info h2 { font-size: 26px; }
+  .scene-flow .player-licenses { margin-left: 20px; }
+}
+
+@media (max-width: 360px) {
+  .layout-full .now-playing-header .icon-button { min-width: 30px; padding: 6px; }
+  .layout-full .now-playing-header .player-scene-toolbar .icon-button { min-width: 30px; padding: 6px; }
+  .layout-full .now-playing-shortcuts { gap: 0; }
+  .player-scene-toolbar { margin-right: 1px; }
+  .player-scene-card { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-playing-workspace > .queue-panel,
+  .scene-flow .player-scene-cover,
+  .scene-flow .player-scene-info { animation: none; transform: none; }
+  .player-scene-toolbar .icon-button { transition: none; }
+}
