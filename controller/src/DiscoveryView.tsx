@@ -1,0 +1,129 @@
+import {useEffect,useState} from 'react';
+import {Plus,Radio,X} from 'lucide-react';
+import RuleEditor from './RuleEditor';
+import FilterPresets from './FilterPresets';
+import {defaultRule,display} from './types';
+import type {Playlist,Rule,Track} from './types';
+import type {Api} from './playback/types';
+import type {PlaybackClient} from './playback/usePlayback';
+import {eventId} from './listening';
+
+type Source={name:string;kind:'library'|'playlist'|'sonic';weight:number;playlist_id?:string;seed_asset_id?:string;rule?:Rule|null};
+type Recipe={sources:Source[];count:number;artist_gap:number;album_gap:number;exclude_recent:number;rule?:Rule|null};
+type Saved={id:string;name:string;version:number;recipe:Recipe};
+type Preview={items:{track:Track;reason:string;method:string;similarity:number|null}[];selected:number;requested:number;shortfall:number;
+  sources:{name:string;requested:number;selected:number;candidates:number}[];warnings:string[]};
+export type RadioSeed={id:string;title:string};
+const base=():Recipe=>({sources:[{name:'라이브러리',kind:'library',weight:100}],count:30,artist_gap:2,album_gap:3,exclude_recent:30});
+
+function SeedPicker({api,value,onChange}:{api:Api;value?:string;onChange:(id:string,title:string)=>void}){
+  const [query,setQuery]=useState(''),[tracks,setTracks]=useState<Track[]>([]),[title,setTitle]=useState(''),[error,setError]=useState('');
+  useEffect(()=>{let active=true;setTitle('');if(value)void api<{items:Track[]}>('/catalog/query','POST',{asset_ids:[value],limit:1})
+    .then(r=>{if(active)setTitle(r.items[0]?display(r.items[0].metadata.title):'기준 곡 연결을 확인하세요.');}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[api,value]);
+  useEffect(()=>{let active=true;const timer=setTimeout(()=>{if(query.trim().length<2){setTracks([]);return;}
+    void api<{items:Track[]}>('/catalog/query','POST',{query:query.trim(),limit:8,include_unavailable:false})
+      .then(r=>{if(active){setTracks(r.items);setError('');}}).catch(e=>{if(active)setError(e.message);});},300);
+    return()=>{active=false;clearTimeout(timer);};},[query,api]);
+  return <div className="mix-seed"><label>기준 곡 검색<input value={query} placeholder="곡·아티스트 이름 2자 이상" onChange={e=>setQuery(e.target.value)}/></label>
+    {value&&<p className="small">선택한 곡: {title||'불러오는 중…'}</p>}{error&&<p role="alert">{error}</p>}
+    {!!tracks.length&&<ul className="mix-search">{tracks.map(t=><li key={t.id}><button onClick={()=>{onChange(t.id,display(t.metadata.title));setQuery('');setTracks([]);}}>
+      {display(t.metadata.title)} · {display(t.metadata.artist)}</button></li>)}</ul>}
+  </div>;
+}
+
+export default function DiscoveryView({api,userId,playlists,playback,seed,savedPlaylist}:{api:Api;userId:string;playlists:Playlist[];playback:PlaybackClient;seed:RadioSeed|null;savedPlaylist:()=>Promise<void>}){
+  const [recipe,setRecipe]=useState<Recipe>(base),[name,setName]=useState('새 믹스'),[id,setId]=useState(eventId),[version,setVersion]=useState(0);
+  const [saved,setSaved]=useState<Saved[]>([]),[result,setResult]=useState<Preview|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
+  const [dirty,setDirty]=useState(true),[target,setTarget]=useState(20),[lowWater,setLowWater]=useState(5);
+  const [seedMode,setSeedMode]=useState<'fixed'|'current'|'queue_tail'>('fixed');
+  const [playlistName,setPlaylistName]=useState('믹스 결과');
+  const change=(next:Recipe)=>{setRecipe(next);setResult(null);setDirty(true);setMessage('');};
+  const source=(index:number,next:Source)=>change({...recipe,sources:recipe.sources.map((s,i)=>i===index?next:s)});
+  const fresh=(next=base(),title='새 믹스')=>{change(next);setName(title);setId(eventId());setVersion(0);};
+  async function load(){setSaved(await api<Saved[]>('/mix/recipes'));}
+  async function run(work:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await work();}catch(e){setError(e instanceof Error?e.message:'요청 실패');}finally{setBusy(false);}}
+  useEffect(()=>{void load().catch(e=>setError(e.message));},[api]);
+  useEffect(()=>{if(seed)fresh({...base(),artist_gap:8,album_gap:15,sources:[{name:'음향 추천',kind:'sonic',weight:100,seed_asset_id:seed.id}]},`${seed.title} 라디오`);},[seed?.id]);
+  const valid=!!name.trim()&&recipe.sources.every(s=>s.name.trim()&&(s.kind!=='playlist'||s.playlist_id)&&(s.kind!=='sonic'||s.seed_asset_id));
+  const state=playback.state,auto=state?.auto_dj;
+  const seedModes={fixed:'저장한 기준 곡',current:'현재 재생 곡',queue_tail:'큐 마지막 곡'};
+  const hasSonic=recipe.sources.some(s=>s.kind==='sonic');
+  useEffect(()=>{setTarget(auto?.target??20);setLowWater(auto?.low_water??5);setSeedMode(auto?.sonic_seed_mode??'fixed');},
+    [state?.id,auto?.target,auto?.low_water,auto?.sonic_seed_mode]);
+  return <section className="discovery-view">
+    <div className="mix-presets row">
+      <button disabled={busy} onClick={()=>fresh()}>새 믹스</button>
+      <button disabled={busy} onClick={()=>fresh({...base(),sources:[{name:'좋아요',kind:'library',weight:60,rule:{kind:'condition',field:'favorite',op:'eq',value:true}},
+        {name:'Core 미재생',kind:'library',weight:40,rule:{kind:'condition',field:'play_count',op:'eq',value:0}}]},'좋아요 + 미재생')}>좋아요 60 · 미재생 40</button>
+      <button disabled={busy} onClick={()=>fresh({...base(),artist_gap:8,album_gap:15,sources:[{name:'음향 추천',kind:'sonic',weight:100,
+        seed_asset_id:state?.current?.asset_id}]},'새 라디오')}><Radio size={16}/>Smart Radio</button>
+    </div>
+    <div className="mix-saved row"><label>저장한 믹스<select aria-label="저장한 믹스" disabled={busy} value={version?id:''} onChange={e=>{const item=saved.find(s=>s.id===e.target.value);if(item){setRecipe(item.recipe);setName(item.name);setId(item.id);setVersion(item.version);setResult(null);setDirty(false);setMessage('');}}}>
+      <option value="">믹스 선택</option>{saved.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+      <button disabled={busy} onClick={()=>void run(load)}>목록 새로고침</button>
+    </div>
+    <fieldset disabled={busy} className="mix-editor">
+      <legend>믹스 설정</legend><label>믹스 이름<input value={name} maxLength={200} onChange={e=>{setName(e.target.value);setDirty(true);}}/></label>
+      <div className="mix-numbers">
+        <label>만들 곡 수<input type="number" min={1} max={500} value={recipe.count} onChange={e=>change({...recipe,count:Number(e.target.value)})}/></label>
+        <label>같은 아티스트 간격<input type="number" min={0} max={100} value={recipe.artist_gap} onChange={e=>change({...recipe,artist_gap:Number(e.target.value)})}/></label>
+        <label>같은 앨범 간격<input type="number" min={0} max={100} value={recipe.album_gap} onChange={e=>change({...recipe,album_gap:Number(e.target.value)})}/></label>
+        <label>최근 재생 제외 곡 수<input type="number" min={0} max={1000} value={recipe.exclude_recent} onChange={e=>change({...recipe,exclude_recent:Number(e.target.value)})}/></label>
+      </div>
+      <p className="small muted">간격 3은 앞선 3곡과 겹치지 않게 고릅니다. 같은 녹음의 중복 파일도 제외합니다.</p>
+      {recipe.sources.map((s,i)=><section className="mix-source" key={i}>
+        <div className="row"><h3>소스 {i+1}</h3><button aria-label={`${i+1}번 소스 삭제`} disabled={recipe.sources.length===1} onClick={()=>change({...recipe,sources:recipe.sources.filter((_,n)=>n!==i)})}><X size={16}/></button></div>
+        <div className="mix-source-fields"><label>소스 이름<input value={s.name} maxLength={100} onChange={e=>source(i,{...s,name:e.target.value})}/></label>
+          <label>종류<select value={s.kind} onChange={e=>source(i,{name:s.name,weight:s.weight,rule:s.rule,kind:e.target.value as Source['kind']})}>
+            <option value="library">라이브러리 조건</option><option value="playlist">재생목록</option><option value="sonic">AudioMuse 음향 추천</option></select></label>
+          <label>비중<input type="number" min={1} max={1000} value={s.weight} onChange={e=>source(i,{...s,weight:Number(e.target.value)})}/></label></div>
+        {s.kind==='playlist'&&<label>재생목록<select value={s.playlist_id||''} onChange={e=>source(i,{...s,playlist_id:e.target.value})}>
+          <option value="">목록 선택</option>{playlists.map(p=><option key={p.id} value={p.id}>{p.name}{p.kind==='SMART'?' · 스마트':''}</option>)}</select></label>}
+        {s.kind==='sonic'&&<SeedPicker api={api} value={s.seed_asset_id} onChange={asset=>source(i,{...s,seed_asset_id:asset})}/>}
+        <label className="mix-check"><input type="checkbox" checked={!!s.rule} onChange={e=>source(i,{...s,rule:e.target.checked?defaultRule():null})}/>이 소스에 조건 적용</label>
+        {s.rule&&<><RuleEditor rule={s.rule} onChange={rule=>source(i,{...s,rule})}/>
+          <FilterPresets api={api} userId={userId} rule={s.rule} onChange={rule=>source(i,{...s,rule})}/></>}
+      </section>)}
+      <button disabled={recipe.sources.length>=16} onClick={()=>change({...recipe,sources:[...recipe.sources,{name:'소스 '+(recipe.sources.length+1),kind:'library',weight:10}]})}><Plus size={16}/>소스 추가</button>
+      <label className="mix-check"><input type="checkbox" checked={!!recipe.rule} onChange={e=>change({...recipe,rule:e.target.checked?defaultRule():null})}/>모든 소스에 공통 조건 적용</label>
+      {recipe.rule&&<><RuleEditor rule={recipe.rule} onChange={rule=>change({...recipe,rule})}/>
+        <FilterPresets api={api} userId={userId} rule={recipe.rule} onChange={rule=>change({...recipe,rule})}/></>}
+      <div className="row mix-actions"><button className="primary" disabled={!valid} onClick={()=>void run(async()=>{setResult(await api<Preview>('/discovery/preview','POST',{recipe}));})}>곡 미리 고르기</button>
+        <button disabled={!valid} onClick={()=>void run(async()=>{const item=await api<Saved>('/mix/recipes/'+id,'PUT',{name,recipe,expected_version:version});setVersion(item.version);setDirty(false);await load();setMessage('믹스를 저장했습니다.');})}>믹스 저장</button>
+        {!!version&&<button onClick={()=>void run(async()=>{await api('/mix/recipes/'+id+'?expected_version='+version,'DELETE');await load();fresh();setMessage('저장한 믹스를 삭제했습니다.');})}>믹스 삭제</button>}
+      </div>
+    </fieldset>
+    {busy&&<p role="status">처리 중…</p>}{error&&<p role="alert" className="error">{error}</p>}{message&&<p role="status">{message}</p>}
+    {result&&<section className="mix-preview"><h2>선곡 결과 · {result.selected} / {result.requested}곡</h2>
+      {!!result.shortfall&&<p role="status">조건에 맞는 곡이 {result.shortfall}곡 부족합니다. 비중·필터·간격은 그대로 유지했습니다.</p>}
+      {result.warnings.map((v,i)=><p key={i} role="alert">{v}</p>)}
+      <ul>{result.sources.map((s,i)=><li key={i}>{s.name}: {s.selected} / {s.requested}곡 · 필터 통과 후보 {s.candidates}곡</li>)}</ul>
+      <div className="row"><button disabled={busy||playback.busy||!result.selected} onClick={()=>void run(async()=>{await playback.replace({asset_ids:result.items.map(v=>v.track.id)});setMessage('선곡 결과를 재생합니다.');})}>이 순서로 재생</button>
+        <button disabled={busy||playback.busy||!result.selected} onClick={()=>void run(async()=>{await playback.act('append',{source:{asset_ids:result.items.map(v=>v.track.id)}});setMessage('큐에 추가했습니다.');})}>큐에 추가</button></div>
+      <div className="row mix-actions"><input aria-label="결과 재생목록 이름" value={playlistName} maxLength={200} onChange={e=>setPlaylistName(e.target.value)}/>
+        <button disabled={busy||!result.selected||!playlistName.trim()} onClick={()=>void run(async()=>{await api('/playlists','POST',{name:playlistName.trim(),kind:'STATIC',entries:result.items.map(v=>v.track.id)});await savedPlaylist();setMessage('선곡 결과를 일반 재생목록으로 저장했습니다.');})}>결과를 재생목록으로 저장</button></div>
+      <ol className="mix-results">{result.items.map(v=><li key={v.track.id}><div><strong>{display(v.track.metadata.title)}</strong><span>{display(v.track.metadata.artist)}</span></div>
+        <small>{v.reason}{v.similarity!==null?` · 음향 유사도 ${(v.similarity*100).toFixed(1)}%`:''}</small></li>)}</ol>
+    </section>}
+    <section className="mix-autodj"><h2>AutoDJ</h2>
+      <p>현재 세션: {state?.name||'연결 중…'} · {auto?.enabled?'켜짐':'꺼짐'}{auto?.recipe_name?` · ${auto.recipe_name}`:''}</p>
+      {auto?.message&&<p role="status">{auto.message}{auto.added?` · 누적 ${auto.added}곡 추가`:''}</p>}
+      {auto?.distribution&&<div className="autodj-distribution"><h3>소스별 추가 곡 · {auto.distribution.added}곡</h3>
+        <ul>{auto.distribution.sources.map((s,i)=><li key={i}>{s.name}: {s.added}곡 · 설정 비중 {s.weight}</li>)}</ul>
+        <p className="small muted">Core가 실제로 큐에 추가한 곡을 누적해 다음 배분에 반영합니다. 수동 추가나 실제 청취 횟수는 포함하지 않습니다. AutoDJ를 새로 켜면 집계가 초기화됩니다.</p></div>}
+      {auto?.enabled&&<p className="small">적용 중인 음향 추천 기준: {seedModes[auto.sonic_seed_mode??'fixed']}
+        {auto.last_seed?` · 마지막 보충 기준 곡: ${display(auto.last_seed.title)}`:''}</p>}
+      <div className="mix-numbers"><label>다음 곡 유지 수<input type="number" min={2} max={100} value={target} onChange={e=>setTarget(Number(e.target.value))}/></label>
+        <label>채우기 시작 기준<input type="number" min={0} max={30} value={lowWater} onChange={e=>setLowWater(Number(e.target.value))}/></label>
+        <label>음향 추천 기준<select disabled={!hasSonic||busy} value={hasSonic?seedMode:'fixed'} onChange={e=>setSeedMode(e.target.value as typeof seedMode)}>
+          <option value="fixed">저장한 기준 곡 유지</option><option value="current">현재 재생 곡 따라가기</option><option value="queue_tail">큐 마지막 곡 이어가기</option></select></label></div>
+      <p className="small muted">저장한 믹스로 남은 곡을 채웁니다. 반복·셔플을 끄고 재생 중인 출력이 있어야 채워집니다. 큐를 새로 재생하거나 비우면 AutoDJ가 꺼집니다.</p>
+      <p className="small muted">기준 변경은 AutoDJ가 큐를 보충할 때 모든 음향 소스에 적용합니다. 소스별 비중·필터는 유지합니다. 위의 미리보기는 저장한 기준 곡을 사용합니다. 설정을 바꾼 뒤 아래 버튼으로 적용하세요.</p>
+      <p className="small muted">소량 보충도 이전 배분을 이어 계산합니다. 부족한 소스를 다른 소스로 대체하지 않으므로 조건에 맞는 후보가 없으면 보충이 멈출 수 있습니다.</p>
+      <div className="row"><button disabled={busy||playback.busy||!version||dirty||!state?.queue_count||target<=lowWater} onClick={()=>void run(async()=>{
+        await api(`/playback/sessions/${state!.id}/autodj`,'PUT',{command_id:eventId(),expected_version:state!.version,enabled:true,recipe_id:id,target,low_water:lowWater,sonic_seed_mode:hasSonic?seedMode:'fixed'});await playback.refresh();setMessage('선택한 저장 믹스로 AutoDJ를 켰습니다.');})}>선택한 믹스로 AutoDJ 켜기</button>
+        <button disabled={busy||playback.busy||!auto?.enabled} onClick={()=>void run(async()=>{await api(`/playback/sessions/${state!.id}/autodj`,'PUT',{command_id:eventId(),expected_version:state!.version,enabled:false});await playback.refresh();})}>AutoDJ 끄기</button></div>
+      {dirty&&<p className="small">AutoDJ를 켜려면 믹스 설정을 먼저 저장하세요.</p>}
+    </section>
+  </section>;
+}

@@ -1,0 +1,25 @@
+{
+  "players": {
+    "MusicCore": {
+      "rss_mib": 399.76953125,
+      "private_mib": 231.45703125,
+      "cpu_machine_percent": 0.0
+    },
+    "MusicBee": {
+      "rss_mib": 131.66015625,
+      "private_mib": 88.02734375,
+      "cpu_machine_percent": 0.0
+    }
+  },
+  "server_memory": {
+    "core": 547.477,
+    "navidrome": 61.8985
+  },
+  "ratios": {
+    "albums_core_over_navidrome": 2.6228373702422143,
+    "artwork_core_over_navidrome": 2.339727550736725,
+    "server_rss_core_over_navidrome": 8.844753911645677,
+    "player_rss_core_over_musicbee": 3.036374425159472,
+    "player_private_core_over_musicbee": 2.6293765254049255
+  }
+}

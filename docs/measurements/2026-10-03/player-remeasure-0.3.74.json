@@ -1,0 +1,4708 @@
+{
+  "measured_at": "2026-10-03T06:27:03.255866+00:00",
+  "desktop_version": "0.3.74",
+  "other_products_remeasured": false,
+  "fixture_sha256_identical": true,
+  "conditions": {
+    "sample_seconds": 20,
+    "sample_interval_seconds": 1,
+    "warmup_seconds": 10,
+    "window": "visible ordinary 1250x850, songs table",
+    "audio": "180s stereo FLAC 96000Hz PCM24; Windows audio session peak required for every sample",
+    "memory": "sum root and child processes; USS private resident pages, RSS working set including shared pages",
+    "cpu": "sum user+kernel process time; 1 core = 100%; system audio service excluded",
+    "profiles": "isolated two-track fixture; fresh profile per mode; debugger detached during sampling"
+  },
+  "fixtures": [
+    {
+      "name": "benchmark-44100-16.flac",
+      "rate": 44100,
+      "bits": 16,
+      "duration_s": 180,
+      "bytes": 13036300,
+      "sha256": "3d32f7a52577db0282c52dfc5ed21973532c0b8b2ceea7463849c685c409913a"
+    },
+    {
+      "name": "benchmark-96000-24.flac",
+      "rate": 96000,
+      "bits": 24,
+      "duration_s": 180,
+      "bytes": 62643460,
+      "sha256": "be12a32c8c0638dde013c0586a28af7b366b416b81a4389f6fb211bbb74a64db"
+    }
+  ],
+  "results": [
+    {
+      "product": "Music Core 0.3.74 local",
+      "phase": "local_96000_24_matched",
+      "duration_s": 20.063336400082335,
+      "sample_count": 20,
+      "rss_mib_median": 853.7421875,
+      "uss_mib_median": 276.40234375,
+      "private_mib_median": 398.986328125,
+      "cpu_one_core_pct_mean": 5.162795672311362,
+      "cpu_machine_pct_mean": 0.4302329726926135,
+      "process_io_read_bytes": 5088393,
+      "process_io_write_bytes": 754868,
+      "audio_signal_samples": 20,
+      "samples": [
+        {
+          "elapsed_s": 1.028,
+          "rss_mib": 870.0390625,
+          "uss_mib": 292.671875,
+          "private_mib": 432.65625,
+          "cpu_one_core_pct": 6.34038665029301,
+          "process_io_read_bytes": 75620,
+          "process_io_write_bytes": 50756,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 156.52734375,
+              "uss_mib": 35.78515625,
+              "private_mib": 48.26953125,
+              "cpu_one_core_pct": 3.170193325146505
+            },
+            {
+              "role": "player",
+              "rss_mib": 241.94921875,
+              "uss_mib": 103.55078125,
+              "private_mib": 204.421875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.87109375,
+              "uss_mib": 7.6640625,
+              "private_mib": 12.671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 153.96875,
+              "uss_mib": 57.61328125,
+              "private_mib": 71.5546875,
+              "cpu_one_core_pct": 1.5850966625732525
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.77734375,
+              "uss_mib": 81.37890625,
+              "private_mib": 84.15234375,
+              "cpu_one_core_pct": 1.5850966625732525
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1875,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050197601318359375
+        },
+        {
+          "elapsed_s": 2.023,
+          "rss_mib": 870.1015625,
+          "uss_mib": 292.734375,
+          "private_mib": 432.6953125,
+          "cpu_one_core_pct": 3.1409705788492706,
+          "process_io_read_bytes": 23720,
+          "process_io_write_bytes": 29480,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 156.52734375,
+              "uss_mib": 35.78515625,
+              "private_mib": 48.26953125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 241.94921875,
+              "uss_mib": 103.55078125,
+              "private_mib": 204.421875,
+              "cpu_one_core_pct": 1.5704852894246353
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.87109375,
+              "uss_mib": 7.6640625,
+              "private_mib": 12.671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 154.03125,
+              "uss_mib": 57.67578125,
+              "private_mib": 71.59375,
+              "cpu_one_core_pct": 1.5704852894246353
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.77734375,
+              "uss_mib": 81.37890625,
+              "private_mib": 84.15234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1875,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.04986572265625
+        },
+        {
+          "elapsed_s": 3.02,
+          "rss_mib": 870.26171875,
+          "uss_mib": 292.89453125,
+          "private_mib": 426.234375,
+          "cpu_one_core_pct": 14.101395880939478,
+          "process_io_read_bytes": 2131808,
+          "process_io_write_bytes": 28880,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 156.52734375,
+              "uss_mib": 35.78515625,
+              "private_mib": 48.34375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 241.62109375,
+              "uss_mib": 103.22265625,
+              "private_mib": 197.2578125,
+              "cpu_one_core_pct": 6.267287058195324
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.87109375,
+              "uss_mib": 7.6640625,
+              "private_mib": 12.671875,
+              "cpu_one_core_pct": 1.566821764548831
+            },
+            {
+              "role": "player",
+              "rss_mib": 154.51953125,
+              "uss_mib": 58.1640625,
+              "private_mib": 72.22265625,
+              "cpu_one_core_pct": 3.133643529097662
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.77734375,
+              "uss_mib": 81.37890625,
+              "private_mib": 84.15234375,
+              "cpu_one_core_pct": 1.566821764548831
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1875,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 1.566821764548831
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05047345161437988
+        },
+        {
+          "elapsed_s": 4.023,
+          "rss_mib": 869.125,
+          "uss_mib": 291.76953125,
+          "private_mib": 424.890625,
+          "cpu_one_core_pct": 7.7878918188178385,
+          "process_io_read_bytes": 38388,
+          "process_io_write_bytes": 38519,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.34375,
+              "uss_mib": 34.6171875,
+              "private_mib": 47.03515625,
+              "cpu_one_core_pct": 1.5575783637635676
+            },
+            {
+              "role": "player",
+              "rss_mib": 241.625,
+              "uss_mib": 103.22265625,
+              "private_mib": 197.2578125,
+              "cpu_one_core_pct": 1.5575783637635676
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.83984375,
+              "uss_mib": 7.6328125,
+              "private_mib": 12.609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 154.59375,
+              "uss_mib": 58.23828125,
+              "private_mib": 72.25,
+              "cpu_one_core_pct": 3.1151567275271352
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.77734375,
+              "uss_mib": 81.37890625,
+              "private_mib": 84.15234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1875,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 1.5575783637635676
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05063521862030029
+        },
+        {
+          "elapsed_s": 5.02,
+          "rss_mib": 864.0859375,
+          "uss_mib": 286.7578125,
+          "private_mib": 419.546875,
+          "cpu_one_core_pct": 3.136671240155021,
+          "process_io_read_bytes": 24748,
+          "process_io_write_bytes": 24508,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.34375,
+              "uss_mib": 34.6171875,
+              "private_mib": 47.03515625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.95703125,
+              "uss_mib": 102.5859375,
+              "private_mib": 196.6328125,
+              "cpu_one_core_pct": 3.136671240155021
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.51953125,
+              "private_mib": 12.40234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 150.38671875,
+              "uss_mib": 54.03125,
+              "private_mib": 67.84375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.72265625,
+              "uss_mib": 81.32421875,
+              "private_mib": 84.046875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05085265636444092
+        },
+        {
+          "elapsed_s": 6.019,
+          "rss_mib": 864.25,
+          "uss_mib": 286.9375,
+          "private_mib": 419.82421875,
+          "cpu_one_core_pct": 6.252906351164388,
+          "process_io_read_bytes": 42960,
+          "process_io_write_bytes": 30832,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.34765625,
+              "uss_mib": 34.62109375,
+              "private_mib": 47.0390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.95703125,
+              "uss_mib": 102.5859375,
+              "private_mib": 196.6328125,
+              "cpu_one_core_pct": 3.126453175582194
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.51953125,
+              "private_mib": 12.40234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 150.546875,
+              "uss_mib": 54.20703125,
+              "private_mib": 68.1171875,
+              "cpu_one_core_pct": 3.126453175582194
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.72265625,
+              "uss_mib": 81.32421875,
+              "private_mib": 84.046875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050595641136169434
+        },
+        {
+          "elapsed_s": 7.018,
+          "rss_mib": 866.09375,
+          "uss_mib": 288.765625,
+          "private_mib": 421.796875,
+          "cpu_one_core_pct": 12.511136161160493,
+          "process_io_read_bytes": 2203865,
+          "process_io_write_bytes": 85709,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.72265625,
+              "uss_mib": 34.99609375,
+              "private_mib": 47.421875,
+              "cpu_one_core_pct": 6.255568080580247
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.9765625,
+              "uss_mib": 102.60546875,
+              "private_mib": 196.6328125,
+              "cpu_one_core_pct": 1.5638920201450617
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.796875,
+              "uss_mib": 7.58984375,
+              "private_mib": 12.56640625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 151.83203125,
+              "uss_mib": 55.4765625,
+              "private_mib": 69.48046875,
+              "cpu_one_core_pct": 1.5638920201450617
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.81640625,
+              "uss_mib": 81.41796875,
+              "private_mib": 84.109375,
+              "cpu_one_core_pct": 3.1277840402901234
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05009901523590088
+        },
+        {
+          "elapsed_s": 8.017,
+          "rss_mib": 856.9921875,
+          "uss_mib": 279.65625,
+          "private_mib": 411.171875,
+          "cpu_one_core_pct": 1.5635890398675962,
+          "process_io_read_bytes": 29600,
+          "process_io_write_bytes": 23840,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.42578125,
+              "uss_mib": 34.69921875,
+              "private_mib": 47.09765625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.9765625,
+              "uss_mib": 102.60546875,
+              "private_mib": 196.6328125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.796875,
+              "uss_mib": 7.58984375,
+              "private_mib": 12.56640625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.02734375,
+              "uss_mib": 46.6640625,
+              "private_mib": 59.1796875,
+              "cpu_one_core_pct": 1.5635890398675962
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.81640625,
+              "uss_mib": 81.41796875,
+              "private_mib": 84.109375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.0516124963760376
+        },
+        {
+          "elapsed_s": 9.016,
+          "rss_mib": 853.65625,
+          "uss_mib": 276.3203125,
+          "private_mib": 406.05078125,
+          "cpu_one_core_pct": 6.2588355977298535,
+          "process_io_read_bytes": 30848,
+          "process_io_write_bytes": 30832,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.80859375,
+              "uss_mib": 34.08203125,
+              "private_mib": 46.35546875,
+              "cpu_one_core_pct": 3.1294177988649268
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.30859375,
+              "uss_mib": 101.9375,
+              "private_mib": 194.81640625,
+              "cpu_one_core_pct": 1.5647088994324634
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.5234375,
+              "private_mib": 12.40625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 141.04296875,
+              "uss_mib": 44.6796875,
+              "private_mib": 56.77734375,
+              "cpu_one_core_pct": 1.5647088994324634
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.81640625,
+              "uss_mib": 81.41796875,
+              "private_mib": 84.109375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05041158199310303
+        },
+        {
+          "elapsed_s": 10.019,
+          "rss_mib": 853.828125,
+          "uss_mib": 276.484375,
+          "private_mib": 398.96484375,
+          "cpu_one_core_pct": 1.5586117314635128,
+          "process_io_read_bytes": 32176,
+          "process_io_write_bytes": 37936,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.80859375,
+              "uss_mib": 34.08203125,
+              "private_mib": 46.35546875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.31640625,
+              "uss_mib": 101.94140625,
+              "private_mib": 187.72265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.5234375,
+              "private_mib": 12.40625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 141.20703125,
+              "uss_mib": 44.83984375,
+              "private_mib": 56.78515625,
+              "cpu_one_core_pct": 1.5586117314635128
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.81640625,
+              "uss_mib": 81.41796875,
+              "private_mib": 84.109375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.04945552349090576
+        },
+        {
+          "elapsed_s": 11.017,
+          "rss_mib": 853.875,
+          "uss_mib": 276.5390625,
+          "private_mib": 399.0078125,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 30288,
+          "process_io_write_bytes": 30272,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.80859375,
+              "uss_mib": 34.08203125,
+              "private_mib": 46.35546875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.31640625,
+              "uss_mib": 101.94140625,
+              "private_mib": 187.72265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.5234375,
+              "private_mib": 12.40625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 141.25,
+              "uss_mib": 44.890625,
+              "private_mib": 56.828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.8203125,
+              "uss_mib": 81.421875,
+              "private_mib": 84.109375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050026774406433105
+        },
+        {
+          "elapsed_s": 12.028,
+          "rss_mib": 853.2265625,
+          "uss_mib": 275.8828125,
+          "private_mib": 398.37109375,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 38160,
+          "process_io_write_bytes": 32512,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.7890625,
+              "uss_mib": 34.0625,
+              "private_mib": 46.34765625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.1796875,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.5234375,
+              "private_mib": 12.40625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 141.7578125,
+              "uss_mib": 45.390625,
+              "private_mib": 57.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.8203125,
+              "uss_mib": 81.421875,
+              "private_mib": 84.109375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.19140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050540924072265625
+        },
+        {
+          "elapsed_s": 13.019,
+          "rss_mib": 853.17578125,
+          "uss_mib": 275.953125,
+          "private_mib": 398.44921875,
+          "cpu_one_core_pct": 1.5761125690206712,
+          "process_io_read_bytes": 131772,
+          "process_io_write_bytes": 81360,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.1171875,
+              "uss_mib": 34.390625,
+              "private_mib": 46.70703125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.109375,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.765625,
+              "uss_mib": 7.5546875,
+              "private_mib": 12.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 141.2578125,
+              "uss_mib": 44.9453125,
+              "private_mib": 56.9375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.97265625,
+              "uss_mib": 81.57421875,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 1.5761125690206712
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05089259147644043
+        },
+        {
+          "elapsed_s": 14.016,
+          "rss_mib": 853.19921875,
+          "uss_mib": 275.9765625,
+          "private_mib": 398.45703125,
+          "cpu_one_core_pct": 6.2679652415904705,
+          "process_io_read_bytes": 23952,
+          "process_io_write_bytes": 23840,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.1171875,
+              "uss_mib": 34.390625,
+              "private_mib": 46.70703125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.109375,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.765625,
+              "uss_mib": 7.5546875,
+              "private_mib": 12.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 141.28125,
+              "uss_mib": 44.96875,
+              "private_mib": 56.9453125,
+              "cpu_one_core_pct": 3.1339826207952353
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.97265625,
+              "uss_mib": 81.57421875,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 1.5669913103976176
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 1.5669913103976176
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050771355628967285
+        },
+        {
+          "elapsed_s": 15.016,
+          "rss_mib": 853.21484375,
+          "uss_mib": 275.98046875,
+          "private_mib": 398.45703125,
+          "cpu_one_core_pct": 9.375676924662502,
+          "process_io_read_bytes": 30848,
+          "process_io_write_bytes": 30832,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.1171875,
+              "uss_mib": 34.390625,
+              "private_mib": 46.70703125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.12109375,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 1.5626128207770837
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.765625,
+              "uss_mib": 7.5546875,
+              "private_mib": 12.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 141.28125,
+              "uss_mib": 44.96875,
+              "private_mib": 56.9453125,
+              "cpu_one_core_pct": 6.250451283108335
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.9765625,
+              "uss_mib": 81.578125,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 1.5626128207770837
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.051270246505737305
+        },
+        {
+          "elapsed_s": 16.016,
+          "rss_mib": 849.47265625,
+          "uss_mib": 272.234375,
+          "private_mib": 394.6796875,
+          "cpu_one_core_pct": 6.252450335019449,
+          "process_io_read_bytes": 30272,
+          "process_io_write_bytes": 30272,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.92578125,
+              "uss_mib": 34.19921875,
+              "private_mib": 46.5,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.12109375,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 4.689337751264587
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.765625,
+              "uss_mib": 7.5546875,
+              "private_mib": 12.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 137.73046875,
+              "uss_mib": 41.4140625,
+              "private_mib": 53.375,
+              "cpu_one_core_pct": 1.5631125837548623
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.9765625,
+              "uss_mib": 81.578125,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05010175704956055
+        },
+        {
+          "elapsed_s": 17.017,
+          "rss_mib": 849.34375,
+          "uss_mib": 272.10546875,
+          "private_mib": 394.34765625,
+          "cpu_one_core_pct": 3.1209125409668603,
+          "process_io_read_bytes": 30960,
+          "process_io_write_bytes": 30944,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.9375,
+              "uss_mib": 34.2109375,
+              "private_mib": 46.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.12109375,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.515625,
+              "private_mib": 12.3984375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 137.625,
+              "uss_mib": 41.30859375,
+              "private_mib": 53.14453125,
+              "cpu_one_core_pct": 3.1209125409668603
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.98046875,
+              "uss_mib": 81.58203125,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05141615867614746
+        },
+        {
+          "elapsed_s": 18.016,
+          "rss_mib": 849.53125,
+          "uss_mib": 272.29296875,
+          "private_mib": 394.58984375,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 30720,
+          "process_io_write_bytes": 30720,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.9375,
+              "uss_mib": 34.2109375,
+              "private_mib": 46.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.12109375,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.515625,
+              "private_mib": 12.3984375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 137.8125,
+              "uss_mib": 41.49609375,
+              "private_mib": 53.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 105.98046875,
+              "uss_mib": 81.58203125,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050797462463378906
+        },
+        {
+          "elapsed_s": 19.023,
+          "rss_mib": 849.98046875,
+          "uss_mib": 272.73046875,
+          "private_mib": 395.015625,
+          "cpu_one_core_pct": 9.306233448830593,
+          "process_io_read_bytes": 76640,
+          "process_io_write_bytes": 57648,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.26953125,
+              "uss_mib": 34.5390625,
+              "private_mib": 46.8046875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.125,
+              "uss_mib": 100.8046875,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 3.1020778162768643
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.765625,
+              "uss_mib": 7.5546875,
+              "private_mib": 12.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 137.8359375,
+              "uss_mib": 41.515625,
+              "private_mib": 53.40625,
+              "cpu_one_core_pct": 3.1020778162768643
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.03125,
+              "uss_mib": 81.6328125,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 3.1020778162768643
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050397276878356934
+        },
+        {
+          "elapsed_s": 20.019,
+          "rss_mib": 850.171875,
+          "uss_mib": 272.90234375,
+          "private_mib": 394.8203125,
+          "cpu_one_core_pct": 4.704167335696237,
+          "process_io_read_bytes": 31048,
+          "process_io_write_bytes": 25176,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.00390625,
+              "uss_mib": 34.26171875,
+              "private_mib": 46.484375,
+              "cpu_one_core_pct": 1.5680557785654123
+            },
+            {
+              "role": "player",
+              "rss_mib": 239.41015625,
+              "uss_mib": 101.08984375,
+              "private_mib": 186.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.765625,
+              "uss_mib": 7.5546875,
+              "private_mib": 12.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 138.0,
+              "uss_mib": 41.6796875,
+              "private_mib": 53.53125,
+              "cpu_one_core_pct": 3.1361115571308247
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.03125,
+              "uss_mib": 81.6328125,
+              "private_mib": 84.2421875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.203125,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.38671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05020427703857422
+        }
+      ],
+      "component_summary": {
+        "local_core": {
+          "uss_mib": 81.419921875,
+          "rss_mib": 105.818359375,
+          "private_mib": 84.15234375,
+          "cpu_one_core_pct_mean": 0.7043748491942222
+        },
+        "player": {
+          "uss_mib": 194.984375,
+          "rss_mib": 747.92578125,
+          "private_mib": 314.876953125,
+          "cpu_one_core_pct_mean": 4.45842082311714
+        }
+      }
+    },
+    {
+      "product": "Music Core 0.3.74 local",
+      "phase": "local_96000_24_matched",
+      "duration_s": 20.056083100032993,
+      "sample_count": 20,
+      "rss_mib_median": 858.1953125,
+      "uss_mib_median": 280.8203125,
+      "private_mib_median": 399.328125,
+      "cpu_one_core_pct_mean": 5.389723768931789,
+      "cpu_machine_pct_mean": 0.44914364741098245,
+      "process_io_read_bytes": 7154361,
+      "process_io_write_bytes": 748573,
+      "audio_signal_samples": 20,
+      "samples": [
+        {
+          "elapsed_s": 1.025,
+          "rss_mib": 856.3125,
+          "uss_mib": 279.01171875,
+          "private_mib": 397.6875,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 30956,
+          "process_io_write_bytes": 30940,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.8046875,
+              "uss_mib": 34.0625,
+              "private_mib": 46.25390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.4296875,
+              "uss_mib": 102.09375,
+              "private_mib": 183.015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.51953125,
+              "private_mib": 12.40234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.23828125,
+              "uss_mib": 46.90234375,
+              "private_mib": 60.1796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.15625,
+              "uss_mib": 81.7578125,
+              "private_mib": 84.2578125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050874948501586914
+        },
+        {
+          "elapsed_s": 2.017,
+          "rss_mib": 856.55078125,
+          "uss_mib": 279.2421875,
+          "private_mib": 397.765625,
+          "cpu_one_core_pct": 9.447777172163716,
+          "process_io_read_bytes": 30828,
+          "process_io_write_bytes": 30828,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.8046875,
+              "uss_mib": 34.0625,
+              "private_mib": 46.25390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.43359375,
+              "uss_mib": 102.09375,
+              "private_mib": 183.015625,
+              "cpu_one_core_pct": 4.723888586081858
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.51953125,
+              "private_mib": 12.40234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.47265625,
+              "uss_mib": 47.1328125,
+              "private_mib": 60.2578125,
+              "cpu_one_core_pct": 3.149259057387906
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.15625,
+              "uss_mib": 81.7578125,
+              "private_mib": 84.2578125,
+              "cpu_one_core_pct": 1.574629528693953
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05027008056640625
+        },
+        {
+          "elapsed_s": 3.017,
+          "rss_mib": 856.87890625,
+          "uss_mib": 279.5703125,
+          "private_mib": 398.171875,
+          "cpu_one_core_pct": 10.93279452504347,
+          "process_io_read_bytes": 2177476,
+          "process_io_write_bytes": 55460,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.8203125,
+              "uss_mib": 34.078125,
+              "private_mib": 46.26953125,
+              "cpu_one_core_pct": 4.685483367875772
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.43359375,
+              "uss_mib": 102.09375,
+              "private_mib": 183.015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.76953125,
+              "uss_mib": 7.55859375,
+              "private_mib": 12.515625,
+              "cpu_one_core_pct": 1.5618277892919241
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.71484375,
+              "uss_mib": 47.375,
+              "private_mib": 60.484375,
+              "cpu_one_core_pct": 1.5618277892919241
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.1875,
+              "uss_mib": 81.7890625,
+              "private_mib": 84.30859375,
+              "cpu_one_core_pct": 3.1236555785838482
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05005228519439697
+        },
+        {
+          "elapsed_s": 4.017,
+          "rss_mib": 968.15234375,
+          "uss_mib": 286.58984375,
+          "private_mib": 413.5859375,
+          "cpu_one_core_pct": 1.5623325179519407,
+          "process_io_read_bytes": 31392,
+          "process_io_write_bytes": 31592,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.84375,
+              "uss_mib": 33.9765625,
+              "private_mib": 46.2109375,
+              "cpu_one_core_pct": 1.5623325179519407
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.4375,
+              "uss_mib": 102.09765625,
+              "private_mib": 183.015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.76953125,
+              "uss_mib": 7.55859375,
+              "private_mib": 12.515625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.78125,
+              "uss_mib": 47.44140625,
+              "private_mib": 60.6484375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.1875,
+              "uss_mib": 81.7890625,
+              "private_mib": 84.30859375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 111.1796875,
+              "uss_mib": 7.05078125,
+              "private_mib": 15.30859375,
+              "cpu_one_core_pct": 0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 8,
+          "audio_active": true,
+          "audio_peak": 0.053304314613342285
+        },
+        {
+          "elapsed_s": 5.018,
+          "rss_mib": 857.4375,
+          "uss_mib": 280.12890625,
+          "private_mib": 398.8125,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 35656,
+          "process_io_write_bytes": 34872,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.734375,
+              "uss_mib": 33.9921875,
+              "private_mib": 46.2265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.43359375,
+              "uss_mib": 102.09375,
+              "private_mib": 183.0,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.51953125,
+              "private_mib": 12.40234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.3984375,
+              "uss_mib": 48.05859375,
+              "private_mib": 61.296875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.1875,
+              "uss_mib": 81.7890625,
+              "private_mib": 84.30859375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.049629807472229004
+        },
+        {
+          "elapsed_s": 6.018,
+          "rss_mib": 858.5703125,
+          "uss_mib": 281.26171875,
+          "private_mib": 399.83203125,
+          "cpu_one_core_pct": 6.249275083663007,
+          "process_io_read_bytes": 43296,
+          "process_io_write_bytes": 30944,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.734375,
+              "uss_mib": 33.9921875,
+              "private_mib": 46.2265625,
+              "cpu_one_core_pct": 1.5623187709157518
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.43359375,
+              "uss_mib": 102.09375,
+              "private_mib": 183.0,
+              "cpu_one_core_pct": 3.1246375418315036
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.51953125,
+              "private_mib": 12.40234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.53125,
+              "uss_mib": 49.19140625,
+              "private_mib": 62.31640625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.1875,
+              "uss_mib": 81.7890625,
+              "private_mib": 84.30859375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 1.5623187709157518
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05023455619812012
+        },
+        {
+          "elapsed_s": 7.018,
+          "rss_mib": 859.20703125,
+          "uss_mib": 281.875,
+          "private_mib": 400.57421875,
+          "cpu_one_core_pct": 6.249977500637265,
+          "process_io_read_bytes": 62329,
+          "process_io_write_bytes": 60453,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.1484375,
+              "uss_mib": 34.40234375,
+              "private_mib": 46.703125,
+              "cpu_one_core_pct": 3.1249887503186327
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.4375,
+              "uss_mib": 102.09765625,
+              "private_mib": 183.015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.79296875,
+              "uss_mib": 7.5625,
+              "private_mib": 12.46875,
+              "cpu_one_core_pct": 1.5624943751593163
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.6875,
+              "uss_mib": 49.34765625,
+              "private_mib": 62.5,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.1875,
+              "uss_mib": 81.7890625,
+              "private_mib": 84.30859375,
+              "cpu_one_core_pct": 1.5624943751593163
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05046582221984863
+        },
+        {
+          "elapsed_s": 8.018,
+          "rss_mib": 857.66796875,
+          "uss_mib": 280.328125,
+          "private_mib": 398.97265625,
+          "cpu_one_core_pct": 1.5623418908880056,
+          "process_io_read_bytes": 30720,
+          "process_io_write_bytes": 30720,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.8984375,
+              "uss_mib": 34.15234375,
+              "private_mib": 46.42578125,
+              "cpu_one_core_pct": 1.5623418908880056
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.4375,
+              "uss_mib": 102.09765625,
+              "private_mib": 183.015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.79296875,
+              "uss_mib": 7.5625,
+              "private_mib": 12.46875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.41015625,
+              "uss_mib": 48.0703125,
+              "private_mib": 61.2109375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.0492168664932251
+        },
+        {
+          "elapsed_s": 9.019,
+          "rss_mib": 858.265625,
+          "uss_mib": 280.921875,
+          "private_mib": 399.56640625,
+          "cpu_one_core_pct": 1.5614940854854382,
+          "process_io_read_bytes": 2177140,
+          "process_io_write_bytes": 55124,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.078125,
+              "uss_mib": 34.33203125,
+              "private_mib": 46.52734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.3984375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.49609375,
+              "private_mib": 12.3671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.93359375,
+              "uss_mib": 48.59375,
+              "private_mib": 61.84765625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 1.5614940854854382
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.051262736320495605
+        },
+        {
+          "elapsed_s": 10.026,
+          "rss_mib": 858.28125,
+          "uss_mib": 280.9296875,
+          "private_mib": 399.56640625,
+          "cpu_one_core_pct": 6.206915317994984,
+          "process_io_read_bytes": 31736,
+          "process_io_write_bytes": 31736,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.078125,
+              "uss_mib": 34.33203125,
+              "private_mib": 46.52734375,
+              "cpu_one_core_pct": 1.5517288294987461
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.40234375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.49609375,
+              "private_mib": 12.3671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.9453125,
+              "uss_mib": 48.6015625,
+              "private_mib": 61.84765625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 4.655186488496238
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05130016803741455
+        },
+        {
+          "elapsed_s": 11.018,
+          "rss_mib": 858.33984375,
+          "uss_mib": 280.98828125,
+          "private_mib": 399.57421875,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 30952,
+          "process_io_write_bytes": 30936,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.078125,
+              "uss_mib": 34.33203125,
+              "private_mib": 46.52734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.40234375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.49609375,
+              "private_mib": 12.3671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.00390625,
+              "uss_mib": 48.66015625,
+              "private_mib": 61.85546875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.049980878829956055
+        },
+        {
+          "elapsed_s": 12.018,
+          "rss_mib": 857.66796875,
+          "uss_mib": 280.31640625,
+          "private_mib": 398.78125,
+          "cpu_one_core_pct": 3.123105523943219,
+          "process_io_read_bytes": 30944,
+          "process_io_write_bytes": 30944,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.015625,
+              "uss_mib": 34.26953125,
+              "private_mib": 46.4453125,
+              "cpu_one_core_pct": 3.123105523943219
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.40234375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7265625,
+              "uss_mib": 7.49609375,
+              "private_mib": 12.3671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.39453125,
+              "uss_mib": 48.05078125,
+              "private_mib": 61.14453125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.04999816417694092
+        },
+        {
+          "elapsed_s": 13.021,
+          "rss_mib": 857.68359375,
+          "uss_mib": 280.33203125,
+          "private_mib": 398.79296875,
+          "cpu_one_core_pct": 1.558949959162596,
+          "process_io_read_bytes": 31312,
+          "process_io_write_bytes": 31296,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.015625,
+              "uss_mib": 34.26953125,
+              "private_mib": 46.4453125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.40234375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73046875,
+              "uss_mib": 7.5,
+              "private_mib": 12.3671875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.40625,
+              "uss_mib": 48.0625,
+              "private_mib": 61.15625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 1.558949959162596
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05126082897186279
+        },
+        {
+          "elapsed_s": 14.018,
+          "rss_mib": 858.3515625,
+          "uss_mib": 281.0,
+          "private_mib": 399.61328125,
+          "cpu_one_core_pct": 3.1338968195667922,
+          "process_io_read_bytes": 76612,
+          "process_io_write_bytes": 51764,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.15234375,
+              "uss_mib": 34.40625,
+              "private_mib": 46.546875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.40234375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.76953125,
+              "uss_mib": 7.5390625,
+              "private_mib": 12.4765625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.8984375,
+              "uss_mib": 48.5546875,
+              "private_mib": 61.765625,
+              "cpu_one_core_pct": 1.5669484097833961
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 1.5669484097833961
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.049730777740478516
+        },
+        {
+          "elapsed_s": 15.018,
+          "rss_mib": 858.40625,
+          "uss_mib": 281.0546875,
+          "private_mib": 399.62890625,
+          "cpu_one_core_pct": 4.6859709680317385,
+          "process_io_read_bytes": 2132592,
+          "process_io_write_bytes": 35424,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.15234375,
+              "uss_mib": 34.40625,
+              "private_mib": 46.546875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.40234375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 3.1239806453544925
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.76953125,
+              "uss_mib": 7.5390625,
+              "private_mib": 12.4765625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.953125,
+              "uss_mib": 48.609375,
+              "private_mib": 61.78125,
+              "cpu_one_core_pct": 1.5619903226772462
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05188894271850586
+        },
+        {
+          "elapsed_s": 16.017,
+          "rss_mib": 857.7734375,
+          "uss_mib": 280.421875,
+          "private_mib": 398.78125,
+          "cpu_one_core_pct": 12.508751121934594,
+          "process_io_read_bytes": 30272,
+          "process_io_write_bytes": 30272,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.1015625,
+              "uss_mib": 34.35546875,
+              "private_mib": 46.46484375,
+              "cpu_one_core_pct": 3.1271877804836485
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.40234375,
+              "uss_mib": 102.0546875,
+              "private_mib": 182.97265625,
+              "cpu_one_core_pct": 3.1271877804836485
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.76953125,
+              "uss_mib": 7.5390625,
+              "private_mib": 12.4765625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.37109375,
+              "uss_mib": 48.02734375,
+              "private_mib": 61.015625,
+              "cpu_one_core_pct": 3.1271877804836485
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 3.1271877804836485
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05132246017456055
+        },
+        {
+          "elapsed_s": 17.02,
+          "rss_mib": 858.28515625,
+          "uss_mib": 280.93359375,
+          "private_mib": 399.33203125,
+          "cpu_one_core_pct": 14.031881032844513,
+          "process_io_read_bytes": 30624,
+          "process_io_write_bytes": 30608,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 155.1015625,
+              "uss_mib": 34.35546875,
+              "private_mib": 46.46484375,
+              "cpu_one_core_pct": 6.236391570153117
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.3984375,
+              "uss_mib": 102.05078125,
+              "private_mib": 182.95703125,
+              "cpu_one_core_pct": 1.5590978925382792
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.73828125,
+              "uss_mib": 7.5078125,
+              "private_mib": 12.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.91796875,
+              "uss_mib": 48.57421875,
+              "private_mib": 61.68359375,
+              "cpu_one_core_pct": 4.677293677614839
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 1.5590978925382792
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05046546459197998
+        },
+        {
+          "elapsed_s": 18.018,
+          "rss_mib": 858.078125,
+          "uss_mib": 280.7109375,
+          "private_mib": 398.93359375,
+          "cpu_one_core_pct": 9.39331037937555,
+          "process_io_read_bytes": 30944,
+          "process_io_write_bytes": 31056,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.9140625,
+              "uss_mib": 34.16796875,
+              "private_mib": 46.16015625,
+              "cpu_one_core_pct": 6.2622069195837
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.3671875,
+              "uss_mib": 102.01953125,
+              "private_mib": 182.89453125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.72265625,
+              "uss_mib": 7.4765625,
+              "private_mib": 12.3125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.9453125,
+              "uss_mib": 48.6015625,
+              "private_mib": 61.71484375,
+              "cpu_one_core_pct": 3.13110345979185
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.17578125,
+              "uss_mib": 81.76953125,
+              "private_mib": 84.2734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.04979395866394043
+        },
+        {
+          "elapsed_s": 19.023,
+          "rss_mib": 858.1875,
+          "uss_mib": 280.8125,
+          "private_mib": 399.32421875,
+          "cpu_one_core_pct": 10.876838782694794,
+          "process_io_read_bytes": 76748,
+          "process_io_write_bytes": 51772,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.98046875,
+              "uss_mib": 34.234375,
+              "private_mib": 46.4765625,
+              "cpu_one_core_pct": 1.5538341118135421
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.375,
+              "uss_mib": 102.0234375,
+              "private_mib": 182.91015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.75390625,
+              "uss_mib": 7.5078125,
+              "private_mib": 12.4140625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.98046875,
+              "uss_mib": 48.6328125,
+              "private_mib": 61.7421875,
+              "cpu_one_core_pct": 6.215336447254169
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.14453125,
+              "uss_mib": 81.73828125,
+              "private_mib": 84.203125,
+              "cpu_one_core_pct": 3.1076682236270843
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05050623416900635
+        },
+        {
+          "elapsed_s": 20.019,
+          "rss_mib": 858.203125,
+          "uss_mib": 280.828125,
+          "private_mib": 399.50390625,
+          "cpu_one_core_pct": 4.7088626972541725,
+          "process_io_read_bytes": 31832,
+          "process_io_write_bytes": 31832,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 154.90625,
+              "uss_mib": 34.16015625,
+              "private_mib": 46.3828125,
+              "cpu_one_core_pct": 3.139241798169448
+            },
+            {
+              "role": "player",
+              "rss_mib": 240.375,
+              "uss_mib": 102.0234375,
+              "private_mib": 182.91015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.75390625,
+              "uss_mib": 7.5078125,
+              "private_mib": 12.4140625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.0703125,
+              "uss_mib": 48.72265625,
+              "private_mib": 62.015625,
+              "cpu_one_core_pct": 1.569620899084724
+            },
+            {
+              "role": "local_core",
+              "rss_mib": 106.14453125,
+              "uss_mib": 81.73828125,
+              "private_mib": 84.203125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 102.1953125,
+              "uss_mib": 5.89453125,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.7578125,
+              "uss_mib": 0.78125,
+              "private_mib": 1.203125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.05105173587799072
+        }
+      ],
+      "component_summary": {
+        "local_core": {
+          "uss_mib": 81.76953125,
+          "rss_mib": 106.17578125,
+          "private_mib": 84.2734375,
+          "cpu_one_core_pct_mean": 0.7810840894434763
+        },
+        "player": {
+          "uss_mib": 199.08203125,
+          "rss_mib": 752.05078125,
+          "private_mib": 315.08984375,
+          "cpu_one_core_pct_mean": 4.608639679488314
+        }
+      }
+    },
+    {
+      "product": "Music Core 0.3.74 files",
+      "phase": "files_96000_24_matched",
+      "duration_s": 20.050987499998882,
+      "sample_count": 20,
+      "rss_mib_median": 761.384765625,
+      "uss_mib_median": 204.298828125,
+      "private_mib_median": 353.615234375,
+      "cpu_one_core_pct_mean": 3.599364834157405,
+      "cpu_machine_pct_mean": 0.29994706951311706,
+      "process_io_read_bytes": 6926229,
+      "process_io_write_bytes": 640786,
+      "audio_signal_samples": 20,
+      "samples": [
+        {
+          "elapsed_s": 1.019,
+          "rss_mib": 763.23828125,
+          "uss_mib": 206.17578125,
+          "private_mib": 377.1328125,
+          "cpu_one_core_pct": 3.214896213877707,
+          "process_io_read_bytes": 29700,
+          "process_io_write_bytes": 29812,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 1.6074481069388535
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 250.47265625,
+              "uss_mib": 107.2578125,
+              "private_mib": 214.0859375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.3125,
+              "uss_mib": 47.32421875,
+              "private_mib": 60.48046875,
+              "cpu_one_core_pct": 1.6074481069388535
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.39453125,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.37890625,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050197601318359375
+        },
+        {
+          "elapsed_s": 2.018,
+          "rss_mib": 763.22265625,
+          "uss_mib": 206.15234375,
+          "private_mib": 367.16015625,
+          "cpu_one_core_pct": 1.5649388006144578,
+          "process_io_read_bytes": 31056,
+          "process_io_write_bytes": 30944,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 1.5649388006144578
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 250.4140625,
+              "uss_mib": 107.1953125,
+              "private_mib": 204.078125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.35546875,
+              "uss_mib": 47.36328125,
+              "private_mib": 60.515625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.39453125,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.37890625,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.04986572265625
+        },
+        {
+          "elapsed_s": 3.019,
+          "rss_mib": 762.41015625,
+          "uss_mib": 205.33984375,
+          "private_mib": 363.41015625,
+          "cpu_one_core_pct": 3.121757430578921,
+          "process_io_read_bytes": 32880,
+          "process_io_write_bytes": 31520,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 1.5608787152894605
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 249.57421875,
+              "uss_mib": 106.35546875,
+              "private_mib": 200.30078125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.3828125,
+              "uss_mib": 47.390625,
+              "private_mib": 60.54296875,
+              "cpu_one_core_pct": 1.5608787152894605
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.39453125,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.37890625,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05047345161437988
+        },
+        {
+          "elapsed_s": 4.022,
+          "rss_mib": 762.8203125,
+          "uss_mib": 205.73828125,
+          "private_mib": 363.84375,
+          "cpu_one_core_pct": 3.1165709223188793,
+          "process_io_read_bytes": 30496,
+          "process_io_write_bytes": 30496,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 249.578125,
+              "uss_mib": 106.35546875,
+              "private_mib": 200.30078125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.7890625,
+              "uss_mib": 47.7890625,
+              "private_mib": 60.9765625,
+              "cpu_one_core_pct": 1.5582854611594397
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.39453125,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.37890625,
+              "cpu_one_core_pct": 1.5582854611594397
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05063521862030029
+        },
+        {
+          "elapsed_s": 5.02,
+          "rss_mib": 762.875,
+          "uss_mib": 205.7890625,
+          "private_mib": 363.8515625,
+          "cpu_one_core_pct": 3.1303717179555197,
+          "process_io_read_bytes": 31172,
+          "process_io_write_bytes": 31284,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 3.1303717179555197
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 249.578125,
+              "uss_mib": 106.35546875,
+              "private_mib": 200.30078125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.8359375,
+              "uss_mib": 47.8359375,
+              "private_mib": 60.98046875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05052673816680908
+        },
+        {
+          "elapsed_s": 6.018,
+          "rss_mib": 762.9140625,
+          "uss_mib": 205.828125,
+          "private_mib": 363.86328125,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 26668,
+          "process_io_write_bytes": 31180,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 249.578125,
+              "uss_mib": 106.35546875,
+              "private_mib": 200.30078125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.875,
+              "uss_mib": 47.875,
+              "private_mib": 60.9921875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050595641136169434
+        },
+        {
+          "elapsed_s": 7.018,
+          "rss_mib": 762.953125,
+          "uss_mib": 205.8671875,
+          "private_mib": 363.55859375,
+          "cpu_one_core_pct": 6.2525673040306,
+          "process_io_read_bytes": 38720,
+          "process_io_write_bytes": 33072,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 4.68942547802295
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 249.578125,
+              "uss_mib": 106.35546875,
+              "private_mib": 199.98828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.9140625,
+              "uss_mib": 47.9140625,
+              "private_mib": 61.0,
+              "cpu_one_core_pct": 1.56314182600765
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05009901523590088
+        },
+        {
+          "elapsed_s": 8.019,
+          "rss_mib": 761.671875,
+          "uss_mib": 204.5859375,
+          "private_mib": 362.25,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 2127536,
+          "process_io_write_bytes": 30160,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.26953125,
+              "uss_mib": 37.6796875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 248.265625,
+              "uss_mib": 105.04296875,
+              "private_mib": 198.67578125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.9453125,
+              "uss_mib": 47.9453125,
+              "private_mib": 61.00390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05020153522491455
+        },
+        {
+          "elapsed_s": 9.018,
+          "rss_mib": 761.66015625,
+          "uss_mib": 204.57421875,
+          "private_mib": 353.9375,
+          "cpu_one_core_pct": 14.075424054461232,
+          "process_io_read_bytes": 34560,
+          "process_io_write_bytes": 33088,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.33203125,
+              "uss_mib": 37.7421875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 4.691808018153744
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 248.1875,
+              "uss_mib": 104.96484375,
+              "private_mib": 190.36328125,
+              "cpu_one_core_pct": 1.563936006051248
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.94921875,
+              "uss_mib": 47.94921875,
+              "private_mib": 61.00390625,
+              "cpu_one_core_pct": 7.81968003025624
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05092597007751465
+        },
+        {
+          "elapsed_s": 10.017,
+          "rss_mib": 761.1015625,
+          "uss_mib": 204.015625,
+          "private_mib": 353.28515625,
+          "cpu_one_core_pct": 6.256513656437836,
+          "process_io_read_bytes": 31728,
+          "process_io_write_bytes": 31728,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.33203125,
+              "uss_mib": 37.7421875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 3.128256828218918
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.625,
+              "uss_mib": 104.40234375,
+              "private_mib": 189.70703125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.953125,
+              "uss_mib": 47.953125,
+              "private_mib": 61.0078125,
+              "cpu_one_core_pct": 3.128256828218918
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.04945552349090576
+        },
+        {
+          "elapsed_s": 11.02,
+          "rss_mib": 761.109375,
+          "uss_mib": 204.0234375,
+          "private_mib": 353.29296875,
+          "cpu_one_core_pct": 1.5585848348395617,
+          "process_io_read_bytes": 24512,
+          "process_io_write_bytes": 30943,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.33203125,
+              "uss_mib": 37.7421875,
+              "private_mib": 79.390625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.625,
+              "uss_mib": 104.40234375,
+              "private_mib": 189.70703125,
+              "cpu_one_core_pct": 1.5585848348395617
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.9609375,
+              "uss_mib": 47.9609375,
+              "private_mib": 61.015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050026774406433105
+        },
+        {
+          "elapsed_s": 12.022,
+          "rss_mib": 802.109375,
+          "uss_mib": 212.16796875,
+          "private_mib": 364.64453125,
+          "cpu_one_core_pct": 6.233342016941712,
+          "process_io_read_bytes": 40440,
+          "process_io_write_bytes": 33320,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.375,
+              "uss_mib": 37.78125,
+              "private_mib": 79.640625,
+              "cpu_one_core_pct": 6.233342016941712
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.0703125,
+              "uss_mib": 103.83984375,
+              "private_mib": 189.12890625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.0,
+              "uss_mib": 47.99609375,
+              "private_mib": 61.046875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 33.859375,
+              "uss_mib": 7.84375,
+              "private_mib": 10.42578125,
+              "cpu_one_core_pct": 0
+            },
+            {
+              "role": "player",
+              "rss_mib": 7.61328125,
+              "uss_mib": 0.7890625,
+              "private_mib": 1.22265625,
+              "cpu_one_core_pct": 0
+            }
+          ],
+          "process_count": 7,
+          "audio_active": true,
+          "audio_peak": 0.050540924072265625
+        },
+        {
+          "elapsed_s": 13.018,
+          "rss_mib": 760.6484375,
+          "uss_mib": 203.546875,
+          "private_mib": 353.0,
+          "cpu_one_core_pct": 7.849329840453817,
+          "process_io_read_bytes": 31081,
+          "process_io_write_bytes": 30600,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.3828125,
+              "uss_mib": 37.7890625,
+              "private_mib": 79.640625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.0703125,
+              "uss_mib": 103.83984375,
+              "private_mib": 189.12890625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.00390625,
+              "uss_mib": 48.0,
+              "private_mib": 61.05078125,
+              "cpu_one_core_pct": 7.849329840453817
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.04978024959564209
+        },
+        {
+          "elapsed_s": 14.017,
+          "rss_mib": 760.671875,
+          "uss_mib": 203.5703125,
+          "private_mib": 353.015625,
+          "cpu_one_core_pct": 3.12606098517096,
+          "process_io_read_bytes": 2127872,
+          "process_io_write_bytes": 30608,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.3828125,
+              "uss_mib": 37.7890625,
+              "private_mib": 79.640625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.0703125,
+              "uss_mib": 103.83984375,
+              "private_mib": 189.12890625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.02734375,
+              "uss_mib": 48.0234375,
+              "private_mib": 61.06640625,
+              "cpu_one_core_pct": 3.12606098517096
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050771355628967285
+        },
+        {
+          "elapsed_s": 15.018,
+          "rss_mib": 760.7109375,
+          "uss_mib": 203.609375,
+          "private_mib": 353.04296875,
+          "cpu_one_core_pct": 3.121319028420491,
+          "process_io_read_bytes": 26448,
+          "process_io_write_bytes": 25312,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.39453125,
+              "uss_mib": 37.80078125,
+              "private_mib": 79.640625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.0703125,
+              "uss_mib": 103.83984375,
+              "private_mib": 189.12890625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.0546875,
+              "uss_mib": 48.05078125,
+              "private_mib": 61.09375,
+              "cpu_one_core_pct": 3.121319028420491
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05091512203216553
+        },
+        {
+          "elapsed_s": 16.017,
+          "rss_mib": 760.74609375,
+          "uss_mib": 203.64453125,
+          "private_mib": 353.07421875,
+          "cpu_one_core_pct": 1.5649098045573517,
+          "process_io_read_bytes": 37156,
+          "process_io_write_bytes": 37044,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.39453125,
+              "uss_mib": 37.80078125,
+              "private_mib": 79.640625,
+              "cpu_one_core_pct": 1.5649098045573517
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.0703125,
+              "uss_mib": 103.83984375,
+              "private_mib": 189.12890625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.08984375,
+              "uss_mib": 48.0859375,
+              "private_mib": 61.125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05091249942779541
+        },
+        {
+          "elapsed_s": 17.02,
+          "rss_mib": 760.75390625,
+          "uss_mib": 203.640625,
+          "private_mib": 353.0546875,
+          "cpu_one_core_pct": 3.114509087473618,
+          "process_io_read_bytes": 31060,
+          "process_io_write_bytes": 31060,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 161.3828125,
+              "uss_mib": 37.77734375,
+              "private_mib": 79.6015625,
+              "cpu_one_core_pct": 1.557254543736809
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.7890625,
+              "uss_mib": 8.015625,
+              "private_mib": 12.796875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 247.0703125,
+              "uss_mib": 103.83984375,
+              "private_mib": 189.12890625,
+              "cpu_one_core_pct": 1.557254543736809
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.109375,
+              "uss_mib": 48.10546875,
+              "private_mib": 61.14453125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05141615867614746
+        },
+        {
+          "elapsed_s": 18.017,
+          "rss_mib": 751.59765625,
+          "uss_mib": 194.5234375,
+          "private_mib": 342.9296875,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 33432,
+          "process_io_write_bytes": 31979,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.23828125,
+              "uss_mib": 35.6484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.41796875,
+              "uss_mib": 7.63671875,
+              "private_mib": 12.28515625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.53515625,
+              "uss_mib": 103.3359375,
+              "private_mib": 188.54296875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 139.00390625,
+              "uss_mib": 42.0,
+              "private_mib": 54.2578125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050797462463378906
+        },
+        {
+          "elapsed_s": 19.016,
+          "rss_mib": 752.0390625,
+          "uss_mib": 194.96484375,
+          "private_mib": 343.41796875,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 30496,
+          "process_io_write_bytes": 30496,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.23828125,
+              "uss_mib": 35.6484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.41796875,
+              "uss_mib": 7.63671875,
+              "private_mib": 12.28515625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.53515625,
+              "uss_mib": 103.3359375,
+              "private_mib": 188.54296875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 139.4453125,
+              "uss_mib": 42.44140625,
+              "private_mib": 54.74609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.40234375,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050397276878356934
+        },
+        {
+          "elapsed_s": 20.016,
+          "rss_mib": 752.375,
+          "uss_mib": 195.28125,
+          "private_mib": 343.44140625,
+          "cpu_one_core_pct": 4.686200985015434,
+          "process_io_read_bytes": 2129216,
+          "process_io_write_bytes": 46140,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.22265625,
+              "uss_mib": 35.62890625,
+              "private_mib": 77.42578125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.41796875,
+              "uss_mib": 7.63671875,
+              "private_mib": 12.28515625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.82421875,
+              "uss_mib": 103.62109375,
+              "private_mib": 188.54296875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 139.5,
+              "uss_mib": 42.4921875,
+              "private_mib": 54.8046875,
+              "cpu_one_core_pct": 4.686200985015434
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.41015625,
+              "uss_mib": 5.90234375,
+              "private_mib": 10.3828125,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05020427703857422
+        }
+      ],
+      "component_summary": {
+        "player": {
+          "uss_mib": 204.298828125,
+          "rss_mib": 761.384765625,
+          "private_mib": 353.615234375,
+          "cpu_one_core_pct_mean": 3.599364834157405
+        }
+      }
+    },
+    {
+      "product": "Music Core 0.3.74 files",
+      "phase": "files_96000_24_matched",
+      "duration_s": 20.05622799997218,
+      "sample_count": 20,
+      "rss_mib_median": 757.48828125,
+      "uss_mib_median": 200.37109375,
+      "private_mib_median": 344.197265625,
+      "cpu_one_core_pct_mean": 6.099183347412053,
+      "cpu_machine_pct_mean": 0.5082652789510044,
+      "process_io_read_bytes": 6930729,
+      "process_io_write_bytes": 640470,
+      "audio_signal_samples": 20,
+      "samples": [
+        {
+          "elapsed_s": 1.018,
+          "rss_mib": 756.3359375,
+          "uss_mib": 199.2421875,
+          "private_mib": 342.765625,
+          "cpu_one_core_pct": 3.2187705098096306,
+          "process_io_read_bytes": 30936,
+          "process_io_write_bytes": 30936,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.8359375,
+              "uss_mib": 36.23828125,
+              "private_mib": 77.921875,
+              "cpu_one_core_pct": 3.2187705098096306
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.41796875,
+              "uss_mib": 7.6015625,
+              "private_mib": 12.234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.61328125,
+              "uss_mib": 103.41796875,
+              "private_mib": 183.29296875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.0546875,
+              "uss_mib": 46.0859375,
+              "private_mib": 58.94140625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.0498737096786499
+        },
+        {
+          "elapsed_s": 2.019,
+          "rss_mib": 756.98046875,
+          "uss_mib": 199.87890625,
+          "private_mib": 343.66015625,
+          "cpu_one_core_pct": 15.618046847144301,
+          "process_io_read_bytes": 31744,
+          "process_io_write_bytes": 41023,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.8203125,
+              "uss_mib": 36.22265625,
+              "private_mib": 77.90234375,
+              "cpu_one_core_pct": 4.6854140541432905
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.41796875,
+              "uss_mib": 7.6015625,
+              "private_mib": 12.234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6171875,
+              "uss_mib": 103.41796875,
+              "private_mib": 183.30859375,
+              "cpu_one_core_pct": 1.56180468471443
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.7109375,
+              "uss_mib": 46.73828125,
+              "private_mib": 59.83984375,
+              "cpu_one_core_pct": 9.370828108286581
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05025637149810791
+        },
+        {
+          "elapsed_s": 3.02,
+          "rss_mib": 757.171875,
+          "uss_mib": 200.0703125,
+          "private_mib": 343.68359375,
+          "cpu_one_core_pct": 6.244747542831061,
+          "process_io_read_bytes": 34112,
+          "process_io_write_bytes": 32752,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.8984375,
+              "uss_mib": 36.30078125,
+              "private_mib": 77.91796875,
+              "cpu_one_core_pct": 3.1223737714155306
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.41796875,
+              "uss_mib": 7.6015625,
+              "private_mib": 12.234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.61328125,
+              "uss_mib": 103.4140625,
+              "private_mib": 183.30859375,
+              "cpu_one_core_pct": 1.5611868857077653
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.828125,
+              "uss_mib": 46.85546875,
+              "private_mib": 59.84765625,
+              "cpu_one_core_pct": 1.5611868857077653
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05077087879180908
+        },
+        {
+          "elapsed_s": 4.019,
+          "rss_mib": 756.21484375,
+          "uss_mib": 199.09765625,
+          "private_mib": 342.3984375,
+          "cpu_one_core_pct": 3.1272866719513037,
+          "process_io_read_bytes": 31168,
+          "process_io_write_bytes": 31168,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.6171875,
+              "uss_mib": 36.015625,
+              "private_mib": 77.5234375,
+              "cpu_one_core_pct": 1.5636433359756519
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.18359375,
+              "uss_mib": 46.2109375,
+              "private_mib": 59.05078125,
+              "cpu_one_core_pct": 1.5636433359756519
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.051087379455566406
+        },
+        {
+          "elapsed_s": 5.017,
+          "rss_mib": 756.8671875,
+          "uss_mib": 199.75,
+          "private_mib": 343.49609375,
+          "cpu_one_core_pct": 10.952473125269112,
+          "process_io_read_bytes": 2127872,
+          "process_io_write_bytes": 30720,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.6171875,
+              "uss_mib": 36.015625,
+              "private_mib": 77.5234375,
+              "cpu_one_core_pct": 1.5646390178955873
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 3.1292780357911747
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.8359375,
+              "uss_mib": 46.86328125,
+              "private_mib": 60.1484375,
+              "cpu_one_core_pct": 6.258556071582349
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.049268364906311035
+        },
+        {
+          "elapsed_s": 6.021,
+          "rss_mib": 756.95703125,
+          "uss_mib": 199.83984375,
+          "private_mib": 343.49609375,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 33552,
+          "process_io_write_bytes": 32192,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 143.9765625,
+              "uss_mib": 47.00390625,
+              "private_mib": 60.2109375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05114710330963135
+        },
+        {
+          "elapsed_s": 7.017,
+          "rss_mib": 756.98828125,
+          "uss_mib": 199.87109375,
+          "private_mib": 343.51171875,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 30944,
+          "process_io_write_bytes": 30944,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.0078125,
+              "uss_mib": 47.03515625,
+              "private_mib": 60.2265625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05151474475860596
+        },
+        {
+          "elapsed_s": 8.017,
+          "rss_mib": 757.3984375,
+          "uss_mib": 200.28125,
+          "private_mib": 344.09765625,
+          "cpu_one_core_pct": 1.5626001627054749,
+          "process_io_read_bytes": 32288,
+          "process_io_write_bytes": 32288,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 1.5626001627054749
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.41796875,
+              "uss_mib": 47.4453125,
+              "private_mib": 60.8125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.0497664213180542
+        },
+        {
+          "elapsed_s": 9.017,
+          "rss_mib": 757.44140625,
+          "uss_mib": 200.32421875,
+          "private_mib": 344.16796875,
+          "cpu_one_core_pct": 10.936170161767386,
+          "process_io_read_bytes": 33776,
+          "process_io_write_bytes": 32416,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 3.124620046219253
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 3.124620046219253
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.4609375,
+              "uss_mib": 47.48828125,
+              "private_mib": 60.8828125,
+              "cpu_one_core_pct": 4.68693006932888
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.0501784086227417
+        },
+        {
+          "elapsed_s": 10.023,
+          "rss_mib": 757.53515625,
+          "uss_mib": 200.41796875,
+          "private_mib": 344.2265625,
+          "cpu_one_core_pct": 4.661571407618364,
+          "process_io_read_bytes": 31056,
+          "process_io_write_bytes": 31056,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 3.107714271745576
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.5546875,
+              "uss_mib": 47.58203125,
+              "private_mib": 60.94140625,
+              "cpu_one_core_pct": 1.553857135872788
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.051604390144348145
+        },
+        {
+          "elapsed_s": 11.021,
+          "rss_mib": 757.75,
+          "uss_mib": 200.625,
+          "private_mib": 344.4140625,
+          "cpu_one_core_pct": 0.0,
+          "process_io_read_bytes": 2128208,
+          "process_io_write_bytes": 31056,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.765625,
+              "uss_mib": 47.7890625,
+              "private_mib": 61.12890625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.051340699195861816
+        },
+        {
+          "elapsed_s": 12.021,
+          "rss_mib": 757.8984375,
+          "uss_mib": 200.7734375,
+          "private_mib": 344.4453125,
+          "cpu_one_core_pct": 4.686522860181389,
+          "process_io_read_bytes": 32992,
+          "process_io_write_bytes": 31632,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 4.686522860181389
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.9140625,
+              "uss_mib": 47.9375,
+              "private_mib": 61.16015625,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05003786087036133
+        },
+        {
+          "elapsed_s": 13.019,
+          "rss_mib": 757.28125,
+          "uss_mib": 200.15625,
+          "private_mib": 343.796875,
+          "cpu_one_core_pct": 4.69677236753145,
+          "process_io_read_bytes": 31728,
+          "process_io_write_bytes": 32287,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.56640625,
+              "uss_mib": 35.96484375,
+              "private_mib": 77.4609375,
+              "cpu_one_core_pct": 1.56559078917715
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 3.1311815783543
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.296875,
+              "uss_mib": 47.3203125,
+              "private_mib": 60.51171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050089478492736816
+        },
+        {
+          "elapsed_s": 14.019,
+          "rss_mib": 757.91015625,
+          "uss_mib": 200.78515625,
+          "private_mib": 344.53515625,
+          "cpu_one_core_pct": 4.68587821774647,
+          "process_io_read_bytes": 30944,
+          "process_io_write_bytes": 30944,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.546875,
+              "uss_mib": 35.9453125,
+              "private_mib": 77.44140625,
+              "cpu_one_core_pct": 3.1239188118309804
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.9453125,
+              "uss_mib": 47.96875,
+              "private_mib": 61.26953125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 1.5619594059154902
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.0498349666595459
+        },
+        {
+          "elapsed_s": 15.017,
+          "rss_mib": 758.35546875,
+          "uss_mib": 201.23046875,
+          "private_mib": 345.01171875,
+          "cpu_one_core_pct": 10.963605440586548,
+          "process_io_read_bytes": 34705,
+          "process_io_write_bytes": 32864,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.8046875,
+              "uss_mib": 36.203125,
+              "private_mib": 77.90234375,
+              "cpu_one_core_pct": 3.1324586973104425
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 4.698688045965664
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.1328125,
+              "uss_mib": 48.15625,
+              "private_mib": 61.28515625,
+              "cpu_one_core_pct": 3.1324586973104425
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.04942762851715088
+        },
+        {
+          "elapsed_s": 16.017,
+          "rss_mib": 758.37890625,
+          "uss_mib": 201.25390625,
+          "private_mib": 345.03515625,
+          "cpu_one_core_pct": 10.932092987634533,
+          "process_io_read_bytes": 31168,
+          "process_io_write_bytes": 31168,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.8046875,
+              "uss_mib": 36.203125,
+              "private_mib": 77.90234375,
+              "cpu_one_core_pct": 1.561727569662076
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 6.246910278648304
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.15625,
+              "uss_mib": 48.1796875,
+              "private_mib": 61.30859375,
+              "cpu_one_core_pct": 3.123455139324152
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05044519901275635
+        },
+        {
+          "elapsed_s": 17.018,
+          "rss_mib": 757.921875,
+          "uss_mib": 200.796875,
+          "private_mib": 344.62890625,
+          "cpu_one_core_pct": 7.8050508590735745,
+          "process_io_read_bytes": 2128432,
+          "process_io_write_bytes": 31280,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.8046875,
+              "uss_mib": 36.203125,
+              "private_mib": 77.90234375,
+              "cpu_one_core_pct": 3.12202034362943
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 144.69921875,
+              "uss_mib": 47.72265625,
+              "private_mib": 60.90234375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 4.683030515444145
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050008177757263184
+        },
+        {
+          "elapsed_s": 18.02,
+          "rss_mib": 758.34765625,
+          "uss_mib": 201.22265625,
+          "private_mib": 345.08203125,
+          "cpu_one_core_pct": 1.5601382626952747,
+          "process_io_read_bytes": 34112,
+          "process_io_write_bytes": 32752,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.6484375,
+              "uss_mib": 36.046875,
+              "private_mib": 77.75,
+              "cpu_one_core_pct": 1.5601382626952747
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.60546875,
+              "uss_mib": 103.40234375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.28125,
+              "uss_mib": 48.3046875,
+              "private_mib": 61.5078125,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.050759315490722656
+        },
+        {
+          "elapsed_s": 19.019,
+          "rss_mib": 758.57421875,
+          "uss_mib": 201.44921875,
+          "private_mib": 345.32421875,
+          "cpu_one_core_pct": 6.255946277060376,
+          "process_io_read_bytes": 30496,
+          "process_io_write_bytes": 30496,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.66796875,
+              "uss_mib": 36.06640625,
+              "private_mib": 77.76953125,
+              "cpu_one_core_pct": 3.127973138530188
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.3984375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.4921875,
+              "uss_mib": 48.515625,
+              "private_mib": 61.73046875,
+              "cpu_one_core_pct": 3.127973138530188
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05134987831115723
+        },
+        {
+          "elapsed_s": 20.018,
+          "rss_mib": 758.63671875,
+          "uss_mib": 201.51171875,
+          "private_mib": 345.3515625,
+          "cpu_one_core_pct": 14.075993246634804,
+          "process_io_read_bytes": 30496,
+          "process_io_write_bytes": 30496,
+          "components": [
+            {
+              "role": "player",
+              "rss_mib": 159.66796875,
+              "uss_mib": 36.06640625,
+              "private_mib": 77.7734375,
+              "cpu_one_core_pct": 7.819996248130447
+            },
+            {
+              "role": "player",
+              "rss_mib": 101.3984375,
+              "uss_mib": 7.5703125,
+              "private_mib": 12.171875,
+              "cpu_one_core_pct": 0.0
+            },
+            {
+              "role": "player",
+              "rss_mib": 246.6015625,
+              "uss_mib": 103.3984375,
+              "private_mib": 183.27734375,
+              "cpu_one_core_pct": 1.5639992496260893
+            },
+            {
+              "role": "player",
+              "rss_mib": 145.5546875,
+              "uss_mib": 48.578125,
+              "private_mib": 61.75390625,
+              "cpu_one_core_pct": 4.6919977488782685
+            },
+            {
+              "role": "player",
+              "rss_mib": 105.4140625,
+              "uss_mib": 5.8984375,
+              "private_mib": 10.375,
+              "cpu_one_core_pct": 0.0
+            }
+          ],
+          "process_count": 5,
+          "audio_active": true,
+          "audio_peak": 0.05076241493225098
+        }
+      ],
+      "component_summary": {
+        "player": {
+          "uss_mib": 200.37109375,
+          "rss_mib": 757.48828125,
+          "private_mib": 344.197265625,
+          "cpu_one_core_pct_mean": 6.099183347412053
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "local": {
+      "before": {
+        "sample_count": 20,
+        "uss_mib_median": 291.5625,
+        "rss_mib_median": 854.646484375,
+        "cpu_one_core_pct_mean": 3.990829705130926
+      },
+      "after": {
+        "sample_count": 40,
+        "runs": 2,
+        "uss_mib_median": 280.376953125,
+        "rss_mib_median": 857.728515625,
+        "cpu_one_core_pct_mean": 5.276259720621576,
+        "audio_signal_samples": 40,
+        "component_summary": {
+          "local_core": {
+            "uss_mib": 81.685546875,
+            "rss_mib": 106.087890625,
+            "cpu_one_core_pct": 0.7427294693188492
+          },
+          "player": {
+            "uss_mib": 198.607421875,
+            "rss_mib": 751.552734375,
+            "cpu_one_core_pct": 4.533530251302727
+          }
+        }
+      },
+      "change_percent": {
+        "uss_mib_median": -3.8364147909967894,
+        "rss_mib_median": 0.3606205965094311,
+        "cpu_one_core_pct_mean": 32.20959325420476
+      }
+    },
+    "files": {
+      "before": {
+        "sample_count": 20,
+        "uss_mib_median": 199.986328125,
+        "rss_mib_median": 737.576171875,
+        "cpu_one_core_pct_mean": 2.735598841670934
+      },
+      "after": {
+        "sample_count": 40,
+        "runs": 2,
+        "uss_mib_median": 201.2421875,
+        "rss_mib_median": 758.3671875,
+        "cpu_one_core_pct_mean": 4.8492740907847285,
+        "audio_signal_samples": 40,
+        "component_summary": {
+          "player": {
+            "uss_mib": 201.2421875,
+            "rss_mib": 758.3671875,
+            "cpu_one_core_pct": 4.8492740907847285
+          }
+        }
+      },
+      "change_percent": {
+        "uss_mib_median": 0.6279726153155085,
+        "rss_mib_median": 2.8188296229997523,
+        "cpu_one_core_pct_mean": 77.26554116475421
+      }
+    }
+  }
+}

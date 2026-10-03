@@ -1,1 +1,131 @@
-# Music-Core
+# Music Core
+
+[English](README.en.md) · [시작하기](docs/getting-started.ko.md) · [빌드](docs/development.ko.md) · [기여](CONTRIBUTING.md)
+
+Windows·Linux·Android·웹 음악 플레이어와 자체 음악 서버. Music Core 서버에서 음악 폴더를 관리하거나, 플레이어를 기존 Navidrome·OpenSubsonic 서버에 직접 연결할 수 있습니다.
+
+![Music Core 재생 화면](site/dist/assets/player.png)
+
+**개발 미리보기입니다.** [버전별 설치 파일](https://github.com/kimwoo666/Music-Core/releases)은 비공개 저장소에 접근할 수 있는 계정으로 다운로드합니다. Android 장시간 백그라운드 재생·Bluetooth·Android Auto·오프라인의 최신 실기기 검증은 진행 중입니다.
+
+## 기능
+
+| 분야 | 기능 |
+| --- | --- |
+| 탐색 | 앨범·아티스트·곡, [폴더 트리](docs/folder-browser.ko.md)·현재 폴더의 곡, 랜덤 앨범, 선택형 필터, 커버 그리드·목록·디스크 스택 |
+| 앨범·아티스트 정보 | 앨범 평점·좋아요, 속성·원본 태그 조회, 사용자 태그·커버 직접 지정, 아티스트 참여 관계·선택형 소개 조회 |
+| 재생 | 반복·셔플, 다음 곡에 추가, 큐 드래그 정렬, 편집 한 단계 되돌리기, 앨범 수록곡 선택 |
+| 가사 | 동기 가사, 줄 선택으로 재생 위치 이동, 표시 시간 보정 |
+| 청취 설정 | 0.5~2배속, 취침 타이머, 이전 곡 버튼 동작 설정, 지원 출력의 기본 이퀄라이저 |
+| 기록 | 좋아요, 0.5점 별점, 청취 횟수, MusicBee·Navidrome 기록 가져오기 |
+| 목록 | 일반·스마트 재생목록, AND·OR·NOT 중첩 조건, 사용자 태그 |
+| 믹스 | AutoDJ·Smart Radio·Playlist Mixer, 원본 가중치·아티스트·앨범 간격, AudioMuse 연동 |
+| 전송 | 원본·FFmpeg 변환, 연결별 비트레이트 상한, 변환 캐시, 신호 경로 |
+| Android | Media3·MediaSession, 다운로드·캐시, 스마트 목록 오프라인 갱신 |
+| Windows | 미니 재생기, 출력 장치·OS 출력 형식·네트워크 조회, 로컬 음악 폴더 |
+| Linux | x86_64 플레이어, 미니 재생기, 독립 로컬 파일, PipeWire·PulseAudio 출력 조회 |
+
+Core의 스마트 목록·기록 병합·공유 재생 세션은 자체 서버 기능입니다. 외부 서버 직접 연결에서는 해당 서버의 API와 별점·가사·변환 지원 범위를 따릅니다.
+
+## 기능 화면
+
+### 신호 경로
+
+원본 파일, 서버 전송 형식, 플레이어 디코딩, OS 오디오, 출력 기기를 표시합니다. 조회할 수 없는 값은 미확인으로 표시합니다.
+
+![신호 경로](site/dist/assets/signal-path.png)
+
+[전송 품질 설정](site/dist/docs/quality.html)
+
+### MusicBee·Navidrome 기록 가져오기
+
+**설정 → 기록 가져오기**에서 서비스를 선택하고 **불러오기**를 실행합니다. 원본별 가져온 시각과 결과를 확인할 수 있습니다.
+
+![기록 가져오기](site/dist/assets/history-import.png)
+
+- 좋아요: 외부 기록의 합집합. Core에서 직접 지정한 값 우선.
+- 별점: 외부 기록의 최고값. Core에서 직접 지정한 값 우선.
+- 들은 횟수: 서비스별 누적 횟수 + Core 재생 기록.
+- 다시 가져오기: 같은 서비스의 기록을 갱신하므로 중복 합산 없음.
+
+MusicBee 10회 + Navidrome 3회 + Core 2회 = 15회입니다. 같은 MusicBee 자료를 다시 불러와도 15회입니다. 서로 다른 서비스가 같은 재생을 기록한 경우에는 서비스 간 중복을 제거하지 않습니다.
+
+[불러오기와 병합 규칙](site/dist/docs/import.html)
+
+### Windows 미니 재생기
+
+<img src="site/dist/assets/mini-player.png" alt="Windows 미니 재생기" width="310">
+
+캡처는 실제 실행 화면이며, 촬영 버전에 따라 현재 메뉴와 차이가 있을 수 있습니다.
+
+## 연결 방식
+
+| 사용할 환경 | 구성 |
+| --- | --- |
+| 기존 Navidrome·OpenSubsonic 서버 | Windows·Linux·Android 플레이어에 서버 주소와 계정 등록 |
+| PC·휴대폰에서 같은 Core 라이브러리 사용 | Music Core 서버 + 각 기기 플레이어 |
+| Windows의 음악 폴더 재생 | 앱에 포함된 Core를 해당 PC에서 실행 |
+
+```text
+Navidrome / OpenSubsonic ─── Windows · Linux · Android 플레이어
+Music Core 서버 ─────────── Windows · Linux · Android · 웹 플레이어
+```
+
+자체 서버는 라이브러리 스캔, 목록·기록, 공유 큐와 음원 전송을 담당합니다. 소리 출력은 각 기기의 재생 엔진이 담당합니다. 외부 서버 직접 연결과 오프라인에서는 플레이어가 로컬 큐를 관리합니다.
+
+Windows 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다.
+
+자체 음악 폴더의 스캔·검색·커버·재생·기록·스마트 목록·규칙 기반 믹스는 Navidrome 없이 운영할 수 있습니다. Navidrome을 원격 음원 소스로 등록하거나 AudioMuse 음향 추천을 선택한 경우에는 해당 연결이 필요합니다.
+
+[서버·저장소 연결](site/dist/docs/connect.html) · [Linux 서버 운영](site/dist/docs/server.html)
+
+## 외부 서비스와 API
+
+| 서비스·규격 | 사용 범위 | 연결 조건 |
+| --- | --- | --- |
+| [Navidrome](https://www.navidrome.org/) · [OpenSubsonic](https://opensubsonic.netlify.app/) | 외부 서버의 음악·커버·가사·목록·별점·재생 기록에 직접 연결. Core의 `/rest`에도 일부 호환 API 제공 | 사용자가 등록한 서버와 인증 정보. 모든 확장 API를 지원하는 것은 아님 |
+| [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) · [Navidrome 플러그인](https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin) | 믹스의 선택형 음향 유사도 후보 | 현재는 Navidrome의 `sonicSimilarity` v1 / `getSonicSimilarTracks`와 Core 곡 ID 매핑을 사용. AudioMuse 직접 API 연결·자체 음향 분석은 미구현 |
+| [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) | 명시된 MusicBrainz 아티스트 ID로 유형·지역·활동 기간·외부 링크 조회 | 관리자가 아티스트의 소개·사진 가져오기/갱신을 요청할 때 Core에서 호출 |
+| [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) · [Wikipedia / MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page) | MusicBrainz 관계를 따라 소개 문서·요약·사진 주소 조회 | 위 정보 조회 때 사용. 캐시된 사진은 화면을 열 때 Wikimedia 이미지 서버에서 로드될 수 있음 |
+| [MusicBee](https://getmusicbee.com/) | 기존 좋아요·별점·청취 횟수 가져오기 | 사용자가 제공한 자료 또는 Windows 가져오기 도구. 기본 재생 엔진으로 사용하지 않음 |
+| [FFmpeg](https://ffmpeg.org/) | 서버·로컬 Core의 형식·샘플레이트·비트레이트 변환 | 변환 재생에 필요. 외부 실행 도구이며 원본 전송과 구분 |
+| [Tailscale](https://tailscale.com/) | 선택형 원격 접속·신뢰 기기 확인 | 해당 접속 방식을 설정했을 때 로컬 CLI 사용. 일반 Core 연결에는 불필요 |
+| Google 웹 검색 | 재생 중 곡의 아티스트·제목으로 검색 페이지 열기 | 사용자가 웹 검색을 누를 때 브라우저로 이동. 검색 API 호출은 없음 |
+
+아티스트 기본 정보·라이브러리 목록 조회는 외부 소개 API를 자동 호출하지 않습니다. 소개 조회 결과는 24시간 캐시하며 외부 조회 실패 시 기존 정보를 유지합니다. 기본 가사는 파일 내 태그·같은 이름의 LRC/TXT 또는 연결한 서버에서 읽습니다.
+
+외부 데이터의 출처·라이선스와 포함 라이브러리는 [THIRD_PARTY.md](THIRD_PARTY.md)에 정리했습니다. 음향 추천의 설정·실패 동작은 [믹스 문서](docs/discovery.ko.md), 호환 API 범위는 [OpenSubsonic 문서](docs/opensubsonic.ko.md)를 참고하세요.
+
+## 설치와 개발
+
+[GitHub Releases](https://github.com/kimwoo666/Music-Core/releases)에서 Core·Windows·Linux·Android 배포 파일과 SHA-256을 받습니다. 개발판이며 자동 업데이트는 아직 제공하지 않습니다. [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
+
+- [시작하기](docs/getting-started.ko.md): 구성 선택과 첫 연결
+- [개발 환경·빌드](docs/development.ko.md): 의존성 설치, 개발 실행, Windows·Linux·Android 패키징
+- [설정 백업·업데이트](site/dist/docs/backup.html): 사용자 데이터 보관 범위
+
+| 플랫폼 | 현재 범위 |
+| --- | --- |
+| Windows | Electron 앱, 원격 서버·로컬 Core, 미니 재생기, OS 어댑터 |
+| Android 8.0+ | 공통 화면, Media3·MediaSession, 직접 서버 연결, 다운로드·캐시 |
+| 웹 | Core 연결, 라이브러리·목록 관리, 브라우저 재생 |
+| Linux x86_64 | Core 서버, Electron 플레이어·원격 서버/로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. [실행·빌드](platforms/desktop/linux/README.md) |
+| macOS·iOS | 미지원 |
+
+서버: Python·FastAPI·SQLAlchemy·Alembic, PostgreSQL 또는 SQLite. 공통 화면: React·TypeScript·Vite. 데스크톱: Electron·OS 어댑터. Android: Kotlin·Media3.
+
+## 제한과 검증
+
+기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 고급 DSP·ReplayGain, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. SMB·WebDAV·Plex·Jellyfin 직접 저장소와 Android 독립 로컬 라이브러리는 아직 지원하지 않습니다. UI는 한국어 중심입니다.
+
+원본 전송은 서버에서 플레이어까지의 구간을 뜻합니다. OS 믹서·Bluetooth·DAC 이후의 비트 퍼펙트 출력을 보장하지 않습니다. Bluetooth 기본 전송 상한은 사용자 정책이며 기기의 최대 음질 측정값이 아닙니다.
+
+[성능 측정과 그래프](docs/performance.ko.md)에는 응답 시간, CPU·메모리, I/O·전송량과 측정 조건을 기록합니다. 제품 간 비교와 버전별 개선 수치는 해당 보고서에서 확인할 수 있습니다.
+
+## 문서·기여·라이선스
+
+[사용 문서](site/dist/docs/index.html) · [기여 방법](CONTRIBUTING.md) · [문제 해결](site/dist/docs/troubleshooting.html) · [README 참고 프로젝트](docs/readme-references.ko.md)
+
+[GPL-3.0-or-later](LICENSE). 외부 구성 요소는 [THIRD_PARTY.md](THIRD_PARTY.md)에 정리했습니다.
+
+Navidrome·Feishin 등의 공개 구현과 MusicBee·Symfonium 등의 동작을 참고한 범위는 [구현 참고 분석](docs/reference-review.ko.md)에 기록했습니다. 음악·앨범 커버·외부 소개와 사진에는 각각의 권리가 적용되며 프로젝트 소스의 GPL 라이선스에 포함되지 않습니다.

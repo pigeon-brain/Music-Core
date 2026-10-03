@@ -1,0 +1,947 @@
+{
+  "pid": 34668,
+  "profile": "<local-path>",
+  "label": "d3d-limit",
+  "fixture": {
+    "file": "<local-path>",
+    "bytes": 63932737,
+    "sha256": "e990f886ba6dad33819b4d2971097766347e74110a11d12af7a4d115d9150ab0"
+  },
+  "seconds": 25,
+  "uss_mib": 217.81640625,
+  "rss_mib": 626.04296875,
+  "cpu_one_core_percent": 1.948791579099269,
+  "samples": [
+    {
+      "uss": 217.8515625,
+      "rss": 626.08203125,
+      "cpu": 1.517054066377716,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.39453125,
+          "rss": 137.4921875,
+          "cpu_seconds": 1.109375
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 105.40625,
+          "rss": 204.71875,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 53.359375,
+          "rss": 127.84765625,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.88671875,
+          "rss": 98.71875,
+          "cpu_seconds": 0.03125
+        }
+      }
+    },
+    {
+      "uss": 218.36328125,
+      "rss": 626.59375,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.40234375,
+          "rss": 137.5,
+          "cpu_seconds": 1.109375
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 105.37890625,
+          "rss": 204.69140625,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 53.890625,
+          "rss": 128.37890625,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.88671875,
+          "rss": 98.71875,
+          "cpu_seconds": 0.03125
+        }
+      }
+    },
+    {
+      "uss": 218.1015625,
+      "rss": 626.33203125,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.40234375,
+          "rss": 137.5,
+          "cpu_seconds": 1.109375
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 105.0078125,
+          "rss": 204.3203125,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 54.0,
+          "rss": 128.48828125,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.88671875,
+          "rss": 98.71875,
+          "cpu_seconds": 0.03125
+        }
+      }
+    },
+    {
+      "uss": 218.2890625,
+      "rss": 626.51953125,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.40234375,
+          "rss": 137.5,
+          "cpu_seconds": 1.109375
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 105.0078125,
+          "rss": 204.3203125,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 54.1875,
+          "rss": 128.67578125,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.88671875,
+          "rss": 98.71875,
+          "cpu_seconds": 0.03125
+        }
+      }
+    },
+    {
+      "uss": 218.09375,
+      "rss": 626.328125,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.40234375,
+          "rss": 137.5,
+          "cpu_seconds": 1.109375
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 104.7578125,
+          "rss": 204.0703125,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 54.23828125,
+          "rss": 128.7265625,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.03125
+        }
+      }
+    },
+    {
+      "uss": 218.01953125,
+      "rss": 626.25390625,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.40234375,
+          "rss": 137.5,
+          "cpu_seconds": 1.109375
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 104.59765625,
+          "rss": 203.91015625,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 54.32421875,
+          "rss": 128.8125,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.03125
+        }
+      }
+    },
+    {
+      "uss": 219.046875,
+      "rss": 630.96484375,
+      "cpu": 1.5055407270177128,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.54296875,
+          "rss": 137.640625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 104.46484375,
+          "rss": 203.77734375,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 54.9609375,
+          "rss": 129.44921875,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.03125
+        },
+        "10616": {
+          "role": "main",
+          "uss": 0.3828125,
+          "rss": 4.06640625,
+          "cpu_seconds": 0.0
+        }
+      }
+    },
+    {
+      "uss": 218.7265625,
+      "rss": 626.9609375,
+      "cpu": 1.5215746628956877,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.55859375,
+          "rss": 137.65625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 104.3984375,
+          "rss": 203.7109375,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.07421875,
+          "rss": 129.5625,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.046875
+        }
+      }
+    },
+    {
+      "uss": 217.953125,
+      "rss": 626.20703125,
+      "cpu": 1.5242341028362578,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.55859375,
+          "rss": 137.65625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 103.4921875,
+          "rss": 202.8203125,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.20703125,
+          "rss": 129.69921875,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.0625
+        }
+      }
+    },
+    {
+      "uss": 218.09375,
+      "rss": 626.36328125,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.55859375,
+          "rss": 137.65625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 103.4921875,
+          "rss": 202.8203125,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.34765625,
+          "rss": 129.85546875,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.0625
+        }
+      }
+    },
+    {
+      "uss": 217.609375,
+      "rss": 625.87890625,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.55859375,
+          "rss": 137.65625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 102.93359375,
+          "rss": 202.26171875,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.421875,
+          "rss": 129.9296875,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.0625
+        }
+      }
+    },
+    {
+      "uss": 217.81640625,
+      "rss": 626.0859375,
+      "cpu": 3.047827484130154,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.55859375,
+          "rss": 137.65625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 102.93359375,
+          "rss": 202.26171875,
+          "cpu_seconds": 2.0
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.62890625,
+          "rss": 130.13671875,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.09375
+        }
+      }
+    },
+    {
+      "uss": 217.859375,
+      "rss": 626.04296875,
+      "cpu": 4.566715845953166,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.5625,
+          "rss": 137.66015625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 102.93359375,
+          "rss": 202.26171875,
+          "cpu_seconds": 2.046875
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.66796875,
+          "rss": 130.08984375,
+          "cpu_seconds": 0.890625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.09375
+        }
+      }
+    },
+    {
+      "uss": 217.9921875,
+      "rss": 626.09375,
+      "cpu": 3.0531800459245977,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.5625,
+          "rss": 137.66015625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 102.9375,
+          "rss": 202.18359375,
+          "cpu_seconds": 2.046875
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.796875,
+          "rss": 130.21875,
+          "cpu_seconds": 0.921875
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.09375
+        }
+      }
+    },
+    {
+      "uss": 217.7265625,
+      "rss": 625.828125,
+      "cpu": 3.0537197678911996,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.5625,
+          "rss": 137.66015625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 102.55078125,
+          "rss": 201.796875,
+          "cpu_seconds": 2.046875
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 55.91796875,
+          "rss": 130.33984375,
+          "cpu_seconds": 0.9375
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.109375
+        }
+      }
+    },
+    {
+      "uss": 217.265625,
+      "rss": 625.3671875,
+      "cpu": 4.557245271127886,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.5625,
+          "rss": 137.66015625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 101.96875,
+          "rss": 201.21484375,
+          "cpu_seconds": 2.0625
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 56.0390625,
+          "rss": 130.4609375,
+          "cpu_seconds": 0.953125
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 217.19140625,
+      "rss": 625.30078125,
+      "cpu": 3.0077793203961942,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.5625,
+          "rss": 137.66015625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 101.8359375,
+          "rss": 201.0859375,
+          "cpu_seconds": 2.0625
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8046875,
+          "rss": 57.3046875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 56.09765625,
+          "rss": 130.5234375,
+          "cpu_seconds": 0.984375
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 217.30859375,
+      "rss": 625.49609375,
+      "cpu": 1.5204819378745313,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 45.5625,
+          "rss": 137.66015625,
+          "cpu_seconds": 1.125
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 101.8359375,
+          "rss": 201.0859375,
+          "cpu_seconds": 2.0625
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.8125,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 56.20703125,
+          "rss": 130.63671875,
+          "cpu_seconds": 1.0
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 198.51953125,
+      "rss": 608.15234375,
+      "cpu": 6.107572627623979,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 38.48046875,
+          "rss": 131.0703125,
+          "cpu_seconds": 1.140625
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 99.65234375,
+          "rss": 198.875,
+          "cpu_seconds": 2.0625
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.81640625,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 46.6796875,
+          "rss": 122.09375,
+          "cpu_seconds": 1.046875
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.7265625,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 197.046875,
+      "rss": 606.73828125,
+      "cpu": 6.111274078585713,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 38.45703125,
+          "rss": 131.0625,
+          "cpu_seconds": 1.140625
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 99.9296875,
+          "rss": 199.15234375,
+          "cpu_seconds": 2.09375
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.81640625,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 44.953125,
+          "rss": 120.40234375,
+          "cpu_seconds": 1.078125
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.734375,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 197.125,
+      "rss": 606.81640625,
+      "cpu": 3.0543955097328412,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 38.45703125,
+          "rss": 131.0625,
+          "cpu_seconds": 1.140625
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 99.9296875,
+          "rss": 199.15234375,
+          "cpu_seconds": 2.09375
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.81640625,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 45.03125,
+          "rss": 120.48046875,
+          "cpu_seconds": 1.109375
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.734375,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 197.19140625,
+      "rss": 606.88671875,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 38.4609375,
+          "rss": 131.0703125,
+          "cpu_seconds": 1.140625
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 99.9296875,
+          "rss": 199.15234375,
+          "cpu_seconds": 2.09375
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.81640625,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 45.09375,
+          "rss": 120.54296875,
+          "cpu_seconds": 1.109375
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.734375,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 197.26171875,
+      "rss": 606.95703125,
+      "cpu": 3.0440759798114296,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 38.4609375,
+          "rss": 131.0703125,
+          "cpu_seconds": 1.140625
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 99.9296875,
+          "rss": 199.15234375,
+          "cpu_seconds": 2.09375
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.81640625,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 45.1640625,
+          "rss": 120.61328125,
+          "cpu_seconds": 1.140625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.734375,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 197.265625,
+      "rss": 606.9609375,
+      "cpu": 0.0,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 38.4609375,
+          "rss": 131.0703125,
+          "cpu_seconds": 1.140625
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 99.9296875,
+          "rss": 199.15234375,
+          "cpu_seconds": 2.09375
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.81640625,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 45.16796875,
+          "rss": 120.6171875,
+          "cpu_seconds": 1.140625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.734375,
+          "cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "uss": 197.55078125,
+      "rss": 607.24609375,
+      "cpu": 1.5271180493026597,
+      "processes": {
+        "34668": {
+          "role": "main",
+          "uss": 38.7109375,
+          "rss": 131.3203125,
+          "cpu_seconds": 1.140625
+        },
+        "57600": {
+          "role": "gpu-process",
+          "uss": 99.9296875,
+          "rss": 199.15234375,
+          "cpu_seconds": 2.09375
+        },
+        "62520": {
+          "role": "utility:network.mojom.NetworkService",
+          "uss": 7.81640625,
+          "rss": 57.38671875,
+          "cpu_seconds": 0.1875
+        },
+        "74452": {
+          "role": "renderer",
+          "uss": 45.203125,
+          "rss": 120.65234375,
+          "cpu_seconds": 1.15625
+        },
+        "8988": {
+          "role": "utility:audio.mojom.AudioService",
+          "uss": 5.890625,
+          "rss": 98.734375,
+          "cpu_seconds": 0.125
+        }
+      }
+    }
+  ]
+}

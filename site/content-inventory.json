@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "index",
+    "title": "Music Core 문서",
+    "sections": 3
+  },
+  {
+    "slug": "start",
+    "title": "설치와 첫 실행",
+    "sections": 4
+  },
+  {
+    "slug": "connect",
+    "title": "서버와 저장소 연결",
+    "sections": 4
+  },
+  {
+    "slug": "library",
+    "title": "앨범·아티스트 탐색",
+    "sections": 4
+  },
+  {
+    "slug": "playlists",
+    "title": "재생목록과 스마트 규칙",
+    "sections": 4
+  },
+  {
+    "slug": "playback",
+    "title": "재생·가사·큐",
+    "sections": 4
+  },
+  {
+    "slug": "quality",
+    "title": "전송 품질과 신호 경로",
+    "sections": 4
+  },
+  {
+    "slug": "import",
+    "title": "기존 기록 가져오기",
+    "sections": 4
+  },
+  {
+    "slug": "offline",
+    "title": "오프라인 보관과 캐시",
+    "sections": 4
+  },
+  {
+    "slug": "backup",
+    "title": "설정 백업과 업데이트",
+    "sections": 4
+  },
+  {
+    "slug": "server",
+    "title": "Linux 서버 운영",
+    "sections": 4
+  },
+  {
+    "slug": "build",
+    "title": "개발 실행과 빌드",
+    "sections": 4
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "문제 해결",
+    "sections": 5
+  },
+  {
+    "slug": "support",
+    "title": "지원 범위와 버전",
+    "sections": 4
+  }
+]

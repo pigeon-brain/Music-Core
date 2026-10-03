@@ -1,0 +1,33 @@
+import {useSyncExternalStore} from 'react';
+export type AlbumView = 'grid' | 'list' | 'stack';
+export const displayPreferenceEvent = 'music-core.display-preferences';
+export const albumCoverSizeKey = 'music-core.album-cover-size';
+export const albumCoverSizeDefault = 200;
+export const albumCoverSizeMin = 120;
+export const albumCoverSizeMax = 300;
+const event = displayPreferenceEvent;
+export function normalizeAlbumView(value: unknown): AlbumView {
+  return value === 'list' || value === 'stack' ? value : 'grid';
+}
+export function normalizeAlbumCoverSize(value: unknown): number {
+  const size = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  return Number.isFinite(size) ? Math.round(Math.min(albumCoverSizeMax, Math.max(albumCoverSizeMin, size))) : albumCoverSizeDefault;
+}
+export function readAlbumCoverSize(): number {return normalizeAlbumCoverSize(read(albumCoverSizeKey, String(albumCoverSizeDefault)));}
+export function setAlbumCoverSize(value: number) {save(albumCoverSizeKey, String(normalizeAlbumCoverSize(value)));}
+const subscribe = (listener: () => void) => {
+  window.addEventListener(event, listener); window.addEventListener('storage', listener);
+  return () => {window.removeEventListener(event, listener); window.removeEventListener('storage', listener);};
+};
+function read(key: string, fallback: string) {try {return localStorage.getItem(key) || fallback;} catch {return fallback;}}
+function save(key: string, value: string) {try {localStorage.setItem(key, value);} catch { /* Optional preference. */ } window.dispatchEvent(new Event(event));}
+export function useDisplayPreferences() {
+  const collapsed = useSyncExternalStore(subscribe, () => read('music-core.sidebar-collapsed', 'false') === 'true');
+  const view = useSyncExternalStore(subscribe, () => {
+    const stored = read('music-core.album-view', 'grid');
+    return normalizeAlbumView(stored);
+  });
+  const coverSize = useSyncExternalStore(subscribe, readAlbumCoverSize);
+  return {collapsed, view, coverSize, setCoverSize: setAlbumCoverSize, collapse: (value: boolean) => save('music-core.sidebar-collapsed', String(value)),
+    setView: (value: AlbumView) => save('music-core.album-view', value)};
+}

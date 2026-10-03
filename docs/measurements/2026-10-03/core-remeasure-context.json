@@ -1,0 +1,38 @@
+{
+  "artwork_precache": {
+    "enabled": true,
+    "active": false,
+    "pending_libraries": 0,
+    "completed": 5214,
+    "failed": 0,
+    "workers": 2
+  },
+  "file_count": 8531,
+  "uptime_seconds": 18360.129999999976,
+  "mapping_mib": {
+    "file_mappings": {
+      "Rss": 33.140625,
+      "Private_Dirty": 3.5078125,
+      "Anonymous": 3.5078125,
+      "AnonHugePages": 0.0
+    },
+    "anonymous_regions": {
+      "Rss": 519.17578125,
+      "Private_Dirty": 519.17578125,
+      "Anonymous": 519.17578125,
+      "AnonHugePages": 482.0
+    },
+    "heap": {
+      "Rss": 43.59765625,
+      "Private_Dirty": 43.59765625,
+      "Anonymous": 43.59765625,
+      "AnonHugePages": 42.0
+    },
+    "named_anonymous": {
+      "Rss": 0.0859375,
+      "Private_Dirty": 0.078125,
+      "Anonymous": 0.078125,
+      "AnonHugePages": 0.0
+    }
+  }
+}

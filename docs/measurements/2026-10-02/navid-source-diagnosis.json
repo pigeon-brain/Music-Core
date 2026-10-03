@@ -1,0 +1,35 @@
+{
+  "commit": "be10f89c117925fabf10394b8d2962a370108b97",
+  "files": [
+    {
+      "file": "persistence/album_repository.go",
+      "sha256": "7ffd621e32dbde3185732275f299704ca59e9ef69dda2b771d1e1f3ff98846fd",
+      "total_lines": 412
+    },
+    {
+      "file": "persistence/sql_base_repository.go",
+      "sha256": "5e5ff15e822510eef84622fa2618851a3c726be3182c75104170fd3596a67314",
+      "total_lines": 587
+    },
+    {
+      "file": "core/artwork/artwork.go",
+      "sha256": "7b52db27a8ea011178f3b3adebd8df88930163a7ba22ae97faecc36c8795c943",
+      "total_lines": 134
+    },
+    {
+      "file": "core/artwork/reader_resized.go",
+      "sha256": "2110be449ee66fa5773e2271870f8e1442599bbb588ec4ecb8fbf1da4334c22f",
+      "total_lines": 209
+    },
+    {
+      "file": "core/artwork/reader_album.go",
+      "sha256": "032b9997f4365ed3eb904d643a8a4e597cfc7aa17ed732be9f09b775f9915b41",
+      "total_lines": 234
+    },
+    {
+      "file": "core/artwork/image_cache.go",
+      "sha256": "0ac86ab3b570982331abd1ed4c0da9a4e514c68f07b0a5ef533fdc8abc92d1d8",
+      "total_lines": 44
+    }
+  ]
+}

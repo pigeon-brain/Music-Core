@@ -1,0 +1,65 @@
+const path=require('node:path');const {pathToFileURL}=require('node:url');
+const {requestURL}=require('./subsonic-client.cjs');
+const playerURL='music-core://player/index.html';
+function install(protocol,net,root,active){
+ let thumbnails,thumbnailScope;
+ // Electron's native file loader transfers bytes without a Node/Undici body
+ // bridge. Resolve IDs against the selected library/account on every request.
+ protocol.registerFileProtocol('music-core-file',(request,callback)=>{
+  void (async()=>{
+   const url=new URL(request.url),current=active();
+   if(url.hostname!=='player'||url.pathname!=='/stream'||!current||url.searchParams.get('scope')!==current.item.id||!['GET','HEAD'].includes(request.method))throw Error('Invalid media request');
+   const id=url.searchParams.get('id');
+   const file=current.item.kind==='files'?await current.files.file(current.item,id):current.item.kind==='subsonic'&&url.searchParams.get('offline')==='1'?current.media.file(current.item.id,id):null;
+   if(!file)throw Error('Unavailable media');
+   const headers=new Headers(request.headers);headers.delete('if-range');
+   const descriptor=await require('./file-stream.cjs').fileResponse(file,new Request(url,{method:'HEAD',headers}));
+   if(descriptor.status===416){callback({error:-328});return;}
+   descriptor.headers.delete('etag');
+   callback({path:file,statusCode:descriptor.status,headers:Object.fromEntries(descriptor.headers)});
+  })().catch(()=>callback({error:-6}));
+ });
+ const localRedirect=(current,url)=>{const target=new URL('music-core-file://player/stream');target.search=url.search;target.searchParams.set('scope',current.item.id);return Response.redirect(target.href,307);};
+ protocol.handle('music-core',async request=>{
+  const url=new URL(request.url);if(url.hostname!=='player')return new Response(null,{status:404});
+  if(url.pathname==='/bootstrap.html')return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><title>Music Core</title></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'"}});
+  const current=active();
+  if(url.pathname.startsWith('/api/')||url.pathname==='/subsonic-stream'){
+   if(!current)return Response.json({detail:'음악 서버를 선택하세요.'},{status:401});
+   const headers=new Headers(request.headers);headers.delete('origin');headers.delete('host');headers.delete('authorization');
+   let destination;
+   if(current.item.kind==='files'){
+    try {
+     if(url.pathname==='/subsonic-stream')return localRedirect(current,url);
+     const match=/^\/api\/assets\/([^/]+)\/artwork$/.exec(url.pathname);if(!match)return new Response(null,{status:404});
+     const cover=await current.files.artwork(current.item,decodeURIComponent(match[1]));if(!cover)return new Response(null,{status:404});
+     if(thumbnailScope!==current.item.id){thumbnails?.clear();thumbnails=new (require('./artwork-thumbnails.cjs').ArtworkThumbnails)(current.nativeImage);thumbnailScope=current.item.id;}
+     const size=Number(url.searchParams.get('size'))>384?960:384;
+     const image=await thumbnails.get(cover,size);if(!image)return new Response(null,{status:404});
+     return new Response(image,{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=3600'}});
+    }catch{return new Response(null,{status:404});}
+   }else if(current.item.kind==='subsonic'){
+    const match=/^\/api\/assets\/([^/]+)\/artwork$/.exec(url.pathname);
+    if(match)destination=requestURL(current.item,current.secret,'getCoverArt',{id:decodeURIComponent(match[1]),size:url.searchParams.get('size')||384});
+    else if(url.pathname==='/subsonic-stream'){
+     if(url.searchParams.get('offline')==='1')return localRedirect(current,url);
+     destination=requestURL(current.item,current.secret,url.searchParams.get('download')==='1'?'download':'stream',Object.fromEntries([...url.searchParams].filter(([k])=>['id','maxBitRate','format','timeOffset'].includes(k))));
+    }
+    else return Response.json({detail:'이 서버에서는 Core 전용 요청을 지원하지 않습니다.'},{status:404});
+   }else{
+    destination=current.origin+url.pathname+url.search;
+    if(current.secret)headers.set('Authorization','Bearer '+current.secret);
+   }
+   const method=request.method;
+   // Chromium's network service keeps streamed audio out of the Node/Undici
+   // heap. Range and cancellation remain attached to the media request.
+   return require('./connection-http.cjs').request(current.item,current.secret,destination,{method,headers,redirect:'error',signal:request.signal,
+    ...(!['GET','HEAD'].includes(method)?{body:await request.arrayBuffer()}:{} )},net.fetch.bind(net));
+  }
+  let decoded;try{decoded=decodeURIComponent(url.pathname);}catch{return new Response(null,{status:400});}
+  const file=path.resolve(root,'.'+(decoded==='/'?'/index.html':decoded));
+  if(!file.startsWith(path.resolve(root)+path.sep))return new Response(null,{status:403});
+  return net.fetch(pathToFileURL(file).href);
+ });
+}
+module.exports={install,playerURL};

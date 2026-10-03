@@ -1,0 +1,10 @@
+.album-view-buttons{display:inline-flex;align-items:center;gap:3px;flex:none;max-width:100%;padding:3px;border:1px solid var(--line);border-radius:8px;background:#f7f6fa}
+.album-view-buttons button{width:36px;height:36px;padding:8px;border:1px solid transparent;border-radius:5px;background:transparent;color:#625b6d;flex:none}
+.album-view-buttons button:hover{background:#eeebf7}
+.album-view-buttons button[aria-pressed=true]{background:#fff;border-color:#d5ccea;color:#624cba;box-shadow:0 1px 4px #261b4014;font-weight:600}
+.album-view-buttons button:focus-visible{position:relative;z-index:1}
+.page-heading>.heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;margin-left:auto}
+.page-heading>.heading-actions>.icon-button{margin-left:0}
+.setting-row.album-view-setting{grid-template-columns:24px minmax(0,1fr)}
+.setting-row.album-view-setting .album-view-buttons{grid-column:2;justify-self:start}
+@media(max-width:760px){.page-heading:has(>.album-heading-actions){flex-wrap:wrap;gap:10px}.page-heading:has(>.album-heading-actions)>div:first-child{flex:1 1 160px}.page-heading>.album-heading-actions{gap:7px}.page-heading.with-art>.heading-actions{display:none}.setting-row.album-view-setting{grid-template-columns:20px minmax(0,1fr)}}

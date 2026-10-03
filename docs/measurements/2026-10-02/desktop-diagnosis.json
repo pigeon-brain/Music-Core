@@ -1,0 +1,40 @@
+{
+  "measured_at": "2026-10-02T13:46:32.563302+00:00",
+  "method": "existing app process roles, memory snapshot; no app restart",
+  "processes": [
+    {
+      "role": "main",
+      "rss_mib": 112.688,
+      "uss_mib": 26.922,
+      "private_mib": 45.641
+    },
+    {
+      "role": "gpu-process",
+      "rss_mib": 118.477,
+      "uss_mib": 31.848,
+      "private_mib": 127.996
+    },
+    {
+      "role": "utility",
+      "rss_mib": 52.141,
+      "uss_mib": 3.477,
+      "private_mib": 13.25
+    },
+    {
+      "role": "renderer",
+      "rss_mib": 122.957,
+      "uss_mib": 44.383,
+      "private_mib": 68.582
+    }
+  ],
+  "output_probe": {
+    "elapsed_ms": [
+      172.349,
+      168.922,
+      187.723
+    ],
+    "median_ms": 172.349,
+    "verified_route": false,
+    "has_sample_rate": true
+  }
+}

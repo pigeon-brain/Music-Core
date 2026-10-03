@@ -1,0 +1,91 @@
+const path=require('node:path');
+const THUMBNAIL=0x0323,LIVE_PREVIEW=0x0326;
+const commands=new Set(['previous','play','pause','next','stop']);
+function cleanState(value={}){
+  const text=name=>typeof value[name]==='string'?value[name].replace(/[\u0000-\u001f]/g,' ').slice(0,240):'';
+  return {title:text('title'),artist:text('artist'),key:text('key'),playing:value.playing===true,enabled:value.enabled===true};
+}
+class TaskbarPlayer {
+  constructor(window,nativeImage,{platform=process.platform,adapter}={}){
+    this.window=window;this.nativeImage=nativeImage;this.state=cleanState();this.sequence=0;this.latest=0;this.timer=null;this.active=false;
+    if(platform!=='win32')return;
+    try{this.adapter=adapter||require('./native/taskbar-preview.node');}catch{this.adapter=null;}
+    this.icons=Object.fromEntries(['previous','play','pause','next','stop'].map(name=>[name,nativeImage.createFromPath(path.join(__dirname,'taskbar-icons',name+'.png'))]));
+    if(this.adapter){
+      window.hookWindowMessage(THUMBNAIL,(_w,l)=>{
+        const packed=l.readUInt32LE(0),width=packed>>>16,height=packed&0xffff;
+        if(this.active&&width&&height)this.request(width,height);
+      });
+      window.hookWindowMessage(LIVE_PREVIEW,()=>void this.peek());
+    }
+    window.on('show',()=>this.buttons());
+    window.on('closed',()=>this.dispose());
+    window.webContents.on('render-process-gone',()=>this.reset());
+    this.buttons();
+  }
+  buttons(){
+    if(!this.icons||this.window.isDestroyed())return false;
+    const current=this.state;
+    const toggle=current.playing?'pause':'play';
+    const labels={previous:'이전 곡',play:'재생',pause:'일시정지',next:'다음 곡',stop:'정지'};
+    return this.window.setThumbarButtons(['previous',toggle,'next','stop'].map(action=>({
+      tooltip:labels[action],icon:this.icons[action],flags:current.enabled?[]:['disabled'],
+      click:()=>{if(this.state.enabled&&commands.has(action))this.window.webContents.send('music-core-taskbar-command',action);}
+    })));
+  }
+  update(value){
+    const next=cleanState(value),changed=JSON.stringify(next)!==JSON.stringify(this.state);
+    this.state=next;
+    if(!next.playing){clearTimeout(this.timer);this.timer=null;}
+    if(!this.icons)return {available:false};
+    this.buttons();
+    this.window.setThumbnailToolTip(next.title?[next.title,next.artist].filter(Boolean).join(' — '):'Music Core');
+    if(this.adapter&&!this.active){this.active=this.adapter.configure(this.window.getNativeWindowHandle(),true)>=0;}
+    if(changed){this.latest=0;if(this.active)this.adapter.invalidate(this.window.getNativeWindowHandle());}
+    return {available:!!this.active};
+  }
+  request(maxWidth,maxHeight){
+    if(this.window.isDestroyed()||!this.active)return;
+    // A 2:1 card fits within the size DWM requests, including scaled displays.
+    const scale=Math.min(1,maxWidth/360,maxHeight/180);
+    const width=Math.max(1,Math.floor(360*scale)),height=Math.max(1,Math.floor(180*scale));
+    const id=++this.sequence;this.latest=id;this.size={width,height};
+    this.window.webContents.send('music-core-taskbar-request',{id,width,height});
+    clearTimeout(this.timer);
+    // No permanent polling. If the shell is no longer showing the thumbnail,
+    // invalidation produces no new DWM request and the chain stops here.
+    if(this.state.playing)this.timer=setTimeout(()=>{
+      this.timer=null;if(this.active&&!this.window.isDestroyed())this.adapter.invalidate(this.window.getNativeWindowHandle());
+    },1000);
+  }
+  respond(id,pixels){
+    if(!this.active||id!==this.latest||!this.size||this.window.isDestroyed())return false;
+    const {width,height}=this.size;
+    if(!(pixels instanceof Uint8Array)||pixels.byteLength!==width*height*4)return false;
+    return this.adapter.bitmap(this.window.getNativeWindowHandle(),width,height,Buffer.from(pixels),false)>=0;
+  }
+  async peek(){
+    if(!this.active||this.window.isDestroyed()||this.peeking)return;
+    this.peeking=true;
+    const generation=this.sequence;
+    try{
+      // Preserve the normal full-window Aero Peek; capture only when requested.
+      let image=await this.window.webContents.capturePage();
+      if(!this.active||this.window.isDestroyed()||generation!==this.sequence||image.isEmpty())return;
+      const size=image.getSize(),bounds=this.window.getContentBounds();
+      const scale=Math.min(1,2048/size.width,2048/size.height,bounds.width/size.width,bounds.height/size.height);
+      if(scale<1)image=image.resize({width:Math.max(1,Math.floor(size.width*scale)),height:Math.max(1,Math.floor(size.height*scale))});
+      const {width,height}=image.getSize();
+      this.adapter.bitmap(this.window.getNativeWindowHandle(),width,height,image.toBitmap(),true);
+    }catch{/* DWM can cancel Peek while the capture is pending. */}
+    finally{this.peeking=false;}
+  }
+  reset(){
+    clearTimeout(this.timer);this.timer=null;this.latest=0;++this.sequence;this.state=cleanState();this.buttons();
+    if(this.icons&&!this.window.isDestroyed())this.window.setThumbnailToolTip('Music Core');
+    if(this.active&&!this.window.isDestroyed())this.adapter.configure(this.window.getNativeWindowHandle(),false);
+    this.active=false;
+  }
+  dispose(){clearTimeout(this.timer);this.timer=null;this.active=false;this.latest=0;}
+}
+module.exports={TaskbarPlayer,cleanState};

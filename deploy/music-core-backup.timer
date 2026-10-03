@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Music Core database backup
+
+[Timer]
+OnCalendar=*-*-* 02:10:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

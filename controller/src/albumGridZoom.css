@@ -1,0 +1,2 @@
+.album-browser .album-grid.album-view-grid,.album-browser .album-grid.album-view-stack{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--album-cover-size,200px)),1fr))}
+.album-browser .recent-albums .album-grid.album-view-grid,.album-browser .recent-albums .album-grid.album-view-stack{grid-template-columns:none;grid-auto-columns:min(100%,var(--album-cover-size,200px))}

@@ -1,0 +1,98 @@
+.folder-browser{min-width:0}
+.folder-browser-toolbar{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:0 0 13px;margin-bottom:18px;min-width:0}
+.folder-tree-toggle{display:none}
+.folder-breadcrumb{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin}
+.folder-breadcrumb>span{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+.folder-breadcrumb button{border:0;background:transparent;padding:7px;font-size:12px;max-width:220px;min-width:0}
+.folder-breadcrumb button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-breadcrumb button[aria-current=page]{color:var(--accent)}
+.folder-browser-layout{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:24px;align-items:start}
+.folder-tree-panel{position:sticky;top:14px;max-height:calc(100dvh - var(--player) - 46px);overflow:auto;scrollbar-width:thin;border-right:1px solid var(--line);padding:0 14px 20px 0;min-width:0}
+.folder-tree-heading{display:flex;align-items:center;justify-content:space-between;padding:5px 7px 13px;font-size:12px;color:var(--muted)}
+.folder-tree-heading>.icon-button{display:none}
+.folder-tree-panel ul{list-style:none;margin:0;padding:0}
+.folder-tree-root,.folder-tree-name{border:0;background:transparent;justify-content:flex-start;font-size:12px;padding:9px 7px;min-width:0}
+.folder-tree-root{width:100%;margin-bottom:5px}
+.folder-tree-row{display:flex;align-items:center;min-width:0;border-radius:5px}
+.folder-tree-row.is-current,.folder-tree-root.is-current{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent)}
+.folder-tree-name{flex:1;gap:7px;text-align:left}
+.folder-tree-name>svg{flex:none}
+.folder-tree-name>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-tree-expand{flex:none;border:0;background:transparent;padding:7px 3px;width:24px;min-height:34px}
+.folder-tree-leaf{display:block;flex:none;width:24px}
+.folder-tree-panel .folder-tree-children{padding-left:16px;border-left:1px solid var(--line);margin-left:11px}
+.folder-tree-state{font-size:11px;color:var(--muted);padding:8px;overflow-wrap:anywhere;line-height:1.6}
+.folder-tree-state span{display:block}
+.folder-tree-state button,.folder-tree-more{font-size:11px;padding:7px 8px;white-space:normal;text-align:left}
+.folder-tree-more{margin:5px 0;border:0;background:transparent;color:var(--accent);justify-content:flex-start}
+.folder-tree-backdrop{display:none}
+.folder-browser-content{min-width:0}
+.folder-status{font-size:12px;color:var(--muted);margin-bottom:12px}
+.folder-section-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px;min-width:0}
+.folder-section-heading h2{font-size:14px;margin:0}
+.folder-section-heading>span{font-size:11px;color:var(--muted)}
+.folder-section-heading>button{margin-left:auto;font-size:11px;padding:7px 10px}
+.folder-direct-section{margin-bottom:26px}
+.folder-direct-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 18px}
+.folder-direct-list li{min-width:0;border-bottom:1px solid var(--line)}
+.folder-direct-list button{padding:13px 5px;border:0;background:transparent;border-radius:3px;gap:12px;width:100%;justify-content:flex-start;min-width:0;text-align:left}
+.folder-direct-list button>svg{flex:none;color:var(--muted)}
+.folder-direct-list button>strong{flex:1;min-width:0;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-direct-list button>svg:last-child{width:13px}
+.folder-page-controls{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted)}
+.folder-page-controls button{font-size:11px;padding:7px 9px}
+.folder-browser .pagination{padding:8px 0;margin:6px 0 12px;gap:8px;font-size:11px}
+.folder-track-table{max-width:100%;overflow-x:auto}
+.folder-track-table table{table-layout:fixed;width:100%;font-size:12px}
+.folder-track-table th,.folder-track-table td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.folder-track-table th:first-child,.folder-track-table td:first-child{width:40%;padding-left:0}
+.folder-track-table th:nth-child(2),.folder-track-table td:nth-child(2){width:19%;min-width:0}
+.folder-track-table th:nth-child(3),.folder-track-table td:nth-child(3){width:70px}
+.folder-track-table th:nth-child(4),.folder-track-table td:nth-child(4){width:52px}
+.folder-track-table th:last-child,.folder-track-table td:last-child{width:164px;padding-right:0}
+.folder-track-cell{display:flex;align-items:center;gap:10px;min-width:0}
+.folder-track-cell>.cover{width:38px;height:38px;flex:none}
+.folder-track-cell>.track-name{flex:1;min-width:0}
+.folder-track-cell .track-name strong,.folder-track-cell .track-name span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-track-album{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}
+.folder-track-duration{color:var(--muted);font-size:11px}
+.folder-track-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px}
+.folder-track-table tr.is-unavailable .folder-track-cell{opacity:.6}
+.folder-track-mobile-album{display:none}
+.folder-empty{text-align:center;padding:38px 15px;color:var(--muted)}
+.folder-empty>svg{margin-bottom:15px;color:var(--accent)}
+.folder-empty h3{font-size:14px}
+.folder-empty p{font-size:12px}
+@media(max-width:1100px) and (min-width:761px){.folder-browser-layout{grid-template-columns:190px minmax(0,1fr);gap:16px}.folder-track-format,.folder-track-table th:nth-child(3){display:none}.folder-track-table th:first-child,.folder-track-table td:first-child{width:auto}.folder-track-table th:nth-child(2),.folder-track-table td:nth-child(2){width:25%}.folder-track-table th:last-child,.folder-track-table td:last-child{width:44px}.folder-track-actions>.inline-preferences{display:none}}
+@media(max-width:760px){
+  .folder-browser-toolbar{gap:4px;margin-bottom:16px;padding-bottom:10px;flex-wrap:wrap}
+  .folder-tree-toggle{display:inline-flex;font-size:11px;padding:8px;flex:none}
+  .folder-breadcrumb{order:3;flex-basis:100%;padding-top:4px}
+  .folder-browser-toolbar>.icon-button:last-child{margin-left:auto}
+  .folder-browser-layout{display:block}
+  .folder-tree-panel{display:none;position:fixed;top:10px;left:10px;bottom:calc(var(--player) + 10px);width:min(310px,calc(100vw - 32px));max-height:none;background:var(--panel,#fff);border:1px solid var(--line);border-radius:8px;padding:12px;z-index:47;box-shadow:0 12px 44px #211a4033}
+  .folder-tree-panel.is-open{display:block}
+  .folder-tree-heading>.icon-button{display:inline-flex}
+  .folder-tree-heading{padding-bottom:8px}
+  .folder-tree-root,.folder-tree-name{min-height:40px}
+  .folder-tree-expand{width:32px;min-height:40px}
+  .folder-tree-backdrop{display:block;position:fixed;inset:0;border:0;border-radius:0;background:#211a403d;z-index:46}
+  .folder-direct-list{grid-template-columns:1fr}
+  .folder-direct-section{margin-bottom:22px}
+  .folder-track-table{overflow:visible}
+  .folder-track-table table,.folder-track-table tbody,.folder-track-table tr,.folder-track-table td{display:block;width:auto;min-width:0}
+  .folder-track-table thead{display:none}
+  .folder-track-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;gap:0 5px;border-bottom:1px solid var(--line);padding:8px 0}
+  .folder-track-table td{border:0;padding:0}
+  .folder-track-table td:first-child{width:auto;grid-column:1;grid-row:1;padding:0}
+  .folder-track-table td:nth-child(2),.folder-track-table td:nth-child(3){display:none}
+  .folder-track-table td:nth-child(4){width:auto;grid-column:1;grid-row:2;padding:0 0 0 48px;font-size:10px;margin-top:4px}
+  .folder-track-table td:last-child{width:auto;grid-column:2;grid-row:1 / 3;padding:0}
+  .folder-track-actions>.inline-preferences{display:none}
+  .folder-track-actions>.icon-button{min-width:40px;min-height:40px;padding:8px}
+  .folder-track-cell{gap:10px;align-items:flex-start}
+  .folder-track-cell .cover{margin-top:3px}
+  .folder-track-mobile-album{display:block;font-size:10px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+  .folder-section-heading>button{min-height:38px}
+  .folder-page-controls{justify-content:space-between;gap:7px}
+}

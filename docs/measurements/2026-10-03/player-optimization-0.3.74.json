@@ -1,0 +1,47 @@
+{
+  "version": "0.3.74",
+  "date": "2026-10-03",
+  "scope": "player implementation checks; not whole-process memory or audio benchmark",
+  "commonAssetsIdentical": 10,
+  "android": {
+    "versionName": "0.3.74-dev",
+    "versionCode": 74,
+    "apkSha256": "578467481c0b27ebb189310f686d0a9be00dad13b084f5ce57dfbc0e884d8db4",
+    "unitTests": [
+      {
+        "name": "org.musiccore.android.DirectJournalTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0"
+      },
+      {
+        "name": "org.musiccore.android.PlayerTimelineTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0"
+      },
+      {
+        "name": "org.musiccore.android.QueueSyncTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0"
+      }
+    ],
+    "phoneInstalled": false
+  },
+  "windows": {
+    "installedVersion": "0.3.74",
+    "sameExecutablePath": true,
+    "runtimeUnchanged": true,
+    "connectionFileUnchanged": true,
+    "phase": "connected",
+    "connectionCount": 2,
+    "backup": "<local-path>",
+    "pid": 49400
+  },
+  "queueFixture": {
+    "tracks": 5000,
+    "fullJsonBytes": 1467530,
+    "transportJsonBytes": 864
+  }
+}

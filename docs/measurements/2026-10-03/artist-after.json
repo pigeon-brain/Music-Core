@@ -1,0 +1,75 @@
+{
+  "backup": "<local-path>",
+  "rehearsal": {
+    "changed_tracks": 176,
+    "invariants": {
+      "files_sha": "850e9ffeba6315ba6050c4af6d3d2eae10e9d67e9e1e69cf09cc15eb206c5400",
+      "manual_sha": "f3b9b35b54830897bbacb8108c2695123e3d841c8d400dedd982f06e03bf61dc"
+    },
+    "artists": [
+      {
+        "id": "4a418850-e388-5750-b01e-ee0b44e852fa",
+        "name": "新世紀エヴァンゲリオン",
+        "albums": 58,
+        "sql_median_ms": 344.2308170051547
+      },
+      {
+        "id": "b9e8af63-cf09-54ce-8591-d44d9fc3c719",
+        "name": "けいおん!",
+        "albums": 68,
+        "sql_median_ms": 30.73442449385766
+      },
+      {
+        "id": "e84f666d-dbed-5d41-b19f-209230e2f144",
+        "name": "Joe His<local-project>i",
+        "albums": 13,
+        "sql_median_ms": 27.359971005353145
+      },
+      {
+        "id": "27c6d63a-988d-57ed-97e9-9d1b33ef3070",
+        "name": "鷺巣詩郎",
+        "albums": 33,
+        "sql_median_ms": 29.335015002288856
+      }
+    ],
+    "cache_bytes": 2868641
+  },
+  "installed": {
+    "changed_tracks": 176,
+    "invariants": {
+      "files_sha": "850e9ffeba6315ba6050c4af6d3d2eae10e9d67e9e1e69cf09cc15eb206c5400",
+      "manual_sha": "f3b9b35b54830897bbacb8108c2695123e3d841c8d400dedd982f06e03bf61dc"
+    },
+    "artists": [
+      {
+        "id": "4a418850-e388-5750-b01e-ee0b44e852fa",
+        "name": "新世紀エヴァンゲリオン",
+        "albums": 58,
+        "sql_median_ms": 14.127935501164757,
+        "http_median_ms": 17.535895996843465
+      },
+      {
+        "id": "b9e8af63-cf09-54ce-8591-d44d9fc3c719",
+        "name": "けいおん!",
+        "albums": 68,
+        "sql_median_ms": 14.631597005063668,
+        "http_median_ms": 18.361288981395774
+      },
+      {
+        "id": "e84f666d-dbed-5d41-b19f-209230e2f144",
+        "name": "Joe His<local-project>i",
+        "albums": 13,
+        "sql_median_ms": 6.691968490486033,
+        "http_median_ms": 8.849778489093296
+      },
+      {
+        "id": "27c6d63a-988d-57ed-97e9-9d1b33ef3070",
+        "name": "鷺巣詩郎",
+        "albums": 33,
+        "sql_median_ms": 12.272400999790989,
+        "http_median_ms": 15.925136496662162
+      }
+    ],
+    "cache_bytes": 2868641
+  }
+}

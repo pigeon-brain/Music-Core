@@ -1,0 +1,22 @@
+{
+  "name": "music-core-desktop",
+  "version": "0.3.83",
+  "private": true,
+  "description": "Music Core common Controller with native output observation",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "package:win": "node package.cjs win32",
+    "package:linux": "node package.cjs linux"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "44.5.1",
+    "ajv": "8.20.0"
+  },
+  "dependencies": {
+    "atomically": "2.0.3",
+    "music-metadata": "11.12.3"
+  }
+}

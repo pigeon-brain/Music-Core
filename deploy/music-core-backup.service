@@ -1,0 +1,10 @@
+[Unit]
+Description=Music Core consistent PostgreSQL backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=musiccore
+Group=musiccore
+ExecStart=/opt/music-core/deploy/backup.sh
+UMask=0077

@@ -1,0 +1,260 @@
+[
+  {
+    "product": "foobar2000",
+    "phase": "playback_44100_16",
+    "duration_s": 20.01659589994233,
+    "sample_count": 20,
+    "rss_mib_median": 64.09375,
+    "private_mib_median": 20.017578125,
+    "cpu_one_core_pct_mean": 4.230540192771068,
+    "cpu_machine_pct_mean": 0.35254501606425565,
+    "audio_verification": "Output peak observed before/after run; per-sample audio meter was not yet enabled.",
+    "fixture": "44100_16",
+    "components": {}
+  },
+  {
+    "product": "AIMP",
+    "phase": "playback_44100_16",
+    "duration_s": 20.018994799931534,
+    "sample_count": 20,
+    "rss_mib_median": 37.91796875,
+    "private_mib_median": 75.046875,
+    "cpu_one_core_pct_mean": 9.46878372431546,
+    "cpu_machine_pct_mean": 0.7890653103596216,
+    "audio_verification": "Output peak observed before/after run; per-sample audio meter was not yet enabled.",
+    "fixture": "44100_16",
+    "components": {}
+  },
+  {
+    "product": "VLC",
+    "phase": "playback_44100_16",
+    "duration_s": 20.04048690001946,
+    "sample_count": 20,
+    "rss_mib_median": 73.203125,
+    "private_mib_median": 50.5390625,
+    "cpu_one_core_pct_mean": 2.268667685243523,
+    "cpu_machine_pct_mean": 0.18905564043696024,
+    "audio_signal_samples": 20,
+    "fixture": "44100_16",
+    "components": {}
+  },
+  {
+    "product": "Dopamine",
+    "phase": "playback_44100_16",
+    "duration_s": 20.09590539999772,
+    "sample_count": 20,
+    "rss_mib_median": 672.98046875,
+    "private_mib_median": 437.7734375,
+    "cpu_one_core_pct_mean": 17.703892751140394,
+    "cpu_machine_pct_mean": 1.4753243959283662,
+    "audio_signal_samples": 20,
+    "fixture": "44100_16",
+    "components": {}
+  },
+  {
+    "product": "Music Core local",
+    "phase": "playback_44100_16_verified",
+    "duration_s": 20.041081700008363,
+    "sample_count": 20,
+    "rss_mib_median": 853.255859375,
+    "private_mib_median": 403.130859375,
+    "cpu_one_core_pct_mean": 4.072304097704829,
+    "cpu_machine_pct_mean": 0.33935867480873577,
+    "audio_signal_samples": 20,
+    "fixture": "44100_16",
+    "components": {}
+  },
+  {
+    "product": "MusicBee",
+    "phase": "playback_44100_16",
+    "duration_s": 20.03933539998252,
+    "sample_count": 20,
+    "rss_mib_median": 132.8125,
+    "private_mib_median": 87.7265625,
+    "cpu_one_core_pct_mean": 2.9743537129271687,
+    "cpu_machine_pct_mean": 0.24786280941059738,
+    "audio_signal_samples": 20,
+    "fixture": "44100_16",
+    "components": {}
+  },
+  {
+    "product": "JRiver",
+    "phase": "playback_44100_16",
+    "duration_s": 20.061237100046128,
+    "sample_count": 20,
+    "rss_mib_median": 429.373046875,
+    "private_mib_median": 236.322265625,
+    "cpu_one_core_pct_mean": 3.148998701197094,
+    "cpu_machine_pct_mean": 0.26241655843309114,
+    "audio_signal_samples": 20,
+    "fixture": "44100_16",
+    "components": {}
+  },
+  {
+    "product": "JRiver",
+    "phase": "playback_96000_24",
+    "duration_s": 20.055474300053902,
+    "sample_count": 20,
+    "rss_mib_median": 417.78125,
+    "uss_mib_median": 97.875,
+    "private_mib_median": 223.763671875,
+    "cpu_one_core_pct_mean": 2.0869093678815887,
+    "cpu_machine_pct_mean": 0.1739091139901324,
+    "process_io_read_bytes": 8586187,
+    "process_io_write_bytes": 237,
+    "audio_signal_samples": 20,
+    "fixture": "96000_24",
+    "components": {
+      "player": {
+        "rss_mib": 417.78125,
+        "uss_mib": 97.875,
+        "private_mib": 223.763671875,
+        "cpu_one_core_pct": 2.0869093678815887
+      }
+    }
+  },
+  {
+    "product": "Music Core local",
+    "phase": "playback_96000_24",
+    "duration_s": 20.054610899998806,
+    "sample_count": 20,
+    "rss_mib_median": 864.462890625,
+    "uss_mib_median": 291.666015625,
+    "private_mib_median": 435.5546875,
+    "cpu_one_core_pct_mean": 3.600278361490091,
+    "cpu_machine_pct_mean": 0.30002319679084094,
+    "process_io_read_bytes": 7037282,
+    "process_io_write_bytes": 397511,
+    "audio_signal_samples": 20,
+    "fixture": "96000_24",
+    "components": {
+      "player": {
+        "rss_mib": 756.333984375,
+        "uss_mib": 207.966796875,
+        "private_mib": 349.2578125,
+        "cpu_one_core_pct": 2.3494096679317162
+      },
+      "local_core": {
+        "rss_mib": 108.1328125,
+        "uss_mib": 83.703125,
+        "private_mib": 86.296875,
+        "cpu_one_core_pct": 1.2508686935583748
+      }
+    }
+  },
+  {
+    "product": "AIMP",
+    "phase": "playback_96000_24",
+    "duration_s": 20.04714179993607,
+    "sample_count": 20,
+    "rss_mib_median": 47.9296875,
+    "uss_mib_median": 23.80078125,
+    "private_mib_median": 72.50390625,
+    "cpu_one_core_pct_mean": 7.204755039979729,
+    "cpu_machine_pct_mean": 0.6003962533316441,
+    "process_io_read_bytes": 7331154,
+    "process_io_write_bytes": 42705,
+    "audio_signal_samples": 20,
+    "fixture": "96000_24",
+    "components": {
+      "player": {
+        "rss_mib": 47.9296875,
+        "uss_mib": 23.80078125,
+        "private_mib": 72.50390625,
+        "cpu_one_core_pct": 7.204755039979729
+      }
+    }
+  },
+  {
+    "product": "VLC",
+    "phase": "playback_96000_24",
+    "duration_s": 20.042862999951467,
+    "sample_count": 20,
+    "rss_mib_median": 70.408203125,
+    "uss_mib_median": 28.138671875,
+    "private_mib_median": 39.490234375,
+    "cpu_one_core_pct_mean": 11.891339593809994,
+    "cpu_machine_pct_mean": 0.9909449661508328,
+    "process_io_read_bytes": 8664344,
+    "process_io_write_bytes": 824125,
+    "audio_signal_samples": 20,
+    "fixture": "96000_24",
+    "components": {
+      "player": {
+        "rss_mib": 70.408203125,
+        "uss_mib": 28.138671875,
+        "private_mib": 39.490234375,
+        "cpu_one_core_pct": 11.891339593809994
+      }
+    }
+  },
+  {
+    "product": "MusicBee",
+    "phase": "playback_96000_24",
+    "duration_s": 20.044445700012147,
+    "sample_count": 20,
+    "rss_mib_median": 137.6015625,
+    "uss_mib_median": 78.0625,
+    "private_mib_median": 92.45703125,
+    "cpu_one_core_pct_mean": 3.2113260437069138,
+    "cpu_machine_pct_mean": 0.2676105036422428,
+    "process_io_read_bytes": 6930432,
+    "process_io_write_bytes": 0,
+    "audio_signal_samples": 20,
+    "fixture": "96000_24",
+    "components": {
+      "player": {
+        "rss_mib": 137.6015625,
+        "uss_mib": 78.0625,
+        "private_mib": 92.45703125,
+        "cpu_one_core_pct": 3.2113260437069138
+      }
+    }
+  },
+  {
+    "product": "Dopamine",
+    "phase": "playback_96000_24_verified",
+    "duration_s": 20.112472200067714,
+    "sample_count": 20,
+    "rss_mib_median": 668.158203125,
+    "uss_mib_median": 291.203125,
+    "private_mib_median": 440.63671875,
+    "cpu_one_core_pct_mean": 8.160139126175684,
+    "cpu_machine_pct_mean": 0.6800115938479737,
+    "process_io_read_bytes": 6919288,
+    "process_io_write_bytes": 627832,
+    "audio_signal_samples": 20,
+    "fixture": "96000_24",
+    "components": {
+      "player": {
+        "rss_mib": 668.158203125,
+        "uss_mib": 291.203125,
+        "private_mib": 440.63671875,
+        "cpu_one_core_pct": 8.160139126175684
+      }
+    }
+  },
+  {
+    "product": "foobar2000",
+    "phase": "playback_96000_24_verified",
+    "duration_s": 20.042126100044698,
+    "sample_count": 20,
+    "rss_mib_median": 69.0703125,
+    "uss_mib_median": 20.75,
+    "private_mib_median": 25.69921875,
+    "cpu_one_core_pct_mean": 11.036020251809605,
+    "cpu_machine_pct_mean": 0.9196683543174671,
+    "process_io_read_bytes": 11699883,
+    "process_io_write_bytes": 667528,
+    "audio_signal_samples": 20,
+    "fixture": "96000_24",
+    "components": {
+      "player": {
+        "rss_mib": 69.0703125,
+        "uss_mib": 20.75,
+        "private_mib": 25.69921875,
+        "cpu_one_core_pct": 11.036020251809605
+      }
+    }
+  }
+]

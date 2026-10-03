@@ -1,0 +1,20 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {install}=require('../player-protocol.cjs');
+test('native file requests remain bound to the active library/account and carry precise range headers',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'music-native-file-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'song.flac');fs.writeFileSync(file,'0123456789');
+ let native,handle,reads=0,current={item:{id:'library-A',kind:'files'},files:{file:async(item,id)=>{reads++;if(id!=='song')throw Error('Unavailable');return file;}}};
+ install({registerFileProtocol:(_s,h)=>native=h,handle:(_s,h)=>handle=h},{},dir,()=>current);
+ const redirected=await handle(new Request('music-core://player/subsonic-stream?id=song'));
+ const url=redirected.headers.get('location');assert.equal(redirected.status,307);assert.equal(new URL(url).searchParams.get('scope'),'library-A');
+ const request=(target=url,headers={},method='GET')=>new Promise(resolve=>native({url:target,headers,method},resolve));
+ const reply=await request(url,{Range:'bytes=2-5'});assert.equal(reply.path,file);assert.equal(reply.statusCode,206);assert.equal(reply.headers['content-range'],'bytes 2-5/10');assert.equal(reply.headers['content-length'],'4');
+ assert.equal((await request(url,{Range:'bytes=100-'})).error,-328);
+ for(const bad of [url.replace('scope=library-A','scope=library-B'),url.replace('//player/','//evil/'),url.replace('/stream?','/other?')])assert.equal((await request(bad)).error,-6);
+ const before=reads;assert.equal((await request(url,{},'POST')).error,-6);assert.equal(reads,before);
+ current={...current,item:{id:'library-B',kind:'files'}};assert.equal((await request()).error,-6);
+ current={item:{id:'remote',kind:'subsonic'},media:{file:(scope,id)=>{assert.equal(scope,'remote');assert.equal(id,'song');return file;}}};
+ const offline='music-core-file://player/stream?id=song&scope=remote&offline=1';assert.equal((await request(offline)).path,file);
+ assert.equal((await request(offline.replace('&offline=1',''))).error,-6);
+});

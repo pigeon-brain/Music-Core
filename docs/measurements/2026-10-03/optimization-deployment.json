@@ -1,0 +1,52 @@
+{
+  "deployed": true,
+  "rehearsal_results_equal": true,
+  "query_before": {
+    "title": {
+      "median_ms": 34.56480801105499,
+      "sha256": "9ed2b43ae5448642a9aec5a15478b729d012af2d4dfffc6b5c205f51901ab917"
+    },
+    "play_count": {
+      "median_ms": 66.10967651067767,
+      "sha256": "6f7e0a90e7307087fc76de8b3a314a719c8fa2b77f319357184e345fad90382c"
+    },
+    "rating": {
+      "median_ms": 65.37066050805151,
+      "sha256": "fa6b0b69766c413786821151da6d9488f7c82bed4d9ae471863931070fcd3a34"
+    }
+  },
+  "query_after": {
+    "title": {
+      "median_ms": 9.75605149869807,
+      "sha256": "9ed2b43ae5448642a9aec5a15478b729d012af2d4dfffc6b5c205f51901ab917"
+    },
+    "play_count": {
+      "median_ms": 33.6299470072845,
+      "sha256": "6f7e0a90e7307087fc76de8b3a314a719c8fa2b77f319357184e345fad90382c"
+    },
+    "rating": {
+      "median_ms": 33.0679470062023,
+      "sha256": "fa6b0b69766c413786821151da6d9488f7c82bed4d9ae471863931070fcd3a34"
+    }
+  },
+  "file_count": 8531,
+  "album_count": 869,
+  "migration": "d0e8b32f1796",
+  "backup": "<local-path>",
+  "health": true,
+  "module_hashes": {
+    "core/catalog_sql.py": "f9b5948c6d1aed0d45a1b7f430a03eb54b5d8cad4de41bc9d6a262c30c400413",
+    "core/albums.py": "c475c1ee24a4fdb7d2dc7bb55d67d615a18535214b363a3c47b90b8cef11766b",
+    "core/artwork.py": "9a4fc7e0236d35aec075dd3cd9ee8201759df7ee5b99b74bffc960b02a522973",
+    "core/thumbnail_cache.py": "f3d8dfe2a3c8ffaff7f3d1e43665be019bcd0028f93270f6e4b7630ec845100d",
+    "core/artwork_warmer.py": "b6c77a2671f244325cd25a72fc2344eb772a43f5da53948279aa101ae39cd8dc",
+    "core/artwork_worker.py": "283d556ab825371762bf1c094e03ca03a725f6e706caa0fa2207d7b5d0fc6e90",
+    "core/artwork_renderer.py": "713ac36070354ae12493f0744841a77d88d95f082cd328d97a21b391c0d6eb5c",
+    "core/scanner.py": "b3b6b558c14173d82fc7b60b1b5df040ca9a8970843dc8d5488e53d73abcbed7",
+    "core/scan_staging.py": "125158d199f3f9eb0842f111743d09ca2bb6a1b075e5d2adc556bebcf5f1ad9e",
+    "core/models.py": "6c53601480f49f0755434d7f41e5a71a577f86ede92de2148ef4cdbc6ae73be4",
+    "core/api.py": "b89dcd7b304825fd90ea83a232d2fded5f4e96d28ee56023c117282826a716d6",
+    "core/remote_artwork.py": "de7bc6b50ea885788472148f5bf05367cc198a4c44b11bc6bcb05727826bba29",
+    "migrations/versions/d0e8b32f1796_catalog_jsonb.py": "435d139fe8263cbccd8e0a74d89b6824c20375d41bd62d8b0580ef8691830122"
+  }
+}

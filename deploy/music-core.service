@@ -1,0 +1,34 @@
+[Unit]
+Description=Music Core library and controller
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+RequiresMountsFor=/srv/music
+
+[Service]
+Type=simple
+User=musiccore
+Group=musiccore
+WorkingDirectory=/opt/music-core
+Environment=MUSIC_TRANSCODE_CACHE_DIR=/var/lib/music-core/transcodes
+Environment=MUSIC_ARTWORK_CACHE_DIR=/var/lib/music-core/artwork
+EnvironmentFile=/etc/music-core/core.env
+ExecStartPre=/usr/bin/mountpoint -q /srv/music
+ExecStart=/opt/music-core/.venv/bin/python -m uvicorn core.main:app --host 127.0.0.1 --port 8780 --no-access-log --no-proxy-headers
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/srv/music
+ReadWritePaths=/var/lib/music-core
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

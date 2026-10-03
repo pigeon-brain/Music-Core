@@ -1,0 +1,22 @@
+{
+  "measured_at": "2026-10-02T13:48:07.314155+00:00",
+  "method": "isolated worker, existing original-art SSD cache only; no music file reads or cache writes",
+  "original_cache": {
+    "files": 432,
+    "bytes": 248328004,
+    "max_pixels": 113005857,
+    "over_20megapixel": 3
+  },
+  "sample": {
+    "count": 24,
+    "max_pixels": 16773120,
+    "compressed_mib": 32.864
+  },
+  "rss_before_mib": 22.75,
+  "elapsed_ms": 419.636,
+  "rss_after_render_mib": 63.859,
+  "highwater_mib": 95.254,
+  "output_kib": 623.506,
+  "rss_after_gc_mib": 63.859,
+  "rss_after_worker_only_malloc_trim_mib": 63.668
+}

@@ -1,0 +1,182 @@
+{
+  "core": {
+    "measured_at": "2026-10-02T11:58:01.175689+00:00",
+    "product": "core",
+    "scope": "main application process only; database, ffmpeg, OS and other services excluded",
+    "workload": "existing live deployment; 20 one-second intervals; no controlled load",
+    "median_rss_mib": 547.477,
+    "mean_cpu_one_core_percent": 6.59735,
+    "samples": [
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 9.997
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 9.997
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 4.999
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 4.998
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 4.993
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 4.999
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 8.997
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 1.0
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 18.993
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 14.995
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 3.999
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 11.993
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 4.998
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 3.999
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 4.997
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 9.996
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 547.477,
+        "cpu_one_core_percent": 7.997
+      }
+    ]
+  },
+  "navidrome": {
+    "measured_at": "2026-10-02T11:58:01.641125+00:00",
+    "product": "navidrome",
+    "scope": "main application process only; database, ffmpeg, OS and other services excluded",
+    "workload": "existing live deployment; 20 one-second intervals; no controlled load",
+    "median_rss_mib": 61.8985,
+    "mean_cpu_one_core_percent": 0.04995,
+    "samples": [
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 61.641,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.999
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      },
+      {
+        "rss_mib": 62.156,
+        "cpu_one_core_percent": 0.0
+      }
+    ]
+  }
+}

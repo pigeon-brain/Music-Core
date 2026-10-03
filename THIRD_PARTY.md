@@ -1,0 +1,77 @@
+# Third-party components, services, and data
+
+Music Core's original source is provided under GNU GPL version 3 or any later version; see [LICENSE](LICENSE). The MusicBee bridge has its own [MIT license](platforms/musicbee/LICENSE). Dependencies and retrieved data retain their respective licenses.
+
+## Libraries and runtimes
+
+This table lists the main components. It is not an exhaustive inventory of transitive libraries, native codecs, or each platform runtime's third-party code. The installed package license files and the exact distributed build's notices remain authoritative. The Python audio metadata library is **quodlibet/Mutagen**.
+
+| Component | Use | License | Upstream |
+|---|---|---|---|
+| Mutagen | Audio tags, embedded artwork and lyrics | GPL-2.0-or-later | [quodlibet/mutagen](https://github.com/quodlibet/mutagen) |
+| FastAPI, Pydantic | Core API and data validation | MIT | [FastAPI](https://github.com/fastapi/fastapi), [Pydantic](https://github.com/pydantic/pydantic) |
+| SQLAlchemy, Alembic | Database access and migrations | MIT | [SQLAlchemy](https://github.com/sqlalchemy/sqlalchemy), [Alembic](https://github.com/sqlalchemy/alembic) |
+| Uvicorn, Starlette, HTTPX | HTTP server and client | BSD-3-Clause | [Uvicorn](https://github.com/encode/uvicorn), [Starlette](https://github.com/encode/starlette), [HTTPX](https://github.com/encode/httpx) |
+| Psycopg / psycopg-binary | PostgreSQL driver | LGPL-3.0-only | [psycopg/psycopg](https://github.com/psycopg/psycopg) |
+| Pillow | Cover processing | MIT-CMU; bundled native libraries have additional licenses | [python-pillow/Pillow](https://github.com/python-pillow/Pillow) |
+| cryptography | Backup encryption | Apache-2.0 OR BSD-3-Clause | [pyca/cryptography](https://github.com/pyca/cryptography) |
+| React, React DOM, TypeScript, Vite | Shared Controller UI and build tools | MIT | [React](https://github.com/facebook/react), [TypeScript](https://github.com/microsoft/TypeScript), [Vite](https://github.com/vitejs/vite) |
+| dnd-kit | Queue drag and drop | MIT | [clauderic/dnd-kit](https://github.com/clauderic/dnd-kit) |
+| idb | Browser IndexedDB access | ISC | [jakearchibald/idb](https://github.com/jakearchibald/idb) |
+| Lucide React | UI icons | ISC, with MIT notices for Feather-derived portions | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) |
+| Electron, Chromium, Node.js | Windows/Linux shell and browser runtime | Electron and Node.js: MIT; Chromium and bundled third parties: multiple licenses | [Electron](https://github.com/electron/electron), [Chromium](https://chromium.googlesource.com/chromium/src/), [Node.js](https://github.com/nodejs/node) |
+| music-metadata 11.12.3 | Desktop standalone audio metadata | MIT | [Borewit/music-metadata, reviewed source](https://github.com/Borewit/music-metadata/tree/894a9e83668aedd85a430f3a5ef4e025e107645d) |
+| atomically, Ajv | Desktop settings writes and validation | MIT | [atomically](https://github.com/fabiospampinato/atomically), [Ajv](https://github.com/ajv-validator/ajv) |
+| .NET runtime, NAudio.Wasapi | Windows output device probe | MIT, plus .NET third-party notices | [.NET](https://github.com/dotnet/runtime), [NAudio](https://github.com/naudio/NAudio) |
+| AndroidX Core, WebKit, WorkManager, Media3 | Android shell, background work and playback | Apache-2.0 | [AndroidX](https://android.googlesource.com/platform/frameworks/support/), [Media3 license](https://github.com/androidx/media/blob/1.10.1/LICENSE) |
+| Kotlin coroutines, OkHttp | Android asynchronous work and HTTP transport | Apache-2.0 | [Coroutines](https://github.com/Kotlin/kotlinx.coroutines), [OkHttp](https://github.com/square/okhttp) |
+| Python | Core runtime | PSF license and included third-party licenses | [Python license](https://docs.python.org/3/license.html) |
+| PyInstaller | Frozen Core packaging | GPL with bootloader exception | [PyInstaller license](https://pyinstaller.org/en/stable/license.html) |
+
+Dependency declarations and version records:
+
+- Core: [pyproject.toml](pyproject.toml), [requirements.lock](requirements.lock).
+- Controller: [package.json](controller/package.json), [package-lock.json](controller/package-lock.json).
+- Desktop: [package.json](platforms/desktop/package.json), [package-lock.json](platforms/desktop/package-lock.json), [OutputProbe.csproj](platforms/desktop/native/windows/OutputProbe.csproj).
+- Android: [app/build.gradle.kts](platforms/android/app/build.gradle.kts).
+
+Notices already kept in the source tree include:
+
+- [dnd-kit notice](controller/public/assets/third-party-notices.txt) and [idb notice](controller/public/THIRD_PARTY_NOTICES.txt).
+- [.NET license](platforms/desktop/Dotnet-LICENSE.txt) and [.NET third-party notices](platforms/desktop/Dotnet-THIRD-PARTY-NOTICES.txt).
+- [NAudio license](platforms/desktop/NAudio-LICENSE.txt) and [Node.js license and notices](platforms/desktop/native/taskbar/include/LICENSE-Node.txt).
+
+Distributions must retain the license texts and notices of the components actually included, and provide corresponding source where their licenses require it. This overview and its upstream links do not replace those distribution obligations or the license files supplied by Electron, Python, .NET, and native dependencies.
+
+## External services and protocols
+
+| Service or tool | Current integration | Licensing / source |
+|---|---|---|
+| Navidrome / OpenSubsonic | Optional remote music source. The player can connect directly; Core also exposes a supported subset of `/rest` endpoints. | Navidrome is a separate GPL-3.0 server, not bundled: [Navidrome](https://github.com/navidrome/navidrome). Protocol: [OpenSubsonic](https://opensubsonic.netlify.app/). |
+| AudioMuse-AI and its Navidrome plugin | Optional acoustic recommendations through Navidrome's `sonicSimilarity` extension and `getSonicSimilarTracks`, with remote IDs mapped to Core tracks. A direct AudioMuse API adapter is not implemented. | Separate AGPL-3.0 projects: [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI), [NV plugin](https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin). See [Navidrome integration documentation](https://www.navidrome.org/docs/usage/integration/audiomuse/). |
+| MusicBee | Optional data import and Windows bridge. | Proprietary application, installed separately: [MusicBee](https://getmusicbee.com/). The Music Core bridge license is linked above. |
+| FFmpeg | Configured external executable for Core transcoding. Original-file streaming does not require transcoding. | LGPL/GPL terms depend on the exact build: [FFmpeg legal information](https://ffmpeg.org/legal.html). Electron also includes its own media components, including `ffmpeg.dll`, covered by that runtime's notices. |
+| Tailscale | Optional CLI-assisted remote access and trusted-device identification. | Installed separately: [Tailscale](https://github.com/tailscale/tailscale). Normal local Core operation does not require it. |
+| Google web search | Opens a browser search for the selected track and artist. | No Google Search API or SDK is used. |
+
+Core's local library scan, covers, search, playback records, smart lists, and rule-based mixes can operate without Navidrome. A configured remote source or AudioMuse via the Navidrome plugin still requires that service. Direct integrations with Snapcast, Plex, Jellyfin, Last.fm, Genius, and LRCLIB are not currently implemented; a connected remote server may use additional services itself.
+
+## Retrieved metadata, text, and images
+
+Artist information refresh can use the following public sources. It is explicitly requested by an administrator; normal artist list/detail reads do not trigger these metadata API requests. Results are cached for 24 hours, MusicBrainz requests are spaced at least 1.05 seconds apart, and a failed refresh preserves previously cached information. These metadata requests do not upload audio files.
+
+| Source | Retrieved information | Data and attribution terms |
+|---|---|---|
+| MusicBrainz / MetaBrainz | Artist identity, aliases and related URLs using an MBID | Most core data is CC0; supplementary data has separate terms, including CC BY-NC-SA 3.0. Do not assume every returned field is CC0. See [About MusicBrainz](https://musicbrainz.org/doc/About), [data licenses](https://musicbrainz.org/doc/About/Data_License), and [API documentation](https://musicbrainz.org/doc/MusicBrainz_API). |
+| Wikidata | Structured links to Wikipedia articles | Structured data is CC0: [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing). |
+| Wikipedia / MediaWiki API | Artist biography extract, article URL and thumbnail URL | Text is generally CC BY-SA 4.0, subject to the source page's exceptions. Preserve attribution, a license link, and applicable modification notices when reusing it. See [Wikimedia Terms of Use, section 7](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content) and [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page). |
+
+The artist UI links to the source article and labels Wikipedia text with its license. Images have **file-specific licenses**: a Wikipedia text license does not establish an image's license. Check the original file page, author, and license before redistributing an image. Cached thumbnail URLs may cause the artist screen to load images from `upload.wikimedia.org` when viewed. Music Core's source license does not grant rights to external biographies or photos.
+
+Lyrics currently come from embedded tags, matching local `.lrc` / `.txt` files, or a connected server. Audio, album artwork, lyrics, and screenshots containing such media retain their own rights; the repository's GPL license does not license that content.
+
+## Implementation references
+
+Public source from projects such as Navidrome and Feishin, and observed behavior in products such as MusicBee and Symfonium, are documented in [the implementation review](docs/reference-review.ko.md). A design reference is not automatically a runtime dependency. Any incorporated source must retain its applicable upstream license and notices.
+
+Product names and trademarks belong to their respective owners. These references do not imply affiliation or endorsement.

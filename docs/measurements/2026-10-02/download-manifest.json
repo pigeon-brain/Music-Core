@@ -1,0 +1,38 @@
+[
+  {
+    "file": "foobar2000.exe",
+    "source": "https://server.example/downloads/foobar2000-x64_v2.26.exe",
+    "bytes": 8010344,
+    "sha256": "d5ba53113e00782cfae5811456ca4b87b43d4093545b4d4a6ac2064eee6415b9"
+  },
+  {
+    "file": "aimp-portable",
+    "source": "https://server.example/?do=download.file&id=31",
+    "bytes": 21521260,
+    "sha256": "7a11b2d502ed1163868f41e96511da989bc9cf7d55282f7997453bafcfe5ff2a"
+  },
+  {
+    "file": "Dopamine.exe",
+    "source": "https://github.com/digimezzo/dopamine/releases/download/v3.0.11/Dopamine-3.0.11.exe",
+    "bytes": 134159731,
+    "sha256": "ea34581a39c07df3ddaeaacb646e668ad5da05684aaa3fac602b69d80db5da6d"
+  },
+  {
+    "file": "JRiver.exe",
+    "source": "https://server.example/mediacenter/channels/v36/stable/MediaCenter360038-x64.exe",
+    "bytes": 51502392,
+    "sha256": "58e3da928e1bdefccade79a1f9d3c35348b4aa1cf2730bb597058a1927b4f6fd"
+  },
+  {
+    "file": "Roon.exe",
+    "source": "https://server.example/builds/RoonInstaller64.exe",
+    "bytes": 173752616,
+    "sha256": "00ef7e6077cf5967859b7f41978c7fa7eb88368e81df003cbbd610464904c029"
+  },
+  {
+    "file": "Plexamp.exe",
+    "source": "https://server.example/desktop/Plexamp-4.50.19-x86_64-setup.exe",
+    "bytes": 10978760,
+    "sha256": "41e30ad656cae6fa7742ce21b34c9b875e0f2dbf81632e8e8659c8fc2d18801f"
+  }
+]

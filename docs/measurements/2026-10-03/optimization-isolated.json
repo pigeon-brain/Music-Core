@@ -1,0 +1,83 @@
+{
+  "before": {
+    "imports": {
+      "rss_mib": 88.27734375,
+      "uss_mib": 61.88671875
+    },
+    "title": {
+      "median_ms": 34.86539050936699,
+      "result_sha256": "9ed2b43ae5448642a9aec5a15478b729d012af2d4dfffc6b5c205f51901ab917",
+      "total": 869
+    },
+    "play_count": {
+      "median_ms": 65.10413401701953,
+      "result_sha256": "6f7e0a90e7307087fc76de8b3a314a719c8fa2b77f319357184e345fad90382c",
+      "total": 869
+    },
+    "rating": {
+      "median_ms": 63.483025500318035,
+      "result_sha256": "fa6b0b69766c413786821151da6d9488f7c82bed4d9ae471863931070fcd3a34",
+      "total": 869
+    },
+    "before_warm": {
+      "rss_mib": 95.83984375,
+      "uss_mib": 68.53125
+    },
+    "cold_warm_seconds": 92.32564180198824,
+    "after_cold": {
+      "rss_mib": 243.35546875,
+      "uss_mib": 214.11328125
+    },
+    "repeat_warm_seconds": 98.60561910600518,
+    "after_repeat_idle": {
+      "rss_mib": 237.44921875,
+      "uss_mib": 208.20703125
+    },
+    "completed": 1738,
+    "failed": 0,
+    "cache_ram_bytes": 48589713,
+    "cache_entries": 141,
+    "main_peak_rss_mib": 282.82421875
+  },
+  "after": {
+    "imports": {
+      "rss_mib": 88.1796875,
+      "uss_mib": 61.8671875
+    },
+    "title": {
+      "median_ms": 10.492535016965121,
+      "result_sha256": "9ed2b43ae5448642a9aec5a15478b729d012af2d4dfffc6b5c205f51901ab917",
+      "total": 869
+    },
+    "play_count": {
+      "median_ms": 79.01660400966648,
+      "result_sha256": "6f7e0a90e7307087fc76de8b3a314a719c8fa2b77f319357184e345fad90382c",
+      "total": 869
+    },
+    "rating": {
+      "median_ms": 74.97595000313595,
+      "result_sha256": "fa6b0b69766c413786821151da6d9488f7c82bed4d9ae471863931070fcd3a34",
+      "total": 869
+    },
+    "before_warm": {
+      "rss_mib": 98.20703125,
+      "uss_mib": 70.90234375
+    },
+    "cold_warm_seconds": 96.64387448399793,
+    "after_cold": {
+      "rss_mib": 110.75,
+      "uss_mib": 83.40234375
+    },
+    "repeat_warm_seconds": 96.86821045400575,
+    "after_repeat_idle": {
+      "rss_mib": 112.29296875,
+      "uss_mib": 84.9921875
+    },
+    "completed": 1738,
+    "failed": 0,
+    "cache_ram_bytes": 0,
+    "cache_entries": 0,
+    "main_peak_rss_mib": 154.35546875
+  },
+  "results_equal": true
+}

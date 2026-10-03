@@ -1,0 +1,36 @@
+# 버전과 배포 파일 관리
+
+## 코드 기준
+
+- 저장소: `https://github.com/kimwoo666/Music-Core` — 비공개.
+- `main`은 배포 기준 코드다. 개발은 `codex/<작업명>` 등의 별도 브랜치에서 진행하고 검토 후 합친다.
+- 제품 버전은 루트 `VERSION`이다. 태그 `v0.3.83`은 Core·공통 화면·Windows·Linux·Android 코드를 함께 고정한다. Python/Controller 내부 패키지 버전과 제품 배포 버전은 구분한다.
+- 변경 내용은 `CHANGELOG.md`에 기록한다. 변경 전 파일로 돌아갈 때는 이전 태그를 새 작업 폴더로 체크아웃한다. 사용자 음악·DB를 코드와 함께 되돌리지 않는다.
+- 0.3.83부터 Git 이력이 시작된다. 그 이전의 측정 기록은 과거 코드 커밋이 존재한다는 뜻이 아니다.
+
+## 새 버전
+
+```sh
+python scripts/set-version.py 0.3.84
+git switch -c codex/example-change
+```
+
+기능을 수정하고 영향받는 검사와 플랫폼 빌드를 진행한다. Core 코드를 바꾸면 Windows에 포함된 로컬 Core도 다시 빌드한다. 공통 화면을 바꾸면 모든 패키지에 같은 Controller 빌드를 포함한다. 빌드는 [개발 환경](development.ko.md)에 따른다.
+
+커밋 후 `git tag -a v0.3.84 -m "Music Core 0.3.84"`로 버전을 고정한다. 기본 브랜치와 태그를 올린 뒤 GitHub Release에 설치 파일과 SHA-256을 첨부한다. 재현 가능한 설치 산출물은 Git 본문에 넣지 않는다.
+
+## 파일 구성
+
+| 파일 | 용도 |
+| --- | --- |
+| `MusicCore-<버전>-core.tar.gz` | Python Core·마이그레이션·빌드된 웹 화면. Python 환경과 설정은 별도 구성한다. |
+| `MusicCore-<버전>-windows-x64.zip` | Windows portable 앱과 포함 로컬 Core. 사용자 설정은 앱 데이터 폴더에 별도 저장한다. |
+| `MusicCore-<버전>-linux-x64.tar.gz` | Linux portable 플레이어. 필요한 시스템 라이브러리는 Linux 설명서를 따른다. |
+| `MusicCore-<버전>-dev.apk` | Android 개발 서명 APK. Play Store 배포판과 구분한다. |
+| `SHA256SUMS.txt` | 첨부한 파일의 무결성 확인용 해시. |
+
+GitHub의 태그별 Source code 다운로드에 전체 대응 소스가 포함된다. 설치 파일에는 해당 구성 요소의 라이선스·고지 파일을 유지한다. 현재 프로젝트의 기존 GPL-3.0-or-later 라이선스와 MusicBee bridge의 별도 MIT 라이선스를 유지한다.
+
+## 로컬 운영 자료
+
+`.env`, 연결 계정, DB·음악 원본·키, 개인 서버 운영 스크립트, 개인 계정 노트와 원시 측정 자료는 `.gitignore`로 제외한다. 공개용 예시는 가상의 주소와 경로를 쓴다. 원시 측정 자료는 로컬에 보관하고 저장소에는 개인 정보를 제거한 사본과 성능 수치를 남긴다.

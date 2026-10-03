@@ -1,0 +1,605 @@
+{
+  "measured_at": "2026-10-02T13:49:59.386683+00:00",
+  "method": "isolated Python worker; PostgreSQL read-only transaction; cProfile adds overhead; not an HTTP benchmark",
+  "live_service_memory": {
+    "Rss_mib": 611.02,
+    "Pss_mib": 601.668,
+    "Shared_Clean_mib": 12.664,
+    "Private_Clean_mib": 17.977,
+    "Private_Dirty_mib": 580.379,
+    "Anonymous_mib": 580.379
+  },
+  "source_sha256": {
+    "core/albums.py": "317ffde8dab08dad9683ca5347086dbb202e56554319348deb6d5d608738c922",
+    "core/playback.py": "56e64b14567c8d6d619e7e26c75dc810f4f063e7afb3922b3a705aa267a1f936",
+    "core/thumbnail_cache.py": "fb6b7e6d9c5c69e434c1a9e5605dcffa20c114e0e807a4ec874e7ef1b2e615df",
+    "core/media.py": "fb45000c2bb01cf703dda5a7b754b0ed9d6bfe98c41f562757649d8f1c5ea6ed",
+    "core/api.py": "bbf2f7646b104475086e83e86b7d42c338acee89f3eaf76a82cad0eda96762f0"
+  },
+  "profiles": [
+    {
+      "label": "album_projection_empty_cache",
+      "elapsed_ms": 468.303,
+      "queries": [
+        {
+          "execute_ms": 0.183,
+          "rows": 1
+        },
+        {
+          "execute_ms": 11.431,
+          "rows": 1
+        },
+        {
+          "execute_ms": 114.705,
+          "rows": 8531
+        }
+      ],
+      "functions": [
+        {
+          "file": "albums.py",
+          "line": 25,
+          "function": "browse",
+          "calls": 1,
+          "self_ms": 0.203,
+          "cumulative_ms": 468.257
+        },
+        {
+          "file": "albums.py",
+          "line": 100,
+          "function": "build",
+          "calls": 1,
+          "self_ms": 32.181,
+          "cumulative_ms": 449.071
+        },
+        {
+          "file": "engine/result.py",
+          "line": 565,
+          "function": "iterrows",
+          "calls": 8532,
+          "self_ms": 10.728,
+          "cumulative_ms": 285.746
+        },
+        {
+          "file": "engine/result.py",
+          "line": 576,
+          "function": "_raw_all_rows",
+          "calls": 3,
+          "self_ms": 2.349,
+          "cumulative_ms": 267.499
+        },
+        {
+          "file": "json/decoder.py",
+          "line": 340,
+          "function": "decode",
+          "calls": 42655,
+          "self_ms": 30.223,
+          "cumulative_ms": 165.303
+        },
+        {
+          "file": "json/decoder.py",
+          "line": 351,
+          "function": "raw_decode",
+          "calls": 42655,
+          "self_ms": 106.306,
+          "cumulative_ms": 106.306
+        },
+        {
+          "file": "rules.py",
+          "line": 28,
+          "function": "normalize",
+          "calls": 2676,
+          "self_ms": 0.582,
+          "cumulative_ms": 1.375
+        },
+        {
+          "file": "albums.py",
+          "line": 86,
+          "function": "<lambda>",
+          "calls": 869,
+          "self_ms": 0.166,
+          "cumulative_ms": 0.808
+        },
+        {
+          "file": "albums.py",
+          "line": 106,
+          "function": "<genexpr>",
+          "calls": 5,
+          "self_ms": 0.01,
+          "cumulative_ms": 0.254
+        },
+        {
+          "file": "engine/result.py",
+          "line": 1416,
+          "function": "all",
+          "calls": 2,
+          "self_ms": 0.003,
+          "cumulative_ms": 0.071
+        },
+        {
+          "file": "engine/result.py",
+          "line": 582,
+          "function": "_allrows",
+          "calls": 2,
+          "self_ms": 0.006,
+          "cumulative_ms": 0.068
+        },
+        {
+          "file": "engine/result.py",
+          "line": 275,
+          "function": "__init__",
+          "calls": 3,
+          "self_ms": 0.048,
+          "cumulative_ms": 0.066
+        }
+      ],
+      "returned_items": 50
+    },
+    {
+      "label": "album_projection_cached",
+      "elapsed_ms": 14.839,
+      "queries": [
+        {
+          "execute_ms": 2.456,
+          "rows": 1
+        },
+        {
+          "execute_ms": 9.178,
+          "rows": 1
+        }
+      ],
+      "functions": [
+        {
+          "file": "albums.py",
+          "line": 25,
+          "function": "browse",
+          "calls": 1,
+          "self_ms": 0.089,
+          "cumulative_ms": 14.798
+        },
+        {
+          "file": "albums.py",
+          "line": 86,
+          "function": "<lambda>",
+          "calls": 869,
+          "self_ms": 0.441,
+          "cumulative_ms": 1.378
+        },
+        {
+          "file": "rules.py",
+          "line": 28,
+          "function": "normalize",
+          "calls": 870,
+          "self_ms": 0.256,
+          "cumulative_ms": 0.943
+        },
+        {
+          "file": "engine/result.py",
+          "line": 1416,
+          "function": "all",
+          "calls": 2,
+          "self_ms": 0.003,
+          "cumulative_ms": 0.082
+        },
+        {
+          "file": "engine/result.py",
+          "line": 582,
+          "function": "_allrows",
+          "calls": 2,
+          "self_ms": 0.005,
+          "cumulative_ms": 0.079
+        },
+        {
+          "file": "engine/result.py",
+          "line": 2333,
+          "function": "_fetchall_impl",
+          "calls": 2,
+          "self_ms": 0.007,
+          "cumulative_ms": 0.062
+        },
+        {
+          "file": "engine/result.py",
+          "line": 576,
+          "function": "_raw_all_rows",
+          "calls": 2,
+          "self_ms": 0.005,
+          "cumulative_ms": 0.031
+        },
+        {
+          "file": "engine/result.py",
+          "line": 275,
+          "function": "__init__",
+          "calls": 2,
+          "self_ms": 0.018,
+          "cumulative_ms": 0.029
+        },
+        {
+          "file": "engine/result.py",
+          "line": 2399,
+          "function": "_soft_close",
+          "calls": 2,
+          "self_ms": 0.008,
+          "cumulative_ms": 0.017
+        },
+        {
+          "file": "engine/result.py",
+          "line": 2300,
+          "function": "_soft_close",
+          "calls": 2,
+          "self_ms": 0.006,
+          "cumulative_ms": 0.01
+        },
+        {
+          "file": "engine/result.py",
+          "line": 194,
+          "function": "_make_key_to_index",
+          "calls": 2,
+          "self_ms": 0.008,
+          "cumulative_ms": 0.009
+        },
+        {
+          "file": "engine/result.py",
+          "line": 2370,
+          "function": "__init__",
+          "calls": 2,
+          "self_ms": 0.008,
+          "cumulative_ms": 0.008
+        }
+      ]
+    },
+    {
+      "label": "unchanged_queue_poll",
+      "elapsed_ms": 18.684,
+      "queries": [
+        {
+          "execute_ms": 0.268,
+          "rows": 1
+        },
+        {
+          "execute_ms": 0.353,
+          "rows": 1
+        },
+        {
+          "execute_ms": 0.398,
+          "rows": 1
+        },
+        {
+          "execute_ms": 0.188,
+          "rows": 1
+        },
+        {
+          "execute_ms": 0.348,
+          "rows": 0
+        }
+      ],
+      "functions": [
+        {
+          "file": "playback.py",
+          "line": 249,
+          "function": "view",
+          "calls": 1,
+          "self_ms": 0.033,
+          "cumulative_ms": 16.184
+        },
+        {
+          "file": "autodj.py",
+          "line": 1,
+          "function": "<module>",
+          "calls": 1,
+          "self_ms": 0.022,
+          "cumulative_ms": 9.21
+        },
+        {
+          "file": "discovery.py",
+          "line": 1,
+          "function": "<module>",
+          "calls": 1,
+          "self_ms": 0.019,
+          "cumulative_ms": 5.744
+        },
+        {
+          "file": "playback.py",
+          "line": 192,
+          "function": "assets",
+          "calls": 1,
+          "self_ms": 0.018,
+          "cumulative_ms": 2.569
+        },
+        {
+          "file": "playback.py",
+          "line": 215,
+          "function": "owned",
+          "calls": 1,
+          "self_ms": 0.008,
+          "cumulative_ms": 2.458
+        },
+        {
+          "file": "stream_quality.py",
+          "line": 141,
+          "function": "view",
+          "calls": 1,
+          "self_ms": 0.004,
+          "cumulative_ms": 1.669
+        },
+        {
+          "file": "stream_quality.py",
+          "line": 137,
+          "function": "preferences",
+          "calls": 1,
+          "self_ms": 0.008,
+          "cumulative_ms": 1.661
+        },
+        {
+          "file": "playback.py",
+          "line": 207,
+          "function": "authorize_queue",
+          "calls": 1,
+          "self_ms": 0.01,
+          "cumulative_ms": 0.996
+        },
+        {
+          "file": "artists.py",
+          "line": 162,
+          "function": "values_for",
+          "calls": 1,
+          "self_ms": 0.016,
+          "cumulative_ms": 0.762
+        },
+        {
+          "file": "discovery.py",
+          "line": 23,
+          "function": "MixSource",
+          "calls": 1,
+          "self_ms": 0.013,
+          "cumulative_ms": 0.198
+        },
+        {
+          "file": "discovery.py",
+          "line": 41,
+          "function": "Recipe",
+          "calls": 1,
+          "self_ms": 0.011,
+          "cumulative_ms": 0.177
+        },
+        {
+          "file": "autodj.py",
+          "line": 31,
+          "function": "Configure",
+          "calls": 1,
+          "self_ms": 0.008,
+          "cumulative_ms": 0.117
+        }
+      ],
+      "response_bytes": 2027
+    },
+    {
+      "label": "full_queue_response",
+      "elapsed_ms": 3.569,
+      "queries": [
+        {
+          "execute_ms": 0.211,
+          "rows": 1
+        },
+        {
+          "execute_ms": 0.211,
+          "rows": 1
+        },
+        {
+          "execute_ms": 0.386,
+          "rows": 11
+        },
+        {
+          "execute_ms": 0.262,
+          "rows": 11
+        },
+        {
+          "execute_ms": 0.161,
+          "rows": 0
+        }
+      ],
+      "functions": [
+        {
+          "file": "playback.py",
+          "line": 249,
+          "function": "view",
+          "calls": 1,
+          "self_ms": 0.023,
+          "cumulative_ms": 2.368
+        },
+        {
+          "file": "playback.py",
+          "line": 215,
+          "function": "owned",
+          "calls": 1,
+          "self_ms": 0.01,
+          "cumulative_ms": 1.153
+        },
+        {
+          "file": "playback.py",
+          "line": 192,
+          "function": "assets",
+          "calls": 1,
+          "self_ms": 0.02,
+          "cumulative_ms": 1.128
+        },
+        {
+          "file": "artists.py",
+          "line": 162,
+          "function": "values_for",
+          "calls": 1,
+          "self_ms": 0.03,
+          "cumulative_ms": 0.661
+        },
+        {
+          "file": "playback.py",
+          "line": 207,
+          "function": "authorize_queue",
+          "calls": 1,
+          "self_ms": 0.008,
+          "cumulative_ms": 0.551
+        },
+        {
+          "file": "stream_quality.py",
+          "line": 141,
+          "function": "view",
+          "calls": 1,
+          "self_ms": 0.002,
+          "cumulative_ms": 0.51
+        },
+        {
+          "file": "stream_quality.py",
+          "line": 137,
+          "function": "preferences",
+          "calls": 1,
+          "self_ms": 0.005,
+          "cumulative_ms": 0.503
+        },
+        {
+          "file": "engine/result.py",
+          "line": 576,
+          "function": "_raw_all_rows",
+          "calls": 5,
+          "self_ms": 0.007,
+          "cumulative_ms": 0.286
+        },
+        {
+          "file": "engine/result.py",
+          "line": 1416,
+          "function": "all",
+          "calls": 1,
+          "self_ms": 0.001,
+          "cumulative_ms": 0.275
+        },
+        {
+          "file": "engine/result.py",
+          "line": 582,
+          "function": "_allrows",
+          "calls": 1,
+          "self_ms": 0.003,
+          "cumulative_ms": 0.274
+        },
+        {
+          "file": "engine/result.py",
+          "line": 2333,
+          "function": "_fetchall_impl",
+          "calls": 1,
+          "self_ms": 0.003,
+          "cumulative_ms": 0.269
+        },
+        {
+          "file": "json/decoder.py",
+          "line": 340,
+          "function": "decode",
+          "calls": 35,
+          "self_ms": 0.03,
+          "cumulative_ms": 0.145
+        }
+      ],
+      "serialize_ms": 0.077,
+      "response_bytes": 12965
+    }
+  ],
+  "catalog": {
+    "tracks": 8531,
+    "albums": 869,
+    "active_scan_jobs": 0
+  },
+  "queue_storage": [
+    {
+      "entries": 11,
+      "json_bytes": 2035,
+      "ordered_id_bytes": 440
+    }
+  ],
+  "artwork_stages": [
+    {
+      "resolve_ms": 2.988,
+      "source_key_ms": 0.008,
+      "existing_thumbnail_read_ms": 0.041,
+      "etag_hash_ms": 0.017,
+      "disk_cache_found": true,
+      "thumbnail_bytes": 15200,
+      "resolution_sql_queries": 0
+    },
+    {
+      "resolve_ms": 2.817,
+      "source_key_ms": 0.008,
+      "existing_thumbnail_read_ms": 0.032,
+      "etag_hash_ms": 0.017,
+      "disk_cache_found": true,
+      "thumbnail_bytes": 17318,
+      "resolution_sql_queries": 0
+    },
+    {
+      "resolve_ms": 2.716,
+      "source_key_ms": 0.007,
+      "existing_thumbnail_read_ms": 0.017,
+      "etag_hash_ms": 0.003,
+      "disk_cache_found": false,
+      "thumbnail_bytes": 0,
+      "resolution_sql_queries": 0
+    },
+    {
+      "resolve_ms": 2.769,
+      "source_key_ms": 0.007,
+      "existing_thumbnail_read_ms": 0.013,
+      "etag_hash_ms": 0.003,
+      "disk_cache_found": false,
+      "thumbnail_bytes": 0,
+      "resolution_sql_queries": 0
+    },
+    {
+      "resolve_ms": 2.705,
+      "source_key_ms": 0.005,
+      "existing_thumbnail_read_ms": 0.01,
+      "etag_hash_ms": 0.003,
+      "disk_cache_found": false,
+      "thumbnail_bytes": 0,
+      "resolution_sql_queries": 0
+    },
+    {
+      "resolve_ms": 1.595,
+      "source_key_ms": 0.004,
+      "existing_thumbnail_read_ms": 0.024,
+      "etag_hash_ms": 0.013,
+      "disk_cache_found": true,
+      "thumbnail_bytes": 20394,
+      "resolution_sql_queries": 0
+    },
+    {
+      "resolve_ms": 2.069,
+      "source_key_ms": 0.005,
+      "existing_thumbnail_read_ms": 0.028,
+      "etag_hash_ms": 0.025,
+      "disk_cache_found": true,
+      "thumbnail_bytes": 32892,
+      "resolution_sql_queries": 0
+    },
+    {
+      "resolve_ms": 1.454,
+      "source_key_ms": 0.005,
+      "existing_thumbnail_read_ms": 0.025,
+      "etag_hash_ms": 0.018,
+      "disk_cache_found": true,
+      "thumbnail_bytes": 32892,
+      "resolution_sql_queries": 0
+    }
+  ],
+  "album_python_allocations": {
+    "current_mib": 1.816,
+    "peak_mib": 36.687,
+    "serialized_album_cache_mib": 0.414,
+    "worker_highwater_before_mib": 128.164,
+    "worker_highwater_after_mib": 196.578
+  },
+  "full_queue_python_allocations": {
+    "current_mib": 0.095,
+    "peak_mib": 0.148
+  },
+  "local_source_matches": {
+    "core/albums.py": true,
+    "core/playback.py": true,
+    "core/thumbnail_cache.py": true,
+    "core/media.py": true,
+    "core/api.py": true
+  }
+}
