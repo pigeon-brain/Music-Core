@@ -1,0 +1,26 @@
+.album-interactive-card .album-card-cover{position:relative;isolation:isolate;margin-bottom:13px;min-width:0}
+.album-interactive-card .album-card-open{display:block;width:100%;padding:0;border:0;background:transparent;border-radius:3px;overflow:visible}
+.album-interactive-card .album-card-open>.artwork{width:100%;margin:0}
+.album-interactive-card:hover .album-card-open>.artwork{transform:none}
+.album-interactive-card .album-card-cover::after{content:'';position:absolute;inset:0;border-radius:3px;background:#0006;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
+.album-card-playback{position:absolute;z-index:4;inset:0;display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .15s}
+.album-interactive-card .album-card-action{display:flex;align-items:center;justify-content:center;flex:none;border:0;width:30px;height:30px;padding:0;border-radius:50%;color:#17151d;background:#fff;pointer-events:auto;touch-action:manipulation;box-shadow:0 2px 8px #0002}
+.album-interactive-card .album-card-play{width:40px;height:40px}
+.album-interactive-card .album-card-action:hover{background:#eee9ff;color:#483bb6}
+.album-interactive-card .album-card-action.is-holding{outline:3px solid var(--accent);outline-offset:2px}
+.album-interactive-card .album-card-corner{position:absolute;z-index:5;bottom:6px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;width:30px;height:30px;padding:0;background:#0005;color:#fff;opacity:0;transition:opacity .15s}
+.album-interactive-card .album-card-preview{left:6px}
+.album-interactive-card .album-card-menu{right:6px}
+.album-interactive-card .album-card-corner:hover{background:#0009}
+.album-interactive-card:hover .album-card-cover::after,.album-interactive-card:focus-within .album-card-cover::after,.album-interactive-card:hover .album-card-playback,.album-interactive-card:focus-within .album-card-playback,.album-interactive-card:hover .album-card-corner,.album-interactive-card:focus-within .album-card-corner{opacity:1}
+.album-interactive-card .album-card-title{display:block;min-width:0;width:100%;border:0;background:transparent;padding:0;text-align:left;white-space:normal;color:inherit}
+.album-interactive-card .album-card-title:hover{color:var(--accent);background:transparent}
+.album-card-hold{position:absolute;z-index:5;top:7px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:10px;pointer-events:none;text-shadow:0 1px 4px #000}
+.album-card-error{margin:7px 0 0;font-size:11px;color:#b24760;overflow-wrap:anywhere}
+.album-interactive-card.album-disc-stack .album-stack-covers{display:block;position:relative;aspect-ratio:1;margin:7px 10px 0 0;overflow:visible;white-space:normal}
+.album-interactive-card.album-disc-stack .album-card-cover{margin-bottom:13px}
+.album-table .album-table-actions{display:flex;align-items:center;gap:5px}
+.album-table .album-table-actions .album-table-name{flex:1;min-width:0}
+.album-table .album-table-menu{flex:none;padding:5px;background:transparent;border:0;color:var(--muted)}
+@media(hover:none),(pointer:coarse){.album-interactive-card .album-card-corner{opacity:1;width:36px;height:36px}.album-interactive-card .album-card-playback{opacity:1;inset:auto 0 42px;gap:4px}.album-interactive-card .album-card-action{width:34px;height:34px}.album-interactive-card .album-card-play{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.album-card-playback,.album-interactive-card .album-card-corner,.album-interactive-card .album-card-cover::after{transition:none}}

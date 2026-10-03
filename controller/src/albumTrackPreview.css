@@ -1,0 +1,35 @@
+.album-track-preview{position:fixed;z-index:610;display:flex;flex-direction:column;width:min(620px,calc(100vw - 16px));max-height:min(560px,calc(100dvh - 16px));box-sizing:border-box;overflow:hidden;border:1px solid var(--line,#e5e1ec);border-radius:12px;background:var(--panel,#fff);color:var(--ink,#34313d);box-shadow:0 12px 44px #211a4033;font-size:12px}
+.album-preview-heading{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 12px;flex-shrink:0}
+.album-preview-heading>div{flex:1;min-width:0}
+.album-preview-heading h2{margin:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.album-preview-heading p{margin:5px 0 0;color:var(--muted,#8c829c);line-height:1.5;overflow-wrap:anywhere}
+.album-track-preview button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line,#e5e1ec);background:var(--panel,#fff);color:inherit;border-radius:6px;cursor:pointer;font-size:12px;padding:7px 9px}
+.album-track-preview button:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#735bd4) 9%,var(--panel,#fff));color:var(--accent,#735bd4)}
+.album-track-preview button:disabled{opacity:.4;cursor:default}
+.album-track-preview button:focus-visible,.album-track-preview input:focus-visible{outline:2px solid var(--accent,#735bd4);outline-offset:2px}
+.album-track-preview .album-preview-icon{width:32px;height:32px;padding:0;border-color:transparent;flex-shrink:0}
+.album-preview-toolbar{display:flex;align-items:center;gap:6px;padding:0 16px 12px;border-bottom:1px solid var(--line,#e5e1ec);flex-shrink:0}
+.album-preview-toolbar>span{margin-right:auto;color:var(--muted,#8c829c);white-space:nowrap}
+.album-preview-content{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 8px;scrollbar-gutter:stable}
+.album-preview-status{padding:10px 16px;margin:0;line-height:1.6;color:var(--muted,#8c829c);overflow-wrap:anywhere;flex-shrink:0}
+.album-preview-status p{margin:0 0 8px}
+.album-preview-error{color:var(--danger,#a23d3d)}
+.album-preview-select-all{display:flex;flex-direction:row;align-items:center;gap:9px;padding:12px 8px;margin-bottom:0;color:var(--muted,#8c829c);cursor:pointer}
+.album-track-preview input[type=checkbox]{width:15px;height:15px;flex-shrink:0;margin:0;accent-color:var(--accent,#735bd4);cursor:pointer}
+.album-track-preview input:disabled{cursor:default}
+.album-preview-tracks{list-style:none;padding:0;margin:0 0 8px}
+.album-preview-tracks>li{display:flex;align-items:center;gap:4px;border-radius:6px;min-width:0;min-height:40px}
+.album-preview-tracks>li:hover{background:color-mix(in srgb,var(--accent,#735bd4) 5%,var(--panel,#fff))}
+.album-preview-tracks>li.is-selected{background:color-mix(in srgb,var(--accent,#735bd4) 11%,var(--panel,#fff))}
+.album-preview-track-select{display:flex;flex-direction:row;align-items:center;gap:9px;flex:1;min-width:0;padding:9px 8px;margin-bottom:0;color:var(--ink,#34313d);cursor:pointer;align-self:stretch}
+.album-preview-track-select:has(input:disabled){cursor:default}
+.album-preview-number{font-size:11px;color:var(--muted,#8c829c);min-width:22px;text-align:right;font-variant-numeric:tabular-nums}
+.album-preview-track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+.album-preview-track-name small{display:block;font-size:10px;color:var(--muted,#8c829c)}
+.album-preview-duration{font-size:11px;color:var(--muted,#8c829c);font-variant-numeric:tabular-nums}
+.album-preview-row-actions{display:flex;gap:0;padding-right:4px;flex-shrink:0}
+.album-track-preview .pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 8px;margin:0;border-top:1px solid var(--line,#e5e1ec);flex-shrink:0;font-size:11px}
+.album-track-preview .pagination select{width:auto;max-width:100px;font-size:11px;padding:6px}
+.album-track-preview footer{padding:8px 16px;border-top:1px solid var(--line,#e5e1ec);flex-shrink:0}
+.album-track-preview footer button{border:0;color:var(--muted,#8c829c);padding:5px 0;background:transparent}
+@media(max-width:480px){.album-preview-heading{padding:12px}.album-preview-toolbar{padding:0 12px 10px}.album-preview-content{padding:0 4px}.album-preview-track-select{gap:6px;padding:9px 5px}.album-preview-number{min-width:18px}.album-track-preview .album-preview-row-actions .album-preview-icon{width:29px;height:34px}.album-preview-tracks>li{gap:0}.album-preview-heading h2{font-size:14px}.album-preview-toolbar>button{padding:7px}}

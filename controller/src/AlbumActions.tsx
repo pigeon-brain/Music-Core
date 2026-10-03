@@ -1,22 +1,26 @@
 import {useCallback,useContext,useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {FolderOpen,Copy,Download,Trash2,RotateCcw,Settings2,Info,ImagePlus} from 'lucide-react';
+import {FolderOpen,Copy,Download,Trash2,RotateCcw,Settings2,Info,ImagePlus,Play,ListStart,ListEnd,Shuffle,Check} from 'lucide-react';
 import Artwork,{ArtworkAuth,ArtworkUser} from './Artwork';
 import {clearArtworkCache} from './artworkCache';
 import {connectionRequest,playerConnection} from './connectionBridge';
 import PlayerMenu from './playback/PlayerMenu';
 import type {Api} from './playback/types';
+import type {PlaybackClient} from './playback/usePlayback';
+import {queueAlbum} from './albumQueueActions';
 import AlbumProperties from './AlbumProperties';
 import InlinePreferences,{type InlinePreference} from './InlinePreferences';
 import './albumActions.css';
 
-function AlbumActions({assetId,label,api,point,close,albumId,changed}:{assetId:string;label:string;api:Api;point:{x:number;y:number};close:()=>void;albumId?:string;changed?:()=>void}){
+function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{assetId:string;label:string;api:Api;point:{x:number;y:number};close:()=>void;albumId?:string;changed?:()=>void;playback?:PlaybackClient}){
  const token=useContext(ArtworkAuth),user=useContext(ArtworkUser);
  const [state,setState]=useState<{hidden:boolean;version:number}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [properties,setProperties]=useState<'properties'|'artwork'|null>(null),[rating,setRating]=useState<InlinePreference|null>(null),[releaseId,setReleaseId]=useState(albumId||'');
+ const [shuffle,setShuffle]=useState(false);
  useEffect(()=>{const abort=new AbortController();void (albumId?Promise.resolve({release_id:albumId}):api<{release_id:string}>(`/assets/${encodeURIComponent(assetId)}/album-identity`,'GET',undefined,{signal:abort.signal})).then(async v=>{if(abort.signal.aborted)return;setReleaseId(v.release_id);const value=await api<InlinePreference>(`/browse/albums/${encodeURIComponent(v.release_id)}/preferences`,'GET',undefined,{signal:abort.signal});if(!abort.signal.aborted)setRating(value);}).catch(e=>{if(!abort.signal.aborted)setError(e.message);});return()=>abort.abort();},[api,assetId,albumId]);
  useEffect(()=>{const abort=new AbortController();void api<typeof state>(`/assets/${assetId}/artwork-state`,'GET',undefined,{signal:abort.signal}).then(setState).catch(e=>{if(!abort.signal.aborted)setError(e.message);});return()=>abort.abort();},[api,assetId]);
  async function act(work:()=>Promise<void>){if(busy)return;setBusy(true);setError('');try{await work();}catch(e){setError(e instanceof Error?e.message:'작업 실패');}finally{setBusy(false);}}
+ async function queue(mode:'play'|'next'|'last'){if(!playback||!releaseId)return;await queueAlbum(api,playback,releaseId,mode,shuffle);close();}
  async function image(action:'copy'|'save'){
   const response=await fetch(`/api/assets/${encodeURIComponent(assetId)}/artwork`,{headers:{...(token?{Authorization:`Bearer ${token}`}:{ }),'X-Music-User':user},redirect:'error',signal:AbortSignal.timeout(12000)});
   if(!response.ok||response.status===204)throw Error('저장된 커버가 없습니다.');const blob=await response.blob();
@@ -38,7 +42,11 @@ function AlbumActions({assetId,label,api,point,close,albumId,changed}:{assetId:s
  async function reveal(mapping=false){const location=await api(`/assets/${assetId}/file-location`);const result=await connectionRequest<{cancelled?:boolean;mapping_required?:boolean;path?:string}>(mapping?'file-mapping':'file-reveal',location);if(result.mapping_required)setNotice(`PC에서 원본 폴더에 접근할 수 없습니다. 파일 위치 연결 변경을 사용하세요. 원본: ${result.path||''}`);else if(result.cancelled)setNotice('취소했습니다.');else if(mapping)setNotice('이 PC의 파일 위치를 저장했습니다.');else close();}
  if(properties)return <AlbumProperties api={api} assetId={assetId} albumId={releaseId||albumId} label={label} initial={properties} close={close} changed={()=>{changed?.();window.dispatchEvent(new Event('music-core-album-preferences-changed'));}}/>;
  return <PlayerMenu point={point} close={close} label="앨범 메뉴"><p>{label}</p>
-  {rating&&<div className="album-menu-rating"><span>앨범 평점</span><InlinePreferences api={api} path={`/browse/albums/${encodeURIComponent(releaseId)}/preferences`} label={label} value={rating} changed={v=>{setRating(v);changed?.();window.dispatchEvent(new Event('music-core-album-preferences-changed'));}}/></div>}
+  {playback&&<><button role="menuitem" disabled={busy||playback.busy||!releaseId} onClick={()=>void act(()=>queue('play'))}><Play size={16}/>지금 재생</button>
+   <button role="menuitem" disabled={busy||playback.busy||!releaseId} onClick={()=>void act(()=>queue('next'))}><ListStart size={16}/>다음에 재생</button>
+   <button role="menuitem" disabled={busy||playback.busy||!releaseId} onClick={()=>void act(()=>queue('last'))}><ListEnd size={16}/>마지막에 추가</button>
+   <button className="album-menu-shuffle" role="menuitemcheckbox" aria-checked={shuffle} disabled={busy||playback.busy} onClick={()=>setShuffle(v=>!v)}><Shuffle size={16}/>앨범 곡 순서 섞기{shuffle&&<Check className="album-menu-check" size={16}/>}</button><hr/></>}
+  {rating&&<div className="album-menu-rating"><span>앨범 평점 · 좋아요</span><InlinePreferences api={api} path={`/browse/albums/${encodeURIComponent(releaseId)}/preferences`} label={label} value={rating} alwaysVisible changed={v=>{setRating(v);changed?.();window.dispatchEvent(new Event('music-core-album-preferences-changed'));}}/></div>}
   <button role="menuitem" onClick={()=>setProperties('properties')}><Info size={16}/>속성 · 태그</button>
   <button role="menuitem" onClick={()=>setProperties('artwork')}><ImagePlus size={16}/>커버 직접 지정</button><hr/>
   {window.MusicCoreHost&&playerConnection?.kind!=='subsonic'&&<><button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal())}><FolderOpen size={16}/>파일 위치 보기</button><button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal(true))}><Settings2 size={16}/>파일 위치 연결 변경</button><hr/></>}

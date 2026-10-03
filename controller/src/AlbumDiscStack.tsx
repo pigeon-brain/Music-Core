@@ -3,6 +3,8 @@ import type {CSSProperties, KeyboardEvent, MouseEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {ChevronLeft, ChevronRight, X} from 'lucide-react';
 import Artwork from './Artwork';
+import AlbumCard from './AlbumCard';
+import type {PlaybackClient} from './playback/usePlayback';
 import type {Album, AlbumDisc} from './AlbumBrowser';
 import type {createCoreApi} from './api/client';
 import {display, duration, type Track} from './types';
@@ -22,28 +24,24 @@ export function albumDiscs(album: Album): AlbumDisc[] {
   return [...found.values()].sort((a, b) => a.number - b.number);
 }
 
-export default function AlbumDiscStack({album, api, expanded, disabled, toggle, dismiss, open, contextMenu}: {
-  album: Album; api: Api; expanded: boolean; disabled: boolean; toggle: () => void; dismiss: () => void;
-  open: (album: Album) => void; contextMenu: (event: MouseEvent<HTMLButtonElement>) => void;
+export default function AlbumDiscStack({album, api, playback, expanded, disabled, toggle, dismiss, open, contextMenu, preview}: {
+  album: Album; api: Api; playback: PlaybackClient; expanded: boolean; disabled: boolean; toggle: () => void; dismiss: () => void;
+  open: (album: Album) => void; contextMenu: (event: MouseEvent<HTMLElement>) => void; preview:(anchor:HTMLElement)=>void;
 }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const id = useId();
   const discs = albumDiscs(album);
   return <>
-    <button ref={anchor} className="album-card album-disc-stack" disabled={disabled} onClick={toggle}
-      aria-label={`${album.title}, ${discs.length}개 디스크 보기`} aria-expanded={expanded} aria-controls={expanded ? id : undefined}
-      aria-haspopup="dialog" onContextMenu={contextMenu}>
-      <span className="album-stack-covers">
+    <AlbumCard album={album} api={api} playback={playback} disabled={disabled} open={toggle} menu={contextMenu} preview={preview}
+      anchorRef={anchor} expanded={expanded} controlsId={id} primaryLabel={`${album.title}, ${discs.length}개 디스크 보기`} footer={`${discs.length}개 디스크`}
+      covers={<span className="album-stack-covers">
         {discs.length > 2 && <span className="album-stack-back album-stack-back-far" aria-hidden="true">
           <Artwork assetId={discs[2].cover_id || album.cover_id}/></span>}
         <span className="album-stack-back album-stack-back-near" aria-hidden="true">
           <Artwork assetId={discs[1].cover_id || album.cover_id}/></span>
         <Artwork assetId={discs[0].cover_id || album.cover_id} label={`${album.title} 커버`}/>
         <span className="album-stack-count">{discs.length} CD</span>
-      </span>
-      <strong title={album.title}>{album.title}</strong><span title={display(album.artists)}>{display(album.artists) || '아티스트 정보 없음'}</span>
-      <small>{album.year ? `${album.year} · ` : ''}{album.count}곡 · {discs.length}개 디스크</small>
-    </button>
+      </span>}/>
     {expanded && <DiscPopover key={album.id} id={id} album={album} discs={discs} api={api} anchor={anchor.current} dismiss={dismiss} open={open}/>}
   </>;
 }
