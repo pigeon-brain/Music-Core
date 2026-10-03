@@ -1,5 +1,11 @@
 # 버전과 배포 파일 관리
 
+## 0.3.89 배포 기준
+
+[0.3.89 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.3.89). Core·Windows·Linux·Android와 `manifest.json`, `SHA256SUMS`를 함께 고정한다. Windows 설치본의 연결2개·설정 보존과 실제 재생을 확인했다. Linux 패키지는 native 로컬 Core를 포함하고 glibc2.38 이상이 필요하다. Ubuntu24.04/WSLg에서 실제 원본 재생과 로컬 Core를 확인했으며 물리 DAC·다른 배포판은 미검증이다. Android89-dev는 빌드·서비스 회귀 검사까지 확인했고 휴대폰 검증은 보류다.
+
+모든 플랫폼의 공통 Controller13개 파일 해시가 같고 Unicode 라이선스를 포함한다. 서버 소스 압축은 Git에 등록된 Core/마이그레이션/배포 파일과 생성된 Controller만 수집한다. 실제 서버 적용은 [배포 검증](memory-server-deployment.ko.md), 재생 수치와 목표 미달은 [성능 비교](performance.ko.md)에 따로 기록한다. 전체 플랫폼 목표는 진행 중이다.
+
 ## 코드 기준
 
 - 저장소: `https://github.com/kimwoo666/Music-Core` — 비공개.
@@ -25,9 +31,9 @@ git switch -c codex/example-change
 | --- | --- |
 | `MusicCore-<버전>-core.tar.gz` | Python Core·마이그레이션·빌드된 웹 화면. Python 환경과 설정은 별도 구성한다. |
 | `MusicCore-<버전>-windows-x64.zip` | Windows portable 앱과 포함 로컬 Core. 사용자 설정은 앱 데이터 폴더에 별도 저장한다. |
-| `MusicCore-<버전>-linux-x64.tar.gz` | Linux portable 플레이어. 필요한 시스템 라이브러리는 Linux 설명서를 따른다. |
+| `MusicCore-<버전>-linux-x64.tar.gz` | Linux portable 플레이어. 0.3.89 배포에는 native 로컬 Core를 포함한다. glibc와 필요한 시스템 라이브러리는 Linux 설명서를 따른다. |
 | `MusicCore-<버전>-dev.apk` | Android 개발 서명 APK. Play Store 배포판과 구분한다. |
-| `SHA256SUMS.txt` | 첨부한 파일의 무결성 확인용 해시. |
+| `SHA256SUMS` | 첨부한 파일의 무결성 확인용 해시. |
 
 GitHub의 태그별 Source code 다운로드에 전체 대응 소스가 포함된다. 설치 파일에는 해당 구성 요소의 라이선스·고지 파일을 유지한다. 현재 프로젝트의 기존 GPL-3.0-or-later 라이선스와 MusicBee bridge의 별도 MIT 라이선스를 유지한다.
 

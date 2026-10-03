@@ -1,5 +1,17 @@
 # 메모리 최적화 서버 배포 결과
 
+## 0.3.89 실제 서버 적용
+
+2026-10-04, 기존 Core 코드·실행 unit·암호화 설정·음악 파일을 유지하고 Controller13개 파일과 VERSION/requirements.lock, 총15개 파일을 적용했다. 설치된 암호화 의존성은 잠금 파일과 같아 pip 설치·DB migration·unit 변경·Navidrome 중단을 수행하지 않았다. 이전 코드·Controller·메타데이터·실제 unit와 PostgreSQL 덤프를 백업하고 덤프 archive를 확인했다.
+
+활성 출력 lease0·실행/대기 scan0이며 지속 TCP 연결1개가 있는 상태에서 기존 CoreServer의 정상 systemctl stop은 **0.171초**, inactive/dead·Resultsuccess로 끝났다. Uvicorn의 정상 종료 후 SIGTERM 재발생(code2/status15)을 확인했다. 해당 TCP의 요청 URL을 직접 식별하지 않았으므로 특정 SSE 요청의 실증과 구분한다.
+
+중지 전/후40개 테이블의 스키마·fingerprint와 안정된 큐 값이 모두 같았다. 파일 적용 중 DB·설정·Core 코드·설정된 실행 경로/인수·unit/drop-in 해시가 같았고, 재기동 뒤 기존 세션 복구로 playback_sessions만 달라졌다. 나머지39개 테이블·스키마·큐 값은 같았다. 최종health정상,15개 디스크 SHA와 공개HTML/assets11개 HTTP SHA가 일치했다. 루트 고지·Unicode 라이선스는 패키지의 디스크 파일로 확인했다.
+
+도우미의 두 검사 오류도 남긴다. 첫 시도는 정상 SIGTERM 종료를 비정상으로, 두 번째는 ExecStart의 동적 종료 시각/코드를 설정 변경으로 판정했다. 두 번 모두 원래 서비스로 정상 복구했고 보고서/백업을 보존했다. 실제 Uvicorn/systemd 소스·설정된 D-Bus 인수를 확인하고 정상 종료/설정 비교의 회귀 검사28개를 통과한 뒤 적용했다. 제품/DB/unit에 그 오류를 우회하는 패치를 넣지 않았다.
+
+전체 서버 RSS/USS·CPU는 이번 배포로 새로 측정하지 않았다. 재생 최적화는 [플레이어 보고서](player-optimization.ko.md), 남은 전체 범위는 [구현 현황](implementation-audit.ko.md)에 따른다.
+
 확인일: 2026-10-04. 주소·계정·로그·DB 내용은 기록하지 않는다.
 
 ## 현재 적용 상태 · 0.3.88

@@ -1,5 +1,6 @@
 """Package only deployable code and built Controller assets, never local state."""
 import hashlib
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -9,10 +10,11 @@ OUTPUT = ROOT / '.local/music-core-update.tar.gz'
 
 def main():
     assert (ROOT / 'controller/dist/index.html').is_file(), 'Build the Controller first'
-    paths = [ROOT / name for name in ('alembic.ini', 'requirements.lock', 'pyproject.toml', 'LICENSE', 'README.md')]
-    for directory in ('core', 'migrations', 'deploy', 'controller/dist'):
-        paths.extend(path for path in (ROOT / directory).rglob('*')
-                     if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc')
+    tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode('utf-8').split('\0')
+    files = {'VERSION', 'alembic.ini', 'requirements.lock', 'pyproject.toml', 'LICENSE', 'README.md', 'THIRD_PARTY.md'}
+    paths = [ROOT / name for name in tracked
+             if name in files or name.startswith(('core/', 'migrations/', 'deploy/'))]
+    paths.extend(path for path in (ROOT / 'controller/dist').rglob('*') if path.is_file())
     assert all(path.is_relative_to(ROOT) and not path.is_symlink() for path in paths)
     OUTPUT.parent.mkdir(exist_ok=True)
     with tarfile.open(OUTPUT, 'w:gz') as archive:

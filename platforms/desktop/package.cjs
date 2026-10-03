@@ -1,9 +1,12 @@
 const fsSync=require('node:fs'),pathSync=require('node:path');
 const platform=process.argv[2];
 if(!['win32','linux'].includes(platform))throw Error('Unsupported target');
-const withLocalCore=process.argv.includes('--with-local-core');
+const suppliedCore=process.argv.find(a=>a.startsWith('--local-core-dir='))?.slice(17);
+if(suppliedCore&&platform!=='linux')throw Error('--local-core-dir is supported for Linux');
+const localCoreDir=suppliedCore?pathSync.resolve(suppliedCore):pathSync.join(__dirname,'native/core/MusicCoreLocal');
+const withLocalCore=process.argv.includes('--with-local-core')||!!suppliedCore;
 if(withLocalCore&&platform==='linux'){
-  const executable=pathSync.join(__dirname,'native/core/MusicCoreLocal/MusicCoreLocal');
+  const executable=pathSync.join(localCoreDir,'MusicCoreLocal');
   if(!fsSync.existsSync(executable)||fsSync.readFileSync(executable).subarray(0,4).toString('hex')!=='7f454c46')throw Error('Build the local Core on Linux first');
 }
 require('./build-connection-validator.cjs');
@@ -18,9 +21,15 @@ void import('@electron/packager').then(async({packager})=>{
   // Keep the self-contained native helper on disk; execFile must not extract it from ASAR.
   const result=await packager({dir:__dirname,name:'MusicCore',platform,arch:'x64',out:process.argv.find(a=>a.startsWith('--out='))?.slice(6)||pathSync.join(__dirname,'dist'),overwrite:true,asar:false,
     electronZipDir:process.argv.find(a=>a.startsWith('--electron-zip-dir='))?.slice(19),
-    ignore:[/^\/(dist|tests|linux|native\/windows|native\/taskbar)(\/|$)/,/^\/(build-local-core\.py|build-taskbar\.py|build-connection-validator\.cjs|local_core\.py|package\.cjs|linux-package\.cjs)$/,/\.pdb$/,platform==='linux'?(withLocalCore?/^\/native\/(?!core\/)/:/^\/native(\/|$)/):/^never-match$/]});
+    ignore:[/^\/(dist|tests|linux|native\/windows|native\/taskbar)(\/|$)/,/^\/(build-local-core\.py|build-taskbar\.py|build-connection-validator\.cjs|local_core\.py|package\.cjs|linux-package\.cjs)$/,/\.pdb$/,platform==='linux'?(withLocalCore&&!suppliedCore?/^\/native\/(?!core\/)/:/^\/native(\/|$)/):/^never-match$/]});
   const fs=require('node:fs/promises'),path=require('node:path');
   for(const folder of result){
+    if(suppliedCore){
+      const target=path.join(folder,'resources/app/native/core/MusicCoreLocal');
+      await fs.mkdir(path.dirname(target),{recursive:true});
+      await fs.cp(localCoreDir,target,{recursive:true});
+      await fs.chmod(path.join(target,'MusicCoreLocal'),0o755);
+    }
     await fs.copyFile(path.join(__dirname,'node_modules/music-metadata/LICENSE.txt'),path.join(folder,'LICENSE-music-metadata.txt'));
     await fs.copyFile(path.join(__dirname,'node_modules/ajv/LICENSE'),path.join(folder,'LICENSE-Ajv.txt'));
     await fs.copyFile(path.join(__dirname,'../../LICENSE'),path.join(folder,'LICENSE-MusicCore.txt'));

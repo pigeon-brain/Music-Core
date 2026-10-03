@@ -29,7 +29,7 @@ class DirectPlaybackService:MediaSessionService() {
         }
         fun playbackOptions(body:JSONObject?):JSONObject {val service=active.get() ?: error("이 기기에서 먼저 재생하세요.");return if(body==null)service.tools.snapshot() else service.tools.update(body)}
         private var active=WeakReference<DirectPlaybackService>(null)
-        fun disconnect(){active.get()?.let {it.tools.cancel();it.tools.resume();it.sleepRevision=null;it.checkpoint();it.player.pause();it.player.clearMediaItems();it.state=null;it.recovery.reset()}}
+        fun disconnect(){active.get()?.let {it.tools.cancel();it.tools.resume();it.sleepRevision=null;it.checkpoint();it.clearPlayback()}}
         fun snapshot(scope:String):JSONObject {
             val service=active.get() ?: return JSONObject().put("active",false)
             val s=service.state ?: return JSONObject().put("active",false)
@@ -167,5 +167,14 @@ class DirectPlaybackService:MediaSessionService() {
         super.onStartCommand(intent,flags,startId);return START_NOT_STICKY
     }
     override fun onGetSession(controllerInfo:MediaSession.ControllerInfo)=session
-    override fun onDestroy(){checkpoint();tools.close();tasks.cancel();session?.release();player.release();route.clear();journal.close();if(active.get()===this)active=WeakReference(null);super.onDestroy()}
+    private fun clearPlayback() {
+        // The caller has durably checkpointed the last item and position.
+        // Clearing Media3 sends transition callbacks; they must not replace that
+        // checkpoint with an empty current item or begin another listen.
+        applying=true
+        state=null;listen=null;listeningEntry=null;recovery.reset()
+        try {player.pause();player.clearMediaItems()}
+        finally {applying=false}
+    }
+    override fun onDestroy(){checkpoint();tools.close();tasks.cancel();clearPlayback();session?.release();session=null;player.release();route.clear();journal.close();if(active.get()===this)active=WeakReference(null);super.onDestroy()}
 }

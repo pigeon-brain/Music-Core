@@ -1,0 +1,3908 @@
+{
+  "unicode": "15.1.0",
+  "at": "2026-10-04T00:00:00+00:00",
+  "scalar_normalization_sha256": "8c15507280ea3d542a5ba783985af62fe76047f77267ec49dabb9ea7e43d0241",
+  "cases": [
+    {
+      "name": "absent-not-0",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "absent-not-1",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "absent-not-2",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "empty-string-not-0",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "empty-string-not-1",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "empty-string-not-2",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "empty-array-not-0",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "empty-array-not-1",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "empty-array-not-2",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "all-None-None",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "not-all-None-None",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "any-None-None",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "not-any-None-None",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "all-None-Rock",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "not-all-None-Rock",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "any-None-Rock",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "not-any-None-Rock",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "all-None-Pop",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "not-all-None-Pop",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "any-None-Pop",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "not-any-None-Pop",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": null,
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "all-Rock-None",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "not-all-Rock-None",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "any-Rock-None",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": null
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "not-any-Rock-None",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": null
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "all-Rock-Rock",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "not-all-Rock-Rock",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "any-Rock-Rock",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "not-any-Rock-Rock",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "all-Rock-Pop",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "not-all-Rock-Pop",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "any-Rock-Pop",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "not-any-Rock-Pop",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "all-Pop-None",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": null
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "not-all-Pop-None",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": null
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "any-Pop-None",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "not-any-Pop-None",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "all-Pop-Rock",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "not-all-Pop-Rock",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "any-Pop-Rock",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "not-any-Pop-Rock",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Rock"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "all-Pop-Pop",
+      "rule": {
+        "kind": "all",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "not-all-Pop-Pop",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "all",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "any-Pop-Pop",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "album",
+            "op": "eq",
+            "value": "Rock"
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "not-any-Pop-Pop",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "field": "genre",
+                "op": "eq",
+                "value": "Rock"
+              },
+              {
+                "kind": "condition",
+                "field": "album",
+                "op": "eq",
+                "value": "Rock"
+              }
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Pop",
+        "album": "Pop"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-None-exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-None-missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-None-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-None-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-None-contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-None-not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue--exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue--missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue--eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue--ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue--contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue--not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[]-exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[]-missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-[]-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[]-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[]-contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[]-not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": []
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[None, '']-exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          null,
+          ""
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-[None, '']-missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          null,
+          ""
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[None, '']-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          null,
+          ""
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[None, '']-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          null,
+          ""
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-[None, '']-contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          null,
+          ""
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-[None, '']-not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          null,
+          ""
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-['Rock', 'Pop']-exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Rock",
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-['Rock', 'Pop']-missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Rock",
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-['Rock', 'Pop']-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Rock",
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-['Rock', 'Pop']-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Rock",
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-['Rock', 'Pop']-contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Rock",
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-['Rock', 'Pop']-not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Rock",
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-['Pop']-exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-['Pop']-missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-['Pop']-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-['Pop']-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-['Pop']-contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-['Pop']-not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": [
+          "Pop"
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-0-exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": 0
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-0-missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": 0
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-0-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": 0
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-0-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": 0
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-0-contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": 0
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-0-not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": 0
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-False-exists",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "exists",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": false
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-False-missing",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "missing",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": false
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-False-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": false
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-False-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "ne",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": false
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "multivalue-False-contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": false
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "multivalue-False-not_contains",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "not_contains",
+        "value": "Rock"
+      },
+      "metadata": {
+        "genre": false
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "array-null-text",
+      "rule": {
+        "kind": "condition",
+        "field": "genre",
+        "op": "eq",
+        "value": "None"
+      },
+      "metadata": {
+        "genre": [
+          null,
+          ""
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "custom-missing-negated",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "user.mood",
+            "op": "eq",
+            "value": "calm"
+          }
+        ]
+      },
+      "metadata": {},
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "custom-multivalue",
+      "rule": {
+        "kind": "condition",
+        "field": "user.mood",
+        "op": "ne",
+        "value": "calm"
+      },
+      "metadata": {},
+      "user_tags": {
+        "mood": [
+          "calm",
+          "bright"
+        ]
+      },
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-4-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-4-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-4-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-4-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4.5-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4.5
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-4.5-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4.5
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4.5-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4.5
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4.5-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4.5
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4.5-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4.5
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-4.5-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 4.5
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-0-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 0
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-0-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 0
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-0-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 0
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-0-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 0
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-0-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 0
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-0-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": 0
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-False-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": false
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-False-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": false
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-False-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": false
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-False-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": false
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-False-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": false
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-False-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": false
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-True-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": true
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-True-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": true
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-True-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": true
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-True-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": true
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-True-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": true
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-True-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": true
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": "4"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-4-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": "4"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-4-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": "4"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "number-4-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": "4"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "number-4-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": "4"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "number-4-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": "4"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "number-None-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "number-None-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "number-None-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "number-None-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "number-None-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "number-None-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "number-[1, 4]-eq",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "eq",
+        "value": 4
+      },
+      "metadata": {
+        "rating": [
+          1,
+          4
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-[1, 4]-ne",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "ne",
+        "value": 4
+      },
+      "metadata": {
+        "rating": [
+          1,
+          4
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-[1, 4]-gt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": [
+          1,
+          4
+        ]
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "number-[1, 4]-gte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": [
+          1,
+          4
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-[1, 4]-lt",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lt",
+        "value": 4
+      },
+      "metadata": {
+        "rating": [
+          1,
+          4
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "number-[1, 4]-lte",
+      "rule": {
+        "kind": "condition",
+        "field": "rating",
+        "op": "lte",
+        "value": 4
+      },
+      "metadata": {
+        "rating": [
+          1,
+          4
+        ]
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "boolean-True",
+      "rule": {
+        "kind": "condition",
+        "field": "favorite",
+        "op": "eq",
+        "value": true
+      },
+      "metadata": {
+        "favorite": true
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "boolean-False",
+      "rule": {
+        "kind": "condition",
+        "field": "favorite",
+        "op": "eq",
+        "value": true
+      },
+      "metadata": {
+        "favorite": false
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "boolean-1",
+      "rule": {
+        "kind": "condition",
+        "field": "favorite",
+        "op": "eq",
+        "value": true
+      },
+      "metadata": {
+        "favorite": 1
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "boolean-0",
+      "rule": {
+        "kind": "condition",
+        "field": "favorite",
+        "op": "eq",
+        "value": true
+      },
+      "metadata": {
+        "favorite": 0
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "boolean-true",
+      "rule": {
+        "kind": "condition",
+        "field": "favorite",
+        "op": "eq",
+        "value": true
+      },
+      "metadata": {
+        "favorite": "true"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "boolean-None",
+      "rule": {
+        "kind": "condition",
+        "field": "favorite",
+        "op": "eq",
+        "value": true
+      },
+      "metadata": {
+        "favorite": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "german",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "strasse"
+      },
+      "metadata": {
+        "title": "Straße"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "german-capital",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "ss"
+      },
+      "metadata": {
+        "title": "ẞ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "greek-sigma",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "σσσ"
+      },
+      "metadata": {
+        "title": "Σςσ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "greek-iota",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "ἀι"
+      },
+      "metadata": {
+        "title": "ᾈ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "turkish-dot",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "i̇"
+      },
+      "metadata": {
+        "title": "İ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "turkish-dotless",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "iı"
+      },
+      "metadata": {
+        "title": "Iı"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "fullwidth",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "aimer"
+      },
+      "metadata": {
+        "title": "ＡＩＭＥＲ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "ligature",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "ffi"
+      },
+      "metadata": {
+        "title": "ﬃ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "composed",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "café"
+      },
+      "metadata": {
+        "title": "CAFÉ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "cherokee",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "ᎠᎠ"
+      },
+      "metadata": {
+        "title": "ꭰᎠ"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "supplementary",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "𐐨"
+      },
+      "metadata": {
+        "title": "𐐀"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "new-unicode-16",
+      "rule": {
+        "kind": "condition",
+        "field": "title",
+        "op": "eq",
+        "value": "𜳖"
+      },
+      "metadata": {
+        "title": "𜳖"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "date-2026-09-04T00:00:00Z-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00Z"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00Z-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00Z"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00.000001+00:00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00.000001+00:00"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "date-2026-09-04T00:00:00.000001+00:00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00.000001+00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-03T23:59:59.999999+00:00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-03T23:59:59.999999+00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-03T23:59:59.999999+00:00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-03T23:59:59.999999+00:00"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "date-2026-09-04T09:00:00+09:00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T09:00:00+09:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T09:00:00+09:00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T09:00:00+09:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-20260904-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "20260904"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-20260904-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "20260904"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-W36-5-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-W36-5"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-W36-5-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-W36-5"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026W365-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026W365"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026W365-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026W365"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-W36-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-W36"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-W36-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-W36"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "date-20260904T000000Z-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "20260904T000000Z"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-20260904T000000Z-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "20260904T000000Z"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04 00:00:00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04 00:00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04 00:00:00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04 00:00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04🐈00:00:00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04🐈00:00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04🐈00:00:00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04🐈00:00:00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00,000001-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00,000001"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "date-2026-09-04T00:00:00,000001-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00,000001"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00.000001-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00.000001"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "date-2026-09-04T00:00.000001-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00.000001"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00+00:00:01.5-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00+00:00:01.5"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00+00:00:01.5-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00+00:00:01.5"
+      },
+      "user_tags": {},
+      "result": true,
+      "expected": true
+    },
+    {
+      "name": "date-2026-09-04T00:00:00+00:00:00.5-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00+00:00:00.5"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-09-04T00:00:00+00:00:00.5-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00+00:00:00.5"
+      },
+      "user_tags": {},
+      "result": false,
+      "expected": false
+    },
+    {
+      "name": "date-2026-02-30T00:00:00Z-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-02-30T00:00:00Z"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-02-30T00:00:00Z-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-02-30T00:00:00Z"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-09-04T25:00:00Z-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T25:00:00Z"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-09-04T25:00:00Z-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T25:00:00Z"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-09-04T00:00:00+25:00-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00+25:00"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-09-04T00:00:00+25:00-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04T00:00:00+25:00"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-09-04junk-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04junk"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-09-04junk-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-09-04junk"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-13-01-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-13-01"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-2026-13-01-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "2026-13-01"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-not-a-date-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "not-a-date"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-not-a-date-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": "not-a-date"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-['2026-09-04']-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": [
+          "2026-09-04"
+        ]
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-['2026-09-04']-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": [
+          "2026-09-04"
+        ]
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "date-None-newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "date-None-older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": null
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "date--newer_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "newer_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "date--older_than_days",
+      "rule": {
+        "kind": "condition",
+        "field": "last_played",
+        "op": "older_than_days",
+        "value": 30
+      },
+      "metadata": {
+        "last_played": ""
+      },
+      "user_tags": {},
+      "result": null,
+      "expected": false
+    },
+    {
+      "name": "group-errors-not-shortcircuited",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "field": "genre",
+            "op": "eq",
+            "value": "Rock"
+          },
+          {
+            "kind": "condition",
+            "field": "last_played",
+            "op": "newer_than_days",
+            "value": 30
+          }
+        ]
+      },
+      "metadata": {
+        "genre": "Rock",
+        "last_played": "bad"
+      },
+      "user_tags": {},
+      "error": true
+    },
+    {
+      "name": "no-rule",
+      "rule": null,
+      "metadata": {},
+      "user_tags": {},
+      "expected": true
+    }
+  ]
+}

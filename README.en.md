@@ -6,7 +6,7 @@ A Windows, Linux, Android, and web music player with a self-hosted music server.
 
 ![Music Core playback screen](site/dist/assets/player.png)
 
-**Development preview.** [Versioned downloads](https://github.com/kimwoo666/Music-Core/releases) require access to this private repository. Verification of the latest Android build for extended background playback, Bluetooth, Android Auto, and offline use is in progress.
+**Development preview.** [Versioned downloads](https://github.com/kimwoo666/Music-Core/releases) require access to this private repository. Phone verification of the latest Android build for extended background playback, Bluetooth, Android Auto, and offline use is paused at the user's request.
 
 ## Features
 
@@ -23,7 +23,7 @@ A Windows, Linux, Android, and web music player with a self-hosted music server.
 | Streaming | Original files or FFmpeg conversion, connection-specific bitrate limits, conversion cache, signal path |
 | Android | Media3, MediaSession, downloads/cache, smart-playlist offline updates |
 | Windows | Mini player, output-device/OS-format/network inspection, local music folders |
-| Linux | x86_64 player, mini player, standalone local files, PipeWire/PulseAudio output inspection |
+| Linux | x86_64 player, bundled local Core, mini player, standalone local files, PipeWire/PulseAudio output inspection |
 
 Core smart playlists, history merging, and shared playback sessions require Core. Direct connections depend on the external server's APIs and support for ratings, lyrics, and transcoding.
 
@@ -64,7 +64,7 @@ Screenshots show actual running apps. Menu details may differ between the captur
 | --- | --- |
 | Existing Navidrome/OpenSubsonic server | Register its address and account in the Windows, Linux, or Android player |
 | Shared Core library across devices | Music Core server and players |
-| Music folders on a Windows PC | Run the bundled Core on that PC |
+| Music folders on a Windows or Linux PC | Run the bundled Core or use standalone local-file mode |
 
 ```text
 Navidrome / OpenSubsonic ─── Windows · Linux · Android players
@@ -73,7 +73,7 @@ Music Core server ───────── Windows · Linux · Android · web
 
 Core manages scans, playlists, history, shared queues, and streaming. Each device handles audio output. Direct-server and offline modes use a local player queue.
 
-Windows local mode runs Core with the app for local folders. Players connected to a remote Core do not each need a local Core. No particular NAS or VPN service is required.
+Windows and Linux local mode runs Core with the app for local folders. The 0.3.89 Linux release includes a native Linux Core executable and does not require a separate Python installation. Players connected to a remote Core do not each need a local Core. No particular NAS or VPN service is required. Transcoding requires a separate FFmpeg executable.
 
 Scanning, search, artwork, playback, history, smart playlists, and rule-based mixes for Core's own music folders work without Navidrome. A configured Navidrome remote music source or AudioMuse sonic recommendation source requires its external connection.
 
@@ -109,7 +109,7 @@ Download versioned Core, Windows, Linux, and Android development packages and SH
 | Windows | Electron app, remote servers/local Core, mini player, OS adapters |
 | Android 8.0+ | Shared UI, Media3/MediaSession, direct connections, downloads/cache |
 | Web | Core connection, library/playlist management, browser playback |
-| Linux x86_64 | Core server, Electron player, remote servers/local files, mini player, PipeWire/PulseAudio output inspection. [Run and build](platforms/desktop/linux/README.md) |
+| Linux x86_64 | Core server, Electron player, bundled local Core, remote servers/standalone local files, mini player, PipeWire/PulseAudio output inspection. The 0.3.89 release requires glibc 2.38 or newer. [Run and build](platforms/desktop/linux/README.md) |
 | macOS/iOS | Unsupported |
 
 Server: Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL or SQLite. Shared UI: React, TypeScript, Vite. Desktop: Electron and OS adapters. Android: Kotlin and Media3.
@@ -117,6 +117,8 @@ Server: Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL or SQLite. Shared UI: R
 ## Limitations and measurements
 
 The basic equalizer uses Web Audio on web/Windows/Linux and supported Android audio sessions. Advanced DSP/ReplayGain, WASAPI exclusive mode, ASIO, standalone audio endpoints, and synchronized multi-output playback are unsupported. Gapless and crossfade are not guaranteed across all platforms. Direct SMB, WebDAV, Plex, and Jellyfin providers and an independent Android local library are not supported yet. The UI is primarily Korean.
+
+Linux 0.3.89 execution is verified on Ubuntu 24.04 x86_64 / WSLg. Other distributions, native Wayland, Bluetooth, and physical DACs need separate verification. The bundled Core does not include FFmpeg; original streaming and transcoding have different requirements.
 
 Original streaming describes the server-to-player connection. It does not guarantee bit-perfect output after the OS mixer, Bluetooth, or DAC. The default Bluetooth bitrate limit is a user policy, not a measurement of a device's maximum audio quality.
 

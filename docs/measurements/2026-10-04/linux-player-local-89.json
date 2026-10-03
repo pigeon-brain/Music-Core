@@ -1,0 +1,375 @@
+{
+  "version": "0.3.89",
+  "mode": "local",
+  "seconds": 40,
+  "measured_seconds": 40.95463376700002,
+  "uss_mib": 355.7734375,
+  "rss_mib": 829.71875,
+  "pss_mib": 479.5849609375,
+  "cpu_one_core_percent": 4.492510307388931,
+  "fixture_sha256": "e990f886ba6dad33819b4d2971097766347e74110a11d12af7a4d115d9150ab0",
+  "fixture_bytes": 63932737,
+  "environment": "Ubuntu24.04 WSL2/WSLg; Linux app processes only; WSLg compositor/audio host excluded",
+  "playback_before": {
+    "wallClock": 1791068088561,
+    "time": 85.624838,
+    "duration": 180,
+    "paused": false,
+    "error": null,
+    "loop": false,
+    "volume": 1,
+    "muted": false,
+    "readyState": 4,
+    "buffered": [
+      [
+        0,
+        89.489
+      ]
+    ],
+    "viewport": [
+      1250,
+      850
+    ]
+  },
+  "playback_after": {
+    "wallClock": 1791068129264,
+    "time": 127.850741,
+    "duration": 180,
+    "paused": false,
+    "error": null,
+    "loop": false,
+    "volume": 1,
+    "muted": false,
+    "readyState": 4,
+    "buffered": [
+      [
+        0,
+        132.296
+      ]
+    ],
+    "viewport": [
+      1250,
+      850
+    ]
+  },
+  "usable_for_continuous_playback_diagnostic": true,
+  "audio_signals": [
+    {
+      "sink_input_count": 1,
+      "frames": 52224,
+      "sample_rate": 44100,
+      "rms": 0.017679020254341468,
+      "peak": 0.026031494140625,
+      "corked": [
+        false
+      ],
+      "mute": [
+        false
+      ],
+      "negotiated_formats": [
+        "float32le 2ch 44100Hz"
+      ],
+      "note": "Own temporary Pulse null sink monitor; physical device and 96kHz DAC output not measured"
+    },
+    {
+      "sink_input_count": 1,
+      "frames": 53248,
+      "sample_rate": 44100,
+      "rms": 0.01768319477161051,
+      "peak": 0.026214599609375,
+      "corked": [
+        false
+      ],
+      "mute": [
+        false
+      ],
+      "negotiated_formats": [
+        "float32le 2ch 44100Hz"
+      ],
+      "note": "Own temporary Pulse null sink monitor; physical device and 96kHz DAC output not measured"
+    }
+  ],
+  "samples": [
+    {
+      "elapsed": 1.0201203929999565,
+      "uss_mib": 354.55078125,
+      "rss_mib": 828.70703125,
+      "pss_mib": 478.2900390625,
+      "cpu_one_core_percent": 2.9408293575796898
+    },
+    {
+      "elapsed": 2.0389249229999677,
+      "uss_mib": 354.63671875,
+      "rss_mib": 828.515625,
+      "pss_mib": 478.3759765625,
+      "cpu_one_core_percent": 4.907712768022269
+    },
+    {
+      "elapsed": 3.059297823999941,
+      "uss_mib": 355.4375,
+      "rss_mib": 829.31640625,
+      "pss_mib": 479.1767578125,
+      "cpu_one_core_percent": 4.900169335249832
+    },
+    {
+      "elapsed": 4.078795581999998,
+      "uss_mib": 355.75,
+      "rss_mib": 829.62890625,
+      "pss_mib": 479.4892578125,
+      "cpu_one_core_percent": 2.9426254020264486
+    },
+    {
+      "elapsed": 5.106268596999939,
+      "uss_mib": 355.5078125,
+      "rss_mib": 829.40234375,
+      "pss_mib": 479.2548828125,
+      "cpu_one_core_percent": 6.812830991965657
+    },
+    {
+      "elapsed": 6.140063503999954,
+      "uss_mib": 355.2421875,
+      "rss_mib": 829.13671875,
+      "pss_mib": 478.9892578125,
+      "cpu_one_core_percent": 5.803859120772381
+    },
+    {
+      "elapsed": 7.169309422999959,
+      "uss_mib": 355.17578125,
+      "rss_mib": 829.0703125,
+      "pss_mib": 478.9228515625,
+      "cpu_one_core_percent": 4.857925504196226
+    },
+    {
+      "elapsed": 8.20657289199994,
+      "uss_mib": 355.1640625,
+      "rss_mib": 829.0625,
+      "pss_mib": 478.9111328125,
+      "cpu_one_core_percent": 1.9281504263599911
+    },
+    {
+      "elapsed": 9.225725838000017,
+      "uss_mib": 355.47265625,
+      "rss_mib": 829.3671875,
+      "pss_mib": 479.2197265625,
+      "cpu_one_core_percent": 5.887241972412973
+    },
+    {
+      "elapsed": 10.249226615999987,
+      "uss_mib": 355.19140625,
+      "rss_mib": 829.0859375,
+      "pss_mib": 478.9384765625,
+      "cpu_one_core_percent": 4.885194137097344
+    },
+    {
+      "elapsed": 11.267726921999952,
+      "uss_mib": 354.76171875,
+      "rss_mib": 828.65625,
+      "pss_mib": 478.5087890625,
+      "cpu_one_core_percent": 4.909178691989581
+    },
+    {
+      "elapsed": 12.288734302999956,
+      "uss_mib": 354.7421875,
+      "rss_mib": 828.63671875,
+      "pss_mib": 478.4892578125,
+      "cpu_one_core_percent": 2.938274547106391
+    },
+    {
+      "elapsed": 13.312912206999954,
+      "uss_mib": 354.65234375,
+      "rss_mib": 828.546875,
+      "pss_mib": 478.3994140625,
+      "cpu_one_core_percent": 2.929178600986458
+    },
+    {
+      "elapsed": 14.338561907999974,
+      "uss_mib": 355.12890625,
+      "rss_mib": 829.0234375,
+      "pss_mib": 478.8759765625,
+      "cpu_one_core_percent": 7.799934024452989
+    },
+    {
+      "elapsed": 15.359962389999964,
+      "uss_mib": 354.96875,
+      "rss_mib": 828.86328125,
+      "pss_mib": 478.7158203125,
+      "cpu_one_core_percent": 5.874287417851485
+    },
+    {
+      "elapsed": 16.38134631899993,
+      "uss_mib": 355.5625,
+      "rss_mib": 829.45703125,
+      "pss_mib": 479.3095703125,
+      "cpu_one_core_percent": 1.9581275397177533
+    },
+    {
+      "elapsed": 17.408674959999985,
+      "uss_mib": 355.796875,
+      "rss_mib": 829.6640625,
+      "pss_mib": 479.5439453125,
+      "cpu_one_core_percent": 3.8935933842029593
+    },
+    {
+      "elapsed": 18.42727476899995,
+      "uss_mib": 355.671875,
+      "rss_mib": 829.56640625,
+      "pss_mib": 479.4189453125,
+      "cpu_one_core_percent": 4.908699133675389
+    },
+    {
+      "elapsed": 19.452963084999965,
+      "uss_mib": 355.68359375,
+      "rss_mib": 829.578125,
+      "pss_mib": 479.4306640625,
+      "cpu_one_core_percent": 2.924865140025534
+    },
+    {
+      "elapsed": 20.47707518699997,
+      "uss_mib": 355.5703125,
+      "rss_mib": 829.46484375,
+      "pss_mib": 479.3173828125,
+      "cpu_one_core_percent": 7.811644823234444
+    },
+    {
+      "elapsed": 21.50177850299997,
+      "uss_mib": 355.87890625,
+      "rss_mib": 829.7734375,
+      "pss_mib": 479.6259765625,
+      "cpu_one_core_percent": 4.8794611298008395
+    },
+    {
+      "elapsed": 22.530344200999934,
+      "uss_mib": 355.97265625,
+      "rss_mib": 829.8671875,
+      "pss_mib": 479.7197265625,
+      "cpu_one_core_percent": 3.888910555522016
+    },
+    {
+      "elapsed": 23.555048132000024,
+      "uss_mib": 356.06640625,
+      "rss_mib": 829.9609375,
+      "pss_mib": 479.8134765625,
+      "cpu_one_core_percent": 3.903566561022273
+    },
+    {
+      "elapsed": 24.59298031200001,
+      "uss_mib": 356.12109375,
+      "rss_mib": 830.015625,
+      "pss_mib": 479.8681640625,
+      "cpu_one_core_percent": 4.817270430906255
+    },
+    {
+      "elapsed": 25.613383926999973,
+      "uss_mib": 355.8984375,
+      "rss_mib": 829.79296875,
+      "pss_mib": 479.6455078125,
+      "cpu_one_core_percent": 3.9200174726939365
+    },
+    {
+      "elapsed": 26.633524943999987,
+      "uss_mib": 355.93359375,
+      "rss_mib": 829.8125,
+      "pss_mib": 479.6806640625,
+      "cpu_one_core_percent": 1.9605132689218485
+    },
+    {
+      "elapsed": 27.65636155699997,
+      "uss_mib": 356.48046875,
+      "rss_mib": 830.359375,
+      "pss_mib": 480.2275390625,
+      "cpu_one_core_percent": 5.86603952551333
+    },
+    {
+      "elapsed": 28.675499590999948,
+      "uss_mib": 356.265625,
+      "rss_mib": 830.14453125,
+      "pss_mib": 480.0126953125,
+      "cpu_one_core_percent": 3.924885409585379
+    },
+    {
+      "elapsed": 29.69444315399994,
+      "uss_mib": 356.24609375,
+      "rss_mib": 830.140625,
+      "pss_mib": 479.9931640625,
+      "cpu_one_core_percent": 5.88845174342595
+    },
+    {
+      "elapsed": 30.72040773599997,
+      "uss_mib": 357.1015625,
+      "rss_mib": 830.96875,
+      "pss_mib": 480.8486328125,
+      "cpu_one_core_percent": 2.9240775487120696
+    },
+    {
+      "elapsed": 31.745399160000034,
+      "uss_mib": 356.90234375,
+      "rss_mib": 830.796875,
+      "pss_mib": 480.6494140625,
+      "cpu_one_core_percent": 3.9024716757042626
+    },
+    {
+      "elapsed": 32.771759472999975,
+      "uss_mib": 328.546875,
+      "rss_mib": 861.61328125,
+      "pss_mib": 481.27734375,
+      "cpu_one_core_percent": 6.820216946561043
+    },
+    {
+      "elapsed": 33.797066898000026,
+      "uss_mib": 356.92578125,
+      "rss_mib": 830.8203125,
+      "pss_mib": 480.6728515625,
+      "cpu_one_core_percent": 5.851903393755072
+    },
+    {
+      "elapsed": 34.82764494899993,
+      "uss_mib": 356.7421875,
+      "rss_mib": 830.63671875,
+      "pss_mib": 480.4892578125,
+      "cpu_one_core_percent": 3.8813168940664404
+    },
+    {
+      "elapsed": 35.84614921599996,
+      "uss_mib": 357.26171875,
+      "rss_mib": 831.15625,
+      "pss_mib": 481.0087890625,
+      "cpu_one_core_percent": 4.90915960001549
+    },
+    {
+      "elapsed": 36.86439981299998,
+      "uss_mib": 356.94921875,
+      "rss_mib": 830.84375,
+      "pss_mib": 480.6962890625,
+      "cpu_one_core_percent": 2.9462295517808585
+    },
+    {
+      "elapsed": 37.88331928799994,
+      "uss_mib": 356.93359375,
+      "rss_mib": 830.828125,
+      "pss_mib": 480.6806640625,
+      "cpu_one_core_percent": 3.9257273004819577
+    },
+    {
+      "elapsed": 38.90711565799995,
+      "uss_mib": 357.38671875,
+      "rss_mib": 831.28125,
+      "pss_mib": 481.1337890625,
+      "cpu_one_core_percent": 5.8605404119570865
+    },
+    {
+      "elapsed": 39.930390405000026,
+      "uss_mib": 357.91796875,
+      "rss_mib": 831.8125,
+      "pss_mib": 481.6650390625,
+      "cpu_one_core_percent": 4.886273226871256
+    },
+    {
+      "elapsed": 40.954610712999965,
+      "uss_mib": 358.1171875,
+      "rss_mib": 832.01171875,
+      "pss_mib": 481.8642578125,
+      "cpu_one_core_percent": 2.929057329334094
+    }
+  ],
+  "scope": "Actual packaged Linux0.3.89; WSLg llvmpipe; own Pulse null sink; physical DAC unverified."
+}

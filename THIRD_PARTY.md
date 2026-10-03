@@ -27,6 +27,7 @@ This table lists the main components. It is not an exhaustive inventory of trans
 | Kotlin coroutines, OkHttp | Android asynchronous work and HTTP transport | Apache-2.0 | [Coroutines](https://github.com/Kotlin/kotlinx.coroutines), [OkHttp](https://github.com/square/okhttp) |
 | Python | Core runtime | PSF license and included third-party licenses | [Python license](https://docs.python.org/3/license.html) |
 | PyInstaller | Frozen Core packaging | GPL with bootloader exception | [PyInstaller license](https://pyinstaller.org/en/stable/license.html) |
+| Unicode 15.1 data | Shared smart-rule normalization and full case folding | Unicode License V3 | [Unicode data and verification](docs/local-rule-parity.ko.md), [included license](controller/public/Unicode-LICENSE.txt) |
 
 Dependency declarations and version records:
 

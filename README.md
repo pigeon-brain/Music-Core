@@ -6,7 +6,7 @@ Windows·Linux·Android·웹 음악 플레이어와 자체 음악 서버. Music 
 
 ![Music Core 재생 화면](site/dist/assets/player.png)
 
-**개발 미리보기입니다.** [버전별 설치 파일](https://github.com/kimwoo666/Music-Core/releases)은 비공개 저장소에 접근할 수 있는 계정으로 다운로드합니다. Android 장시간 백그라운드 재생·Bluetooth·Android Auto·오프라인의 최신 실기기 검증은 진행 중입니다.
+**개발 미리보기입니다.** [버전별 설치 파일](https://github.com/kimwoo666/Music-Core/releases)은 비공개 저장소에 접근할 수 있는 계정으로 다운로드합니다. Android 장시간 백그라운드 재생·Bluetooth·Android Auto·오프라인의 최신 휴대폰 검증은 사용자 요청으로 보류 중입니다.
 
 ## 기능
 
@@ -25,7 +25,7 @@ Windows·Linux·Android·웹 음악 플레이어와 자체 음악 서버. Music 
 | 전송 | 원본·FFmpeg 변환, 연결별 비트레이트 상한, 변환 캐시, 신호 경로 |
 | Android | Media3·MediaSession, 다운로드·캐시, 스마트 목록 오프라인 갱신 |
 | Windows | 미니 재생기, 출력 장치·OS 출력 형식·네트워크 조회, 로컬 음악 폴더 |
-| Linux | x86_64 플레이어, 미니 재생기, 독립 로컬 파일, PipeWire·PulseAudio 출력 조회 |
+| Linux | x86_64 플레이어, 내장 로컬 Core, 미니 재생기, 독립 로컬 파일, PipeWire·PulseAudio 출력 조회 |
 
 Core의 스마트 목록·기록 병합·공유 재생 세션은 자체 서버 기능입니다. 외부 서버 직접 연결에서는 해당 서버의 API와 별점·가사·변환 지원 범위를 따릅니다.
 
@@ -66,7 +66,7 @@ MusicBee 10회 + Navidrome 3회 + Core 2회 = 15회입니다. 같은 MusicBee �
 | --- | --- |
 | 기존 Navidrome·OpenSubsonic 서버 | Windows·Linux·Android 플레이어에 서버 주소와 계정 등록 |
 | PC·휴대폰에서 같은 Core 라이브러리 사용 | Music Core 서버 + 각 기기 플레이어 |
-| Windows의 음악 폴더 재생 | 앱에 포함된 Core를 해당 PC에서 실행 |
+| Windows·Linux의 음악 폴더 재생 | 앱에 포함된 Core를 해당 PC에서 실행하거나 독립 파일 모드 사용 |
 
 ```text
 Navidrome / OpenSubsonic ─── Windows · Linux · Android 플레이어
@@ -75,7 +75,7 @@ Music Core 서버 ─────────── Windows · Linux · Android 
 
 자체 서버는 라이브러리 스캔, 목록·기록, 공유 큐와 음원 전송을 담당합니다. 소리 출력은 각 기기의 재생 엔진이 담당합니다. 외부 서버 직접 연결과 오프라인에서는 플레이어가 로컬 큐를 관리합니다.
 
-Windows 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다.
+Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 0.3.89 Linux 배포본에는 Linux용 네이티브 Core가 포함되어 별도 Python 설치가 필요 없습니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다. 변환 재생에는 별도 FFmpeg 실행 파일이 필요합니다.
 
 자체 음악 폴더의 스캔·검색·커버·재생·기록·스마트 목록·규칙 기반 믹스는 Navidrome 없이 운영할 수 있습니다. Navidrome을 원격 음원 소스로 등록하거나 AudioMuse 음향 추천을 선택한 경우에는 해당 연결이 필요합니다.
 
@@ -111,7 +111,7 @@ Windows 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선
 | Windows | Electron 앱, 원격 서버·로컬 Core, 미니 재생기, OS 어댑터 |
 | Android 8.0+ | 공통 화면, Media3·MediaSession, 직접 서버 연결, 다운로드·캐시 |
 | 웹 | Core 연결, 라이브러리·목록 관리, 브라우저 재생 |
-| Linux x86_64 | Core 서버, Electron 플레이어·원격 서버/로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. [실행·빌드](platforms/desktop/linux/README.md) |
+| Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.89 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
 | macOS·iOS | 미지원 |
 
 서버: Python·FastAPI·SQLAlchemy·Alembic, PostgreSQL 또는 SQLite. 공통 화면: React·TypeScript·Vite. 데스크톱: Electron·OS 어댑터. Android: Kotlin·Media3.
@@ -119,6 +119,8 @@ Windows 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선
 ## 제한과 검증
 
 기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 고급 DSP·ReplayGain, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. SMB·WebDAV·Plex·Jellyfin 직접 저장소와 Android 독립 로컬 라이브러리는 아직 지원하지 않습니다. UI는 한국어 중심입니다.
+
+Linux 0.3.89의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
 
 원본 전송은 서버에서 플레이어까지의 구간을 뜻합니다. OS 믹서·Bluetooth·DAC 이후의 비트 퍼펙트 출력을 보장하지 않습니다. Bluetooth 기본 전송 상한은 사용자 정책이며 기기의 최대 음질 측정값이 아닙니다.
 

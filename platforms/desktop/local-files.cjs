@@ -48,7 +48,28 @@ class LocalFiles {
   this.db.prepare('DELETE FROM songs WHERE scope=? AND seen<>?').run(item.id,seen);
  }
  songs(item,where='',args=[],offset=0,limit=500){return this.db.prepare('SELECT body FROM songs WHERE scope=? '+where+' ORDER BY title,id LIMIT ? OFFSET ?').all(item.id,...args,limit,offset).map(r=>JSON.parse(r.body));}
- albums(item,where='',args=[]){return this.db.prepare('SELECT album,MIN(body) body,COUNT(*) count FROM songs WHERE scope=? '+where+' GROUP BY album ORDER BY json_extract(body,\'$.album\')').all(item.id,...args).map(r=>{const s=JSON.parse(r.body);return {id:r.album,name:s.album,artist:s.albumArtists[0].name,artistId:s.albumArtists[0].id,artists:s.albumArtists,coverArt:s.id,songCount:r.count,year:s.year,created:s.created};});}
+ albums(item,where='',args=[],page){
+  // Keep the same representative and album identity. Page inside SQLite before
+  // transferring full metadata strings and parsing them into JavaScript.
+  const grouped='SELECT album,MIN(body) body,COUNT(*) count FROM songs WHERE scope=? '+where+' GROUP BY album';
+  const order=page?.type==='random'?'random()':page?.type==='newest'?"json_extract(body,'$.created') DESC,json_extract(body,'$.album')":"json_extract(body,'$.album')";
+  const rows=this.db.prepare('SELECT * FROM ('+grouped+') ORDER BY '+order+(page?' LIMIT ? OFFSET ?':'')).all(item.id,...args,...(page?[page.limit,page.offset]:[]));
+  return rows.map(r=>{const s=JSON.parse(r.body);return {id:r.album,name:s.album,artist:s.albumArtists[0].name,artistId:s.albumArtists[0].id,artists:s.albumArtists,coverArt:s.id,songCount:r.count,year:s.year,created:s.created};});
+ }
+ albumCount(item,where='',args=[]){return this.db.prepare('SELECT COUNT(DISTINCT album) count FROM songs WHERE scope=? '+where).get(item.id,...args).count;}
+ albumArtistPage(item,offset,limit){
+  // SQLite's default collation does not implement localeCompare. Sort only
+  // identity/name scalars in JS, then hydrate metadata for the selected page.
+  const rows=this.db.prepare("SELECT album,json_extract(body,'$.albumArtists[0].name') artist FROM (SELECT album,MIN(body) body FROM songs WHERE scope=? GROUP BY album) ORDER BY json_extract(body,'$.album')").all(item.id);
+  const ids=rows.sort((a,b)=>a.artist.localeCompare(b.artist)).slice(offset,offset+limit).map(r=>r.album);
+  if(!ids.length)return [];
+  const albums=new Map();
+  for(let start=0;start<ids.length;start+=500){
+   const batch=ids.slice(start,start+500);
+   for(const album of this.albums(item,' AND album IN ('+batch.map(()=>'?').join(',')+')',batch))albums.set(album.id,album);
+  }
+  return ids.map(id=>albums.get(id));
+ }
  discSummaries(item,ids){
   if(!Array.isArray(ids)||ids.length>500)throw Error('앨범 요약은 한 번에 최대 500개까지 지원합니다.');
   if(!ids.length)return {};
@@ -73,11 +94,16 @@ class LocalFiles {
   else if(endpoint==='search3'){
    const query=String(p.query||'').toLocaleLowerCase(),where=query?' AND (title LIKE ? ESCAPE \'\\\' OR lower(json_extract(body,\'$.album\')) LIKE ? ESCAPE \'\\\' OR lower(json_extract(body,\'$.artist\')) LIKE ? ESCAPE \'\\\')':'',term='%'+query.replace(/[\\%_]/g,'\\$&')+'%',args=query?[term,term,term]:[];
    total=this.db.prepare('SELECT COUNT(*) count FROM songs WHERE scope=? '+where).get(item.id,...args).count;
-   data={searchResult3:{song:p.songCount===0?[]:this.songs(item,where,args,n('songOffset',0),Math.min(n('songCount',100),500)),album:p.albumCount===0?[]:this.albums(item,where,args).slice(n('albumOffset',0),n('albumOffset',0)+n('albumCount',20)),artist:[]}};
+   data={searchResult3:{song:p.songCount===0?[]:this.songs(item,where,args,n('songOffset',0),Math.min(n('songCount',100),500)),album:p.albumCount===0?[]:this.albums(item,where,args,{offset:n('albumOffset',0),limit:n('albumCount',20)}),artist:[]}};
   }else if(endpoint==='getSong'){const song=this.songs(item,' AND id=?',[String(p.id)],0,1)[0];if(!song)throw Error('곡을 찾을 수 없습니다.');data={song};}
   else if(endpoint==='getAlbum'){const album=this.albums(item,' AND album=?',[String(p.id)])[0];if(!album)throw Error('앨범을 찾을 수 없습니다.');data={album:{...album,song:this.songs(item,' AND album=?',[String(p.id)],0,5000)}};}
-  else if(endpoint==='getAlbumList2'){let albums=this.albums(item);if(p.type==='random')albums=albums.map(a=>({a,n:crypto.randomInt(2147483647)})).sort((a,b)=>a.n-b.n).map(v=>v.a);else if(p.type==='alphabeticalByArtist')albums.sort((a,b)=>a.artist.localeCompare(b.artist));else if(p.type==='newest')albums.sort((a,b)=>b.created.localeCompare(a.created));else if(p.type==='byGenre')albums=this.albums(item," AND EXISTS(SELECT 1 FROM json_each(json_extract(body,'$.genres')) WHERE json_extract(value,'$.name')=?)",[String(p.genre)]);total=albums.length;data={albumList2:{album:albums.slice(n('offset',0),n('offset',0)+n('size',48))}};}
-  else if(endpoint==='getArtists'){const artists=this.db.prepare("SELECT artist,MIN(body) body,COUNT(DISTINCT album) count FROM songs WHERE scope=? GROUP BY artist").all(item.id).map(r=>({id:r.artist,name:JSON.parse(r.body).albumArtists[0].name,albumCount:r.count,coverArt:JSON.parse(r.body).id}));data={artists:{index:[{name:'',artist:artists}]}};}
+  else if(endpoint==='getAlbumList2'){
+   const offset=n('offset',0),limit=n('size',48),where=p.type==='byGenre'?" AND EXISTS(SELECT 1 FROM json_each(json_extract(body,'$.genres')) WHERE json_extract(value,'$.name')=?)":'',args=p.type==='byGenre'?[String(p.genre)]:[];
+   total=this.albumCount(item,where,args);
+   const albums=p.type==='alphabeticalByArtist'?this.albumArtistPage(item,offset,limit):this.albums(item,where,args,{offset,limit,type:p.type});
+   data={albumList2:{album:albums}};
+  }
+  else if(endpoint==='getArtists'){const artists=this.db.prepare("SELECT artist,json_extract(body,'$.albumArtists[0].name') name,json_extract(body,'$.id') cover, count FROM (SELECT artist,MIN(body) body,COUNT(DISTINCT album) count FROM songs WHERE scope=? GROUP BY artist)").all(item.id).map(r=>({id:r.artist,name:r.name,albumCount:r.count,coverArt:r.cover}));data={artists:{index:[{name:'',artist:artists}]}};}
   else if(endpoint==='getArtist')data={artist:{album:this.albums(item,' AND artist=?',[String(p.id)])}};
   else if(endpoint==='getGenres')data={genres:{genre:this.db.prepare("SELECT DISTINCT json_extract(value,'$.name') value FROM songs,json_each(json_extract(body,'$.genres')) WHERE scope=?").all(item.id)}};
   else if(endpoint==='getPlaylists')data={playlists:{playlist:[]}};
