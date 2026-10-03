@@ -13,6 +13,7 @@ import type {Api} from './types';
 import LyricsButton from './LyricsButton';
 import PlaybackToolsButton from './PlaybackToolsButton';
 import {usePlaybackPosition} from './usePlaybackPosition';
+import './outputSummary.css';
 
 type Props = { client: PlaybackClient; run: (work: () => Promise<unknown>) => void };
 
@@ -71,6 +72,10 @@ export function PlaybackQueue({ client, run }: Props) {
 
 export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Props&{openSettings?:()=>void;onOpen?:()=>void;closeWhen?:boolean}) {
   const state=client.state;
+  const metadata=state?.current?.track.metadata;
+  const format=[typeof metadata?.codec==='string'?metadata.codec.toUpperCase():'',
+    Number(metadata?.sample_rate)>0?`${Number(metadata?.sample_rate)/1000} kHz`:'',
+    Number(metadata?.bit_depth)>0?`${metadata?.bit_depth} bit`:''].filter(Boolean).join(' · ');
   const picker = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const dismiss = (e: PointerEvent) => { if (picker.current && !picker.current.contains(e.target as Node)) picker.current.open = false; };
@@ -79,7 +84,7 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
     return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', escape); };
   }, []);
   useEffect(()=>{if(closeWhen&&picker.current)picker.current.open=false;},[closeWhen]);
-  return (<details className="output-picker" ref={picker} onToggle={e=>{if(e.currentTarget.open)onOpen?.();}}><summary aria-label="출력 기기 선택"><MonitorSpeaker size={22} /><span><strong>{state?.output.label || '출력 기기'}</strong>
+  return (<details className="output-picker" ref={picker} onToggle={e=>{if(e.currentTarget.open)onOpen?.();}}><summary aria-label="출력 기기 선택">{format&&<span className="output-track-format" title={format}>{format}</span>}<MonitorSpeaker size={22} /><span className="output-device-status"><strong>{state?.output.label || '출력 기기'}</strong>
       <small role="status">{state ? client.connected ? stateLabel[state.observed_state] : 'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중'}</small></span></summary>
       <div className="output-popover"><div className="row between"><h2>출력 기기</h2><button className="icon-button" aria-label="출력 창 닫기" onClick={() => { if (picker.current) { picker.current.open = false; picker.current.querySelector('summary')?.focus(); } }}><X size={18} /></button></div><OutputControls client={client} run={run} />{openSettings&&<button className="settings-link" onClick={()=>{if(picker.current)picker.current.open=false;openSettings();}}><Settings size={18}/><span>전송 품질·기기 설정</span><ChevronRight size={18}/></button>}</div>
     </details>);

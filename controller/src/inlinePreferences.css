@@ -4,5 +4,8 @@ tr:hover .inline-preferences .star-outline,tr:focus-within .inline-preferences .
 .inline-preference-error{position:absolute;right:0;top:100%;z-index:3;max-width:280px;min-width:170px;padding:8px;background:#fff3f3;border:1px solid #e8baba;color:#a32c2c;font-size:11px;white-space:normal;box-shadow:0 3px 12px #0001}
 .sort-heading{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;white-space:nowrap}.sort-heading svg{width:13px;height:13px;flex:none}.sort-heading .idle-sort{opacity:0}.sort-heading:hover .idle-sort,.sort-heading:focus-visible .idle-sort{opacity:.5}th[aria-sort=ascending],th[aria-sort=descending]{color:var(--accent)}
 .inline-preferences.is-visible .star-outline,.inline-preferences.is-visible .inline-heart{opacity:1}
+.inline-preferences:hover .star-outline,.inline-preferences:hover .inline-heart{opacity:1}
+.track-rating-column{width:152px;white-space:nowrap}
+@media(max-width:760px){.table-scroll table:has(.track-rating-column){min-width:480px}.table-scroll table th.track-rating-column{width:136px}.table-scroll table th.track-duration-column{width:43px}}
 .album-heading-preferences{display:flex;align-items:center;gap:8px;min-height:28px;margin-top:14px;flex-wrap:wrap}
 @media(hover:none){.inline-preferences .star-outline,.inline-heart{opacity:1}}

@@ -1,12 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {TaskbarPlayer}=require('../taskbar-player.cjs');
-function fixture(){
+function fixture({register=()=>true,configure=()=>0}={}){
   const window=new EventEmitter();window.webContents=new EventEmitter();window.events=[];window.destroyed=false;window.hooks=new Map();
   Object.assign(window,{isDestroyed:()=>window.destroyed,getNativeWindowHandle:()=>Buffer.alloc(8),
-    setThumbarButtons:buttons=>{window.buttons=buttons;return true;},setThumbnailToolTip:title=>{window.tooltip=title;},
+    setThumbarButtons:buttons=>{window.buttonCalls=(window.buttonCalls||0)+1;const accepted=register();if(accepted)window.buttons=buttons;return accepted;},setThumbnailToolTip:title=>{window.tooltip=title;},
     hookWindowMessage:(id,callback)=>window.hooks.set(id,callback)});
   window.webContents.send=(...values)=>window.events.push(values);
-  const calls=[];const adapter={configure:(...args)=>{calls.push(['configure',...args]);return 0;},invalidate:()=>{calls.push(['invalidate']);return 0;},bitmap:(...args)=>{calls.push(['bitmap',...args]);return 0;}};
+  const calls=[];const adapter={configure:(...args)=>{calls.push(['configure',...args]);return configure();},invalidate:()=>{calls.push(['invalidate']);return 0;},bitmap:(...args)=>{calls.push(['bitmap',...args]);return 0;}};
   const player=new TaskbarPlayer(window,{createFromPath:p=>p},{platform:'win32',adapter});return{window,calls,player};
 }
 test('thumbnail controls dispatch existing transport commands and disable on busy/reset',()=>{
@@ -41,4 +41,44 @@ test('no request timer while idle; pause cancels a hover update',()=>{
 test('other OSes do not install Windows hooks or create native controls',()=>{
   const window={};const player=new TaskbarPlayer(window,{}, {platform:'linux'});
   assert.deepEqual(player.update({title:'Track'}),{available:false});player.dispose();
+});
+test('failed shell registration retries the latest playback state without another renderer update',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let ready=false;
+  const {window,player}=fixture({register:()=>ready});
+  assert(player.buttonTimer);assert.equal(window.buttons,undefined);
+  assert.deepEqual(player.update({title:'Track',playing:true,enabled:true}),{available:false});
+  ready=true;t.mock.timers.tick(100);
+  assert.equal(window.buttons[1].tooltip,'일시정지');assert.deepEqual(window.buttons[1].flags,[]);
+  window.buttons[1].click();assert.deepEqual(window.events.at(-1),['music-core-taskbar-command','pause']);
+  assert.equal(player.buttonTimer,null);assert.equal(player.buttonsAvailable,true);
+  player.dispose();
+});
+test('ready, show, restore and page reload refresh controls; reset keeps them disabled',()=>{
+  const {window,player}=fixture();player.update({title:'Track',playing:true,enabled:true});
+  for(const event of ['ready-to-show','show','restore','did-finish-load']){
+    window.buttons=undefined;(event==='did-finish-load'?window.webContents:window).emit(event);
+    assert.equal(window.buttons[1].tooltip,'일시정지');assert(window.buttons.every(button=>button.flags.length===0));
+  }
+  window.webContents.emit('render-process-gone');window.webContents.emit('did-finish-load');
+  assert(window.buttons.every(button=>button.flags.includes('disabled')));
+  const count=window.buttonCalls;window.emit('closed');window.emit('show');window.webContents.emit('did-finish-load');
+  assert.equal(window.buttonCalls,count);assert.equal(player.buttonTimer,null);
+});
+test('shell retries are bounded, restart on readiness, and stop on close',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const {window,player}=fixture({register:()=>false});
+  for(const delay of [100,250,500,1000,2000])t.mock.timers.tick(delay);
+  assert.equal(window.buttonCalls,6);assert.equal(player.buttonTimer,null);
+  window.emit('ready-to-show');assert.equal(window.buttonCalls,7);assert(player.buttonTimer);
+  window.emit('closed');t.mock.timers.runAll();assert.equal(window.buttonCalls,7);assert.equal(player.buttonTimer,null);
+});
+test('transport remains available without a DWM card and stale toggle callbacks use current playback state',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let ready=true;
+  const {window,player}=fixture({configure:()=>-1,register:()=>ready});
+  assert.deepEqual(player.update({playing:true,enabled:true}),{available:true});assert.equal(player.active,false);
+  const installedToggle=window.buttons[1];ready=false;player.update({playing:false,enabled:true});
+  installedToggle.click();assert.deepEqual(window.events.at(-1),['music-core-taskbar-command','play']);
+  player.dispose();
 });

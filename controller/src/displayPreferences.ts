@@ -1,5 +1,7 @@
 import {useSyncExternalStore} from 'react';
 export type AlbumView = 'grid' | 'list' | 'stack';
+export type ArtistView = 'grid' | 'list';
+export const artistViewKey = 'music-core.artist-view';
 export const displayPreferenceEvent = 'music-core.display-preferences';
 export const albumCoverSizeKey = 'music-core.album-cover-size';
 export const albumCoverSizeDefault = 200;
@@ -9,6 +11,9 @@ const event = displayPreferenceEvent;
 export function normalizeAlbumView(value: unknown): AlbumView {
   return value === 'list' || value === 'stack' ? value : 'grid';
 }
+export function normalizeArtistView(value: unknown): ArtistView {return value === 'list' ? 'list' : 'grid';}
+export function readArtistView(): ArtistView {return normalizeArtistView(read(artistViewKey, 'grid'));}
+export function setArtistView(value: ArtistView) {save(artistViewKey, normalizeArtistView(value));}
 export function normalizeAlbumCoverSize(value: unknown): number {
   const size = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
   return Number.isFinite(size) ? Math.round(Math.min(albumCoverSizeMax, Math.max(albumCoverSizeMin, size))) : albumCoverSizeDefault;
@@ -28,6 +33,7 @@ export function useDisplayPreferences() {
     return normalizeAlbumView(stored);
   });
   const coverSize = useSyncExternalStore(subscribe, readAlbumCoverSize);
-  return {collapsed, view, coverSize, setCoverSize: setAlbumCoverSize, collapse: (value: boolean) => save('music-core.sidebar-collapsed', String(value)),
+  const artistView = useSyncExternalStore(subscribe, readArtistView);
+  return {collapsed, view, artistView, setArtistView, coverSize, setCoverSize: setAlbumCoverSize, collapse: (value: boolean) => save('music-core.sidebar-collapsed', String(value)),
     setView: (value: AlbumView) => save('music-core.album-view', value)};
 }

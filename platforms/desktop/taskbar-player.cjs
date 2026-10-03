@@ -1,5 +1,6 @@
 const path=require('node:path');
 const THUMBNAIL=0x0323,LIVE_PREVIEW=0x0326;
+const BUTTON_RETRY_DELAYS=[100,250,500,1000,2000];
 const commands=new Set(['previous','play','pause','next','stop']);
 function cleanState(value={}){
   const text=name=>typeof value[name]==='string'?value[name].replace(/[\u0000-\u001f]/g,' ').slice(0,240):'';
@@ -8,6 +9,7 @@ function cleanState(value={}){
 class TaskbarPlayer {
   constructor(window,nativeImage,{platform=process.platform,adapter}={}){
     this.window=window;this.nativeImage=nativeImage;this.state=cleanState();this.sequence=0;this.latest=0;this.timer=null;this.active=false;
+    this.buttonTimer=null;this.buttonAttempt=0;this.buttonsAvailable=false;this.disposed=false;
     if(platform!=='win32')return;
     try{this.adapter=adapter||require('./native/taskbar-preview.node');}catch{this.adapter=null;}
     this.icons=Object.fromEntries(['previous','play','pause','next','stop'].map(name=>[name,nativeImage.createFromPath(path.join(__dirname,'taskbar-icons',name+'.png'))]));
@@ -18,31 +20,52 @@ class TaskbarPlayer {
       });
       window.hookWindowMessage(LIVE_PREVIEW,()=>void this.peek());
     }
-    window.on('show',()=>this.buttons());
+    // The initially visible BrowserWindow can be shown before this adapter is
+    // constructed. Register again when its first page and shell surface are ready.
+    for(const event of ['ready-to-show','show','restore'])window.on(event,()=>this.refreshButtons());
+    window.webContents.on('did-finish-load',()=>this.refreshButtons());
     window.on('closed',()=>this.dispose());
     window.webContents.on('render-process-gone',()=>this.reset());
     this.buttons();
   }
   buttons(){
-    if(!this.icons||this.window.isDestroyed())return false;
+    if(!this.icons||this.disposed||this.window.isDestroyed())return false;
     const current=this.state;
     const toggle=current.playing?'pause':'play';
     const labels={previous:'이전 곡',play:'재생',pause:'일시정지',next:'다음 곡',stop:'정지'};
-    return this.window.setThumbarButtons(['previous',toggle,'next','stop'].map(action=>({
+    const buttons=['previous',toggle,'next','stop'].map(action=>({
       tooltip:labels[action],icon:this.icons[action],flags:current.enabled?[]:['disabled'],
-      click:()=>{if(this.state.enabled&&commands.has(action))this.window.webContents.send('music-core-taskbar-command',action);}
-    })));
+      click:()=>{
+        // A failed shell update can leave an older callback installed. Resolve
+        // the play/pause action from the current state even in that case.
+        const command=action==='play'||action==='pause'?(this.state.playing?'pause':'play'):action;
+        if(!this.disposed&&!this.window.isDestroyed()&&this.state.enabled&&commands.has(command))this.window.webContents.send('music-core-taskbar-command',command);
+      }
+    }));
+    try{this.buttonsAvailable=this.window.setThumbarButtons(buttons)===true;}catch{this.buttonsAvailable=false;}
+    // Electron reports a failed shell registration with false. Keep the latest
+    // state and retry briefly; successful registration is restored by Electron
+    // itself after Explorer restarts. There is no permanent polling timer.
+    if(this.buttonsAvailable){clearTimeout(this.buttonTimer);this.buttonTimer=null;this.buttonAttempt=0;}
+    else if(!this.buttonTimer&&this.buttonAttempt<BUTTON_RETRY_DELAYS.length){
+      this.buttonTimer=setTimeout(()=>{this.buttonTimer=null;this.buttons();},BUTTON_RETRY_DELAYS[this.buttonAttempt++]);
+    }
+    return this.buttonsAvailable;
+  }
+  refreshButtons(){
+    clearTimeout(this.buttonTimer);this.buttonTimer=null;this.buttonAttempt=0;
+    return this.buttons();
   }
   update(value){
     const next=cleanState(value),changed=JSON.stringify(next)!==JSON.stringify(this.state);
     this.state=next;
     if(!next.playing){clearTimeout(this.timer);this.timer=null;}
-    if(!this.icons)return {available:false};
+    if(!this.icons||this.disposed||this.window.isDestroyed())return {available:false};
     this.buttons();
     this.window.setThumbnailToolTip(next.title?[next.title,next.artist].filter(Boolean).join(' — '):'Music Core');
     if(this.adapter&&!this.active){this.active=this.adapter.configure(this.window.getNativeWindowHandle(),true)>=0;}
     if(changed){this.latest=0;if(this.active)this.adapter.invalidate(this.window.getNativeWindowHandle());}
-    return {available:!!this.active};
+    return {available:this.buttonsAvailable};
   }
   request(maxWidth,maxHeight){
     if(this.window.isDestroyed()||!this.active)return;
@@ -86,6 +109,6 @@ class TaskbarPlayer {
     if(this.active&&!this.window.isDestroyed())this.adapter.configure(this.window.getNativeWindowHandle(),false);
     this.active=false;
   }
-  dispose(){clearTimeout(this.timer);this.timer=null;this.active=false;this.latest=0;}
+  dispose(){clearTimeout(this.timer);clearTimeout(this.buttonTimer);this.timer=null;this.buttonTimer=null;this.active=false;this.latest=0;this.buttonsAvailable=false;this.disposed=true;}
 }
 module.exports={TaskbarPlayer,cleanState};

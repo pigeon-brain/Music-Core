@@ -2,11 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/displayPreferences';export * from './src/useAlbumGridZoom';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false,loader:{'.css':'empty'}});
-const {normalizeAlbumView,normalizeAlbumCoverSize,readAlbumCoverSize,setAlbumCoverSize,albumCoverSizeAfterWheel,attachAlbumGridZoom}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const {normalizeAlbumView,normalizeArtistView,readArtistView,setArtistView,normalizeAlbumCoverSize,readAlbumCoverSize,setAlbumCoverSize,albumCoverSizeAfterWheel,attachAlbumGridZoom}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('album view defaults to grid, migrates compact, and retains list and stack',()=>{
   for(const value of [undefined,null,'compact','unknown'])assert.equal(normalizeAlbumView(value),'grid');
   assert.equal(normalizeAlbumView('list'),'list');assert.equal(normalizeAlbumView('stack'),'stack');
+});
+
+test('artist view defaults to grid and its saved choice preserves album disc stacks',()=>{
+  const data=new Map([['music-core.album-view','stack']]);
+  globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};globalThis.window=new EventTarget();
+  try {
+    assert.equal(readArtistView(),'grid');
+    setArtistView('list');assert.equal(readArtistView(),'list');
+    setArtistView('grid');assert.equal(readArtistView(),'grid');
+    assert.equal(data.get('music-core.album-view'),'stack');
+    for(const value of [undefined,null,'stack','compact','unknown'])assert.equal(normalizeArtistView(value),'grid');
+    assert.equal(normalizeArtistView('list'),'list');
+  } finally {delete globalThis.localStorage;delete globalThis.window;}
 });
 
 test('cover zoom bounds sizes and supports pixel, line, and page wheels',()=>{

@@ -2,11 +2,16 @@ import ListPagination, {usePageSize} from './ListPagination';
 import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import Artwork from './Artwork';
+import {useDisplayPreferences} from './displayPreferences';
+import useAlbumGridZoom from './useAlbumGridZoom';
+import './artistBrowser.css';
 import type { Api } from './playback/types';
 
 export type ArtistRef = {id?: string; name: string};
 type Artist = ArtistRef & { musicbrainz_id?: string | null; tracks: number; albums: number; cover_id: string };
 export default function ArtistBrowser({ api, open, browse, changed, ready }: { api: Api; open: (artist: ArtistRef) => void; browse: {query: string; sort: string; offset: number}; changed: (value: {query: string; sort: string; offset: number}) => void; ready: () => void }) {
+  const {artistView: view} = useDisplayPreferences();
+  const gridZoom = useAlbumGridZoom(view !== 'list');
   const [pageSize, setPageSize] = usePageSize();
   const changePage = (offset: number) => { changed({...browse, offset}); window.scrollTo({top: 0, behavior: 'instant'}); };
   const {query, offset: requestedOffset} = browse;
@@ -25,13 +30,16 @@ export default function ArtistBrowser({ api, open, browse, changed, ready }: { a
     return () => { abort.abort(); clearTimeout(timer); };
   }, [api, query, offset, pageSize]);
   useEffect(() => { if (!loading) ready(); }, [loading, result, ready]);
-  return <section><div className="browse-toolbar"><div className="search"><Search size={18}/><input aria-label="아티스트 검색" placeholder="아티스트 검색" value={query}
+  return <section className="artist-browser"><div className="browse-toolbar"><div className="search"><Search size={18}/><input aria-label="아티스트 검색" placeholder="아티스트 검색" value={query}
     onChange={e => { changed({...browse, query: e.target.value, offset: 0}); }}/></div><span role="status">{loading ? '불러오는 중…' : `${result.total}명`}</span></div>
     {error && <p className="notice error" role="alert">{error}</p>}
     <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={result.total} change={changePage} disabled={loading} label="아티스트 위 페이지" />
-    <div className="album-grid" aria-busy={loading}>{result.items.map(artist => <button className="album-card" key={artist.id || artist.name} disabled={loading} onClick={() => open({id: artist.id, name: artist.name})}>
+    {view === 'list' ? <div className="artist-table-scroll" aria-busy={loading}><table className="artist-table"><thead><tr><th aria-label="커버"/><th>아티스트</th><th>앨범</th><th>곡 수</th></tr></thead><tbody>{result.items.map(artist => <tr key={artist.id || artist.name}>
+      <td><button className="artist-table-cover" disabled={loading} aria-label={`${artist.name} 아티스트 열기`} onClick={() => open({id: artist.id, name: artist.name})}><Artwork assetId={artist.cover_id} label={`${artist.name}의 앨범 커버`}/></button></td>
+      <td><button className="artist-table-name" disabled={loading} title={artist.name} onClick={() => open({id: artist.id, name: artist.name})}>{artist.name}</button></td><td>{artist.albums.toLocaleString()}</td><td>{artist.tracks.toLocaleString()}</td>
+    </tr>)}</tbody></table></div> : <div ref={gridZoom.ref} style={gridZoom.style} className="album-grid" aria-busy={loading}>{result.items.map(artist => <button className="album-card" key={artist.id || artist.name} disabled={loading} onClick={() => open({id: artist.id, name: artist.name})}>
       <Artwork assetId={artist.cover_id} label={`${artist.name}의 앨범 커버`} /><strong>{artist.name}</strong><span>앨범 {artist.albums}개 · {artist.tracks}곡</span>
-    </button>)}</div>
+    </button>)}</div>}
     {!loading && !result.items.length && !error && <p className="empty">일치하는 아티스트 없음</p>}
     <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={result.total} change={changePage} disabled={loading} label="아티스트 아래 페이지" />
   </section>;

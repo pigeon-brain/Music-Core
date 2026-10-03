@@ -54,6 +54,7 @@ import OfflineView, {SaveOffline} from './OfflineView';
 import PlayerOfflineView from './PlayerOfflineView';
 import DiscoveryView, {type RadioSeed} from './DiscoveryView';
 import { TrackPreferences, TrackLyrics } from './TrackExtras';
+import InlinePreferences from './InlinePreferences';
 import type { Album } from './AlbumBrowser';
 import RuleEditor from "./RuleEditor";
 import {CoreProvider} from './api/coreProvider';
@@ -727,8 +728,9 @@ export function App() {
             {page === 'album' && <div className="row artist-links">{(album?.artist_refs || album?.artists.map((name): ArtistRef => ({name})) || []).map(value => <button key={value.id || value.name} onClick={() => openArtist(value)}>{value.name}</button>)}</div>}
             {page === 'album' && album && <AlbumPreferences key={album.id} api={api} albumId={album.id} label={album.title}/>}
           </div>
-          <div className={`heading-actions ${['albums','random-albums','home','artist-albums'].includes(page) ? 'album-heading-actions' : ''}`}>
+          <div className={`heading-actions ${['albums','random-albums','home','artist-albums','artists'].includes(page) ? 'album-heading-actions' : ''}`}>
           {['albums','random-albums','home','artist-albums'].includes(page) && <AlbumViewButtons value={displayPreferences.view} onChange={displayPreferences.setView}/>}
+          {page === 'artists' && <AlbumViewButtons label="아티스트 보기 방식" value={displayPreferences.artistView} onChange={value => displayPreferences.setArtistView(value === 'list' ? 'list' : 'grid')} includeStack={false}/>}
           <button
             className="icon-button outlined"
             title="새로고침"
@@ -1030,7 +1032,8 @@ export function App() {
                       <th>곡 / 아티스트</th>
                       <th className="album-column">앨범</th>
                       <th className="format-column">형식</th>
-                      <th>길이</th>
+                      <th className="track-duration-column">길이</th>
+                      <th className="track-rating-column">별점</th>
                       <th />
                     </tr>
                   </thead>
@@ -1039,7 +1042,7 @@ export function App() {
                       const disc=Number(t.metadata.disc_number)||1;
                       const newDisc=albumHasDiscs&&(row===0||disc!==(Number(visibleItems[row-1].metadata.disc_number)||1));
                       return (<React.Fragment key={`${t.id}-${i}`}>
-                      {newDisc&&<tr className="album-disc-heading"><th colSpan={mobile?4:6} scope="rowgroup">디스크 {disc}</th></tr>}
+                      {newDisc&&<tr className="album-disc-heading"><th colSpan={mobile?5:7} scope="rowgroup">디스크 {disc}</th></tr>}
                       <tr
                         key={`${t.id}-${i}`}
                         className={!t.available ? "unavailable" : ""}
@@ -1096,8 +1099,18 @@ export function App() {
                             {display(t.metadata.codec)}
                           </span>
                         </td>
-                        <td className="muted tabular">
+                        <td className="muted tabular track-duration-column">
                           {duration(t.metadata.duration)}
+                        </td>
+                        <td className="track-rating-column">
+                          <InlinePreferences api={api} path={`/assets/${encodeURIComponent(t.id)}/preferences`} label={display(t.metadata.title)}
+                            value={{favorite:!!t.metadata.favorite,rating:Number(t.metadata.rating)||0,
+                              version:typeof t.metadata.preference_version==='number'?t.metadata.preference_version:undefined}}
+                            changed={value=>{
+                              const update=(track:Track):Track=>track.id===t.id?{...track,metadata:{...track.metadata,favorite:value.favorite,rating:value.rating,preference_version:value.version}}:track;
+                              setItems(old=>old.map(update));
+                              setDetail(old=>old?update(old):old);
+                            }}/>
                         </td>
                         <td>
                           {page === "playlist" &&

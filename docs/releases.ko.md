@@ -4,7 +4,7 @@
 
 - 저장소: `https://github.com/kimwoo666/Music-Core` — 비공개.
 - `main`은 배포 기준 코드다. 개발은 `codex/<작업명>` 등의 별도 브랜치에서 진행하고 검토 후 합친다.
-- 제품 버전은 루트 `VERSION`이다. 태그 `v0.3.83`은 Core·공통 화면·Windows·Linux·Android 코드를 함께 고정한다. Python/Controller 내부 패키지 버전과 제품 배포 버전은 구분한다.
+- 제품 버전은 루트 `VERSION`이다. 각 버전 태그는 Core·공통 화면·Windows·Linux·Android 코드를 함께 고정한다. Python/Controller 내부 패키지 버전과 제품 배포 버전은 구분한다.
 - 변경 내용은 `CHANGELOG.md`에 기록한다. 변경 전 파일로 돌아갈 때는 이전 태그를 새 작업 폴더로 체크아웃한다. 사용자 음악·DB를 코드와 함께 되돌리지 않는다.
 - 0.3.83부터 Git 이력이 시작된다. 그 이전의 측정 기록은 과거 코드 커밋이 존재한다는 뜻이 아니다.
 

@@ -99,8 +99,6 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
         <div className="expanded-below">
           <div className="expanded-queue" ref={queue}><PlaybackQueue client={client} run={run}/></div>
         </div>
-        <div className="expanded-format">{track && [display(track.metadata.codec), track.metadata.sample_rate ? `${Number(track.metadata.sample_rate)/1000} kHz` : '', track.metadata.bit_depth ? `${track.metadata.bit_depth} bit` : ''].filter(Boolean).join(' · ')}</div>
-
         <a className="player-licenses" href="/assets/third-party-notices.txt" target="_blank" rel="noreferrer">오픈소스 라이선스</a>
       </div>
     </div>
