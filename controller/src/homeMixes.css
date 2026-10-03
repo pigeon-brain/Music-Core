@@ -3,3 +3,6 @@
 @media(max-width:620px){.home-mix-cards{gap:8px}.home-mix-card{padding:15px 8px;display:flex;flex-direction:column;align-items:flex-start;min-height:151px;border-radius:10px}.home-mix-card>svg{display:none}.home-mix-card strong{font-size:14px}.home-mix-card small{font-size:10px}.home-taste-tracks{grid-template-columns:1fr;gap:1px}.home-taste-tabs{width:100%}.home-taste-actions{margin-left:auto}.home-taste-panel{min-height:180px}.home-taste-albums{gap:12px}.home-mixes{margin-bottom:20px}}
 
 .home-mix-card small{white-space:normal;overflow-wrap:anywhere}.home-mix-card strong,.home-mix-card:hover strong{text-decoration:none}.page-home .collection-stats{margin-top:26px}
+.home-mixes,.home-taste-panel{min-width:0}.home-taste-albums{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(140px,16%,184px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;gap:18px;padding:4px 3px 12px}.home-taste-albums:focus-visible,.home-taste-albums>button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+.home-taste-albums>button{display:block}
+@media(max-width:620px){.home-taste-albums{grid-auto-columns:clamp(132px,38vw,168px);gap:12px}}

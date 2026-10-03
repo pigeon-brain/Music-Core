@@ -14,14 +14,28 @@ export default function HomeMixes({api,playback,direct,reload,openTrack,openAlbu
   const [total,setTotal]=useState(0),[loading,setLoading]=useState(true),[listError,setListError]=useState('');
   const [busy,setBusy]=useState(''),[error,setError]=useState(''),[message,setMessage]=useState('');
   const [picker,setPicker]=useState(false),[years,setYears]=useState<number[]|null>(null),[yearError,setYearError]=useState('');
-  const lock=useRef(false),pickerRef=useRef<HTMLDialogElement>(null);
+  const lock=useRef(false),pickerRef=useRef<HTMLDialogElement>(null),albumRow=useRef<HTMLDivElement>(null);
   const isAlbums=taste.endsWith('albums');
   useEffect(()=>{const abort=new AbortController();setLoading(true);setListError('');setTracks([]);setAlbums([]);setTotal(0);
-    const request=isAlbums?api<{items:Album[];total:number}>('/browse/albums?'+new URLSearchParams({sort:'rating',descending:'true',limit:'6',...albumTaste(taste)}),'GET',undefined,{signal:abort.signal}):
+    const request=isAlbums?api<{items:Album[];total:number}>('/browse/albums?'+new URLSearchParams({sort:'rating',descending:'true',limit:'30',...albumTaste(taste)}),'GET',undefined,{signal:abort.signal}):
       api<{items:Track[];total:number}>('/catalog/query','POST',{rule:tasteRule(taste),sort_by:'total_play_count',descending:true,limit:6,include_unavailable:false},{signal:abort.signal});
     void request.then(r=>{if(!abort.signal.aborted){setTotal(r.total);if(isAlbums)setAlbums(r.items as Album[]);else setTracks(r.items as Track[]);}}).catch(e=>{if(!abort.signal.aborted)setListError(e.message);}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});
     return()=>abort.abort();
   },[api,taste,reload]);
+  useEffect(()=>{
+    const row=albumRow.current;if(!row)return;
+    const wheel=(event:WheelEvent)=>{
+      // Leave horizontal trackpad gestures and browser zoom to the browser.
+      if(event.ctrlKey||event.metaKey||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?row.clientWidth:1);
+      const next=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,row.scrollLeft+delta));
+      // At either end (or without overflow), allow normal page scrolling.
+      if(Math.abs(next-row.scrollLeft)<.5)return;
+      event.preventDefault();row.scrollLeft=next;
+    };
+    row.addEventListener('wheel',wheel,{passive:false});
+    return()=>row.removeEventListener('wheel',wheel);
+  },[taste,loading,albums.length]);
   useEffect(()=>{if(!picker)return;const dialog=pickerRef.current;dialog?.showModal();return()=>dialog?.close();},[picker]);
   useEffect(()=>{if(!picker)return;const abort=new AbortController();setYears(null);setYearError('');
     void api<{years:number[]}>('/browse/album-facets?years_only=true','GET',undefined,{signal:abort.signal}).then(r=>{if(!abort.signal.aborted)setYears(decades(r.years));}).catch(e=>{if(!abort.signal.aborted)setYearError(e.message);});return()=>abort.abort();
@@ -45,7 +59,7 @@ export default function HomeMixes({api,playback,direct,reload,openTrack,openAlbu
       <div className="home-taste-actions"><button disabled={disabled||loading||total===0} aria-label={`${tabs.find(t=>t.key===taste)!.label} 믹스 재생`} onClick={()=>void mix(tabs.find(t=>t.key===taste)!.label,isAlbums?()=>homeAlbumMix(api,albumTaste(taste)):()=>homeTrackMix(api,direct,tasteRule(taste)),isAlbums)}><Play size={15}/>믹스</button><button onClick={()=>browseTaste(taste)}>모두 보기<ChevronRight size={15}/></button></div>
     </div>
     <div className="home-taste-panel" id="home-taste-panel" role="tabpanel" aria-labelledby={`home-tab-${taste}`} aria-busy={loading}>
-      {loading?<p className="home-taste-empty">불러오는 중…</p>:listError?<p className="notice error" role="alert">{listError}</p>:total===0?<p className="home-taste-empty">{taste.startsWith('favorite')?'좋아요를 누른 음악이 여기에 표시됩니다.':'별점 4점 이상인 음악이 여기에 표시됩니다.'}</p>:isAlbums?<div className="home-taste-albums">{albums.map(a=><button key={a.id} onClick={()=>openAlbum(a)}><Artwork assetId={a.cover_id}/><strong title={a.title}>{a.title}</strong><small>{display(a.artists)}</small></button>)}</div>:<div className="home-taste-tracks">{tracks.map(t=><button key={t.id} disabled={disabled} onClick={()=>openTrack(t)} aria-label={`${display(t.metadata.title)} 재생`}><Artwork assetId={String(t.metadata.cover_id||t.id)}/><span><strong>{display(t.metadata.title)}</strong><small>{display(t.metadata.artist)}{taste==='rated'?` · ${t.metadata.rating}점`:''}</small></span><small>{duration(t.metadata.duration)}</small><Play size={15}/></button>)}</div>}
+      {loading?<p className="home-taste-empty">불러오는 중…</p>:listError?<p className="notice error" role="alert">{listError}</p>:total===0?<p className="home-taste-empty">{taste.startsWith('favorite')?'좋아요를 누른 음악이 여기에 표시됩니다.':'별점 4점 이상인 음악이 여기에 표시됩니다.'}</p>:isAlbums?<div key={taste} ref={albumRow} className="home-taste-albums" role="region" tabIndex={0} aria-label={`${tabs.find(t=>t.key===taste)!.label} 가로 목록`}>{albums.map(a=><button key={a.id} onClick={()=>openAlbum(a)}><Artwork assetId={a.cover_id} label={a.title}/><strong title={a.title}>{a.title}</strong><small>{display(a.artists)}</small></button>)}</div>:<div className="home-taste-tracks">{tracks.map(t=><button key={t.id} disabled={disabled} onClick={()=>openTrack(t)} aria-label={`${display(t.metadata.title)} 재생`}><Artwork assetId={String(t.metadata.cover_id||t.id)}/><span><strong>{display(t.metadata.title)}</strong><small>{display(t.metadata.artist)}{taste==='rated'?` · ${t.metadata.rating}점`:''}</small></span><small>{duration(t.metadata.duration)}</small><Play size={15}/></button>)}</div>}
     </div>
     {picker&&<dialog ref={pickerRef} className="home-decade-dialog" aria-labelledby="home-decade-title" onCancel={()=>setPicker(false)} onClick={e=>{if(e.target===e.currentTarget)setPicker(false);}}><div className="section-caption"><h2 id="home-decade-title">연대 믹스</h2><button aria-label="연대 선택 닫기" onClick={()=>setPicker(false)}><X size={20}/></button></div>
       {yearError?<p role="alert" className="notice error">{yearError}</p>:years===null?<p>연대를 불러오는 중…</p>:!years.length?<p>발매 연도가 등록된 음악이 없습니다.</p>:<div className="home-decades">{years.map(year=><button key={year} disabled={disabled} onClick={()=>void mix(`${year}년대 믹스`,()=>homeTrackMix(api,direct,decadeRule(year)))}><CalendarDays size={19}/>{year}년대<Play size={15}/></button>)}</div>}{busy&&<p role="status">믹스 불러오는 중…</p>}{error&&<p className="notice error" role="alert">{error}</p>}
