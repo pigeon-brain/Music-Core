@@ -31,6 +31,7 @@ import {
   Menu,
   ArrowLeft,
   Headphones,
+  Heart,
   Home,
   Shuffle,
   Users,
@@ -498,7 +499,7 @@ export function App() {
     : null;
   const randomLabel = page === 'album' ? '앨범 랜덤 재생' : (page === 'artist' || page === 'artist-albums') ? '아티스트 랜덤 재생' : page === 'playlist' ? '재생목록 랜덤 재생' : '전체 곡 랜덤 재생';
   const title =
-    page === 'folders' ? '폴더' : page === 'favorites' ? '좋아요 곡' : page === 'rated' ? '높은 별점 곡' : page === 'frequent' ? '즐겨 듣는 곡' : page === 'playlist-files' ? '재생목록 파일' : page === 'discovery' ? '믹스·라디오' : page === 'offline' ? '저장된 음악' : page === 'artists' ? '아티스트' : (page === 'artist' || page === 'artist-albums') ? artist?.name || '아티스트' : page === 'home' ? '홈' : page === 'random-albums' ? '랜덤 앨범' : page === 'albums' ? '앨범' : page === 'album' ? album?.title || '앨범' : page === 'playlists' ? '재생목록' : page === "library"
+    page === 'folders' ? '폴더' : page === 'favorites' ? '좋아요' : page === 'rated' ? '높은 별점 곡' : page === 'frequent' ? '즐겨 듣는 곡' : page === 'playlist-files' ? '재생목록 파일' : page === 'discovery' ? '믹스·라디오' : page === 'offline' ? '저장된 음악' : page === 'artists' ? '아티스트' : (page === 'artist' || page === 'artist-albums') ? artist?.name || '아티스트' : page === 'home' ? '홈' : page === 'random-albums' ? '랜덤 앨범' : page === 'albums' ? '앨범' : page === 'album' ? album?.title || '앨범' : page === 'playlists' ? '재생목록' : page === "library"
       ? "모든 곡"
       : page === "smart"
         ? "스마트 재생 목록"
@@ -655,21 +656,12 @@ export function App() {
           >
             <LibraryBig size={19} /> 모든 곡
           </button>
-          <button className={page==='folders'?'active':''} title="폴더" onClick={()=>navigate('folders',null,{folderLocation:{library_id:null,path:''}})}><Folder size={19}/>폴더</button>
           <button className={page==='random-albums'?'active':''} title="랜덤 앨범" onClick={()=>navigate('random-albums',null,{browse:{...emptyBrowse(),sort:'random',seed:crypto.randomUUID(),filters:page==='random-albums'?browse.filters:undefined}})}><Shuffle size={19}/>랜덤 앨범</button>
+          <button className={page==='favorites'?'active':''} title="좋아요" onClick={()=>navigate('favorites')}><Heart size={19}/>좋아요</button>
           <button className={page === 'frequent' ? 'active' : ''} title="즐겨 듣는 곡" onClick={() => navigate('frequent')}><Headphones size={19}/>즐겨 듣는 곡</button>
-          <button className={page === 'playlists' || page === 'playlist' ? 'active' : ''} title="재생목록" onClick={() => navigate('playlists')}><ListMusic size={19} />재생목록</button>
           {!provider&&<button className={page === 'discovery' ? 'active' : ''} title="믹스·라디오" onClick={() => {navigate('discovery', null, {radioSeed: null});}}><SlidersHorizontal size={19}/>믹스·라디오</button>}
-          {(NativeEndpoint.present()||provider)&&<button className={page==='offline'?'active':''} onClick={()=>navigate('offline')}><Headphones size={19}/>저장된 음악</button>}
-          <button className={page === "queue" ? "active" : ""} title="지금 재생" onClick={openPlayer}>
-            <Headphones size={19} /> 지금 재생
-          </button>
-          {(!provider||provider.capabilities.advancedLists)&&<button
-            className={page === "smart" ? "active" : ""}
-            title="스마트 목록 만들기" onClick={() => navigate("smart")}
-          >
-            <SlidersHorizontal size={19} /> 스마트 목록 만들기
-          </button>}
+          <button className={page === 'playlists' || page === 'playlist' ? 'active' : ''} title="재생목록" onClick={() => navigate('playlists')}><ListMusic size={19} />재생목록</button>
+          <button className={page==='folders'?'active':''} title="폴더" onClick={()=>navigate('folders',null,{folderLocation:{library_id:null,path:''}})}><Folder size={19}/>폴더</button>
         </nav>
         <div className="sidebar-label playlist-label">
           나의 재생목록 <span>{playlists.length}</span>
