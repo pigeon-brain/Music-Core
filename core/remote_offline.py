@@ -16,7 +16,6 @@ from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-import httpx
 from fastapi import HTTPException
 
 from .models import FileAsset, Library, RemoteAsset, RemoteOriginal, RemoteSource
@@ -138,6 +137,7 @@ class RemoteOfflineCache:
                     self.locks[asset_id] = (current, users - 1)
 
     async def prepare(self, asset_id, expected=None):
+        import httpx
         async with self.asset_lock(asset_id):
             with self.factory() as db:
                 asset = db.get(FileAsset, asset_id)

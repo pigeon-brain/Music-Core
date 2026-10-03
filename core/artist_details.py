@@ -10,7 +10,6 @@ from threading import Lock,BoundedSemaphore
 from time import monotonic,sleep
 from urllib.parse import urlparse,unquote
 
-import httpx
 from fastapi import HTTPException
 from sqlalchemy import select,func
 from .models import Artist,ArtistProfile,TrackArtist,FileAsset,ReleaseTrack,Library,now
@@ -57,6 +56,7 @@ def local_detail(db,permitted,artist_id):
 
 def _read_json(url,params=None):
     # URLs used for fetching are constructed from fixed public API hosts only.
+    import httpx
     with httpx.Client(timeout=httpx.Timeout(5,connect=3),follow_redirects=False,trust_env=False,
                       headers={'User-Agent':USER_AGENT,'Accept':'application/json'}) as client:
         with client.stream('GET',url,params=params) as response:
@@ -81,6 +81,7 @@ def _safe_link(url):
 
 
 def fetch_info(ident):
+    import httpx
     value=_musicbrainz(ident)
     if value.get('id')!=ident:raise ValueError('Artist ID mismatch')
     info=dict(musicbrainz_id=ident,type=value.get('type'),country=value.get('country'),
@@ -129,6 +130,7 @@ def update_info(db,permitted,artist_id):
     if profile and datetime.fromisoformat(profile.updated_at)>datetime.now(timezone.utc)-timedelta(hours=24):
         return detail
     if not _slots.acquire(blocking=False):raise HTTPException(429,'정보 조회 중입니다. 잠시 후 다시 시도하세요.')
+    import httpx
     try:
         try:values=fetch_info(ident)
         except (httpx.HTTPError,ValueError):raise HTTPException(502,'아티스트 정보 서비스에 연결하지 못했습니다. 기존 정보는 유지됩니다.') from None

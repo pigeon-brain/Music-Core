@@ -57,15 +57,7 @@ internal object SubsonicTransport {
         client(row).newCall(request(row,secret,endpoint,params).build()).execute().use { response ->
             if(!response.isSuccessful)throw CoreApi.Failure(response.code,"음악 서버 요청 실패 (${response.code}).")
             val body=response.body ?: error("빈 서버 응답")
-            require(body.contentLength()<=16*1024*1024) {"서버 응답이 너무 큽니다."}
-            val output=java.io.ByteArrayOutputStream()
-            val buffer=ByteArray(8192)
-            body.byteStream().use { input -> while(output.size()<=16*1024*1024) {
-                val n=input.read(buffer);if(n<0)break;output.write(buffer,0,n)
-            } }
-            val bytes=output.toByteArray()
-            require(bytes.size<=16*1024*1024) {"서버 응답이 너무 큽니다."}
-            val data=JSONObject(String(bytes,Charsets.UTF_8)).getJSONObject("subsonic-response")
+            val data=JSONObject(BoundedJsonResponse.text(body)).getJSONObject("subsonic-response")
             if(data.optString("status")!="ok") {
                 val code=data.optJSONObject("error")?.optInt("code") ?: 0
                 throw CoreApi.Failure(if(code in setOf(40,44))401 else 502,"음악 서버 요청 실패 (Subsonic $code).")

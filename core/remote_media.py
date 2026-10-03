@@ -4,7 +4,6 @@ import re
 import shutil
 from dataclasses import dataclass
 
-import httpx
 from fastapi import HTTPException
 from starlette.responses import Response, StreamingResponse
 
@@ -80,6 +79,7 @@ class RemoteMedia:
             raise HTTPException(409, '원격 원본 크기가 바뀌었습니다. 저장소 목록을 갱신하세요.')
 
     def response(self):
+        import httpx
         source = self
 
         class OriginalResponse(Response):
@@ -128,6 +128,7 @@ class RemoteMedia:
 
     async def feed(self, writer):
         """Feed FFmpeg via stdin, keeping credentials out of command arguments."""
+        import httpx
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(30, connect=5), follow_redirects=False,
                     transport=self.adapter.transport) as client:

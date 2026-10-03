@@ -3,7 +3,6 @@ import time
 from collections import OrderedDict
 from threading import RLock
 
-import httpx
 from fastapi import HTTPException
 
 from .artwork import image_type, resize_artwork
@@ -19,6 +18,7 @@ class RemoteArtwork:
         self.renderer = renderer or resize_artwork
 
     def get(self, asset, db, size):
+        import httpx
         remote = db.get(RemoteAsset, asset.id)
         source = db.get(RemoteSource, remote.source_id)
         # Check source permission/state even if the image is already cached.

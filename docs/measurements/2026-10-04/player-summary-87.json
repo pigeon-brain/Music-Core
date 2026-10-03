@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-04",
+  "version": "0.3.87",
+  "baseline": "0.3.86 with committed home-carousel patch",
+  "filesBefore": [
+    112.94921875,
+    603.578125,
+    3.4893784152896563
+  ],
+  "filesAfter": [
+    111.056640625,
+    494.560546875,
+    2.789867689003155
+  ],
+  "localBefore": [
+    197.013671875,
+    714.076171875,
+    4.179693706471063
+  ],
+  "localAfter": [
+    200.578125,
+    607.248046875,
+    3.6211914934793064
+  ],
+  "scope": "RSS is the sum across app processes; shared pages counted more than once",
+  "fixtureOnly": true,
+  "windowsInstalledMeasurementPending": false,
+  "androidDeviceMeasured": false,
+  "linuxCandidateMeasured": false,
+  "windowsInstalledFiles": [
+    112.4921875,
+    600.427734375,
+    2.982551883992008
+  ],
+  "serverCodeApplied": false
+}

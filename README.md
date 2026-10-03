@@ -124,6 +124,8 @@ Windows 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선
 
 [성능 측정과 그래프](docs/performance.ko.md)에는 응답 시간, CPU·메모리, I/O·전송량과 측정 조건을 기록합니다. 제품 간 비교와 버전별 개선 수치는 해당 보고서에서 확인할 수 있습니다.
 
+[플레이어 메모리 검토](docs/player-optimization.ko.md)는 Windows 독립 재생과 로컬 Core 포함 범위, Linux WSL 검사, Android의 구현·실기기 검증 여부를 구분합니다. USS·RSS 목표와 측정값을 확인할 수 있습니다.
+
 ## 문서·기여·라이선스
 
 [사용 문서](site/dist/docs/index.html) · [기여 방법](CONTRIBUTING.md) · [문제 해결](site/dist/docs/troubleshooting.html) · [README 참고 프로젝트](docs/readme-references.ko.md)

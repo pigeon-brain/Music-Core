@@ -41,13 +41,19 @@ class OfflineExtras(private val store:OfflineStore,private val db:SQLiteDatabase
     }
     fun bytes(asset:String,revision:String,kind:String):ByteArray?=synchronized(gate) {file(asset,revision,kind)?.readBytes()}
     fun thumbnail(asset:String,revision:String):ByteArray? {
-        val data=bytes(asset,revision,"artwork") ?: return null
+        // Keep one file descriptor open across both passes. Cache eviction may unlink
+        // this optional cover, but cannot replace the bytes being decoded mid-request.
+        val cover=synchronized(gate) {file(asset,revision,"artwork")?.let {runCatching {java.io.RandomAccessFile(it,"r")}.getOrNull()}} ?: return null
+        return cover.use { thumbnail(it) }
+    }
+    private fun thumbnail(cover:java.io.RandomAccessFile):ByteArray? {
         val options=android.graphics.BitmapFactory.Options().apply {inJustDecodeBounds=true}
-        android.graphics.BitmapFactory.decodeByteArray(data,0,data.size,options)
+        android.graphics.BitmapFactory.decodeFileDescriptor(cover.fd,null,options)
         if(options.outWidth !in 1..32768 || options.outHeight !in 1..32768) return null
         options.inJustDecodeBounds=false;options.inSampleSize=1
         while(maxOf(options.outWidth,options.outHeight)/options.inSampleSize>512) options.inSampleSize*=2
-        val bitmap=android.graphics.BitmapFactory.decodeByteArray(data,0,data.size,options) ?: return null
+        cover.seek(0)
+        val bitmap=android.graphics.BitmapFactory.decodeFileDescriptor(cover.fd,null,options) ?: return null
         return try {java.io.ByteArrayOutputStream().use {out->bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,85,out);out.toByteArray().takeIf {it.size in 1..256*1024}}}
         finally {bitmap.recycle()}
     }

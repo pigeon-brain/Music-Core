@@ -6,7 +6,6 @@ import json
 import time
 from typing import Protocol
 
-import httpx
 
 
 class LibraryProvider(Protocol):
@@ -37,6 +36,7 @@ class NavidromeAdapter:
                 "s": salt, "v": "1.16.1", "c": "MusicCore", "f": "json", **(parameters or {})}
 
     def call(self, method, parameters=None, *, deadline=None, cancelled=None):
+        import httpx
         try:
             remaining = deadline-time.monotonic() if deadline is not None else 15
             if remaining<=0 or (cancelled and cancelled()):raise ValueError('추천 요청 대기 시간이 끝났습니다.')
@@ -65,6 +65,7 @@ class NavidromeAdapter:
 
     def original_matches(self, song_id, size, digest):
         """Compare original bytes without saving a download or changing source state."""
+        import httpx
         expected = int(size)
         if expected <= 0:
             return False

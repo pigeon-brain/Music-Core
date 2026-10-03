@@ -1,7 +1,7 @@
-import {useCallback, useEffect, useRef, useState, type RefObject} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject} from 'react';
 import {ChevronDown, ListMusic, AlignLeft, Minimize2, Maximize2, MoreHorizontal, Disc3, Check, RefreshCw, Columns2, Square, PanelsTopLeft} from 'lucide-react';
 import AlbumArtwork from '../AlbumActions';
-import {TrackPreferences, LyricsContent, useTrackLyrics} from '../TrackExtras';
+import {TrackPreferences, useTrackLyrics} from '../TrackExtras';
 import type {Album} from '../AlbumBrowser';
 import type {ArtistRef} from '../ArtistBrowser';
 import LyricsButton from './LyricsButton';
@@ -46,12 +46,26 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
   const [layout, setLayout] = useState<PlayerLayout>('full'), [preferences, setPreferences] = useState(savedPlayerPreferences);
   const [menu, setMenu] = useState<{x: number; y: number} | null>(null), [windowError, setWindowError] = useState(''), [changing, setChanging] = useState(false);
   const transition = useRef(false), mounted = useRef(true);
+  const pendingJump = useRef<RefObject<HTMLDivElement | null> | null>(null);
   const [toolsRequest,setToolsRequest]=useState(0);
   const [coverOpen,setCoverOpen]=useState(false);
   const mini = layout !== 'full', desktop = !!window.MusicCorePlayerWindow;
   const state = client.state, track = state?.current?.track;
-  const lyricData = useTrackLyrics(api, track?.id);
+  const lyricData = useTrackLyrics(api, !mini ? track?.id : undefined);
   const [refresh, setRefresh] = useState(0), [release, setRelease] = useState<{asset: string; id: string; total: number} | null>(null);
+  useEffect(() => {
+    // Mini album links need identity/count, never a retained full album page.
+    if (!mini || !track || release?.asset === track.id) return;
+    const abort = new AbortController(), asset = track.id;
+    void (async () => {
+      const lookup = await api<{items: {release_id?: string}[]}>('/catalog/query', 'POST', {asset_ids: [asset], limit: 1}, {signal: abort.signal});
+      const id = lookup.items[0]?.release_id;
+      if (!id || abort.signal.aborted) return;
+      const album = await api<{total: number}>(`/browse/collections/album/${id}?offset=0&limit=1`, 'GET', undefined, {signal: abort.signal});
+      if (!abort.signal.aborted) setRelease({asset, id, total: album.total});
+    })().catch(() => {/* The album shortcut remains unavailable until resolved. */});
+    return () => abort.abort();
+  }, [api, mini, track?.id, release?.asset]);
   const artists = track ? (Array.isArray(track.metadata.artist) ? track.metadata.artist : [track.metadata.artist]).filter((name): name is string => typeof name === 'string' && !!name).map((name, i) => ({name, id: Array.isArray(track.metadata.artist_ids) ? track.metadata.artist_ids[i] as string : undefined})) : [];
   const visitAlbum = () => {
     if (!track || release?.asset !== track.id) return;
@@ -75,7 +89,7 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
       if(next!=='full')closeQueue();
       setLayout(next);
       setPreferences(v => ({...v, ...(next !== 'full' ? {mini: next} : {}), pinned}));
-    } catch {if (mounted.current) setWindowError('창 크기를 바꾸지 못했습니다. 다시 시도하세요.');}
+    } catch {pendingJump.current = null; if (mounted.current) setWindowError('창 크기를 바꾸지 못했습니다. 다시 시도하세요.');}
     finally {transition.current = false; if (mounted.current) setChanging(false);}
   }
   useEffect(() => {
@@ -89,11 +103,20 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     window.MusicCorePlayerBack = back;
     return () => {if (window.MusicCorePlayerBack === back) delete window.MusicCorePlayerBack;};
   });
-  const jump = async (target: RefObject<HTMLDivElement | null>) => {
-    if (mini) await switchLayout('full');
+  const scrollToSection = (target: RefObject<HTMLDivElement | null>) => {
     if(target===lyrics){const section=target.current?.querySelector<HTMLDetailsElement>('details.lyrics-panel');if(section)section.open=true;}
-    requestAnimationFrame(() => {if (scroll.current && target.current) scroll.current.scrollTo({top: scroll.current.scrollTop + target.current.getBoundingClientRect().top - scroll.current.getBoundingClientRect().top - 20,
-      behavior: 'instant'});});
+    if (scroll.current && target.current) scroll.current.scrollTo({top: scroll.current.scrollTop + target.current.getBoundingClientRect().top - scroll.current.getBoundingClientRect().top - 20,
+      behavior: 'instant'});
+  };
+  useLayoutEffect(() => {
+    if (mini || !pendingJump.current) return;
+    const target = pendingJump.current; pendingJump.current = null;
+    scrollToSection(target);
+  }, [mini]);
+  const jump = async (target: RefObject<HTMLDivElement | null>) => {
+    if (transition.current) return;
+    if (mini) {pendingJump.current = target; await switchLayout('full');}
+    else scrollToSection(target);
   };
   const cover = <button className="player-cover-button" aria-label="앨범 커버 확대" disabled={!track} onClick={()=>setCoverOpen(true)}><AlbumArtwork api={api} size={960} assetId={track?.id} label={track ? display(track.metadata.album) : '앨범 커버'}/></button>;
   const info = <div className="playing-song-info"><div className="playing-song-heading"><p className="expanded-album">{track ? <button className="player-metadata-link" disabled={release?.asset !== track.id} onClick={visitAlbum}>{display(track.metadata.album)}</button> : '재생 큐'}</p>
@@ -117,7 +140,7 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
       </div>
     </header>
     {(error || windowError) && <p className="error player-error" role="alert">{windowError || error}</p>}
-    <div className="now-playing-workspace" hidden={mini}>
+    {!mini && <div className="now-playing-workspace">
     <div className="now-playing-scroll" ref={scroll}>
       <div className="now-playing-content">
         <section className="player-scene-stage"><div className="player-scene-cover">{cover}</div><div className="player-scene-info">{info}{preference}</div><section className="player-scene-card album-tracks-card"><h3 className="player-scene-card-title">앨범 수록곡</h3>{albumSongs}</section><section className="player-scene-card lyrics-card">{lyricSection}</section></section>
@@ -126,9 +149,9 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
       </div>
     </div>
     {!mini&&queueOpen&&<QueuePanel client={client} close={closeQueue} run={run}/>}
-    </div>
+    </div>}
     {mini && <div className="mini-body">{layout !== 'compact' && <div className="mini-cover">{cover}</div>}<div className="mini-details">{info}{preference}</div></div>}
-    <div className="playing-controls"><PlaybackTransport client={client} run={run}/><div className="playing-volume"><VolumeControl client={client}/><LyricsButton api={api} client={client} run={run} data={lyricData}/><PlaybackToolsButton client={client} api={api} openAction={toolsRequest} layoutAction={()=>setMenu({x:innerWidth-268,y:70})}/>{mini && <button className="icon-button" aria-label="앨범 곡 보기" onClick={() => void jump(album)}><Disc3 size={20}/></button>}</div>{!mini&&<OutputPicker client={client} run={run} openSettings={openSettings} onOpen={closeQueue} closeWhen={queueOpen}/>}</div>
+    <div className="playing-controls"><PlaybackTransport client={client} run={run}/><div className="playing-volume"><VolumeControl client={client}/><LyricsButton api={api} client={client} run={run} data={mini ? undefined : lyricData}/><PlaybackToolsButton client={client} api={api} openAction={toolsRequest} layoutAction={()=>setMenu({x:innerWidth-268,y:70})}/>{mini && <button className="icon-button" aria-label="앨범 곡 보기" onClick={() => void jump(album)}><Disc3 size={20}/></button>}</div>{!mini&&<OutputPicker client={client} run={run} openSettings={openSettings} onOpen={closeQueue} closeWhen={queueOpen}/>}</div>
     {menu && <PlayerMenu point={menu} close={dismissMenu}>
       <p>레이아웃</p>
       {([['full', '앨범과 곡 목록'], ...Object.entries(miniLayouts)] as [PlayerLayout, string][]).map(([key, label]) => <button key={key} role="menuitemradio" aria-checked={layout === key} disabled={changing} onClick={() => void switchLayout(key)}><Check size={16} style={{visibility: layout === key ? 'visible' : 'hidden'}}/>{label}</button>)}

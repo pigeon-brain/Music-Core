@@ -10,7 +10,7 @@ import json
 import time
 from urllib.parse import urlsplit, urlunsplit
 
-from cryptography.fernet import Fernet, InvalidToken
+from functools import cached_property
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import select
@@ -59,8 +59,14 @@ class RemoteSources:
         # The installation's high-entropy Core secret is already required for
         # restoration of tickets. Domain-separate the credential encryption key.
         key = hashlib.sha256(b'music-core:source-credentials:v1\0' + secret.encode()).digest()
-        self.cipher = Fernet(base64.urlsafe_b64encode(key))
+        # SHA-256 produces the same valid 32-byte Fernet key at startup.
+        self._cipher_key = base64.urlsafe_b64encode(key)
         self.transport = None
+
+    @cached_property
+    def cipher(self):
+        from cryptography.fernet import Fernet
+        return Fernet(self._cipher_key)
 
     def seal(self, library_id, password):
         if not 1 <= len(password) <= 4096:
@@ -70,6 +76,7 @@ class RemoteSources:
     def adapter(self, source):
         if not source.enabled:
             raise HTTPException(409, '이 음악 저장소의 연결이 꺼져 있습니다.')
+        from cryptography.fernet import InvalidToken
         try:
             library_id, password = json.loads(self.cipher.decrypt(source.credential.encode()))
             if library_id != source.library_id:

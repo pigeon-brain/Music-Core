@@ -1,4 +1,44 @@
-# Windows·Android 플레이어 최적화
+# Windows·Linux·Android 플레이어 최적화
+
+## 2026-10-04 · 0.3.87 메모리 검토
+
+**현재 Windows 설치본 독립 재생: USS112.49MiB / RSS 합계600.43MiB / CPU2.98%.** USS150/140/130MiB는 충족하지만 RSS600MiB는 엄밀히0.43MiB 초과하며 RSS550/400/300MiB는 미달이다. 아래 후보의 RSS494.56MiB를 설치본 결과로 사용하지 않는다. 같은 설치 경로의 기존 독립 재생 USS112.95/RSS603.58/CPU3.49와 비교하면 USS·RSS 변화는 작다. 큰 라이브러리·장시간 결과로 일반화하지 않는다.
+
+| 실제 재생 범위 | 수정 전 USS / RSS 합계 / CPU | 0.3.87 후보 USS / RSS 합계 / CPU |
+|---|---:|---:|
+| Windows 독립 파일·오디오 엔진 포함, 2회 | 112.95 / 603.58MiB / 3.49% | 111.06 / 494.56MiB / 2.79% |
+| Windows 앱 + frozen 로컬 Core, 1회 | 197.01 / 714.08MiB / 4.18% | 200.58 / 607.25MiB / 3.62% |
+| Linux 0.3.86 기본 합성, WSLg null sink | 비교 기준 없음 | 243.31 / 627.06MiB / 3.92% |
+| Android 0.3.87 | 실기기 미측정 | 실기기 미측정 |
+
+메모리는 MiB, CPU는 한 코어=100%다. 독립 재생도 엔진을 포함하며 Core가 중복으로 실행되는 모드와 구분한다. 후보 독립 재생은 USS 150/140/130MiB 및 RSS 600/550MiB 안에 들어왔다. USS 100MiB·RSS 400/300MiB는 미달이다. 로컬 Core 포함 USS 150MiB·RSS 600MiB와 Linux 목표는 미달이다. Android 목표를 달성했다고 보고하지 않는다.
+
+Windows는 생성한 동일 180초 96kHz/24bit FLAC·960px 커버·1240×822 일반 창·모든 곡 화면에서 30초 워밍업 후 40초 측정했다. 메모리는 전체 자식 프로세스 합의 중앙값, CPU는 평균이며 CDP를 분리하고 시작·종료에 실제 비무음 출력 신호를 확인했다. 독립 재생은 기존 설치본 두 번과 별도 경로의 후보본 두 번, Core 포함은 각각 한 번이다. 후보 독립 실행별 USS 111.20/110.49MiB, RSS 495.63/491.56MiB, CPU 2.22/3.36%다. 이 차이를 숨기거나 가장 좋은 실행만 최종값으로 선택하지 않는다.
+
+RSS 합계는 공유 DLL/Chromium 페이지를 여러 프로세스에서 중복 센다. 후보 실행의 main·GPU·network 공유 working set이 기존본보다 작지만 USS 차이는 작다. 별도 설치 경로·OS 페이지 상주·워밍업에 따른 변동을 코드 절감과 분리할 수 없어 RSS 약108MiB 차이를 이번 코드가 독점적으로 줄였다고 주장하지 않는다. CPU의 실행 간 편차도 남아 있다. 설치 후 재생과 큰 실제 라이브러리·장시간 메모리는 별도 범위다.
+
+### 실제 설치본 확인
+
+표준 설치 절차로 Windows0.3.87을 적용하고 기존 연결2개·설정 파일 해시·정상 연결을 확인했다. 설치본과 후보 전체 파일 해시가 같으며 구버전/중복빌드1.77GB를 정리했다. 실제 설치 경로의 추가40초 측정은 **USS 112.49MiB / RSS 합계 600.43MiB / CPU 2.98%**였다. 동일96kHz/24bit 생성 음원·일반 창·모든 곡 화면·30초 워밍업·디버거 분리·비무음 출력 신호 조건이다. [설치본 표본](measurements/2026-10-04/player-installed-files-87.json).
+
+설치 후보의 RSS 수치를 실제 설치 경로와 구분한다. 공유 working set과 실행 간 변동으로 후보에서 관측한 RSS 감소폭을 설치 후 보장값으로 해석하지 않는다. 큰 실제 라이브러리·장시간 측정은 미완료다.
+
+실제 서버는 새 코드 적용 전 종료 timeout으로 배포를 중단했고 원래 코드를 유지한 채 정상 복구했다. 이번 서버 최적화 적용은 미완료이며 [서버 검증 기록](memory-server-deployment.ko.md)에 원인 범위와 복구를 기록한다. 네 플랫폼0.3.87 배포물과 최신코드 준비는 서버 적용과 별도다.
+
+### 이번에 바꾼 부분
+
+- 공통 Controller: 미니 창에서 큰 앨범 목록·상세·가사 구성과 구독을 해제한다. 펼칠 때 다시 연결하며 가사 팝업은 열었을 때만 읽는다. 기본/커버/스크롤 세 장면 전환은 기존 DOM과 요청을 유지한다.
+- Windows·Linux 외부 서버: 전체 raw 응답 사본을 피하는 점진 UTF-8 디코딩, 기존 문자 제한과 byte 상한·취소·reader 해제를 유지한다.
+- Android: 최대16MiB JSON 응답의 불필요한 전체 byte 사본을 제거하고, 오프라인 알림 이미지는 최대8MiB 원본을 메모리에 통째로 올리지 않고 같은 읽기 전용 descriptor에서 샘플링한다. 512px/JPEG256KiB 커버·4MiB 오디오 버퍼·gapless·큐/이력 복구 계약은 유지한다.
+- Core: HTTPX·Pillow·Fernet는 실제 기능 첫 사용 때 읽는다. 빈 소스 Core 3회에서 USS 4.05MiB·RSS 5.46MiB 감소했으나 전체 앱 절감량으로 바꾸어 해석하지 않는다. frozen Core 마지막 snapshot USS는 약83.91→80.03MiB였고 전체 Core 모드 중앙값은 오히려 늘었다.
+
+Windows 소프트웨어 합성·네이티브 파일 로더·Ajv 사전 컴파일·Android4MiB 버퍼는 이전0.3.76 변경이다. 이번 수정의 새 효과로 다시 계산하지 않는다. Linux 소프트웨어 합성은 RSS가 약113MiB 늘어 기본값 변경을 적용하지 않았다. 강제 GC·working-set trim·샌드박스 해제·음질 축소·기능 삭제를 하지 않았다.
+
+### 검증 경계
+
+Controller TypeScript/빌드와 lifecycle browser fixture, 실제 Windows 세 배치·미니 구성 해제·큐 패널·일시정지/재개/탐색을 확인했다. Desktop 응답8개 및 연결/인증7개, Android JVM/Robolectric23개와 APK 빌드, Core 관련39개 검사 통과. 실제 Linux 바이너리0.3.86은 비무음 PCM·재생 진행·탐색·일시정지/재개를 확인했지만 WSLg 임시 null sink이므로 물리 DAC 검증이 아니다. 새 Linux0.3.87은 공통 번들/패키지 해시 검증이며 RSS/USS 재측정과 실기기 검증은 아직 아니다. Android 휴대폰·알림 전달·절전·DAC·장시간 재생 검증은 보류 상태다. 전체 플랫폼 목표는 계속 진행 중이다.
+
+[개인정보를 제거한 수치와 표본](measurements/2026-10-04/player-summary-87.json) · [참고 코드와 적용 이유](reference-review.ko.md) · [Android](android-memory-allocations.ko.md) · [Linux](linux-memory-audit.ko.md) · [Core import](core-startup-import-memory.ko.md).
 
 ## Windows 플레이어 · 0.3.76
 

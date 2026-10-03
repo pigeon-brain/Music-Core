@@ -119,6 +119,10 @@ class OfflineExtrasTest {
             assertTrue(thumb.size<=256*1024)
             val decoded=android.graphics.BitmapFactory.decodeByteArray(thumb,0,thumb.size)
             assertTrue(decoded.width<=512 && decoded.height<=512);decoded.recycle()
+            // Thumbnail decoding must never rewrite the saved cover or audio revision.
+            assertArrayEquals(bytes,store.extras.bytes(item.getString("id"),item.getString("sha256"),"artwork"))
+            assertNotNull(store.cached(item.getString("id")))
+            assertNull(store.extras.thumbnail(item.getString("id"),"0".repeat(64)))
             val path=state(store,item).getJSONObject("artwork").getString("url")
             fun request(path:String)=object:android.webkit.WebResourceRequest {
                 override fun getUrl()=android.net.Uri.parse(api.base+path)

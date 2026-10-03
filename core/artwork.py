@@ -7,7 +7,6 @@ from contextlib import contextmanager
 from threading import Condition
 
 import mutagen
-from PIL import Image, ImageOps, UnidentifiedImageError
 from mutagen.flac import Picture
 
 
@@ -112,6 +111,8 @@ def artwork_for(path: Path):
 def resize_artwork(art, size):
     if art is None:
         return None
+    # The HTTP process normally delegates decoding to its recyclable worker.
+    from PIL import Image, ImageOps, UnidentifiedImageError
     try:
         with warnings.catch_warnings():
             # JPEG draft reduces dimensions in the decoder before pixel allocation.

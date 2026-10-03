@@ -1,4 +1,5 @@
 const crypto=require('node:crypto');
+const {readBoundedText,discardResponse}=require('./bounded-response.cjs');
 const endpoints=new Set(['ping','getMusicFolders','getIndexes','getMusicDirectory','getArtists','getArtist','getAlbumList2','getAlbum','getSong','search3','getGenres','getPlaylists','getPlaylist','createPlaylist','updatePlaylist','deletePlaylist','getRandomSongs','getStarred2','star','unstar','setRating','scrobble','getLyricsBySongId','getOpenSubsonicExtensions','getScanStatus','stream','download','getCoverArt']);
 function serverURL(value){
  let url;try{url=new URL(String(value).trim());}catch{throw Error('서버 주소를 확인하세요.');}
@@ -20,8 +21,8 @@ function requestURL(item,secret,endpoint,params={}){
 }
 async function jsonRequest(item,secret,endpoint,params,timeout=15000){
  const response=await require('./connection-http.cjs').request(item,secret,requestURL(item,secret,endpoint,params),{redirect:'error',signal:AbortSignal.timeout(timeout)});
- if(!response.ok)throw Error('음악 서버 요청 실패 ('+response.status+').');
- const text=await response.text();if(text.length>16*1024*1024)throw Error('음악 서버 응답이 너무 큽니다.');
+ if(!response.ok){await discardResponse(response);throw Error('음악 서버 요청 실패 ('+response.status+').');}
+ const text=await readBoundedText(response);
  let data;try{data=JSON.parse(text)['subsonic-response'];}catch{throw Error('OpenSubsonic 서버 응답이 올바르지 않습니다.');}
  if(data?.status!=='ok')throw Object.assign(Error(String(data?.error?.message||'음악 서버 인증·요청 실패').slice(0,500)),{status:[40,44].includes(data?.error?.code)?401:400});
  return {data,total:response.headers.get('x-total-count')?Number(response.headers.get('x-total-count')):null};

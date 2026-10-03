@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import UUID
 
-from cryptography.fernet import Fernet, InvalidToken
+from functools import cached_property
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import or_, select, update
@@ -51,10 +51,16 @@ class SourcePlaylistSync:
     def __init__(self, factory, sources, secret, interval_seconds=3600):
         self.factory, self.sources = factory, sources
         key = hashlib.sha256(b'music-core:playlist-user-credentials:v1\0' + secret.encode()).digest()
-        self.cipher = Fernet(base64.urlsafe_b64encode(key))
+        # Derivation and domain separation stay identical; load the cipher on use.
+        self._cipher_key = base64.urlsafe_b64encode(key)
         self.interval_seconds = interval_seconds
         self.stopping = threading.Event()
         self.worker = None
+
+    @cached_property
+    def cipher(self):
+        from cryptography.fernet import Fernet
+        return Fernet(self._cipher_key)
 
     def seal(self, playlist_id, source_id, username, password):
         if not 1 <= len(password) <= 4096:
@@ -62,6 +68,7 @@ class SourcePlaylistSync:
         return self.cipher.encrypt(json.dumps([playlist_id, source_id, username, password]).encode()).decode()
 
     def open(self, row):
+        from cryptography.fernet import InvalidToken
         try:
             playlist_id, source_id, username, password = json.loads(self.cipher.decrypt(row.credential.encode()))
             if [playlist_id, source_id, username] != [row.playlist_id, row.source_id, row.username]:
