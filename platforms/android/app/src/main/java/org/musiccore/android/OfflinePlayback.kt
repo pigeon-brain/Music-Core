@@ -33,6 +33,7 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
     private val artworkScope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private var artworkJob:Job?=null
     private var artworkIndex=-1
+    private var artworkTarget=-1
     private val listener=object:Player.Listener {
         override fun onMediaItemTransition(mediaItem:MediaItem?,reason:Int) {if(ready) loadArtwork()}
         override fun onIsPlayingChanged(isPlaying:Boolean) {if(ready) {sample();checkpoint();savePosition()}}
@@ -47,6 +48,7 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         }
     }
     suspend fun start(planId:String?,index:Int=0,reference:OfflineMediaId?=null,playWhenReady:Boolean=true,resumeId:String?=null) {
+        check(!closed) {"종료된 저장곡 어댑터는 다시 사용할 수 없습니다."}
         var resumedHistory:JSONObject?=null
         val saved=OfflineWrites.read {
             store=OfflineStore(context,api)
@@ -90,14 +92,18 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         checkpointed=-1;checkpoint();loadArtwork()
     }
     private fun loadArtwork() {
+        val index=decoder.currentMediaItemIndex;val track=rows.getOrNull(index) ?: return
+        // Media3 delivers both position discontinuity and item transition for
+        // one change. Keep the same in-flight decode instead of cancelling it.
+        if(artworkTarget==index && artworkJob?.isActive==true)return
         artworkJob?.cancel()
         // Only the current item carries a small thumbnail across Binder, never all 5,000 covers.
-        if(artworkIndex in playlist.indices) {
+        if(artworkIndex in playlist.indices && artworkIndex!=index) {
             val old=playlist[artworkIndex];val item=old.mediaItem
             playlist=playlist.toMutableList().apply {set(artworkIndex,old.buildUpon().setMediaItem(item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setArtworkData(null,null).build()).build()).build())}
         }
-        artworkIndex=-1
-        val index=decoder.currentMediaItemIndex;val track=rows.getOrNull(index) ?: return
+        if(artworkIndex!=index)artworkIndex=-1
+        artworkTarget=index
         artworkJob=artworkScope.launch {
             val bytes=withContext(Dispatchers.IO) {runCatching {OfflineStore(context,api).use {cache->
                 if(cache.scope!=store.scope) null else cache.extras.thumbnail(track.getString("id"),track.getString("sha256"))
@@ -162,9 +168,14 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         tick();checkpoint();savePosition();closed=true
         artworkScope.cancel()
         if(attached) decoder.removeListener(listener)
+        attached=false;ready=false;artworkJob=null;artworkTarget=-1;artworkIndex=-1
+        // Journal work needs only file hashes to release pins. Do not keep the
+        // closed adapter's complete metadata/thumbnail graph while it drains.
+        val releaseHashes=if(retained)rows.map {it.getString("sha256")} else emptyList()
+        retained=false;rows=emptyList();playlist=emptyList();history=null
         write {
             try {if(::store.isInitialized) store.close()}
-            finally {if(retained) rows.forEach {OfflineStore.release(it.getString("sha256"))}}
+            finally {releaseHashes.forEach(OfflineStore::release)}
         }
     }
 }

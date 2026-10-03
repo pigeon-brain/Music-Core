@@ -13,23 +13,49 @@ import java.util.concurrent.TimeUnit
 
 /** Queue and listening journal belong to the device, not a Core HTTP session.
  * Events keep their timestamps on retry. Account IDs isolate every record. */
-internal class DirectJournal(context:Context):SQLiteOpenHelper(context,"direct-player.sqlite",null,1) {
+internal class DirectJournal(context:Context):SQLiteOpenHelper(context,"direct-player.sqlite",null,2) {
     override fun onCreate(db:SQLiteDatabase) {
-        db.execSQL("CREATE TABLE queues(scope TEXT PRIMARY KEY,body TEXT,current TEXT,position REAL,mode TEXT,desired TEXT)")
+        db.execSQL("CREATE TABLE queues(scope TEXT PRIMARY KEY,body TEXT,current TEXT,position REAL,mode TEXT,desired TEXT,transport_revision INTEGER,seek_revision INTEGER,control TEXT)")
         db.execSQL("CREATE TABLE progress(scope TEXT PRIMARY KEY,entry TEXT,body TEXT)")
         db.execSQL("CREATE TABLE counts(scope TEXT,asset TEXT,count INTEGER,last INTEGER,PRIMARY KEY(scope,asset))")
         db.execSQL("CREATE TABLE events(id TEXT PRIMARY KEY,scope TEXT,asset TEXT,time INTEGER,count INTEGER,sent INTEGER DEFAULT 0,shown INTEGER DEFAULT 0)")
     }
-    override fun onUpgrade(db:SQLiteDatabase,old:Int,new:Int) {}
-    @Synchronized fun queue(scope:String):JSONObject?=readableDatabase.rawQuery("SELECT body,current,position,mode,desired FROM queues WHERE scope=?",arrayOf(scope)).use {c->
+    override fun onUpgrade(db:SQLiteDatabase,old:Int,new:Int) {
+        if(old<2) {
+            db.execSQL("ALTER TABLE queues ADD COLUMN transport_revision INTEGER")
+            db.execSQL("ALTER TABLE queues ADD COLUMN seek_revision INTEGER")
+            db.execSQL("ALTER TABLE queues ADD COLUMN control TEXT")
+        }
+    }
+    @Synchronized fun queue(scope:String):JSONObject?=readableDatabase.rawQuery("SELECT body,current,position,mode,desired,transport_revision,seek_revision,control FROM queues WHERE scope=?",arrayOf(scope)).use {c->
         if(!c.moveToFirst())null else JSONObject(c.getString(0)).apply {
+            if(!c.isNull(7))JSONObject(c.getString(7)).let {control->control.keys().forEach {put(it,control.get(it))}}
             put("current_entry_id",c.getString(1));put("position",c.getDouble(2));put("desired_position",c.getDouble(2));put("repeat_mode",c.getString(3));put("desired_state","paused")
+            if(!c.isNull(5))put("transport_revision",c.getInt(5))
+            if(!c.isNull(6))put("seek_revision",c.getInt(6))
             val rows=getJSONArray("queue");for(i in 0 until rows.length())if(rows.getJSONObject(i).getString("id")==c.getString(1))put("current",rows.getJSONObject(i))
         }
     }
-    @Synchronized fun save(scope:String,state:JSONObject) {writableDatabase.insertWithOnConflict("queues",null,ContentValues().apply {
-        put("scope",scope);put("body",state.toString());put("current",state.optString("current_entry_id"));put("position",state.optDouble("desired_position"));put("mode",state.optString("repeat_mode"));put("desired",state.optString("desired_state"))
-    },SQLiteDatabase.CONFLICT_REPLACE)}
+    @Synchronized fun save(scope:String,state:JSONObject,rewriteQueue:Boolean=true) {
+        val values=ContentValues().apply {
+            put("current",state.optString("current_entry_id"));put("position",state.optDouble("desired_position"));put("mode",state.optString("repeat_mode"));put("desired",state.optString("desired_state"))
+            if(state.has("transport_revision"))put("transport_revision",state.getInt("transport_revision"))
+            if(state.has("seek_revision"))put("seek_revision",state.getInt("seek_revision"))
+            if(!rewriteQueue) {
+                // Preserve changing IDs, version and report fields as well as
+                // transport controls, without serializing queue/current graphs.
+                val control=JSONObject()
+                state.keys().forEach {if(it!="queue" && it!="current")control.put(it,state.get(it))}
+                put("control",control.toString())
+            }
+        }
+        val db=writableDatabase
+        // Position/control snapshots reuse the durable queue body. A recreated
+        // service still saves the complete body once before accepting wire hints.
+        if(!rewriteQueue && db.update("queues",values,"scope=?",arrayOf(scope))==1)return
+        values.put("scope",scope);values.put("body",state.toString())
+        db.insertWithOnConflict("queues",null,values,SQLiteDatabase.CONFLICT_REPLACE)
+    }
     @Synchronized fun position(scope:String,entry:String,position:Double,mode:String,desired:String) {writableDatabase.update("queues",ContentValues().apply {
         put("current",entry);put("position",position);put("mode",mode);put("desired",desired)
     },"scope=?",arrayOf(scope))}

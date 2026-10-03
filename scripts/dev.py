@@ -12,6 +12,7 @@ os.chdir(ROOT)
 
 def main():
     import uvicorn
+    from core.server import CoreServer
     from mutagen.wave import WAVE
     from mutagen.id3 import TIT2, TPE1, TALB, TCON, TDRC
     from sqlalchemy import select
@@ -59,7 +60,8 @@ def main():
         library_id = library.id
     scan(app.state.factory, library_id)
     print("Local controller: http://127.0.0.1:8780 · Main PC automatic access enabled", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=8780, access_log=False, proxy_headers=False)
+    CoreServer(uvicorn.Config(app, host="127.0.0.1", port=8780, access_log=False, proxy_headers=False),
+               playback_events=app.state.playback.events).run()
 
 
 if __name__ == "__main__":

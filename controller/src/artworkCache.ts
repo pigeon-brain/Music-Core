@@ -1,3 +1,4 @@
+import {readArtworkBlob} from './artworkResponse';
 type Entry = {url: string; bytes: number; pixels: number; expires: number; users: number; idleUntil?:number; pending?: Promise<string>; abort?: AbortController};
 const entries = new Map<string, Entry>();
 let idleTimer:ReturnType<typeof setTimeout>|undefined;
@@ -64,10 +65,8 @@ export function acquireArtwork(url: string, token: string, user: string, size = 
         const response = await fetch(url, {signal: abort.signal, redirect: 'error', headers: {
           ...(token ? {Authorization: `Bearer ${token}`} : {}), 'X-Music-User': user,
         }});
-        if (!response.ok) throw new Error('Artwork unavailable');
         if (response.status === 204) { created.pixels = 0; created.expires = Date.now() + 60000; return ''; }
-        const blob = await response.blob();
-        if (blob.size > 8 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(blob.type)) throw new Error('Invalid artwork');
+        const blob = await readArtworkBlob(response);
         if (abort.signal.aborted || !created.users || entries.get(key) !== created) return '';
         created.bytes = blob.size;
         created.url = URL.createObjectURL(blob);

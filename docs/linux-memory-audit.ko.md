@@ -16,7 +16,7 @@ WSLg의 기본 RDP sink에서는 앱 재생 시계가 30초 측정 동안 36.992
 
 ## 자체 코드에서 확인한 점
 
-- `platforms/desktop/main.cjs`는 Windows에서만 기본 하드웨어 합성을 끈다. Linux는 기본 GPU 경로이므로 Windows의 GPU 절감 결과를 Linux에 자동 적용할 수 없다. 샌드박스·contextIsolation·단일 공통 Controller는 유지된다.
+- `platforms/desktop/main.cjs`는 Windows에서만 기본 하드웨어 합성을 끈다. Linux는 기본 GPU 정책을 유지하며 실제 가속 여부는 드라이버 확인이 필요하다. Windows의 GPU 절감 결과를 Linux에 자동 적용할 수 없다. 샌드박스·contextIsolation·단일 공통 Controller는 유지된다.
 - `player-protocol.cjs`의 로컬 재생은 `registerFileProtocol` 네이티브 파일 loader를 사용한다. 메인 Node에서 음원 전체를 arrayBuffer/Buffer로 복사하는 경로는 아니다. 원격 재생은 Chromium `net.fetch`의 취소 가능한 응답을 전달한다. 이 기존 경로를 별도 Node 파일 스트림으로 되돌리면 메인 메모리가 증가할 위험이 있다. deprecated 파일 프로토콜의 향후 Electron 업데이트 회귀 검사는 별도 필요하다.
 - 연결 전환은 기존 창을 이동하며 `legacy-storage.cjs`의 일회성 숨김 창은 `finally`에서 destroy된다. 현재 소스에서 상시 추가 Controller 창을 찾지 못했다.
 - `ArtworkThumbnails`는 원본 nativeImage를 캐시에 보관하지 않고 JPEG 결과를 최대 32개·4MiB로 제한한다. 원본 디코딩과 resize의 임시 픽셀 할당은 그 4MiB 한도에 포함되지 않는다. 실제 큰 커버에서 발생하는 피크와 allocator 잔류는 별도 실측이 필요하다.
@@ -27,16 +27,18 @@ WSLg의 기본 RDP sink에서는 앱 재생 시계가 30초 측정 동안 36.992
 
 | 실행 조건 | RSS 합계 MiB | USS MiB | PSS MiB | 한 코어 CPU % |
 |---|---:|---:|---:|---:|
-| 기본 하드웨어 합성, 임시 null sink, 30초 | 627.06 | 243.31 | 350.09 | 3.92 |
+| 기본 앱 GPU 정책, 임시 null sink, 30초 | 627.06 | 243.31 | 350.09 | 3.92 |
 | `--disable-gpu`, 임시 null sink, 첫 30초 | 739.99 | 223.82 | 355.21 | 3.99 |
 | `--disable-gpu`, 전후 시계 기록, 반복 30초 | 749.42 | 229.02 | 361.29 | 2.82 |
 
 첫 비교에서 소프트웨어 합성은 USS 약 19.49MiB(8.0%)를 줄였으나 RSS 합계는 112.92MiB 늘었다. 메모리 공유·프로세스 구성·워밍업 및 Linux GPU 구현의 비용이 있으므로 Windows 결과와 같은 폭의 개선을 주장하지 않는다. 기본 합성의 마지막 snapshot에서 main USS 약 53.68MiB·renderer 약 84.69MiB·GPU 약 79.90MiB였다. 소프트웨어 합성의 GPU도 약 52.65MiB를 사용했다. `mpv`를 넣거나 오디오 preload만 바꾸는 것으로 이 비용이 없어질 근거는 없다.
 
-하드웨어 합성 실행은 비무음 PCM과 이후 163.54초까지 진행한 재생 위치를 확인했으나 측정 호출 직전·직후 시계를 함께 저장하지 않았다. 첫 소프트웨어 실행도 동일 fixture와 출력 연결을 확인했으나 뒤의 UI 검사 시점에는 곡이 이미 끝났으므로, 별도 전후 시각을 남긴 반복 측정으로 연속 재생 조건을 보완했다. 반복 측정은 전후 기록을 포함한 80.221초 동안 재생 위치 30.000→112.793초 진행, 양쪽 모두 paused=false·error=null, 비무음 PCM을 확인했다. 샘플 자체는 그 구간 안의 30초다. 소프트웨어 합성 반복의 main USS 62.00MiB·renderer 87.02MiB·GPU 52.68MiB·audio 12.64MiB·network 11.82MiB를 확인했다. 위 비교는 동일 워밍업 시간을 엄밀히 맞춘 성능 차이의 확정값으로 사용하지 않는다.
+기본 앱 GPU 정책 실행은 비무음 PCM과 이후 163.54초까지 진행한 재생 위치를 확인했으나 측정 호출 직전·직후 시계를 함께 저장하지 않았다. 첫 소프트웨어 실행도 동일 fixture와 출력 연결을 확인했으나 뒤의 UI 검사 시점에는 곡이 이미 끝났으므로, 별도 전후 시각을 남긴 반복 측정으로 연속 재생 조건을 보완했다. 반복 측정은 전후 기록을 포함한 80.221초 동안 재생 위치 30.000→112.793초 진행, 양쪽 모두 paused=false·error=null, 비무음 PCM을 확인했다. 샘플 자체는 그 구간 안의 30초다. 소프트웨어 합성 반복의 main USS 62.00MiB·renderer 87.02MiB·GPU 52.68MiB·audio 12.64MiB·network 11.82MiB를 확인했다. 위 비교는 동일 워밍업 시간을 엄밀히 맞춘 성능 차이의 확정값으로 사용하지 않는다.
 
 탐색 75초·일시정지·재개 후 오류 없음과 소프트웨어 합성의 실제 화면을 확인했다. 스크롤 입력도 전달했지만 한 곡 fixture이므로 대규모 목록 스크롤의 성능을 검증한 것은 아니다. 네이티브 Wayland·다른 GPU/드라이버·Linux 실제 DAC·다른 배포판·원격 서버 재생·로컬 Core 포함 실행은 미검증이다.
 
 현재 근거로 Linux 기본 합성을 바꾸지 않는다. RSS 600MiB·USS 150MiB 목표가 달성됐다고 보고하지 않는다. 강제 working-set trim·강제 GC·샌드박스 해제·전역 오디오 기본값 변경을 적용하지 않았다.
 
 원시 측정·전후 재생 시계·PCM·화면 확인 자료는 업로드 대상과 분리한 로컬 `output`에 보존한다. 테스트 앱·추출 디렉터리·임시 프로필·음원 복사본을 제거했고, 테스트용 null sink 모듈도 해제했다. 기존 사용자 음악·프로필과 기본 오디오 출력은 변경하지 않았다.
+
+추가 0.3.87의 실제 driver·allocator 분해는 [Linux renderer 보고서](linux-renderer-memory.ko.md)에 기록했다. 이전 driver 상태를 소급 확정하지 않는다.

@@ -92,6 +92,7 @@ class CorePlaybackService: MediaLibraryService() {
     private lateinit var offlineLibrary:OfflineMediaLibrary
     private lateinit var coreLibrary:CoreMediaLibrary
     private val localSearch=linkedMapOf<String,Pair<Long,List<MediaItem>>>()
+    private var searchExpiry:Job?=null
     private val offlineSubscriptions=linkedSetOf<String>()
     private var mediaButtonStart=false
     private var resumeFailurePending=false
@@ -250,7 +251,9 @@ class CorePlaybackService: MediaLibraryService() {
         loadedKey = ""; appliedRevision = -1; appliedSeek = -1
         decoder.pause();decoder.stop(); decoder.clearMediaItems()
         decoder.repeatMode=Player.REPEAT_MODE_OFF;decoder.shuffleModeEnabled=false
-        playlist=emptyList();queue=JSONArray();playlistVersion=""
+        // The server owns the queue. With no output lease, the next command
+        // reloads its authoritative snapshot instead of retaining a stopped one.
+        state=null;playlist=emptyList();queue=JSONArray();playlistVersion=""
         controls.refresh()
     }
 
@@ -775,7 +778,7 @@ class CorePlaybackService: MediaLibraryService() {
                     require(query.length<=500)
                     val offset=OfflineMediaLibrary.pageOffset(page,pageSize);val count=pageSize.coerceAtMost(100)
                     val key=searchKey(browser,query)
-                    localSearch.entries.removeAll {SystemClock.elapsedRealtime()-it.value.first>30000}
+                    expireSearch()
                     var local=localSearch[key]?.second
                     if(local==null && params?.isOffline==true) local=rememberSearch(key,offlineLibrary.search(query))
                     val items=if(local!=null) local.drop(offset).take(count) else try {
@@ -838,12 +841,32 @@ class CorePlaybackService: MediaLibraryService() {
     }
     private fun searchKey(browser:MediaSession.ControllerInfo,query:String)="${api.base}\n${api.userId}\n${browser.uid}\n${browser.packageName}\n$query"
     private fun rememberSearch(key:String,items:List<MediaItem>):List<MediaItem> {
+        expireSearch()
         localSearch.remove(key)
         while(localSearch.size>=4) localSearch.remove(localSearch.keys.first())
         localSearch[key]=SystemClock.elapsedRealtime() to items
+        // Expire even if the browser never requests another page. The same
+        // 30-second contract previously expired only on a later search read.
+        if(searchExpiry?.isActive!=true) searchExpiry=scope.launch {
+            while(localSearch.isNotEmpty()) {
+                val expires=localSearch.values.minOf {it.first}+30001
+                delay((expires-SystemClock.elapsedRealtime()).coerceAtLeast(1))
+                expireSearch()
+            }
+        }
         return items
     }
+    private fun expireSearch() {localSearch.entries.removeAll {SystemClock.elapsedRealtime()-it.value.first>30000}}
     private fun playable(track: JSONObject) = MediaItem.Builder().setMediaId(track.getString("id")).setMediaMetadata(metadata(track)).build()
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaSession
-    override fun onDestroy() { if(active.get()===this)active.clear();tools.close();prefetch.cancel();scope.cancel();offline?.close();offline=null;offlineState="{\"active\":false}";decoder.release(); mediaSession?.release(); super.onDestroy() }
+    override fun onDestroy() {
+        if(active.get()===this)active.clear()
+        tools.close();prefetch.cancel();scope.cancel();offline?.close();offline=null;offlineState="{\"active\":false}"
+        state=null;queue=JSONArray();playlist=emptyList();prepared=null;policyContext=null;lease=null
+        localSearch.clear();searchExpiry=null;offlineSubscriptions.clear()
+        // Invalidate while the session still listens: SimpleBasePlayer and
+        // PlayerTimeline must replace their cached playlist before release.
+        controls.refresh();mediaSession?.release();mediaSession=null;controls.release();decoder.release();route.clear()
+        super.onDestroy()
+    }
 }

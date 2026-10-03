@@ -158,7 +158,7 @@ class DirectPlaybackService:MediaSessionService() {
         if(snapshot.optString("desired_state")=="playing")player.play() else player.pause()
         state=snapshot;applying=false
         if(listeningEntry!=player.currentMediaItem?.mediaId){finishListen();listeningEntry=null;listen=null;recovery.reset()}
-        journal.save(profiles.current(),snapshot);beginListen();checkpoint()
+        journal.save(profiles.current(),snapshot,rewriteQueue=changed);beginListen();checkpoint()
     }
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         ServiceCommands.take(intent?.getStringExtra("command_key"))?.let {(action,body)->

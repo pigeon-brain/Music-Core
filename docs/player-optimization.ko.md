@@ -1,8 +1,25 @@
 # Windows·Linux·Android 플레이어 최적화
 
+## 2026-10-04 · 0.3.88 실제 설치본·플랫폼 경계
+
+| 재생 범위 | USS / RSS 합계 / 한 코어 CPU |
+|---|---:|
+| Windows 독립 파일·오디오 엔진, 실제 설치본 40초 | **109.97 / 597.71MiB / 3.13%** |
+| Windows 앱 + frozen 로컬 Core, 실제 설치본 40초 | **195.38 / 703.85MiB / 4.39%** |
+| Linux 0.3.87 WSLg 기본 정책, 재생 중 한 시점 | 257.65 / 769.64MiB / 새 CPU 미측정 |
+| Android 0.3.88-dev | 휴대폰 미측정 |
+
+Windows는 같은 180초 96kHz/24bit stereo FLAC·960px 커버·1240×822 일반 창·모든 곡 화면, 30초 워밍업 후 40초 중앙값이다. CPU는 한 코어=100% 평균이며 디버거·빌드 작업을 분리하고 시작·끝 비무음 출력을 확인했다. 원본 SHA는 이전 측정과 같다. 이번 두 모드는 각 한 번이며 정상 독립 재생은 USS150/140/130MiB·RSS600MiB에 들어왔다. USS100MiB와 RSS550/400/300MiB는 미달이며 Core 포함·Linux 목표도 미달이다. 휴대폰 목표 달성은 주장하지 않는다.
+
+0.3.87 실제 설치본 독립 재생은 USS112.49/RSS600.43/CPU2.98였다. 이번 변화는 작고 CPU는 조금 높아졌다. 공유 working set·프로세스 실행·상주 페이지의 변동을 고려해 몇 MiB 차이를 커버 제한 코드의 절감률로 확정하지 않는다. 이전 별도 경로의 후보 RSS494.56MiB도 현재 설치본으로 사용하지 않는다. RSS 합계는 공유 페이지를 중복 센다. Linux는 30초 중앙값이 아닌 스냅샷이고 실제 드라이버가 llvmpipe라 네이티브 GPU와 구분한다.
+
+이번 구현은 Android의 전체 큐 재직렬화·중복 커버 작업·종료 후 큐와 검색 참조를 제거했고, 공통 커버 응답을 수신 중 제한하며, Core의 알림 종료 순서를 수정했다. Android39개·Core29개·Controller 커버13개 관련 검사를 통과했다. Core·Windows·Linux·Android 패키지가 동일 Controller12개 파일을 포함한다. Windows 설치/기존 연결2개와 실제 서버 CoreServer 적용·health·40개 테이블 스키마/안정된 큐 보존을 확인했다. 새 Linux0.3.88 물리 DAC·Android 휴대폰·큰 실제 라이브러리/장시간 측정·운영 새 SSE를 유지한 systemd stop은 별도 미완료다.
+
+[독립 설치본 표본](measurements/2026-10-04/player-installed-files-88.json) · [Core 포함 설치본 표본](measurements/2026-10-04/player-installed-local-88.json) · [Android](android-player-retention.ko.md) · [Linux 원인 분해](linux-renderer-memory.ko.md) · [커버](artwork-response-memory.ko.md) · [서버 적용](memory-server-deployment.ko.md).
+
 ## 2026-10-04 · 0.3.87 메모리 검토
 
-**현재 Windows 설치본 독립 재생: USS112.49MiB / RSS 합계600.43MiB / CPU2.98%.** USS150/140/130MiB는 충족하지만 RSS600MiB는 엄밀히0.43MiB 초과하며 RSS550/400/300MiB는 미달이다. 아래 후보의 RSS494.56MiB를 설치본 결과로 사용하지 않는다. 같은 설치 경로의 기존 독립 재생 USS112.95/RSS603.58/CPU3.49와 비교하면 USS·RSS 변화는 작다. 큰 라이브러리·장시간 결과로 일반화하지 않는다.
+**0.3.87 Windows 설치본 독립 재생: USS112.49MiB / RSS 합계600.43MiB / CPU2.98%.** USS150/140/130MiB는 충족하지만 RSS600MiB는 엄밀히0.43MiB 초과하며 RSS550/400/300MiB는 미달이다. 아래 후보의 RSS494.56MiB를 설치본 결과로 사용하지 않는다. 같은 설치 경로의 기존 독립 재생 USS112.95/RSS603.58/CPU3.49와 비교하면 USS·RSS 변화는 작다. 큰 라이브러리·장시간 결과로 일반화하지 않는다.
 
 | 실제 재생 범위 | 수정 전 USS / RSS 합계 / CPU | 0.3.87 후보 USS / RSS 합계 / CPU |
 |---|---:|---:|
@@ -23,7 +40,7 @@ RSS 합계는 공유 DLL/Chromium 페이지를 여러 프로세스에서 중복 
 
 설치 후보의 RSS 수치를 실제 설치 경로와 구분한다. 공유 working set과 실행 간 변동으로 후보에서 관측한 RSS 감소폭을 설치 후 보장값으로 해석하지 않는다. 큰 실제 라이브러리·장시간 측정은 미완료다.
 
-실제 서버는 새 코드 적용 전 종료 timeout으로 배포를 중단했고 원래 코드를 유지한 채 정상 복구했다. 이번 서버 최적화 적용은 미완료이며 [서버 검증 기록](memory-server-deployment.ko.md)에 원인 범위와 복구를 기록한다. 네 플랫폼0.3.87 배포물과 최신코드 준비는 서버 적용과 별도다.
+0.3.87 배포 당시 서버는 적용 전 종료 timeout으로 중단 후 원래 코드로 복구했다. 0.3.88에서는 새 종료 경로와 최적화를 적용했으며 [서버 검증 기록](memory-server-deployment.ko.md)에 원인 범위와 복구를 기록한다. 네 플랫폼0.3.87 배포물과 최신코드 준비는 서버 적용과 별도다.
 
 ### 이번에 바꾼 부분
 

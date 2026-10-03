@@ -13,6 +13,7 @@ import uvicorn
 from core.api import create_app
 from core.models import Library
 from core.settings import Settings
+from core.server import CoreServer
 
 
 def main():
@@ -47,6 +48,6 @@ def main():
         if path not in settings.allowed_roots:settings.allowed_roots.append(path)
         return {'allowed':True}
     print(json.dumps({'port':port}),flush=True)
-    uvicorn.Server(uvicorn.Config(app,log_level='error',access_log=False,proxy_headers=False)).run(sockets=[sock])
+    CoreServer(uvicorn.Config(app,log_level='error',access_log=False,proxy_headers=False),playback_events=app.state.playback.events).run(sockets=[sock])
 
 if __name__=='__main__':main()

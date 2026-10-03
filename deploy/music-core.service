@@ -14,7 +14,7 @@ Environment=MUSIC_TRANSCODE_CACHE_DIR=/var/lib/music-core/transcodes
 Environment=MUSIC_ARTWORK_CACHE_DIR=/var/lib/music-core/artwork
 EnvironmentFile=/etc/music-core/core.env
 ExecStartPre=/usr/bin/mountpoint -q /srv/music
-ExecStart=/opt/music-core/.venv/bin/python -m uvicorn core.main:app --host 127.0.0.1 --port 8780 --no-access-log --no-proxy-headers
+ExecStart=/opt/music-core/.venv/bin/python -m core.server --host 127.0.0.1 --port 8780 --no-access-log --no-proxy-headers
 Restart=on-failure
 RestartSec=10
 UMask=0077
