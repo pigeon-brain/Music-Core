@@ -21,7 +21,7 @@ import PlaybackToolsButton from './PlaybackToolsButton';
 import './playerScenes.css';
 
 type Scene = 'basic' | 'cover' | 'flow';
-const scenes = [{id:'basic',label:'기본형',icon:Columns2},{id:'cover',label:'커버 집중형',icon:Square},{id:'flow',label:'스크롤 정보형',icon:PanelsTopLeft}] as const;
+const scenes = [{id:'basic',label:'기본형',icon:Columns2},{id:'cover',label:'커버 집중형',icon:Square},{id:'flow',label:'가사·정보형',icon:PanelsTopLeft}] as const;
 function savedScene(): Scene {try {const value=localStorage.getItem('music-core-player-scene');return value==='cover'||value==='flow'?value:'basic';} catch {return 'basic';}}
 function coverTint(image:HTMLImageElement):string|null {
   try {
@@ -119,13 +119,13 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     else scrollToSection(target);
   };
   const cover = <button className="player-cover-button" aria-label="앨범 커버 확대" disabled={!track} onClick={()=>setCoverOpen(true)}><AlbumArtwork api={api} size={960} assetId={track?.id} label={track ? display(track.metadata.album) : '앨범 커버'}/></button>;
-  const info = <div className="playing-song-info"><div className="playing-song-heading"><p className="expanded-album">{track ? <button className="player-metadata-link" disabled={release?.asset !== track.id} onClick={visitAlbum}>{display(track.metadata.album)}</button> : '재생 큐'}</p>
+  const info = <div className="playing-song-info"><div className="playing-song-heading"><p className="expanded-album">{track ? <button className="player-metadata-link" title={display(track.metadata.album)} disabled={release?.asset !== track.id} onClick={visitAlbum}>{display(track.metadata.album)}</button> : '재생 큐'}</p>
     {!mini && <button className="icon-button" aria-label="앨범 곡 새로고침" disabled={!track} onClick={() => setRefresh(v => v + 1)}><RefreshCw size={17}/></button>}</div>
     <h2 title={track ? display(track.metadata.title) : ''}>{track ? display(track.metadata.title) : '선택된 곡 없음'}</h2>
-    <p className="expanded-artist">{track ? artists.map((artist, i) => <span key={artist.id || `${artist.name}:${i}`}>{i > 0 && <span aria-hidden="true"> · </span>}<button className="player-metadata-link" onClick={() => openArtist(artist)}>{artist.name}</button></span>) : '라이브러리에서 곡을 선택하세요.'}</p></div>;
+    <p className="expanded-artist">{track ? artists.map((artist, i) => <span key={artist.id || `${artist.name}:${i}`}>{i > 0 && <span aria-hidden="true"> · </span>}<button className="player-metadata-link" title={artist.name} onClick={() => openArtist(artist)}>{artist.name}</button></span>) : '라이브러리에서 곡을 선택하세요.'}</p></div>;
   const preference = track && <TrackPreferences key={track.id} api={api} assetId={track.id} changed={changed} showRating={preferences.rating}/>;
   const albumSongs=<div ref={album}><AlbumTracks api={api} client={client} run={run} refresh={refresh} resolved={setRelease}/></div>;
-  const lyricSection=<div className="expanded-lyrics" ref={lyrics}>{track ? <PlaybackLyrics key={track.id} data={lyricData} client={client} run={run}/> : <section className="lyrics-panel"><h3>가사</h3><p className="muted">선택된 곡 없음</p></section>}</div>;
+  const lyricSection=<div className="expanded-lyrics" ref={lyrics}>{track ? <PlaybackLyrics key={track.id} data={lyricData} client={client} run={run} focus={scene==='flow'}/> : <section className="lyrics-panel"><h3>가사</h3><p className="muted">선택된 곡 없음</p></section>}</div>;
   return <section className={`now-playing-sheet layout-${layout} scene-${scene} ${queueOpen&&!mini?'player-queue-open':''} ${open ? 'is-open' : 'is-closing'}`} role="dialog" aria-modal="true" aria-labelledby="now-playing-title" ref={panelRef}
     onLoadCapture={event=>{const image=event.target;if(!track||!(image instanceof HTMLImageElement)||!image.closest('.player-cover-button')||sampledCover.current===track.id)return;const tint=coverTint(image);if(tint)panelRef.current?.style.setProperty('--scene-tint',tint);sampledCover.current=track.id;}}
     onContextMenu={e => {if ((e.target as HTMLElement).closest('input,textarea,select')) return; e.preventDefault(); setMenu({x: e.clientX, y: e.clientY});}}>
@@ -143,9 +143,8 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     {!mini && <div className="now-playing-workspace">
     <div className="now-playing-scroll" ref={scroll}>
       <div className="now-playing-content">
-        <section className="player-scene-stage"><div className="player-scene-cover">{cover}</div><div className="player-scene-info">{info}{preference}</div><section className="player-scene-card album-tracks-card"><h3 className="player-scene-card-title">앨범 수록곡</h3>{albumSongs}</section><section className="player-scene-card lyrics-card">{lyricSection}</section></section>
+        <section className="player-scene-stage"><div className="player-scene-cover">{cover}</div><div className="player-scene-side"><div className="player-scene-info">{info}{preference}</div><section className="player-scene-card album-tracks-card">{albumSongs}</section></div><section className="player-scene-card lyrics-card">{lyricSection}</section></section>
         {track&&<NowPlayingDetails key={track.id} api={api} track={track} openArtist={openArtist} openAlbum={release?.asset===track.id?visitAlbum:undefined}/>}
-        <a className="player-licenses" href="/assets/third-party-notices.txt" target="_blank" rel="noreferrer">오픈소스 라이선스</a>
       </div>
     </div>
     {!mini&&queueOpen&&<QueuePanel client={client} close={closeQueue} run={run}/>}

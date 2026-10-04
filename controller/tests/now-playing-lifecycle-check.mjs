@@ -24,7 +24,7 @@ try {
     window.fetch = (input, options) => {window.lifecycleRequests.push(String(input)); return original(input, options);};
   });
   const initialRequests = await page.evaluate(() => [window.albumRequests, window.lyricsRequests]);
-  for (const name of ['커버 집중형', '스크롤 정보형', '기본형']) {
+  for (const name of ['커버 집중형', '가사·정보형', '기본형']) {
     await page.getByRole('button', {name, exact: true}).click();
     assert.equal(await page.evaluate(() => window.lifecycleNodes.every(node => node.isConnected)), true);
   }

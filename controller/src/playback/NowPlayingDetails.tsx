@@ -12,7 +12,7 @@ type ArtistDetail = {
   genres?: string[]; years?: number[];
   info?: {biography?: string; country?: string; area?: string} | null;
 };
-const roleNames: Record<string, string> = {primary: '곡 아티스트', featured: '피처링', album: '앨범 아티스트', composer: '작곡'};
+const roleNames: Record<string, string> = {primary: '메인 아티스트', featured: '피처링', album: '앨범 아티스트', composer: '작곡가'};
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const names = (value: unknown) => (Array.isArray(value) ? value : [value]).map(text).filter(Boolean).slice(0, 24);
 const positive = (value: unknown) => {const number = Number(value); return Number.isFinite(number) && number > 0 ? number : null;};
@@ -43,6 +43,15 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
 }) {
   const section = useRef<HTMLDivElement>(null);
   const credits = useMemo(() => creditsFrom(track.metadata), [track.metadata]);
+  const participants = useMemo(() => {
+    const people = new Map<string, Credit & {roles: string[]}>();
+    for (const credit of credits) {
+      const key = credit.id || credit.name, person = people.get(key);
+      if (person) person.roles.push(roleNames[credit.role]);
+      else people.set(key, {...credit, roles: [roleNames[credit.role]]});
+    }
+    return Array.from(people.values());
+  }, [credits]);
   const performers = credits.filter(credit => credit.role === 'primary' || credit.role === 'featured');
   const artist = performers.find(credit => credit.id);
   const artistId = artist?.id;
@@ -85,11 +94,11 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
   const trackNumber = positive(metadata.track_number), discNumber = positive(metadata.disc_number);
   const profileGenres = names(detail?.genres);
   return <div className="now-playing-details" ref={section} aria-label="현재 곡 정보">
-    <section className="now-playing-detail-card now-playing-artist-card" aria-label="아티스트 정보">
-      <div className="now-playing-detail-heading"><h3>아티스트</h3>{artist && <button className="now-playing-detail-open" onClick={() => openArtist(artist)} aria-label={`${artist.name} 상세정보 보기`}>상세정보<ArrowUpRight size={15} aria-hidden="true"/></button>}</div>
+    {artist && <section className="now-playing-detail-card now-playing-artist-card" aria-label="아티스트 소개">
+      <div className="now-playing-detail-heading"><h3>아티스트 소개</h3><button className="now-playing-detail-open" onClick={() => openArtist(artist)} aria-label={`${artist.name} 상세정보 보기`}>상세정보<ArrowUpRight size={15} aria-hidden="true"/></button></div>
       <div className="now-playing-artist-summary">
         {detail?.cover_id && <Artwork assetId={detail.cover_id} label={`${artist?.name || detail.name} 관련 앨범 커버`} className="now-playing-artist-artwork"/>}
-        <div className="now-playing-artist-names">{performers.length ? performers.map(credit => <button className="now-playing-detail-name" key={`${credit.role}:${credit.id || credit.name}`} onClick={() => openArtist(credit)}>{credit.name}</button>) : <p className="now-playing-detail-muted">아티스트 정보 없음</p>}
+        <div className="now-playing-artist-names"><button className="now-playing-detail-name" title={detail?.name || artist.name} onClick={() => openArtist(artist)}>{detail?.name || artist.name}</button>
           {detail && <p className="now-playing-detail-muted">{[['앨범', detail.albums], ['곡', detail.tracks]].filter(([, count]) => typeof count === 'number' && Number.isFinite(count)).map(([label, count]) => `${Number(count).toLocaleString()}${label}`).join(' · ')}</p>}
         </div>
       </div>
@@ -98,14 +107,14 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
       {biography && <p className="now-playing-detail-biography">{biography}{biography.length === 600 ? '…' : ''}</p>}
       {artistId && visibleKey === requestKey && !current && <p className="now-playing-detail-status" role="status">아티스트 정보 불러오는 중…</p>}
       {current?.failed && <p className="now-playing-detail-status">아티스트 상세정보를 불러오지 못했습니다.</p>}
-    </section>
+    </section>}
     <section className="now-playing-detail-card" aria-label="크레딧">
-      <div className="now-playing-detail-heading"><h3>크레딧</h3><Users size={18} aria-hidden="true"/></div>
-      {credits.length ? <ul className="now-playing-credits">{credits.map(credit => <li key={`${credit.role}:${credit.id || credit.name}`}><button className="now-playing-detail-name" onClick={() => openArtist(credit)}>{credit.name}</button><span className="now-playing-detail-muted">{roleNames[credit.role]}</span></li>)}</ul> : <p className="now-playing-detail-muted">등록된 참여자 정보 없음</p>}
+      <div className="now-playing-detail-heading"><h3>참여자와 역할</h3><Users size={18} aria-hidden="true"/></div>
+      {participants.length ? <ul className="now-playing-credits">{participants.map(credit => <li key={credit.id || credit.name}><button className="now-playing-detail-name" title={credit.name} onClick={() => openArtist(credit)}>{credit.name}</button><span className="now-playing-detail-muted">{credit.roles.join(' · ')}</span></li>)}</ul> : <p className="now-playing-detail-muted">등록된 참여자 정보 없음</p>}
     </section>
     <section className="now-playing-detail-card" aria-label="앨범 정보">
       <div className="now-playing-detail-heading"><h3>앨범 정보</h3><Disc3 size={18} aria-hidden="true"/></div>
-      {album ? openAlbum ? <button className="now-playing-detail-name now-playing-detail-album" onClick={openAlbum}>{album}<ArrowUpRight size={16} aria-hidden="true"/></button> : <p className="now-playing-detail-album">{album}</p> : <p className="now-playing-detail-muted">앨범 정보 없음</p>}
+      {album ? openAlbum ? <button className="now-playing-detail-name now-playing-detail-album" onClick={openAlbum}><span>{album}</span><ArrowUpRight size={16} aria-hidden="true"/></button> : <p className="now-playing-detail-album">{album}</p> : <p className="now-playing-detail-muted">앨범 정보 없음</p>}
       {!!names(metadata.album_artist).length && <p className="now-playing-detail-muted">{names(metadata.album_artist).join(' · ')}</p>}
       <dl className="now-playing-detail-facts">
         {year && <div><dt>연도</dt><dd>{year}</dd></div>}

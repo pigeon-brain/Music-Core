@@ -3,20 +3,21 @@
 .now-playing-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .now-playing-detail-heading h3{font-size:18px;line-height:1.4;font-weight:650;letter-spacing:-.3px;margin:0}
 .now-playing-detail-heading>svg{color:var(--now-playing-muted,#77717a);flex:none}
-.now-playing-detail-card .now-playing-detail-name,.now-playing-detail-card .now-playing-detail-open{border:0;background:none;color:inherit;font:inherit;padding:4px 0;text-align:left;min-height:36px;cursor:pointer;box-shadow:none}
+.now-playing-detail-card .now-playing-detail-name,.now-playing-detail-card .now-playing-detail-open{border:0;background:none;color:inherit;font:inherit;padding:4px 0;text-align:left;min-height:36px;cursor:pointer;box-shadow:none;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .now-playing-detail-card .now-playing-detail-name:hover{text-decoration:underline;text-underline-offset:4px}
 .now-playing-detail-card button:focus-visible{outline:2px solid var(--accent,#8572ca);outline-offset:4px;border-radius:4px}
+.now-playing-artist-names>.now-playing-detail-name,.now-playing-credits .now-playing-detail-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.5}
 .now-playing-detail-card .now-playing-detail-open{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--now-playing-muted,#77717a);flex:none}
 .now-playing-artist-summary{display:flex;align-items:center;gap:18px;min-width:0}
 .now-playing-artist-artwork{width:92px;height:92px;border-radius:10px;flex:none;overflow:hidden}
 .now-playing-artist-artwork img{width:100%;height:100%;object-fit:cover}
-.now-playing-artist-names{min-width:0;flex:1}.now-playing-artist-names>.now-playing-detail-name{display:block;font-size:20px;font-weight:600;line-height:1.4;width:100%}
+.now-playing-artist-names{min-width:0;flex:1}.now-playing-artist-names>.now-playing-detail-name{display:-webkit-box;font-size:20px;font-weight:600;line-height:1.4;width:100%}
 .now-playing-detail-muted{color:var(--now-playing-muted,#77717a);font-size:13px;line-height:1.65}
 .now-playing-detail-card p{margin:8px 0 0}.now-playing-detail-biography{font-size:14px;line-height:1.8;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .now-playing-detail-status{color:var(--now-playing-muted,#77717a);font-size:12px;line-height:1.6}
 .now-playing-credits{display:grid;gap:14px;list-style:none;margin:0;padding:0;max-height:350px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .now-playing-credits li{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.now-playing-credits .now-playing-detail-name{font-size:14px;font-weight:600;min-height:30px}.now-playing-credits .now-playing-detail-muted{font-size:12px}
-.now-playing-detail-album{font-size:18px;font-weight:600;line-height:1.5}.now-playing-detail-card button.now-playing-detail-album{display:flex;align-items:center;gap:8px;font-weight:600;width:100%}.now-playing-detail-album>svg{flex:none}
+.now-playing-detail-album{font-size:18px;font-weight:600;line-height:1.5}.now-playing-detail-card button.now-playing-detail-album{display:flex;align-items:center;gap:8px;font-weight:600;width:100%}.now-playing-detail-album>span{min-width:0;overflow-wrap:anywhere}.now-playing-detail-album>svg{flex:none}
 .now-playing-detail-facts{display:grid;gap:11px;margin:18px 0 0;font-size:13px;line-height:1.6}
 .now-playing-detail-facts>div{display:grid;grid-template-columns:minmax(78px,.4fr) minmax(0,1fr);gap:16px}.now-playing-detail-facts dt{color:var(--now-playing-muted,#77717a)}.now-playing-detail-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.now-playing-details{grid-template-columns:minmax(0,1fr);gap:14px}.now-playing-detail-card{padding:20px;border-radius:12px}.now-playing-detail-heading{margin-bottom:14px}.now-playing-detail-heading h3{font-size:17px}.now-playing-artist-artwork{width:72px;height:72px}.now-playing-artist-names>.now-playing-detail-name{font-size:18px}}
