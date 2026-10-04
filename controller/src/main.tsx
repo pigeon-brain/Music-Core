@@ -339,7 +339,7 @@ export function App() {
                     artist_id: page === 'artist' ? artist?.id : undefined,
                     artist_name: page === 'artist' && !artist?.id ? artist?.name : undefined,
                     rule: page === "favorites" ? tasteRule("favorite") : page === "rated" ? tasteRule("rated") : page === "smart" ? appliedRule : page === "frequent" ? {kind:"condition",field:"total_play_count",op:"gt",value:0} : null,
-                    include_unavailable: page !== "smart",
+                    include_unavailable: page !== "smart" && page !== "artist",
                   }, {signal: abort.signal},
                 );
           if (abort.signal.aborted) return;
