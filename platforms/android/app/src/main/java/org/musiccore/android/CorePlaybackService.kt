@@ -351,25 +351,55 @@ class CorePlaybackService: MediaLibraryService() {
         // the independent lease watchdog still bounds disconnected playback.
     }
 
-    private suspend fun apply(incoming: JSONObject) {
+    /** Native presentation keeps the complete occurrence order, not catalog metadata.
+     * A command response can also belong to the WebView, so never attach or prune
+     * its queue in place. Current/lease/transport fields retain their wire values.
+     */
+    private fun holdState(wire:JSONObject):JSONObject {
+        val received=wire.optJSONArray("queue")
+        val heldQueue=when {
+            received===queue -> queue
+            received!=null -> JSONArray().apply {
+                for(i in 0 until received.length()) {
+                    val entry=received.getJSONObject(i);val track=entry.getJSONObject("track");val data=track.getJSONObject("metadata")
+                    val display=JSONObject()
+                    for(key in listOf("title","artist","album","duration")) if(data.has(key)) {
+                        val value=data.get(key)
+                        // Artist arrays are small but mutable. A later caller edit
+                        // must not alter a retained queue when a wire hint reuses it.
+                        display.put(key,if(value is JSONArray)JSONArray(value.toString()) else value)
+                    }
+                    put(JSONObject().put("id",entry.getString("id")).put("asset_id",entry.getString("asset_id"))
+                        .put("track",JSONObject().put("id",track.optString("id")).put("metadata",display)))
+                }
+            }
+            QueueSync.reusable(state,wire) -> queue
+            else -> null
+        }
+        queue=heldQueue ?: JSONArray()
+        return JSONObject().apply {
+            wire.keys().forEach {key->if(key!="queue")put(key,wire.get(key))}
+            put("queue",heldQueue ?: JSONObject.NULL)
+        }.also {state=it}
+    }
+
+    private suspend fun apply(wire: JSONObject) {
         val held = lease ?: return
         if(!validLease(held)) {stopOutput();return}
-        val output = incoming.getJSONObject("output")
-        if (incoming.getString("id") != held.session || output.optString("id") != api.clientId || output.optInt("generation") != held.generation || !output.optBoolean("connected")) {
+        val output = wire.getJSONObject("output")
+        if (wire.getString("id") != held.session || output.optString("id") != api.clientId || output.optInt("generation") != held.generation || !output.optBoolean("connected")) {
             stopOutput(); return
         }
-        if (state?.optString("id") == incoming.optString("id") && incoming.getInt("version") < (state?.optInt("version") ?: 0)) return
-        if (incoming.isNull("queue") && !QueueSync.reusable(state, incoming)) {
+        if (state?.optString("id") == wire.optString("id") && wire.getInt("version") < (state?.optInt("version") ?: 0)) return
+        if (wire.isNull("queue") && !QueueSync.reusable(state, wire)) {
             // A Controller and its native service can have different queue snapshots.
             // Fetch the missing snapshot instead of combining new state with an old queue.
             apply(api.request("/playback/sessions/${held.session}", expectedOrigin=held.origin))
             return
         }
-        val receivedQueue = incoming.optJSONArray("queue")
+        val receivedQueue = wire.optJSONArray("queue")
         val fullQueue = receivedQueue != null && receivedQueue !== queue
-        if (receivedQueue != null) queue = receivedQueue
-        incoming.put("queue", queue)
-        state = incoming
+        val incoming=holdState(wire)
         if(sleepRevision!=null && sleepRevision!=incoming.optInt("transport_revision")){sleepRevision=null;tools.resume()}
         if (fullQueue || playlistVersion != QueueSync.revision(incoming)) {
             playlistVersion = QueueSync.revision(incoming)
@@ -529,7 +559,8 @@ class CorePlaybackService: MediaLibraryService() {
     private suspend fun ensureState() {
         if (state == null) {
             val initial = if (api.sessionId.isNotBlank()) api.request("/playback/sessions/${api.sessionId}") else api.request("/playback/current", "PUT")
-            state = initial; queue = initial.getJSONArray("queue")
+            initial.getJSONArray("queue") // Bootstrap requires an authoritative complete queue.
+            holdState(initial)
         }
     }
     private suspend fun command(action: String, values: JSONObject = JSONObject()) {
@@ -542,7 +573,8 @@ class CorePlaybackService: MediaLibraryService() {
         val result = try { api.request(path, "POST", body) } catch (failure: CoreApi.Failure) {
             if (failure.status == 409) {
                 val fresh = api.request("/playback/sessions/${current.getString("id")}")
-                state = fresh; queue = fresh.getJSONArray("queue")
+                fresh.getJSONArray("queue")
+                holdState(fresh)
                 if (lease != null) apply(fresh)
             }
             throw failure
@@ -550,7 +582,7 @@ class CorePlaybackService: MediaLibraryService() {
             catch (_: java.io.IOException) { api.request(path, "POST", body) } // Retry the same idempotent command.
         val updated = result.getJSONObject("session")
         if (lease == null && action in listOf("play", "replace", "select")) {
-            state = updated
+            holdState(updated)
             val started = SystemClock.elapsedRealtime()
             val claim = api.request("/playback/sessions/${updated.getString("id")}/output/claim", "POST", JSONObject()
                 .put("command_id", UUID.randomUUID().toString()).put("expected_version", updated.getInt("version"))

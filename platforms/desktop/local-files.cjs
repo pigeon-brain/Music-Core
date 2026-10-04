@@ -2,6 +2,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('n
 const {DatabaseSync}=require('node:sqlite');
 const {pathToFileURL}=require('node:url');
 const {MetadataReader}=require('./metadata-reader.cjs');
+const {readBoundedFileText,TEXT_LIMIT}=require('./bounded-file-text.cjs');
 const audio=/\.(mp3|flac|m4a|mp4|ogg|opus|wav|aiff?|ape|wv|dsf|dff|wma)$/i;
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 /** Local file adapter. SQLite stores the catalog; audio is streamed by Electron,
@@ -109,8 +110,11 @@ class LocalFiles {
   else if(endpoint==='getPlaylists')data={playlists:{playlist:[]}};
   else if(['star','unstar','setRating','scrobble'].includes(endpoint)){} // Common PlayerStore owns these, never rewrites audio tags.
   else if(endpoint==='getLyricsBySongId'){
-   const file=await this.file(item,p.id);let text='';try{text=await fs.readFile(file.replace(/\.[^.]+$/,'.lrc'),'utf8');}catch{try{text=await fs.readFile(file.replace(/\.[^.]+$/,'.txt'),'utf8');}catch{}}
-   if(text.length>1024*1024)throw Error('가사 파일이 너무 큽니다.');
+   const file=await this.file(item,p.id),root=await this.root(item);let text='';
+   for(const extension of ['.lrc','.txt']){
+    try{text=await readBoundedFileText(file.replace(/\.[^.]+$/,extension),root,1024*1024);break;}
+    catch(error){if(error.code===TEXT_LIMIT)throw error;}
+   }
    const line=text.split(/\r?\n/).flatMap(value=>{const matches=[...value.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];return matches.length?matches.map(m=>({start:(Number(m[1])*60+Number(m[2]))*1000,value:value.replace(/\[[^\]]+\]/g,'').trim()})):[{value}];});
    data={lyricsList:{structuredLyrics:[{synced:line.some(l=>l.start!==undefined),line:line.filter(l=>l.value).sort((a,b)=>(a.start||0)-(b.start||0))}]}};
   }else throw Error('로컬 파일 공급자가 지원하지 않는 요청입니다.');
