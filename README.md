@@ -78,7 +78,7 @@ Music Core 서버 ─────────── Windows · Linux · Android 
 
 자체 서버는 라이브러리 스캔, 목록·기록, 공유 큐와 음원 전송을 담당합니다. 소리 출력은 각 기기의 재생 엔진이 담당합니다. 외부 서버 직접 연결과 오프라인에서는 플레이어가 로컬 큐를 관리합니다.
 
-Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 0.3.96 Linux 배포본에는 Linux용 네이티브 Core가 포함되어 별도 Python 설치가 필요 없습니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다. 변환 재생에는 별도 FFmpeg 실행 파일이 필요합니다.
+Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 0.3.97 Linux 배포본에는 Linux용 네이티브 Core가 포함되어 별도 Python 설치가 필요 없습니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다. 변환 재생에는 별도 FFmpeg 실행 파일이 필요합니다.
 
 자체 음악 폴더의 스캔·검색·커버·재생·기록·스마트 목록·규칙 기반 믹스는 Navidrome 없이 운영할 수 있습니다. Navidrome을 원격 음원 소스로 등록하거나 AudioMuse 음향 추천을 선택한 경우에는 해당 연결이 필요합니다.
 
@@ -118,7 +118,7 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 | Windows | Electron 앱, 원격 서버·로컬 Core, 미니 재생기, OS 어댑터 |
 | Android 8.0+ | 공통 화면, Media3·MediaSession, 직접 서버 연결, 다운로드·캐시 |
 | 웹 | Core 연결, 라이브러리·목록 관리, 브라우저 재생 |
-| Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.96 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
+| Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.97 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
 | macOS·iOS | 미지원 |
 
 서버: Python·FastAPI·SQLAlchemy·Alembic, PostgreSQL 또는 SQLite. 공통 화면: React·TypeScript·Vite. 데스크톱: Electron·OS 어댑터. Android: Kotlin·Media3.
@@ -127,7 +127,7 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 
 기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 고급 DSP·ReplayGain, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. Android 직접 SMB·독립 로컬 라이브러리, 클라우드 태그·커버 스캔과 OAuth 계정 로그인·자동 갱신은 아직 지원하지 않습니다. 새 외부 소스의 실계정 검증은 별도입니다. UI는 한국어 중심입니다.
 
-Linux 0.3.96의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
+Linux 0.3.97의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
 
 원본 전송은 서버에서 플레이어까지의 구간을 뜻합니다. OS 믹서·Bluetooth·DAC 이후의 비트 퍼펙트 출력을 보장하지 않습니다. Bluetooth 기본 전송 상한은 사용자 정책이며 기기의 최대 음질 측정값이 아닙니다.
 
@@ -146,3 +146,8 @@ Navidrome·Feishin 등의 공개 구현과 MusicBee·Symfonium 등의 동작을 
 재생 화면은 [기본형·커버 집중형·가사·정보형](docs/player-scenes.ko.md)의 세 아이콘으로 바꿀 수 있습니다. 긴 이름은 영역 안에서 줄바꿈하며, 소개와 곡 참여 역할을 구분합니다.
 
 앨범·재생 화면의 커버 확대는 필요할 때만 원본을 요청하고 닫으면 자원을 해제합니다. 목록의 작은 커버 캐시는 유지하며 원본은 새로 캐시하지 않습니다. [화면 사용법](docs/player-scenes.ko.md).
+
+
+### 참여자 출처 확인 (0.3.97)
+
+Core 연결의 아티스트 상세에서 **참여 정보 확인**으로 MusicBrainz 녹음·발매의 실제 참여자 ID와 역할을 검토·적용합니다. 작곡·작사·지휘만 있는 이름은 가수 목록에서 제외합니다. 원본 태그·음악 파일·수동 수정은 보존하며, 불확실한 판본은 자동 연결하지 않습니다. 외부 서버 직접 연결은 해당 서버가 제공한 참여자 관계를 사용합니다. [사용법과 확인 범위](docs/artist-info-resolution.ko.md).

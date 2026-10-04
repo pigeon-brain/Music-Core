@@ -51,6 +51,7 @@ import ArtistBrowser, {type ArtistRef} from './ArtistBrowser';
 import ArtistCredits from './ArtistCredits';
 import ArtistSplit from './ArtistSplit';
 const ArtistInfo=deferredView(()=>import('./ArtistInfo'));
+const ArtistResolve=deferredView(()=>import('./ArtistResolve'));
 import OfflineView, {SaveOffline} from './OfflineView';
 const PlayerOfflineView=deferredView(()=>import('./PlayerOfflineView'));
 import type {RadioSeed} from './DiscoveryView';
@@ -751,7 +752,7 @@ export function App() {
           </button>
           </div>
         </section>
-        {(page === 'artist' || page === 'artist-albums') && <div className="artist-view-switch" role="group" aria-label="아티스트 보기"><button aria-pressed={page === 'artist-albums'} onClick={() => artist && openArtist(artist)}><Disc3 size={17}/>앨범</button><button aria-pressed={page === 'artist'} onClick={() => navigate('artist', null, {artist})}><Music2 size={17}/>참여 곡</button>{status.admin&&!provider&&artist?.id&&<ArtistSplit key={artist.id} api={api} artist={artist} done={artists=>{setReload(v=>v+1);if(artists[0])openArtist(artists[0]);setMessage('아티스트를 분리했습니다.');}}/>}</div>}
+        {(page === 'artist' || page === 'artist-albums') && <div className="artist-view-switch" role="group" aria-label="아티스트 보기"><button aria-pressed={page === 'artist-albums'} onClick={() => artist && openArtist(artist)}><Disc3 size={17}/>앨범</button><button aria-pressed={page === 'artist'} onClick={() => navigate('artist', null, {artist})}><Music2 size={17}/>참여 곡</button>{status.admin&&!provider&&artist?.id&&<><ArtistResolve key={'resolve:'+artist.id} api={api} artist={artist} done={()=>{setReload(v=>v+1);navigate('artists');setMessage('확인된 참여자 정보를 적용했습니다.');}}/><ArtistSplit key={artist.id} api={api} artist={artist} done={artists=>{setReload(v=>v+1);if(artists[0])openArtist(artists[0]);setMessage('아티스트를 분리했습니다.');}}/></>}</div>}
         {error && (
           <div className="notice error" role="alert">
             {error}

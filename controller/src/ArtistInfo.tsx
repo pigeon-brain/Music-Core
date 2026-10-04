@@ -9,7 +9,7 @@ import './artistInfo.css';
 type Detail={id:string;name:string;aliases:string[];tracks:number;albums:number;duration:number;cover_id:string;genres:string[];years:number[];formats:string[];roles:Record<string,number>;musicbrainz_id?:string;
  collaborators:{artist_id:string;name:string;tracks?:number}[];info?:{musicbrainz_id?:string;biography?:string;image_url?:string;type?:string;country?:string;area?:string;disambiguation?:string;warning?:string;links?:{label:string;url:string}[]}|null};
 type Candidate={id:string;name:string;disambiguation?:string;type?:string;country?:string};
-const roles:Record<string,string>={primary:'곡 아티스트',featured:'피처링',album:'앨범 아티스트',composer:'작곡'};
+const roles:Record<string,string>={primary:'곡 아티스트',featured:'피처링',album:'앨범 아티스트',composer:'작곡',lyricist:'작사',remixer:'리믹스',conductor:'지휘'};
 const safeLink=(url:string)=>{try{const value=new URL(url);return value.protocol==='https:'&&!value.username&&!value.password;}catch{return false;}};
 const message=(e:unknown)=>e instanceof Error?e.message:String(e);
 export default function ArtistInfo({api,artist,admin,open,reload}:{api:Api;artist:ArtistRef;admin:boolean;open:(value:ArtistRef)=>void;reload:number}){

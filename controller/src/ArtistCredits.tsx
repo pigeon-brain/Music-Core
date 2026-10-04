@@ -3,9 +3,9 @@ import type {Api} from './playback/types';
 import type {ArtistRef} from './ArtistBrowser';
 import {suggestArtistSplit} from './ArtistSplit';
 
-type Credit = {id?: string; name: string; role: 'primary'|'featured'|'album'|'composer'; musicbrainz_id: string|null};
-type Credits = {version: number; manual: boolean; artist_credits: Credit[]; artist_credit_issues: string[]};
-const roles = {primary: '곡 아티스트', featured: '피처링', album: '앨범 아티스트', composer: '작곡가'};
+type Credit = {id?: string; name: string; role: 'primary'|'featured'|'album'|'composer'|'lyricist'|'remixer'|'conductor'; musicbrainz_id: string|null};
+type Credits = {version: number; manual: boolean; artist_credits: Credit[]; artist_credit_issues: string[]; artist_evidence?: {source_urls:string[]}};
+const roles = {primary: '곡 아티스트', featured: '피처링', album: '앨범 아티스트', composer: '작곡가', lyricist:'작사가', remixer:'리믹서', conductor:'지휘자'};
 
 export default function ArtistCredits({api, assetId, admin, open, changed}: {
   api: Api; assetId: string; admin: boolean; open: (artist: ArtistRef) => void; changed: () => void;
@@ -30,6 +30,11 @@ export default function ArtistCredits({api, assetId, admin, open, changed}: {
     finally {setBusy(false);}
   }
   const field = (index: number, change: Partial<Credit>) => setDraft(rows => rows!.map((r, i) => i === index ? {...r, ...change} : r));
+  async function resetEvidence() {
+    if(!data)return;setBusy(true);setError('');
+    try {setData(await api<Credits>(`/assets/${assetId}/artist-evidence`,'DELETE',{expected_version:data.version}));changed();}
+    catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
+  }
   return <section className="artist-credits"><h3>참여 아티스트</h3>
     {error && <p className="notice error" role="alert">{error}</p>}
     {!data && !error && <p>불러오는 중…</p>}
@@ -55,8 +60,9 @@ export default function ArtistCredits({api, assetId, admin, open, changed}: {
           <button className="primary" disabled={busy} onClick={() => void save(draft)}>참여자 저장</button>
           <button disabled={busy} onClick={() => setDraft(null)}>취소</button></div>
       </div>}
-      {admin && data.manual && <button disabled={busy} onClick={() => {if (confirm('Core에서 지정한 참여자를 지우고 파일 태그 해석으로 돌아갈까요?')) void save(null);}}>파일 태그로 되돌리기</button>}
-      <p className="small muted">{data.manual ? 'Core에서 지정한 참여자' : '파일 태그에서 읽은 참여자'}</p>
+      {admin && data.manual && <button disabled={busy} onClick={() => {if (confirm('수동으로 지정한 참여자를 지우고 자동 해석으로 돌아갈까요?')) void save(null);}}>자동 해석으로 되돌리기</button>}
+      {admin&&data.artist_evidence&&<button disabled={busy} onClick={()=>{if(confirm('온라인 근거로 적용한 정보를 지울까요? 원본 태그와 수동 수정은 보존됩니다.'))void resetEvidence();}}>온라인 정보 적용 취소</button>}
+      <p className="small muted">{data.manual ? 'Core에서 지정한 참여자' : data.artist_evidence ? '녹음·발매 정보에서 확인한 참여자' : '파일 태그에서 읽은 참여자'}</p>
     </>}
   </section>;
 }

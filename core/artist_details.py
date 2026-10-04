@@ -21,7 +21,7 @@ _slots=BoundedSemaphore(2)
 _last_mb=0.0
 _search_cache=OrderedDict()
 _search_lock=Lock()
-USER_AGENT='MusicCore/0.3.96 (artist metadata; https://musicbrainz.org/doc/MusicBrainz_API)'
+USER_AGENT='MusicCore/0.3.97 (artist metadata; https://musicbrainz.org/doc/MusicBrainz_API)'
 
 
 def local_detail(db,permitted,artist_id):

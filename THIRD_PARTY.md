@@ -55,7 +55,7 @@ Distributions must retain the license texts and notices of the components actual
 | Tailscale | Optional CLI-assisted remote access and trusted-device identification. | Installed separately: [Tailscale](https://github.com/tailscale/tailscale). Normal local Core operation does not require it. |
 | Google web search | Opens a browser search for the selected track and artist. | No Google Search API or SDK is used. |
 
-Core's local library scan, covers, search, playback records, smart lists, and rule-based mixes can operate without Navidrome. A configured remote source or AudioMuse via the Navidrome plugin still requires that service. Direct integrations with Snapcast, Plex, Jellyfin, Last.fm, Genius, and LRCLIB are not currently implemented; a connected remote server may use additional services itself.
+Core's local library scan, covers, search, playback records, smart lists, and rule-based mixes can operate without Navidrome. A configured remote source or AudioMuse via the Navidrome plugin still requires that service. Direct integrations with Snapcast, Last.fm, Genius, and LRCLIB are not currently implemented; a connected remote server may use additional services itself.
 
 ## Retrieved metadata, text, and images
 
@@ -63,7 +63,7 @@ Artist information refresh can use the following public sources. It is explicitl
 
 | Source | Retrieved information | Data and attribution terms |
 |---|---|---|
-| MusicBrainz / MetaBrainz | Artist identity, aliases and related URLs using an MBID | Most core data is CC0; supplementary data has separate terms, including CC BY-NC-SA 3.0. Do not assume every returned field is CC0. See [About MusicBrainz](https://musicbrainz.org/doc/About), [data licenses](https://musicbrainz.org/doc/About/Data_License), and [API documentation](https://musicbrainz.org/doc/MusicBrainz_API). |
+| MusicBrainz / MetaBrainz | Artist identity, aliases, recording/release ordered credits and composer/lyricist/remixer/conductor relationships using actual source IDs | Most core data is CC0; supplementary data has separate terms, including CC BY-NC-SA 3.0. Do not assume every returned field is CC0. See [About MusicBrainz](https://musicbrainz.org/doc/About), [data licenses](https://musicbrainz.org/doc/About/Data_License), and [API documentation](https://musicbrainz.org/doc/MusicBrainz_API). |
 | Wikidata | Structured links to Wikipedia articles | Structured data is CC0: [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing). |
 | Wikipedia / MediaWiki API | Artist biography extract, article URL and thumbnail URL | Text is generally CC BY-SA 4.0, subject to the source page's exceptions. Preserve attribution, a license link, and applicable modification notices when reusing it. See [Wikimedia Terms of Use, section 7](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content) and [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page). |
 
@@ -76,3 +76,6 @@ Lyrics currently come from embedded tags, matching local `.lrc` / `.txt` files, 
 Public source from projects such as Navidrome and Feishin, and observed behavior in products such as MusicBee and Symfonium, are documented in [the implementation review](docs/reference-review.ko.md). A design reference is not automatically a runtime dependency. Any incorporated source must retain its applicable upstream license and notices.
 
 Product names and trademarks belong to their respective owners. These references do not imply affiliation or endorsement.
+
+
+Recording/release correction is a separate explicit administrator action. It searches public track/album titles and durations, retrieves verified participant IDs, and shows a review before applying derived credits. It does not upload audio or private file paths. Lookup responses are transient; applied evidence and source links persist alongside the derived artist index. Preview tokens expire after 15 minutes and are bounded to eight previews/2MiB in total; requests share the MusicBrainz rate limit (at least 1.1 seconds apart). This feature does not bulk download MusicBrainz or automatically rewrite tags.

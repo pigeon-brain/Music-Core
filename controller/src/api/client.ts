@@ -34,7 +34,7 @@ export function createCoreApi(options: CoreApiOptions = {}) {
     const timeout = setTimeout(() => {
       rejectAbort(new Error('서버 응답 시간이 초과됐습니다. 연결을 확인하세요.'));
       controller.abort();
-    }, options.timeoutMs ?? (path.startsWith('/imports/')?120000:path.startsWith('/source-playlists/')||path.startsWith('/sources')?45000:path==='/discovery/preview'?45000:path.startsWith('/browse/artists/')&&path.endsWith('/info')?25000:12000));
+    }, options.timeoutMs ?? (path.startsWith('/imports/')?120000:path.startsWith('/source-playlists/')||path.startsWith('/sources')?45000:path==='/discovery/preview'?45000:path.startsWith('/browse/artists/')&&path.endsWith('/resolve')?120000:path.startsWith('/browse/artists/')&&path.endsWith('/info')?25000:12000));
     try {
       return await Promise.race([cancelled, (async () => {
         const response = await transport(`${base}/api${path}`, {

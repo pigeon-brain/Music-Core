@@ -14,7 +14,7 @@ import json
 class Credit(BaseModel):
     model_config = ConfigDict(extra='forbid')
     name: str = Field(min_length=1, max_length=500)
-    role: Literal['primary', 'featured', 'album', 'composer']
+    role: Literal['primary', 'featured', 'album', 'composer', 'lyricist', 'remixer', 'conductor']
     musicbrainz_id: UUID | None = None
 
     @model_validator(mode='after')
@@ -54,11 +54,35 @@ class InfoInput(BaseModel):
     musicbrainz_id: UUID | None = None
 
 
+class ResolveApplyInput(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    token: str=Field(min_length=20,max_length=100)
+
+
+class ResolveInput(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    release_id: UUID | None=None
+
+
+class EvidenceResetInput(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    expected_version: int=Field(ge=0)
+
+
 def data(index):
     return {'version': index.version, 'manual': index.override is not None, **index.values}
 
 
 def install_artist_routes(app, auth, admin, session, accessible_asset, allowed_ids):
+    @app.post('/api/browse/artists/{artist_id}/resolve')
+    def resolve(artist_id: UUID,body: ResolveInput | None=None,actor=Depends(admin),db=Depends(session)):
+        from .artist_enrichment import preview
+        return preview(db,allowed_ids(db,actor),artist_id,release_hint=str(body.release_id) if body and body.release_id else None)
+
+    @app.post('/api/browse/artists/{artist_id}/resolve/apply')
+    def resolve_apply(artist_id: UUID,body: ResolveApplyInput,actor=Depends(admin),db=Depends(session)):
+        from .artist_enrichment import apply_preview
+        return apply_preview(db,allowed_ids(db,actor),artist_id,body.token)
     @app.get('/api/browse/artists/{artist_id}')
     def detail(artist_id: UUID,actor=Depends(auth),db=Depends(session)):
         from .artist_details import local_detail
@@ -142,3 +166,15 @@ def install_artist_routes(app, auth, admin, session, accessible_asset, allowed_i
         result = data(row)
         db.commit()
         return result
+
+    @app.delete('/api/assets/{asset_id}/artist-evidence')
+    def reset_evidence(asset_id: UUID,body: EvidenceResetInput,actor=Depends(admin),db=Depends(session)):
+        asset=accessible_asset(db,actor,str(asset_id))
+        db.execute(select(FileAsset.id).where(FileAsset.id==asset.id).with_for_update());db.refresh(asset)
+        old=db.get(ArtistIndex,asset.id)
+        if (old.version if old else 0)!=body.expected_version:raise HTTPException(409,'아티스트 정보가 변경됐습니다. 다시 열어 주세요.')
+        row=index_asset(db,asset,evidence_change=True,evidence=None,expected=body.expected_version)
+        if row.version!=body.expected_version:
+            from .queue_revision import catalog_changed
+            catalog_changed(db)
+        result=data(row);db.commit();return result

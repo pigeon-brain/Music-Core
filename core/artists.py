@@ -15,9 +15,9 @@ from sqlalchemy import select, delete, update, func
 from .models import Artist, ArtistIndex, ArtistRedirect, TrackArtist, FileAsset, ReleaseTrack, Library
 from .rules import normalize
 
-ROLES = ('primary', 'featured', 'album', 'composer')
-PERFORMERS = ('primary', 'featured', 'album')
-VERSION = 4
+ROLES = ('primary', 'featured', 'album', 'composer', 'lyricist', 'remixer', 'conductor')
+PERFORMERS = ('primary', 'featured', 'remixer')
+VERSION = 5
 
 _BRACKETS = dict(zip('([｛（［{「『【〈《', ')]｝）］}」』】〉》'))
 _EXPLICIT = re.compile(r'[;；]\s+|、\s*|\s+(?:feat\.?|ft\.?|featuring)\s+', re.I)
@@ -159,11 +159,14 @@ def project(credits, tags, issues):
     return result
 
 
-def index_asset(db, asset, *, override_change=False, override=None, expected=None, raw_override=None, resolution=None, force=False):
+def index_asset(db, asset, *, override_change=False, override=None, expected=None, raw_override=None, resolution=None, force=False, evidence_change=False, evidence=None):
     raw = asset.raw_tags if raw_override is None else raw_override
-    source_hash = hashlib.sha256(json.dumps([VERSION, asset.tags, raw], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     old = db.get(ArtistIndex, asset.id)
-    if not force and not override_change and old and old.source_hash == source_hash:
+    saved_evidence=evidence if evidence_change else (old.file_credits or {}).get('evidence') if old else None
+    metadata_hash=hashlib.sha256(json.dumps([asset.tags,raw],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    if saved_evidence and saved_evidence.get('source_hash')!=metadata_hash:saved_evidence=None
+    source_hash = hashlib.sha256(json.dumps([VERSION, asset.tags, raw,saved_evidence], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    if not force and not override_change and not evidence_change and old and old.source_hash == source_hash:
         return old
     chosen = override if override_change else old.override if old else None
     if override_change and old:
@@ -173,6 +176,8 @@ def index_asset(db, asset, *, override_change=False, override=None, expected=Non
     else:
         credits, issues = parse(asset.tags, raw)
         file_credits = copy.deepcopy({'credits': credits, 'issues': issues})
+    if saved_evidence:file_credits['evidence']=copy.deepcopy(saved_evidence)
+    else:file_credits.pop('evidence',None)
     if chosen is not None:
         positions = defaultdict(int)
         credits = []
@@ -181,6 +186,15 @@ def index_asset(db, asset, *, override_change=False, override=None, expected=Non
             credits.append({**value, 'position': positions[role], 'source': 'manual'})
             positions[role] += 1
         issues = []
+    elif saved_evidence:
+        # Keep the original file credits separately. A confirmed recording's
+        # entity array replaces only the roles explicitly supplied by evidence.
+        external=copy.deepcopy(saved_evidence['credits'])
+        roles={c['role'] for c in external}
+        credits=[c for c in credits if c['role'] not in roles]+external
+        positions=defaultdict(int)
+        for c in credits:
+            c['position']=positions[c['role']];positions[c['role']]+=1
     elif resolution:
         known,identified,literal=resolution
         resolved=[];positions=defaultdict(int)
@@ -197,7 +211,8 @@ def index_asset(db, asset, *, override_change=False, override=None, expected=Non
     for credit in credits:
         credit['id'] = identity(credit['name'], credit['musicbrainz_id'])
     values = project(credits, asset.tags, issues)
-    if force and old and old.values==values:return old
+    if saved_evidence:values['artist_evidence']=copy.deepcopy(saved_evidence['evidence'])
+    if (force or evidence_change) and old and old.values==values and old.file_credits==file_credits:return old
     if old:
         if override_change and old.override == chosen:
             return old  # A lost save response may be retried without a second write.
@@ -337,7 +352,7 @@ def browse(db, permitted, query, offset, limit):
                    FileAsset.id.label('asset'), ReleaseTrack.release_id.label('album')).join(
         FileAsset, TrackArtist.asset_id == FileAsset.id).join(ReleaseTrack, FileAsset.release_track_id == ReleaseTrack.id).join(
         Library, FileAsset.library_id == Library.id).where(FileAsset.library_id.in_(permitted),
-        FileAsset.status == 'available', FileAsset.catalog_duplicate.is_(False), Library.status.not_in(['unavailable', 'not_scanned']), TrackArtist.role.in_(ROLES))
+        FileAsset.status == 'available', FileAsset.catalog_duplicate.is_(False), Library.status.not_in(['unavailable', 'not_scanned']), TrackArtist.role.in_(PERFORMERS))
     if query:
         # Search credited aliases as well as the canonical name, within access scope.
         matching = scope.where(TrackArtist.name_key.contains(normalize(query), autoescape=True)).with_only_columns(TrackArtist.artist_id).correlate(None)
