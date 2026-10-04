@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "product": "Music Core",
+  "version": "0.3.91",
+  "measured_at": "2026-10-04T04:06:11.458937+00:00",
+  "scope": "isolated source worker matching deployed91 Core, using original ArtworkWarmer/ArtworkRenderer/ThumbnailCache; live service memory excluded",
+  "cohort": {
+    "eligible_album_covers": 811,
+    "eligible_libraries": 1,
+    "cover_set_sha256": "9de29b7ebf68ea03093fccc51e35df026fe4acd41bd19f51238b3dea5e1ed894"
+  },
+  "conditions": {
+    "eligible_count_is_current": true,
+    "effective_jobs": 2,
+    "settings_configured_jobs": 4,
+    "cache": "each complete run starts with a different empty owned SSD cache and reuses that cache for its second trial",
+    "os_cache_cleared": false,
+    "nas_cache_cleared": false,
+    "production_cache_touched": false,
+    "database_connection_default_read_only": true,
+    "service_restarted": false,
+    "forced_gc_trim": false,
+    "renderer_idle_seconds": 5,
+    "renderer_recycle_images": 32,
+    "product_functions_overridden": false,
+    "three_no_art_jobs_note": "811 cover jobs completed without failure; 808 thumbnail files were present, so completed jobs are not rendered-file count",
+    "timing_variation_note": "both successful empty-SSD runs are retained; OS/NAS cache state was uncontrolled, so timings vary and are not an improvement comparison",
+    "cpu_note": "raw process CPU snapshots include worker main and observed live children; recycled child lifetime CPU is not reconstructed",
+    "historical869_direct_percentage_allowed": false
+  },
+  "runs": {
+    "run1": {
+      "status": "complete",
+      "measured_at": "2026-10-04T03:49:18.020014+00:00",
+      "private_raw_sha256": "f4871dd55ac1363bbf2fa272dd35e15453246dd8804adf35567638f212b3c6a4",
+      "trials": [
+        {
+          "trial": 1,
+          "elapsed_seconds": 111.94286497903522,
+          "completed": 811,
+          "failed": 0,
+          "thumbnail_files": 808,
+          "thumbnail_bytes": 22791156,
+          "ram_cache_entries": 0,
+          "ram_cache_bytes": 0
+        },
+        {
+          "trial": 2,
+          "elapsed_seconds": 3.1419343429734,
+          "completed": 811,
+          "failed": 0,
+          "thumbnail_files": 808,
+          "thumbnail_bytes": 22791156,
+          "ram_cache_entries": 0,
+          "ram_cache_bytes": 0
+        }
+      ],
+      "settings": {
+        "configured_artwork_max_jobs": 4,
+        "warmer_workers": 2,
+        "renderer_workers": 2,
+        "worker_recycle_images": 32,
+        "worker_idle_seconds": 5,
+        "disk_budget_bytes": 268435456
+      },
+      "memory_peak_mib": {
+        "main": {
+          "rss_mib": 123.30859375,
+          "pss_mib": 108.4296875,
+          "uss_mib": 102.3046875
+        },
+        "main_and_children": {
+          "rss_mib": 237.38671875,
+          "pss_mib": 204.8720703125,
+          "uss_mib": 193.31640625
+        }
+      },
+      "observed_children_peak": 2,
+      "trace_sample_count": 2103,
+      "trace_last_elapsed_seconds": 115.60421458800556,
+      "target_sample_interval_seconds": 0.05,
+      "post_trial2_phase_observed": false,
+      "temporary_cache_removed": true,
+      "owned_worker_exited": true,
+      "identity_checks": {
+        "owned_popen_pid_start_ticks_exe": true,
+        "progress_nonce_and_pid": true
+      }
+    },
+    "run2": {
+      "status": "interrupted_observer",
+      "private_failure_sha256": "548516d4b48c7712b8bf17680610116b1fc397512ac37cf0b25e23a4e065c86a",
+      "error_type": "ProcessLookupError",
+      "classification": "external /proc observer did not handle disappearance of a process during sampling; exact syscall stack not recorded",
+      "partial_completed": 516,
+      "partial_failed": 0,
+      "partial_trial_is_excluded_from_timing_results": true,
+      "partial_cache_discarded": true,
+      "private_cleanup_manifest_sha256": "52ed826c656c6bd9412b47dcabf463661c93317db00b95ab150403cd943a1f34"
+    },
+    "run3": {
+      "status": "complete",
+      "measured_at": "2026-10-04T04:06:11.458937+00:00",
+      "private_raw_sha256": "85ca1756c11d820c1ee65fecdb248d4004df2aec06766320eb1854ace28e57b6",
+      "trials": [
+        {
+          "trial": 1,
+          "elapsed_seconds": 90.5515276180231,
+          "completed": 811,
+          "failed": 0,
+          "thumbnail_files": 808,
+          "thumbnail_bytes": 22791156,
+          "ram_cache_entries": 0,
+          "ram_cache_bytes": 0
+        },
+        {
+          "trial": 2,
+          "elapsed_seconds": 2.929351092025172,
+          "completed": 811,
+          "failed": 0,
+          "thumbnail_files": 808,
+          "thumbnail_bytes": 22791156,
+          "ram_cache_entries": 0,
+          "ram_cache_bytes": 0
+        }
+      ],
+      "settings": {
+        "configured_artwork_max_jobs": 4,
+        "warmer_workers": 2,
+        "renderer_workers": 2,
+        "worker_recycle_images": 32,
+        "worker_idle_seconds": 5,
+        "disk_budget_bytes": 268435456
+      },
+      "memory_peak_mib": {
+        "main": {
+          "rss_mib": 126.3203125,
+          "pss_mib": 111.3896484375,
+          "uss_mib": 105.265625
+        },
+        "main_and_children": {
+          "rss_mib": 229.05859375,
+          "pss_mib": 196.4931640625,
+          "uss_mib": 185.01953125
+        }
+      },
+      "observed_children_peak": 2,
+      "trace_sample_count": 1794,
+      "trace_last_elapsed_seconds": 99.30981069599511,
+      "target_sample_interval_seconds": 0.05,
+      "post_trial2_phase_observed": true,
+      "temporary_cache_removed": true,
+      "owned_worker_exited": true,
+      "identity_checks": {
+        "owned_popen_pid_start_ticks_exe": true,
+        "progress_nonce_and_pid": true
+      },
+      "vanished_process_reads": 6
+    }
+  },
+  "post_trial2_memory": {
+    "source_run": "run3",
+    "phase": "post_warm_observation",
+    "before_renderer_engine_cache_close": true,
+    "sample_count": 5,
+    "target_interval_seconds": 1,
+    "normal_idle_recycle_behavior_retained": true,
+    "child_counts": [
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
+    "summary": {
+      "main": {
+        "median_mib": {
+          "rss_mib": 91.5625,
+          "uss_mib": 70.5234375,
+          "pss_mib": 77.2939453125
+        },
+        "min_mib": {
+          "rss_mib": 91.5625,
+          "uss_mib": 70.5234375,
+          "pss_mib": 76.6708984375
+        },
+        "max_mib": {
+          "rss_mib": 91.6015625,
+          "uss_mib": 70.546875,
+          "pss_mib": 77.2939453125
+        }
+      },
+      "main_and_children": {
+        "median_mib": {
+          "rss_mib": 91.5625,
+          "uss_mib": 70.5234375,
+          "pss_mib": 77.2939453125
+        },
+        "min_mib": {
+          "rss_mib": 91.5625,
+          "uss_mib": 70.5234375,
+          "pss_mib": 77.2939453125
+        },
+        "max_mib": {
+          "rss_mib": 175.05859375,
+          "uss_mib": 130.796875,
+          "pss_mib": 142.359375
+        }
+      }
+    },
+    "samples": [
+      {
+        "seconds": 95.00432037201244,
+        "main": {
+          "rss_mib": 91.6015625,
+          "pss_mib": 76.6708984375,
+          "uss_mib": 70.546875
+        },
+        "main_and_children": {
+          "rss_mib": 175.05859375,
+          "pss_mib": 142.359375,
+          "uss_mib": 130.796875
+        },
+        "children": 2,
+        "cpu_seconds": 6.44,
+        "vanished_process_reads_cumulative": 6,
+        "phase": "post_warm_observation",
+        "post_phase_seconds": 1.049046253960114
+      },
+      {
+        "seconds": 96.04830496502109,
+        "main": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "main_and_children": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "children": 0,
+        "cpu_seconds": 5.4,
+        "vanished_process_reads_cumulative": 6,
+        "phase": "post_warm_observation",
+        "post_phase_seconds": 2.09303088800516
+      },
+      {
+        "seconds": 97.08132544002729,
+        "main": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "main_and_children": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "children": 0,
+        "cpu_seconds": 5.42,
+        "vanished_process_reads_cumulative": 6,
+        "phase": "post_warm_observation",
+        "post_phase_seconds": 3.1260511729633436
+      },
+      {
+        "seconds": 98.11471868300578,
+        "main": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "main_and_children": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "children": 0,
+        "cpu_seconds": 5.42,
+        "vanished_process_reads_cumulative": 6,
+        "phase": "post_warm_observation",
+        "post_phase_seconds": 4.159444735967554
+      },
+      {
+        "seconds": 99.14611087198136,
+        "main": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "main_and_children": {
+          "rss_mib": 91.5625,
+          "pss_mib": 77.2939453125,
+          "uss_mib": 70.5234375
+        },
+        "children": 0,
+        "cpu_seconds": 5.42,
+        "vanished_process_reads_cumulative": 6,
+        "phase": "post_warm_observation",
+        "post_phase_seconds": 5.19083746598335
+      }
+    ],
+    "comparison_value": "use median; retain range and child counts because the normal five-second idle lifecycle continues"
+  },
+  "final_read_only_gate": {
+    "read_only": true,
+    "measured_at": "2026-10-04T04:07:05.769057+00:00",
+    "healthy": true,
+    "service_running": true,
+    "live_service_identity_preserved": true,
+    "version_exact": true,
+    "controller_exact": true,
+    "core_exact": true,
+    "migrations_exact": true,
+    "settings_preserved": true,
+    "unit_preserved": true,
+    "metadata_raw_preserved": true,
+    "all_three_owned_cache_paths_absent": true,
+    "ready": true
+  }
+}

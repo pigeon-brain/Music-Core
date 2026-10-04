@@ -1,0 +1,505 @@
+{
+  "version": "0.3.91",
+  "mode": "files",
+  "seconds": 40,
+  "measured_seconds": 41.27400787100004,
+  "uss_mib": 255.80859375,
+  "rss_mib": 765.9375,
+  "pss_mib": 388.3544921875,
+  "cpu_one_core_percent": 3.7335301275732857,
+  "fixture_sha256": "e990f886ba6dad33819b4d2971097766347e74110a11d12af7a4d115d9150ab0",
+  "fixture_bytes": 63932737,
+  "archive_sha256": "d22b61644d99701f988cc59fc91964eb63393567ad4be8c98f6b7258c0d5477b",
+  "cover_sha256": "3340491f782ef8499825595bf81285cb1249e0405638767abfcd4b7974328fae",
+  "environment": "Ubuntu24.04 WSL2/WSLg; llvmpipe/null sink; app only, excludes WSLg compositor/audio host",
+  "playback_before": {
+    "wallClock": 1791087299608,
+    "monotonicClock": 59160,
+    "timeOrigin": 1791087244594.1,
+    "time": 30.333643,
+    "duration": 180,
+    "paused": false,
+    "error": null,
+    "volume": 1,
+    "muted": false,
+    "readyState": 4,
+    "buffered": [
+      [
+        0,
+        35.426
+      ]
+    ],
+    "viewport": [
+      1250,
+      850
+    ],
+    "allTracks": "active",
+    "coverImages": 2
+  },
+  "playback_after": {
+    "wallClock": 1791087343248,
+    "monotonicClock": 104813.5,
+    "timeOrigin": 1791087244594.1,
+    "time": 75.986423,
+    "duration": 180,
+    "paused": false,
+    "error": null,
+    "volume": 1,
+    "muted": false,
+    "readyState": 4,
+    "buffered": [
+      [
+        0,
+        79.71
+      ]
+    ],
+    "viewport": [
+      1250,
+      850
+    ],
+    "allTracks": "active",
+    "coverImages": 2
+  },
+  "usable_for_continuous_playback_diagnostic": true,
+  "playback_elapsed_seconds": 45.6535,
+  "playback_progress_seconds": 45.65278000000001,
+  "fixture_format": {
+    "sample_rate": 96000,
+    "bit_depth": 24,
+    "channels": 2,
+    "duration_seconds": 180,
+    "cover_pixels": [
+      960,
+      960
+    ]
+  },
+  "playback_elapsed_clock": "same-document performance.now monotonic; same3-second tolerance",
+  "playback_wall_elapsed_seconds": 43.64,
+  "playback_wall_clock_agreement": true,
+  "playback_wall_minus_monotonic_seconds": -2.0135000000000005,
+  "audio_signals": [
+    {
+      "sink_input_count": 1,
+      "frames": 54272,
+      "sample_rate": 44100,
+      "rms": 0.017681121403258046,
+      "peak": 0.026092529296875,
+      "corked": [
+        false
+      ],
+      "mute": [
+        false
+      ],
+      "negotiated_formats": [
+        "float32le 2ch 44100Hz"
+      ],
+      "note": "Own Pulse null sink; physical output and 96kHz DAC format not verified"
+    },
+    {
+      "sink_input_count": 1,
+      "frames": 54272,
+      "sample_rate": 44100,
+      "rms": 0.017679334828870547,
+      "peak": 0.02606201171875,
+      "corked": [
+        false
+      ],
+      "mute": [
+        false
+      ],
+      "negotiated_formats": [
+        "float32le 2ch 44100Hz"
+      ],
+      "note": "Own Pulse null sink; physical output and 96kHz DAC format not verified"
+    }
+  ],
+  "gpu": {
+    "devices": [
+      {
+        "vendorId": 0,
+        "deviceId": 0,
+        "vendorString": "Google Inc. (Mesa)",
+        "deviceString": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.2)",
+        "driverVendor": "Mesa",
+        "driverVersion": "25.2.8"
+      }
+    ],
+    "gl_renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.2)",
+    "gl_vendor": "Google Inc. (Mesa)",
+    "feature_status": {
+      "2d_canvas": "disabled_software",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "disabled_software",
+      "multiple_raster_threads": "disabled_off",
+      "opengl": "disabled_off",
+      "rasterization": "disabled_software",
+      "raw_draw": "disabled_off_ok",
+      "skia_graphite": "disabled_off",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "disabled_software",
+      "video_encode": "disabled_software",
+      "vulkan": "disabled_off",
+      "webgl": "disabled_off",
+      "webgpu": "disabled_off",
+      "webgpu_on_vk_via_gl_interop": "disabled_off",
+      "webnn": "disabled_off"
+    }
+  },
+  "process_role_medians_mib": {
+    "gpu-process": {
+      "uss_mib": 88.65234375,
+      "rss_mib": 155.375,
+      "pss_mib": 109.3525390625
+    },
+    "main": {
+      "uss_mib": 69.58984375,
+      "rss_mib": 174.46875,
+      "pss_mib": 100.328125
+    },
+    "renderer": {
+      "uss_mib": 70.380859375,
+      "rss_mib": 160.982421875,
+      "pss_mib": 100.1015625
+    },
+    "utility": {
+      "uss_mib": 25.984375,
+      "rss_mib": 150.248046875,
+      "pss_mib": 50.39453125
+    },
+    "zygote": {
+      "uss_mib": 1.25,
+      "rss_mib": 124.25,
+      "pss_mib": 28.3798828125
+    }
+  },
+  "gpu_process_uss_share_percent": 34.65497385625406,
+  "execution_verification": {
+    "sample_count": 40,
+    "warmup_audio_seconds": 30.333643,
+    "cdp_disconnected_during_samples": true,
+    "normal_window": [
+      1250,
+      850
+    ],
+    "window_state_before": "normal_nonminimized",
+    "window_state_after": "normal_nonminimized",
+    "window_state_method": "X11 _NET_WM_PID + XGetWindowAttributes + WM_STATE/_NET_WM_STATE",
+    "all_tracks_active": true,
+    "decoded_cover_before_after": true,
+    "owned_root_main_and_child_scope": true,
+    "pid_start_ticks_uid_exe_nonce_checked": true,
+    "renderer_no_new_privs": 1,
+    "renderer_seccomp": 2,
+    "no_sandbox_bypass_flags": true,
+    "local_core_included": false,
+    "rss_has_shared_page_double_counting": true,
+    "wslg_host_and_compositor_excluded": true,
+    "null_sink_only_physical_dac_unverified": true
+  },
+  "cleanup": {
+    "temporary_sink_module_absent": true,
+    "temporary_directory_removed": true,
+    "owned_processes_remaining": 0
+  },
+  "failed_preparations": [
+    {
+      "samples": 0,
+      "cause": "Electron44.5.1 CDP Browser.getWindowForTarget unsupported; corrected diagnostic to read ownedPID X11 WM_STATE; no product change"
+    }
+  ],
+  "excluded_measurement_attempts": [
+    {
+      "samples": 40,
+      "cause": "Date.now/audio progression differed by more than same3-second gate. Raw preserved, unusable result excluded; new run additionally observes same-document performance.now.",
+      "playback_progress_seconds": 45.404531,
+      "wall_elapsed_seconds": 40.864
+    }
+  ],
+  "samples": [
+    {
+      "elapsed": 1.0869792720000078,
+      "rss_mib": 762.10546875,
+      "uss_mib": 254.76953125,
+      "pss_mib": 386.41796875,
+      "cpu_one_core_percent": 1.8399614891644296
+    },
+    {
+      "elapsed": 2.1120227709999995,
+      "rss_mib": 762.08203125,
+      "uss_mib": 254.74609375,
+      "pss_mib": 386.39453125,
+      "cpu_one_core_percent": 5.853410129280841
+    },
+    {
+      "elapsed": 3.1342435560000013,
+      "rss_mib": 762.0,
+      "uss_mib": 254.6796875,
+      "pss_mib": 386.3203125,
+      "cpu_one_core_percent": 2.934786734941999
+    },
+    {
+      "elapsed": 4.203866926000046,
+      "rss_mib": 762.0234375,
+      "uss_mib": 254.6875,
+      "pss_mib": 386.328125,
+      "cpu_one_core_percent": 4.674542591566387
+    },
+    {
+      "elapsed": 5.2735507090000056,
+      "rss_mib": 762.6640625,
+      "uss_mib": 255.328125,
+      "pss_mib": 386.96875,
+      "cpu_one_core_percent": 2.8045671512252106
+    },
+    {
+      "elapsed": 6.33803023300004,
+      "rss_mib": 762.1484375,
+      "uss_mib": 254.828125,
+      "pss_mib": 386.46875,
+      "cpu_one_core_percent": 0.9394262430171161
+    },
+    {
+      "elapsed": 7.359261418000017,
+      "rss_mib": 762.7890625,
+      "uss_mib": 255.375,
+      "pss_mib": 387.0625,
+      "cpu_one_core_percent": 3.9168408277701543
+    },
+    {
+      "elapsed": 8.38960430100002,
+      "rss_mib": 763.30859375,
+      "uss_mib": 255.89453125,
+      "pss_mib": 387.58203125,
+      "cpu_one_core_percent": 5.823304163105428
+    },
+    {
+      "elapsed": 9.409726060000025,
+      "rss_mib": 763.109375,
+      "uss_mib": 255.6953125,
+      "pss_mib": 387.3828125,
+      "cpu_one_core_percent": 3.921100559526426
+    },
+    {
+      "elapsed": 10.435224875000017,
+      "rss_mib": 791.6484375,
+      "uss_mib": 229.234375,
+      "pss_mib": 387.828125,
+      "cpu_one_core_percent": 2.9254056232137615
+    },
+    {
+      "elapsed": 11.462574970000048,
+      "rss_mib": 765.21484375,
+      "uss_mib": 255.60546875,
+      "pss_mib": 388.2724609375,
+      "cpu_one_core_percent": 5.840268112302847
+    },
+    {
+      "elapsed": 12.48617020100005,
+      "rss_mib": 764.99609375,
+      "uss_mib": 255.38671875,
+      "pss_mib": 388.0537109375,
+      "cpu_one_core_percent": 1.9538973408913536
+    },
+    {
+      "elapsed": 13.584374541000045,
+      "rss_mib": 764.66796875,
+      "uss_mib": 255.05859375,
+      "pss_mib": 387.7255859375,
+      "cpu_one_core_percent": 5.463464112698743
+    },
+    {
+      "elapsed": 14.604429553000045,
+      "rss_mib": 764.62109375,
+      "uss_mib": 255.01171875,
+      "pss_mib": 387.6787109375,
+      "cpu_one_core_percent": 2.9410178516921244
+    },
+    {
+      "elapsed": 15.623144025000045,
+      "rss_mib": 764.80859375,
+      "uss_mib": 255.19921875,
+      "pss_mib": 387.8662109375,
+      "cpu_one_core_percent": 1.9632586509480778
+    },
+    {
+      "elapsed": 16.64393872200003,
+      "rss_mib": 764.9765625,
+      "uss_mib": 255.3671875,
+      "pss_mib": 388.0341796875,
+      "cpu_one_core_percent": 3.9185156542795827
+    },
+    {
+      "elapsed": 17.67213952200001,
+      "rss_mib": 765.1328125,
+      "uss_mib": 255.5234375,
+      "pss_mib": 388.1904296875,
+      "cpu_one_core_percent": 4.862863362876283
+    },
+    {
+      "elapsed": 18.697012093000012,
+      "rss_mib": 765.14453125,
+      "uss_mib": 255.53515625,
+      "pss_mib": 388.2021484375,
+      "cpu_one_core_percent": 2.92719317980461
+    },
+    {
+      "elapsed": 19.73337298900003,
+      "rss_mib": 765.171875,
+      "uss_mib": 255.5625,
+      "pss_mib": 388.2294921875,
+      "cpu_one_core_percent": 3.8596593285587524
+    },
+    {
+      "elapsed": 20.75542070800003,
+      "rss_mib": 765.26171875,
+      "uss_mib": 255.65234375,
+      "pss_mib": 388.3193359375,
+      "cpu_one_core_percent": 2.935283690017221
+    },
+    {
+      "elapsed": 21.778502343000014,
+      "rss_mib": 765.33203125,
+      "uss_mib": 255.72265625,
+      "pss_mib": 388.3896484375,
+      "cpu_one_core_percent": 3.909756429163222
+    },
+    {
+      "elapsed": 22.79998871600003,
+      "rss_mib": 766.54296875,
+      "uss_mib": 256.93359375,
+      "pss_mib": 389.6005859375,
+      "cpu_one_core_percent": 3.915862321542608
+    },
+    {
+      "elapsed": 23.835101808000047,
+      "rss_mib": 766.7265625,
+      "uss_mib": 257.1171875,
+      "pss_mib": 389.7841796875,
+      "cpu_one_core_percent": 2.8982340414645
+    },
+    {
+      "elapsed": 24.855826894000018,
+      "rss_mib": 767.01171875,
+      "uss_mib": 257.125,
+      "pss_mib": 389.7919921875,
+      "cpu_one_core_percent": 4.898478609548105
+    },
+    {
+      "elapsed": 25.874378078000007,
+      "rss_mib": 768.16796875,
+      "uss_mib": 258.28125,
+      "pss_mib": 390.9482421875,
+      "cpu_one_core_percent": 2.945360083151219
+    },
+    {
+      "elapsed": 26.89727272500005,
+      "rss_mib": 768.203125,
+      "uss_mib": 258.31640625,
+      "pss_mib": 390.9833984375,
+      "cpu_one_core_percent": 1.9552355717821217
+    },
+    {
+      "elapsed": 27.916964740000026,
+      "rss_mib": 768.14453125,
+      "uss_mib": 258.2578125,
+      "pss_mib": 390.9248046875,
+      "cpu_one_core_percent": 4.903441359203094
+    },
+    {
+      "elapsed": 28.937100712000017,
+      "rss_mib": 769.6328125,
+      "uss_mib": 259.68359375,
+      "pss_mib": 392.3818359375,
+      "cpu_one_core_percent": 5.881568893445522
+    },
+    {
+      "elapsed": 29.968359643000042,
+      "rss_mib": 769.50390625,
+      "uss_mib": 259.5546875,
+      "pss_mib": 392.2529296875,
+      "cpu_one_core_percent": 3.8787542873652257
+    },
+    {
+      "elapsed": 31.02997915900005,
+      "rss_mib": 769.5703125,
+      "uss_mib": 259.62109375,
+      "pss_mib": 392.3193359375,
+      "cpu_one_core_percent": 2.825871185284389
+    },
+    {
+      "elapsed": 32.073759198000005,
+      "rss_mib": 770.734375,
+      "uss_mib": 260.78515625,
+      "pss_mib": 393.4833984375,
+      "cpu_one_core_percent": 4.790281297954787
+    },
+    {
+      "elapsed": 33.094600635000006,
+      "rss_mib": 770.796875,
+      "uss_mib": 260.84765625,
+      "pss_mib": 393.5458984375,
+      "cpu_one_core_percent": 4.897920302582716
+    },
+    {
+      "elapsed": 34.11615895800003,
+      "rss_mib": 771.34375,
+      "uss_mib": 261.17578125,
+      "pss_mib": 393.9521484375,
+      "cpu_one_core_percent": 2.9366898907835908
+    },
+    {
+      "elapsed": 35.136798879000025,
+      "rss_mib": 771.41015625,
+      "uss_mib": 261.2421875,
+      "pss_mib": 394.0185546875,
+      "cpu_one_core_percent": 3.91910988165239
+    },
+    {
+      "elapsed": 36.15810311400003,
+      "rss_mib": 771.01953125,
+      "uss_mib": 260.8515625,
+      "pss_mib": 393.6279296875,
+      "cpu_one_core_percent": 3.916560671071725
+    },
+    {
+      "elapsed": 37.18258539200002,
+      "rss_mib": 771.109375,
+      "uss_mib": 260.87890625,
+      "pss_mib": 393.6552734375,
+      "cpu_one_core_percent": 1.9522055607486206
+    },
+    {
+      "elapsed": 38.203700069000035,
+      "rss_mib": 771.14453125,
+      "uss_mib": 260.9140625,
+      "pss_mib": 393.6904296875,
+      "cpu_one_core_percent": 4.896609668455378
+    },
+    {
+      "elapsed": 39.22623075000001,
+      "rss_mib": 771.1328125,
+      "uss_mib": 260.90234375,
+      "pss_mib": 393.6787109375,
+      "cpu_one_core_percent": 3.911863061251396
+    },
+    {
+      "elapsed": 40.247623447000024,
+      "rss_mib": 771.13671875,
+      "uss_mib": 260.90625,
+      "pss_mib": 393.6826171875,
+      "cpu_one_core_percent": 2.937166095676449
+    },
+    {
+      "elapsed": 41.27400787100004,
+      "rss_mib": 771.18359375,
+      "uss_mib": 260.953125,
+      "pss_mib": 393.7294921875,
+      "cpu_one_core_percent": 4.87146909392302
+    }
+  ],
+  "scope": "Actual packaged Linux0.3.91; WSLg llvmpipe and own Pulse null sink; physical DAC/native desktop unverified. Single 40-second run per mode; small changes are not a proven code improvement rate.",
+  "date": "2026-10-04",
+  "run_count": 1,
+  "memory_statistic": "Median of each sample main and recursive child process memory sum",
+  "cpu_statistic": "Mean of 40 interval samples; one CPU core = 100 percent"
+}
