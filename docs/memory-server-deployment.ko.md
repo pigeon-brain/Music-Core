@@ -1,5 +1,17 @@
 # 메모리 최적화 서버 배포 결과
 
+## 현재 적용 상태 · 0.3.90
+
+2026-10-04, 검토한 계획의 정확한 SHA로 Core 5개(`models.py`, `catalog_sql.py`, `catalog_index.py`, `artists.py`, `state_imports.py`)·`migrations/env.py`·신규 `migrations/render.py`·Controller 13개·VERSION, 총 **21개 파일**을 실제 서버에 적용했다. 적용 보고서는 deployed/verified true, unexpected_failure false, gate_errors 없음이다.
+
+원래 Core 전체 56개와 migration 27개 파일의 실제 SHA가 승인한 수정 전 manifest와 일치했다. 적용 후 Core 전체 56개와 migration 28개 SHA가 수정 후 manifest와 일치했고, 기존 migration revision 25개는 그대로다. 설치 의존성은 잠금 버전과 모두 같았으며 requirements.lock·프로젝트 메타데이터·설정·loaded unit의 경로/인수·unit/drop-in은 보존했다. pip 설치·DB migration/restore·unit 변경·다른 서비스 중단·음악 파일 변경은 수행하지 않았다.
+
+기존 코드·migration·Controller·메타데이터·실제 unit와 PostgreSQL custom dump를 백업하고 실제 덤프 archive 검증을 통과했다. 활성 출력 lease 0·실행/대기 scan 0을 재확인한 뒤, 지속 TCP 연결 1개가 있는 상태에서 기존 CoreServer의 정상 stop은 **0.123초**에 끝났다. inactive/dead·Result success·code 2/status 15로 정상 종료를 확인했다. 해당 연결을 특정 SSE 요청으로 식별한 검사는 아니다.
+
+중지 전/후 **DB 40개 테이블 전체 fingerprint·스키마·안정된 큐 값이 같았고**, 파일 교체 중에도 DB는 같았다. 재시작 후 기존 런타임 세션 복구로 `playback_sessions`만 달라졌으며 나머지 39개 테이블·스키마·안정된 큐 값은 그대로다. 최종 health 정상, 전체 21개 설치 파일 SHA와 공개 HTML/assets **11개 HTTP 본문 SHA**가 일치했다. 디스크 전용 루트 고지·Unicode 라이선스도 전체 설치 manifest에 포함했다.
+
+성공 보고서와 읽기 사전검사의 정확한 SHA를 확인한 뒤 단일 임시 stage·전 Controller·전송 package만 정리했다. 정리 전후 현재 전체 payload·health와 코드·migration·unit·DB 백업·덤프 SHA 보존을 확인했다. 정리 중 서비스·DB 동작은 없었다. 복구용 백업은 보존한다. 실제 서버 전체 RSS/USS·CPU는 이번 적용으로 새로 측정하지 않았다. [PostgreSQL 타입·migration 계약 검토](core-postgresql-import-audit.ko.md)와 플레이어 측정 보고서의 범위를 구분한다.
+
 ## 0.3.89 실제 서버 적용
 
 2026-10-04, 기존 Core 코드·실행 unit·암호화 설정·음악 파일을 유지하고 Controller13개 파일과 VERSION/requirements.lock, 총15개 파일을 적용했다. 설치된 암호화 의존성은 잠금 파일과 같아 pip 설치·DB migration·unit 변경·Navidrome 중단을 수행하지 않았다. 이전 코드·Controller·메타데이터·실제 unit와 PostgreSQL 덤프를 백업하고 덤프 archive를 확인했다.
@@ -14,7 +26,7 @@
 
 확인일: 2026-10-04. 주소·계정·로그·DB 내용은 기록하지 않는다.
 
-## 현재 적용 상태 · 0.3.88
+## 0.3.88의 이전 결과
 
 Core 지연 import 8개와 재생 알림·공통 서버 진입점 2개, 공통 Controller 12개 파일, VERSION을 실제 서버에 적용했다. Windows 앱을 업데이트하려고 정상 종료한 뒤 서버 TCP 연결 0개·활성 출력 lease 0개·실행/대기 스캔 0개일 때만 배포했다. 기존 코드·실제 unit·DB 덤프를 백업했다. 실제 unit은 다른 설정을 보존하고 ExecStart의 `uvicorn core.main:app`만 `core.server`로 바꿨다. 이 작업의 기존 서버 stop은 정상 완료됐고 새 서비스가 active/running·Result success·health 정상이다.
 

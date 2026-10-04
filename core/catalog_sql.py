@@ -1,7 +1,6 @@
 """Permission-scoped IDs, SQL rules, count/order/limit before hydration."""
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, func, case, cast, Float, DateTime, and_, or_, not_, literal
-from sqlalchemy.dialects.postgresql import JSONB
 from .models import FileAsset, ReleaseTrack, Library, CatalogIndex, CatalogUserTags, CoreUserState, ProviderUserState, ListenEvent
 from .rules import FIELDS, normalize
 from . import artists
@@ -87,7 +86,10 @@ class CatalogSQL:
             self.statement = self.statement.outerjoin(self.source, self.source.c.asset == FileAsset.id)
 
     def present(self, values, field):
-        return cast(values, JSONB).has_key(field) if self.pg else func.json_type(values, '$.' + field).is_not(None)  # noqa: W601
+        if self.pg:
+            from sqlalchemy.dialects.postgresql import JSONB
+            return cast(values, JSONB).has_key(field)  # noqa: W601
+        return func.json_type(values, '$.' + field).is_not(None)
 
     def value(self, field):
         if field == 'added_at':
@@ -124,6 +126,7 @@ class CatalogSQL:
             values = CatalogUserTags.texts if custom else CatalogIndex.texts
             key = field[5:] if custom else field
             if self.pg:
+                from sqlalchemy.dialects.postgresql import JSONB
                 array = cast(values, JSONB)[key]
                 items = func.jsonb_array_elements_text(array).table_valued('value').alias()
                 absent = or_(array.is_(None), array == cast(literal('[]'), JSONB))

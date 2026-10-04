@@ -19,6 +19,13 @@ export function createDirectApi(provider:SubsonicProvider){
   const queue=new LocalQueue(provider.id);
   const store=provider.store;
   const preferences=new Map<string,{version:number;favorite:boolean;rating:number;overrides:Record<string,unknown>}>();
+  const rememberPreference=(id:string,value:NonNullable<ReturnType<typeof preferences.get>>)=>{
+    // Read-only playback must obey the same cache bound as edits. The durable
+    // account-scoped store owns saved values; eviction drops only this reference.
+    preferences.delete(id);preferences.set(id,value);
+    while(preferences.size>512)preferences.delete(preferences.keys().next().value!);
+    return value;
+  };
   const receipts=new Map<string,unknown>();
   let flushing:Promise<void>|null=null;
   let needsSync=false,lastSync=0;
@@ -214,16 +221,19 @@ export function createDirectApi(provider:SubsonicProvider){
       else if(action==='artwork-state'){result={hidden:false,version:1};if(method!=='GET')throw new CoreApiError('외부 서버의 커버 변경은 해당 서버에서 처리하세요.',501);}
       else if(action==='preferences'){
         if(!preferences.has(id)){const saved=await store.get<any>('preferences:'+id);if(saved)preferences.set(id,saved);else{const t=await provider.track(id);preferences.set(id,{version:1,favorite:!!t.metadata.favorite,rating:Number(t.metadata.rating)||0,overrides:{}});}}
-        const old=preferences.get(id)!;
+        const old=rememberPreference(id,preferences.get(id)!);
+        result=old;
         if(method==='PATCH'){
           if(body.expected_version!==old.version)throw new CoreApiError('좋아요·평점이 변경됐습니다.',409);
-          const next={...old,...body,version:old.version+1};await store.set('preferences:'+id,next);preferences.set(id,next);
+          const next={...old,...body,version:old.version+1};await store.set('preferences:'+id,next);rememberPreference(id,next);
           await provider.updateMetadata(id,{favorite:next.favorite,rating:next.rating});
           if(body.favorite!==undefined)await syncLater(body.favorite?'star':'unstar',{id},'favorite:'+id);
           if(body.rating!==undefined&&Number.isInteger(body.rating))await syncLater('setRating',{id,rating:body.rating},'rating:'+id);
           else if(body.rating!==undefined)await store.discard('rating:'+id);
-          while(preferences.size>512)preferences.delete(preferences.keys().next().value!);
-        }result=preferences.get(id);
+          // Another request may evict this cache entry during the awaited writes.
+          // Return the value that was saved, without reading the cache again.
+          result=next;
+        }
       }else if(action==='lyrics'){
         const value=await provider.cached('getLyricsBySongId',{id}).catch(()=>({data:{},total:null}));
         const first=(value.data as Record<string,any>).lyricsList?.structuredLyrics?.[0];result={source:'서버 가사',synced:!!first?.synced,text:(first?.line||[]).map((l:any)=>l.value).join('\n'),lines:first?.synced?(first.line||[]).map((l:any)=>({time:l.start/1000,text:l.value})):[]};

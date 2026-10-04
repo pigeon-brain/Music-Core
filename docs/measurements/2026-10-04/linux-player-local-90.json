@@ -1,0 +1,483 @@
+{
+  "version": "0.3.90",
+  "mode": "local",
+  "seconds": 40,
+  "measured_seconds": 40.940728573,
+  "uss_mib": 348.50390625,
+  "rss_mib": 862.3828125,
+  "pss_mib": 480.55712890625,
+  "cpu_one_core_percent": 4.737543606325701,
+  "fixture_sha256": "e990f886ba6dad33819b4d2971097766347e74110a11d12af7a4d115d9150ab0",
+  "fixture_bytes": 63932737,
+  "archive_sha256": "5a4e4ca47f1c534a33c4ffa9a5d346e9f51c8d5d438f4d68028e245ad08fe842",
+  "cover_sha256": "3340491f782ef8499825595bf81285cb1249e0405638767abfcd4b7974328fae",
+  "environment": "Ubuntu24.04 WSL2/WSLg; llvmpipe/null sink; app only, excludes WSLg compositor/audio host",
+  "playback_before": {
+    "wallClock": 1791075027766,
+    "time": 30.246603,
+    "duration": 180,
+    "paused": false,
+    "error": null,
+    "volume": 1,
+    "muted": false,
+    "readyState": 4,
+    "buffered": [
+      [
+        0,
+        37.456
+      ]
+    ],
+    "viewport": [
+      1250,
+      850
+    ],
+    "allTracks": "active",
+    "coverImages": 2
+  },
+  "playback_after": {
+    "wallClock": 1791075071059,
+    "time": 75.410762,
+    "duration": 180,
+    "paused": false,
+    "error": null,
+    "volume": 1,
+    "muted": false,
+    "readyState": 4,
+    "buffered": [
+      [
+        0,
+        78.787
+      ]
+    ],
+    "viewport": [
+      1250,
+      850
+    ],
+    "allTracks": "active",
+    "coverImages": 2
+  },
+  "usable_for_continuous_playback_diagnostic": true,
+  "playback_elapsed_seconds": 43.293,
+  "playback_progress_seconds": 45.164159000000005,
+  "fixture_format": {
+    "sample_rate": 96000,
+    "bit_depth": 24,
+    "channels": 2,
+    "duration_seconds": 180,
+    "cover_pixels": [
+      960,
+      960
+    ]
+  },
+  "audio_signals": [
+    {
+      "sink_input_count": 1,
+      "frames": 53248,
+      "sample_rate": 44100,
+      "rms": 0.017680322036016022,
+      "peak": 0.026092529296875,
+      "corked": [
+        false
+      ],
+      "mute": [
+        false
+      ],
+      "negotiated_formats": [
+        "float32le 2ch 44100Hz"
+      ],
+      "note": "Own Pulse null sink; physical output and 96kHz DAC format not verified"
+    },
+    {
+      "sink_input_count": 1,
+      "frames": 53248,
+      "sample_rate": 44100,
+      "rms": 0.01768032882401028,
+      "peak": 0.02618408203125,
+      "corked": [
+        false
+      ],
+      "mute": [
+        false
+      ],
+      "negotiated_formats": [
+        "float32le 2ch 44100Hz"
+      ],
+      "note": "Own Pulse null sink; physical output and 96kHz DAC format not verified"
+    }
+  ],
+  "gpu": {
+    "devices": [
+      {
+        "vendorId": 0,
+        "deviceId": 0,
+        "vendorString": "Google Inc. (Mesa)",
+        "deviceString": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.2)",
+        "driverVendor": "Mesa",
+        "driverVersion": "25.2.8"
+      }
+    ],
+    "gl_renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.2)",
+    "gl_vendor": "Google Inc. (Mesa)",
+    "feature_status": {
+      "2d_canvas": "disabled_software",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "disabled_software",
+      "multiple_raster_threads": "disabled_off",
+      "opengl": "disabled_off",
+      "rasterization": "disabled_software",
+      "raw_draw": "disabled_off_ok",
+      "skia_graphite": "disabled_off",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "disabled_software",
+      "video_encode": "disabled_software",
+      "vulkan": "disabled_off",
+      "webgl": "disabled_off",
+      "webgpu": "disabled_off",
+      "webgpu_on_vk_via_gl_interop": "disabled_off",
+      "webnn": "disabled_off"
+    }
+  },
+  "process_role_medians_mib": {
+    "core": {
+      "uss_mib": 89.02734375,
+      "rss_mib": 91.73828125,
+      "pss_mib": 89.1875
+    },
+    "gpu-process": {
+      "uss_mib": 88.62890625,
+      "rss_mib": 155.87890625,
+      "pss_mib": 109.57421875
+    },
+    "main": {
+      "uss_mib": 70.142578125,
+      "rss_mib": 173.65234375,
+      "pss_mib": 99.83203125
+    },
+    "renderer": {
+      "uss_mib": 72.82421875,
+      "rss_mib": 159.384765625,
+      "pss_mib": 100.333984375
+    },
+    "utility": {
+      "uss_mib": 26.3828125,
+      "rss_mib": 156.83203125,
+      "pss_mib": 52.9091796875
+    },
+    "zygote": {
+      "uss_mib": 1.2890625,
+      "rss_mib": 124.5625,
+      "pss_mib": 28.53515625
+    }
+  },
+  "gpu_process_uss_share_percent": 25.431945194355805,
+  "execution_verification": {
+    "sample_count": 40,
+    "warmup_audio_seconds": 30.246603,
+    "cdp_disconnected_during_samples": true,
+    "normal_window": [
+      1250,
+      850
+    ],
+    "all_tracks_active": true,
+    "decoded_cover_before_after": true,
+    "owned_root_main_and_child_scope": true,
+    "pid_start_ticks_uid_exe_nonce_checked": true,
+    "renderer_no_new_privs": 1,
+    "renderer_seccomp": 2,
+    "no_sandbox_bypass_flags": true,
+    "local_core_included": true,
+    "rss_has_shared_page_double_counting": true,
+    "wslg_host_and_compositor_excluded": true,
+    "null_sink_only_physical_dac_unverified": true
+  },
+  "cleanup": {
+    "temporary_sink_module_absent": true,
+    "temporary_directory_removed": true,
+    "owned_processes_remaining": 0
+  },
+  "failed_preparations": [],
+  "excluded_measurement_attempts": [],
+  "samples": [
+    {
+      "elapsed": 1.0201983560000372,
+      "rss_mib": 859.9453125,
+      "uss_mib": 346.34765625,
+      "pss_mib": 478.3408203125,
+      "cpu_one_core_percent": 6.861410782355497
+    },
+    {
+      "elapsed": 2.0414188770000123,
+      "rss_mib": 859.890625,
+      "uss_mib": 346.33984375,
+      "pss_mib": 478.3330078125,
+      "cpu_one_core_percent": 2.937661296761266
+    },
+    {
+      "elapsed": 3.0769391919999975,
+      "rss_mib": 860.3828125,
+      "uss_mib": 346.83203125,
+      "pss_mib": 478.8251953125,
+      "cpu_one_core_percent": 7.725584794538889
+    },
+    {
+      "elapsed": 4.102558735000002,
+      "rss_mib": 860.109375,
+      "uss_mib": 346.55859375,
+      "pss_mib": 478.5517578125,
+      "cpu_one_core_percent": 2.9250612670901384
+    },
+    {
+      "elapsed": 5.124596423000014,
+      "rss_mib": 860.59375,
+      "uss_mib": 347.04296875,
+      "pss_mib": 479.0361328125,
+      "cpu_one_core_percent": 5.870624997930494
+    },
+    {
+      "elapsed": 6.14740514600004,
+      "rss_mib": 861.06640625,
+      "uss_mib": 347.421875,
+      "pss_mib": 479.4619140625,
+      "cpu_one_core_percent": 3.910799653983694
+    },
+    {
+      "elapsed": 7.174908950000031,
+      "rss_mib": 860.84765625,
+      "uss_mib": 347.203125,
+      "pss_mib": 479.2431640625,
+      "cpu_one_core_percent": 2.919697219923896
+    },
+    {
+      "elapsed": 8.196900400000004,
+      "rss_mib": 861.0390625,
+      "uss_mib": 347.39453125,
+      "pss_mib": 479.4345703125,
+      "cpu_one_core_percent": 3.9139270685680483
+    },
+    {
+      "elapsed": 9.21937677599999,
+      "rss_mib": 861.20703125,
+      "uss_mib": 347.5625,
+      "pss_mib": 479.6025390625,
+      "cpu_one_core_percent": 4.89008853149295
+    },
+    {
+      "elapsed": 10.239364204000026,
+      "rss_mib": 860.9140625,
+      "uss_mib": 347.26953125,
+      "pss_mib": 479.3095703125,
+      "cpu_one_core_percent": 3.921616963302258
+    },
+    {
+      "elapsed": 11.272660110000004,
+      "rss_mib": 861.23046875,
+      "uss_mib": 347.5703125,
+      "pss_mib": 479.6103515625,
+      "cpu_one_core_percent": 6.774438918564909
+    },
+    {
+      "elapsed": 12.295781401,
+      "rss_mib": 861.32421875,
+      "uss_mib": 347.6796875,
+      "pss_mib": 479.7197265625,
+      "cpu_one_core_percent": 2.9322036657724033
+    },
+    {
+      "elapsed": 13.322617140000034,
+      "rss_mib": 861.62890625,
+      "uss_mib": 347.984375,
+      "pss_mib": 480.0244140625,
+      "cpu_one_core_percent": 3.8954623880693235
+    },
+    {
+      "elapsed": 14.344642527000019,
+      "rss_mib": 861.6171875,
+      "uss_mib": 347.97265625,
+      "pss_mib": 480.0126953125,
+      "cpu_one_core_percent": 6.849144932248251
+    },
+    {
+      "elapsed": 15.36989601900001,
+      "rss_mib": 862.25,
+      "uss_mib": 348.60546875,
+      "pss_mib": 480.6455078125,
+      "cpu_one_core_percent": 3.90147415367205
+    },
+    {
+      "elapsed": 16.405251945000032,
+      "rss_mib": 862.16015625,
+      "uss_mib": 348.515625,
+      "pss_mib": 480.5556640625,
+      "cpu_one_core_percent": 4.829257141857414
+    },
+    {
+      "elapsed": 17.426812789999985,
+      "rss_mib": 862.1484375,
+      "uss_mib": 348.50390625,
+      "pss_mib": 480.5439453125,
+      "cpu_one_core_percent": 4.894471067947259
+    },
+    {
+      "elapsed": 18.446405433999985,
+      "rss_mib": 863.15625,
+      "uss_mib": 349.51171875,
+      "pss_mib": 481.5517578125,
+      "cpu_one_core_percent": 5.884703106979249
+    },
+    {
+      "elapsed": 19.470041511000034,
+      "rss_mib": 863.3046875,
+      "uss_mib": 349.66015625,
+      "pss_mib": 481.7001953125,
+      "cpu_one_core_percent": 4.884548437031809
+    },
+    {
+      "elapsed": 20.492037109000023,
+      "rss_mib": 863.4609375,
+      "uss_mib": 349.80859375,
+      "pss_mib": 481.8486328125,
+      "cpu_one_core_percent": 0.9784777957527302
+    },
+    {
+      "elapsed": 21.516316039000003,
+      "rss_mib": 864.1796875,
+      "uss_mib": 350.53515625,
+      "pss_mib": 482.5751953125,
+      "cpu_one_core_percent": 6.834075948433423
+    },
+    {
+      "elapsed": 22.540897970999993,
+      "rss_mib": 864.6953125,
+      "uss_mib": 351.05078125,
+      "pss_mib": 483.0908203125,
+      "cpu_one_core_percent": 1.9520156832123623
+    },
+    {
+      "elapsed": 23.56532646200003,
+      "rss_mib": 864.7421875,
+      "uss_mib": 351.09765625,
+      "pss_mib": 483.1376953125,
+      "cpu_one_core_percent": 7.809232240495868
+    },
+    {
+      "elapsed": 24.584919995999996,
+      "rss_mib": 865.09765625,
+      "uss_mib": 351.453125,
+      "pss_mib": 483.4931640625,
+      "cpu_one_core_percent": 2.94234898512026
+    },
+    {
+      "elapsed": 25.60600611800004,
+      "rss_mib": 865.6796875,
+      "uss_mib": 351.73828125,
+      "pss_mib": 483.79296875,
+      "cpu_one_core_percent": 4.896746603710864
+    },
+    {
+      "elapsed": 26.625728374999994,
+      "rss_mib": 865.76953125,
+      "uss_mib": 351.828125,
+      "pss_mib": 483.8828125,
+      "cpu_one_core_percent": 5.883955124851545
+    },
+    {
+      "elapsed": 27.645423050000034,
+      "rss_mib": 865.33203125,
+      "uss_mib": 351.390625,
+      "pss_mib": 483.4453125,
+      "cpu_one_core_percent": 2.9420571407807365
+    },
+    {
+      "elapsed": 28.666363964000027,
+      "rss_mib": 865.5,
+      "uss_mib": 351.55859375,
+      "pss_mib": 483.61328125,
+      "cpu_one_core_percent": 3.917954452749115
+    },
+    {
+      "elapsed": 29.687632560999987,
+      "rss_mib": 865.3359375,
+      "uss_mib": 351.39453125,
+      "pss_mib": 483.44921875,
+      "cpu_one_core_percent": 2.937523006986301
+    },
+    {
+      "elapsed": 30.709686561000012,
+      "rss_mib": 865.55859375,
+      "uss_mib": 351.6171875,
+      "pss_mib": 483.671875,
+      "cpu_one_core_percent": 8.805796953976758
+    },
+    {
+      "elapsed": 31.73126238200001,
+      "rss_mib": 862.35546875,
+      "uss_mib": 348.4140625,
+      "pss_mib": 480.46875,
+      "cpu_one_core_percent": 9.788798632891698
+    },
+    {
+      "elapsed": 32.752535032000026,
+      "rss_mib": 862.4453125,
+      "uss_mib": 348.50390625,
+      "pss_mib": 480.55859375,
+      "cpu_one_core_percent": 4.895852248662382
+    },
+    {
+      "elapsed": 33.77355999600002,
+      "rss_mib": 862.3359375,
+      "uss_mib": 348.42578125,
+      "pss_mib": 480.48046875,
+      "cpu_one_core_percent": 2.938223947284456
+    },
+    {
+      "elapsed": 34.79510935100001,
+      "rss_mib": 862.41015625,
+      "uss_mib": 348.46875,
+      "pss_mib": 480.5234375,
+      "cpu_one_core_percent": 3.9156208952821867
+    },
+    {
+      "elapsed": 35.81802130900002,
+      "rss_mib": 862.26953125,
+      "uss_mib": 348.328125,
+      "pss_mib": 480.3828125,
+      "cpu_one_core_percent": 3.9104049656636697
+    },
+    {
+      "elapsed": 36.84058405100001,
+      "rss_mib": 864.3046875,
+      "uss_mib": 348.36328125,
+      "pss_mib": 481.33984375,
+      "cpu_one_core_percent": 6.845545718113116
+    },
+    {
+      "elapsed": 37.862580646000026,
+      "rss_mib": 864.8125,
+      "uss_mib": 348.87109375,
+      "pss_mib": 481.84765625,
+      "cpu_one_core_percent": 2.9354305236211924
+    },
+    {
+      "elapsed": 38.88759427299999,
+      "rss_mib": 865.41015625,
+      "uss_mib": 349.46875,
+      "pss_mib": 482.4453125,
+      "cpu_one_core_percent": 7.8047742871619805
+    },
+    {
+      "elapsed": 39.91279689999999,
+      "rss_mib": 865.85546875,
+      "uss_mib": 349.9140625,
+      "pss_mib": 482.890625,
+      "cpu_one_core_percent": 2.9262507927615817
+    },
+    {
+      "elapsed": 40.940728573,
+      "rss_mib": 865.46875,
+      "uss_mib": 349.52734375,
+      "pss_mib": 482.50390625,
+      "cpu_one_core_percent": 2.9184819174260332
+    }
+  ],
+  "scope": "Actual packaged Linux0.3.90; WSLg llvmpipe and own Pulse null sink; physical DAC/native desktop unverified. Single 40-second run per mode; small changes are not a proven code improvement rate."
+}

@@ -1,15 +1,17 @@
 # 요구사항 대비 구현 현황
 
-검토: **2026-10-04, 제품 소스·패키지 0.3.89**. [최종 개발안](source/platform-plan.ko.md) 전체와 [추가 기능](source/feature-addendum.ko.md) 전체, `AGENTS.md`의 공통 구조·독립 서버/플레이어·배포 기준을 현재 소스와 개별 검증 문서에 대조했다. **전체 목표는 진행 중이다.** 이전 버전의 검사·측정·기기 확인은 해당 시점 근거이며 최신 버전의 전체 재검증을 뜻하지 않는다. 이 감사 자체는 제품 검사나 서버 작업을 반복하지 않았다. 0.3.89의 규칙 정합성은 [별도 근거](local-rule-parity.ko.md), 설치본 측정은 [플레이어 보고서](player-optimization.ko.md), 게시·설치 상태는 [배포 문서](releases.ko.md)에 기록한다. 패키지 생성과 GitHub 게시·실제 서버 적용은 각각 구분한다.
+검토: **2026-10-04, 제품 소스·패키지 0.3.90**. [최종 개발안](source/platform-plan.ko.md) 전체와 [추가 기능](source/feature-addendum.ko.md) 전체, `AGENTS.md`의 공통 구조·독립 서버/플레이어·배포 기준을 현재 소스와 개별 검증 문서에 대조했다. **전체 목표는 진행 중이다.** 이전 버전의 검사·측정·기기 확인은 해당 시점 근거이며 최신 버전의 전체 재검증을 뜻하지 않는다. 이 감사 자체는 제품 검사나 서버 작업을 반복하지 않았다. 0.3.89의 규칙 정합성은 [별도 근거](local-rule-parity.ko.md), 설치본 측정은 [플레이어 보고서](player-optimization.ko.md), 게시·설치 상태는 [배포 문서](releases.ko.md)에 기록한다. 패키지 생성과 GitHub 게시·실제 서버 적용은 각각 구분한다.
 
 **구현**은 실제 코드와 연결된 기능, **패키지**는 빌드·첨부된 산출물, **실행 확인**은 API/브라우저/앱에서 확인한 범위, **실기기 확인**은 휴대폰·차량·물리 출력에서 확인한 범위다. 단위 검사나 WSLg 재생으로 휴대폰·DAC 확인을 대신하지 않는다. 초기 기록은 [검증 상태](status.ko.md), 버전별 변화는 [변경 기록](../CHANGELOG.md)에 남긴다.
+
+0.3.90의 최신 실제 재생·목표 충족과 미달·Android 보류는 [성능 비교](performance.ko.md)에 기록했다. 공통 참조/선호도·Android 종료/상태 인코딩·SQLite PostgreSQL import를 줄였으며 실제 Windows 설치·서버 적용을 확인했다. 아래 기존 기능 검사 근거는 각 버전의 범위이며 최신 전체 재검증으로 바꾸지 않는다.
 
 ## 제품·구조·배포
 
 | 요구와 출처 | 현재 구현·근거 | 남은 범위 |
 | --- | --- | --- |
 | 독립 Core·Controller·Endpoint — 원안 1·3·4장 | Python Core, React/TypeScript 공통 Controller, Electron/Kotlin 플랫폼 어댑터. [구조](platform-architecture.ko.md), `core/api.py`, `controller/src/api/client.ts` | 독립 Endpoint Agent·Zone Manager·서버 DSP. 앱 출력 임대는 독립 Endpoint 완료가 아님 |
-| OS 공통 화면·업무 로직 — 원안 11.2, 사용자 재확인 | 같은 Controller를 웹·Windows·Linux·Android에 포함. 0.3.89의 공통13개 파일 일치 확인. Kotlin은 저장·서비스·미디어·권한 어댑터. [패키지 경계](player-optimization.ko.md) | macOS/iOS 패키지·출력 어댑터, 전체 접근성·해상도·실기기 흐름 |
+| OS 공통 화면·업무 로직 — 원안 11.2, 사용자 재확인 | 같은 Controller를 웹·Windows·Linux·Android에 포함. 0.3.90의 공통13개 파일 일치 확인. Kotlin은 저장·서비스·미디어·권한 어댑터. [패키지 경계](player-optimization.ko.md) | macOS/iOS 패키지·출력 어댑터, 전체 접근성·해상도·실기기 흐름 |
 | 독립 서버와 범용 플레이어 — 사용자 추가 요구 | Core 연결, **Core 없이 Navidrome/OpenSubsonic 직접 연결**, 데스크톱 독립 파일. Core도 다른 플레이어용 `/rest` 제공. `controller/src/api/musicProvider.ts`, `core/subsonic.py`; [독립 구현](independent-player.ko.md) | 여러 서버 혼합 단일 큐·추가 공급자. Go 재구성은 제안이며 언어 변경/이식 완료가 아님 |
 | 데이터 소유권·원본 보존 — 원안 3.2·12장 | NAS 읽기 전용, Core UUID·관계·수동 수정·사용자 상태. 공유 세션은 Core, 직접/오프라인 큐는 공통 플레이어 소유. `core/models.py`, `controller/src/api/playerStore.ts` | 신규 동기화·메타데이터·출력에도 소유권·출처·충돌 정책 적용 |
 | Navidrome 병행·조건부 대체 — 원안 3·14.8·16장 | 설치 Core와 운영 DB 복사본의 네트워크 격리 시험에서 기본 탐색·재생·목록·기록·변환, 기본 공급자 요청 0건. [서버 독립](server-independence.ko.md) | Navidrome 유지. AudioMuse는 Navidrome 경유. 최종 이관·기존 앱 호환·일상 사용·롤백 후 대체 판단 |

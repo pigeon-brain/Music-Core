@@ -117,9 +117,10 @@ def _insert(db, model, values):
     known = db.info.setdefault('artist_ids', set())
     if values['id'] in known:
         return
-    from sqlalchemy.dialects.postgresql import insert as pg_insert
-    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-    insert = pg_insert if db.bind.dialect.name == 'postgresql' else sqlite_insert
+    if db.bind.dialect.name == 'postgresql':
+        from sqlalchemy.dialects.postgresql import insert
+    else:
+        from sqlalchemy.dialects.sqlite import insert
     db.execute(insert(model).values(**values).on_conflict_do_nothing())
     known.add(values['id'])
 

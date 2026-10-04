@@ -1,5 +1,9 @@
 import type {PlaybackState} from './types';
 
+// Local reports reuse these immutable values. Compare their identity before
+// making serialized copies; newly decoded Core snapshots keep the JSON check.
+const changedJson = (a:unknown,b:unknown) => a!==b && JSON.stringify(a)!==JSON.stringify(b);
+
 /** Position/lease reports belong to the small playback clock, not the catalog. */
 export function presentationChanged(a: PlaybackState | null, b: PlaybackState) {
   if (!a) return true;
@@ -11,7 +15,7 @@ export function presentationChanged(a: PlaybackState | null, b: PlaybackState) {
     a.reported_error!==b.reported_error || a.repeat_mode!==b.repeat_mode || a.shuffled!==b.shuffled ||
     a.output.connected!==b.output.connected || a.output.id!==b.output.id || a.output.label!==b.output.label ||
     a.output.quality?.version!==b.output.quality?.version ||
-    JSON.stringify(a.current?.track.metadata)!==JSON.stringify(b.current?.track.metadata) ||
-    JSON.stringify(a.output.quality)!==JSON.stringify(b.output.quality) ||
-    JSON.stringify(a.auto_dj)!==JSON.stringify(b.auto_dj);
+    changedJson(a.current?.track.metadata,b.current?.track.metadata) ||
+    changedJson(a.output.quality,b.output.quality) ||
+    changedJson(a.auto_dj,b.auto_dj);
 }

@@ -2,8 +2,31 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from sqlalchemy import JSON, BigInteger, Boolean, Float, ForeignKey, Integer, String, Text, LargeBinary, UniqueConstraint, Index, create_engine, event, inspect
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.types import TypeDecorator
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+
+class DialectJSON(TypeDecorator):
+    """Same JSON/JSONB storage; import PostgreSQL only when that dialect is used."""
+    impl = JSON
+    cache_ok = True
+    should_evaluate_none = True
+
+    @property
+    def python_type(self):
+        return dict
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == 'postgresql':
+            from sqlalchemy.dialects.postgresql import JSONB
+            return dialect.type_descriptor(JSONB())
+        return dialect.type_descriptor(self.impl)
+
+    def coerce_compared_value(self, op, value):
+        coerced = self.impl.coerce_compared_value(op, value)
+        # Preserve index/scalar coercion, while JSON values keep this dialect's
+        # JSONB bind type rather than acquiring a generic PostgreSQL JSON cast.
+        return self if coerced is self.impl else coerced
 
 
 def uid():
@@ -117,7 +140,7 @@ class FileAsset(Base):
     content_hash: Mapped[str] = mapped_column(String(64), index=True)
     status: Mapped[str] = mapped_column(String(30), default="available")
     catalog_duplicate: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default='0')
-    tags: Mapped[dict] = mapped_column(JSON().with_variant(JSONB(), 'postgresql'))
+    tags: Mapped[dict] = mapped_column(DialectJSON())
     raw_tags: Mapped[dict] = mapped_column(JSON)
     search_text: Mapped[str] = mapped_column(Text)
     added_at: Mapped[str] = mapped_column(String(50), default=now)
@@ -321,7 +344,7 @@ class ProviderUserState(Base):
     instance: Mapped[str] = mapped_column(String(200), primary_key=True)
     user_id: Mapped[str] = mapped_column(String(100), primary_key=True)
     asset_id: Mapped[str] = mapped_column(ForeignKey("file_assets.id"), primary_key=True)
-    values: Mapped[dict] = mapped_column(JSON().with_variant(JSONB(), 'postgresql'))
+    values: Mapped[dict] = mapped_column(DialectJSON())
     fetched_at: Mapped[str] = mapped_column(String(50), default=now)
     __table_args__ = (Index('ix_provider_user_state_user_asset','user_id','asset_id'),)
 

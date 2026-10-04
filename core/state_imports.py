@@ -328,9 +328,10 @@ def install_state_import_routes(app, auth, session, allowed_ids, settings, sourc
         job.result = {'applied': counts['matched'], 'skipped': counts['skipped'], 'source_writes': 0, 'imported_at': imported_at}
         # A small completion receipt survives preview expiry. Commit it together
         # with the provider snapshot; failed/preview-only imports never turn green.
-        from sqlalchemy.dialects.postgresql import insert as postgres_insert
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-        insert = sqlite_insert if db.get_bind().dialect.name == 'sqlite' else postgres_insert
+        if db.get_bind().dialect.name == 'sqlite':
+            from sqlalchemy.dialects.sqlite import insert
+        else:
+            from sqlalchemy.dialects.postgresql import insert
         statement = insert(StateImportReceipt).values(user_id=actor.user_id,
             library_id=job.snapshot['library_id'], service=service, imported_at=imported_at,
             summary={'applied': counts['matched'], 'skipped': counts['skipped'],

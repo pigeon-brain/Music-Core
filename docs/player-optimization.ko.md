@@ -1,5 +1,31 @@
 # Windows·Linux·Android 플레이어 최적화
 
+## 2026-10-04 · 0.3.90 실제 재생과 목표
+
+| 재생 범위 | USS / RSS 합계 / 한 코어 CPU |
+|---|---:|
+| Windows 독립 파일·오디오 엔진, 실제 설치본 40초 | **110.81 / 598.94MiB / 3.06%** |
+| Windows 앱 + frozen 로컬 Core, 실제 설치본 40초 | **189.23 / 697.76MiB / 4.07%** |
+| Linux 독립 파일·오디오 엔진, WSLg 패키지 40초 | **257.11 / 769.08MiB / 3.62%** |
+| Linux 앱 + frozen 로컬 Core, WSLg 패키지 40초 | **348.50 / 862.38MiB / 4.74%** |
+| Android 0.3.90-dev | 휴대폰 측정 보류 |
+
+Windows 독립 재생은 이번 40초 관측에서 USS150/140/130MiB와 RSS600MiB를 충족했다. USS100MiB·RSS550/400/300MiB, 로컬 Core 포함150/600 및 Linux 목표는 미달이다. 이전0.3.89의 독립110.56/601.69/3.09, Core 포함194.85/705.57/3.78과 비교하면 독립 USS는 약간 늘고 RSS는 약간 줄었다. Core 포함 USS/RSS는5.62/7.80MiB 낮았고 CPU는 약간 높았다. 실행 간 변동과 공유 페이지 상주를 고려해 이 차이를 코드의 개선율로 확정하지 않는다. Core 자식의 마지막 USS74.17MiB도 전체 앱 목표와 구분한다. CPU 표는 평균이며 Windows의1초 표본 최댓값은 독립15.31%·Core 포함15.22%였다. 평균6% 미만을 항상6% 미만이라는 보장으로 쓰지 않는다.
+
+동일180초 96kHz/24bit stereo FLAC·960px 커버·일반 창·모든 곡 화면, 30초 이상 예열 후40초, 각 모드1회다. 메모리는 전체 앱/자식 프로세스 합의 중앙값, CPU는 한 코어=100% 평균이다. CDP와 빌드 작업을 측정에서 분리하고 시작·끝 실제 비무음 출력·재생 위치 증가·오류 없음을 확인했다. Windows 첫 도구 격리 실행은 AppContainer 시작 제약으로 표본을 만들지 못했고, 일반 사용자 환경에서 앱 샌드박스·ACL 변경 없이 새 프로필로 측정했다.
+
+Linux는 Ubuntu24.04 WSLg의 llvmpipe 소프트웨어 GPU 환경이며 물리 GPU/DAC 결과가 아니다. WSLg 호스트·컴포지터는 합계에서 제외했고 RSS 합계는 공유 페이지를 중복 센다. 소스96kHz와 임시 Pulse 출력44.1kHz를 구분한다. 샌드박스를 유지하며 nonce·실행 경로·UID·커널 시작 틱으로 전용 프로세스를 검증하고 정리했다. 초기 두 준비 실패는 각각0표본이며, 긴 전후 스냅샷 간격에서 재생 진행과 시각 차이 검증에 실패한 독립 재생40표본도 최종 수치에서 제외했다. 실패 원시 기록을 보존하고 새 프로필의 유효 실행을 사용했다. Linux 독립 재생의 이전0.3.89 USS272.33/RSS741.50MiB와 비교해 USS는 낮지만 RSS는 높았으며, RSS 절감으로 표현하지 않는다.
+
+공통 화면은 동일 참조1,000회 보고의 메타데이터·품질·AutoDJ 직렬화를6,000→0회로 줄였다. 누적 문자열8,424,000bytes는 동시 메모리나 USS 감소량이 아니다. 직접 공급자의 선호도 캐시는 조회·수정 모두512개로 제한하고 기기 저장소에서 복원한다. SQLite Core의 PostgreSQL 지연 import는 격리3쌍에서 USS1.86MiB/RSS1.92MiB 감소를 확인했으나 전체 앱의5.62MiB 차이를 이 코드가 모두 줄였다고 주장하지 않는다. 효과가 불안정한 LocalFiles 초기화 후보는 제품에 적용하지 않았다.
+
+Android는 실제 Media3 서비스 검사에서 종료 후5,000곡 큐 참조를 비우고 최종 위치·전체 큐·모드·이력을 새 서비스로 복원했다. 저장곡500ms 상태 보고의 고정 메타데이터 인코딩은101→1회다. 한 곡의 문자열 캐시를 보유하므로 이를 휴대폰 USS 감소로 환산하지 않는다. 집중2개 검사와 APK90 빌드·서명·Controller13개 파일 일치를 확인했으며 휴대폰 설치·메모리·CPU는 보류다.
+
+Windows90 설치본의 기존 연결2개·설정 해시 보존과 실제 서버90의 DB40표·안정된 큐·설정·서비스 보존을 확인했다. 기존 DB migration revision은 바꾸지 않았고 의존성 설치도 없었다. 코드·패키지·설치·WSLg 확인과 Android/물리 DAC 보류를 구분하며 전체 목표는 계속 진행 중이다.
+
+[Windows 독립 표본](measurements/2026-10-04/player-installed-files-90.json) · [Windows Core 포함](measurements/2026-10-04/player-installed-local-90.json) · [Linux 독립](measurements/2026-10-04/linux-player-files-90.json) · [Linux Core 포함](measurements/2026-10-04/linux-player-local-90.json) · [공통 경로](controller-runtime-retention.ko.md) · [Android 종료](android-core-offline-release.ko.md) · [Android 상태](android-offline-status-serialization.ko.md) · [Core DB 경계](core-postgresql-import-audit.ko.md) · [서버 적용](memory-server-deployment.ko.md).
+
+아래 타 제품 비교표와 과거 측정은 당시의 기록으로 보존한다.
+
 ## 2026-10-04 · 0.3.89 실제 재생과 목표
 
 | 재생 범위 | USS / RSS 합계 / 한 코어 CPU |

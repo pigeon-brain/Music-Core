@@ -34,6 +34,8 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
     private var artworkJob:Job?=null
     private var artworkIndex=-1
     private var artworkTarget=-1
+    private var snapshotTrack:JSONObject?=null
+    private var snapshotTrackJson="null"
     private val listener=object:Player.Listener {
         override fun onMediaItemTransition(mediaItem:MediaItem?,reason:Int) {if(ready) loadArtwork()}
         override fun onIsPlayingChanged(isPlaying:Boolean) {if(ready) {sample();checkpoint();savePosition()}}
@@ -158,11 +160,21 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         }
         savePosition()
     }
-    fun snapshot():JSONObject=JSONObject().put("active",true).put("index",decoder.currentMediaItemIndex)
-        .put("track",rows.getOrNull(decoder.currentMediaItemIndex) ?: JSONObject.NULL).put("count",rows.size)
+    private fun playbackStatus():JSONObject=JSONObject().put("active",true).put("index",decoder.currentMediaItemIndex).put("count",rows.size)
         .put("playing",decoder.isPlaying).put("position",decoder.currentPosition.coerceAtLeast(0)/1000.0)
         .put("repeat_mode",when(decoder.repeatMode){Player.REPEAT_MODE_ONE->"one";Player.REPEAT_MODE_ALL->"all";else->"off"})
         .put("shuffled",decoder.shuffleModeEnabled).put("error",decoder.playerError?.errorCodeName ?: if(journalFailed) "기기 저장소에 재생 기록을 쓰지 못했습니다. 저장 공간을 확인하세요." else JSONObject.NULL)
+    fun snapshot():JSONObject=playbackStatus().put("track",rows.getOrNull(decoder.currentMediaItemIndex) ?: JSONObject.NULL)
+    fun snapshotJson():String {
+        // Rows are a fixed saved queue. Encode only its current occurrence once;
+        // transport/position/error fields still refresh on every service tick.
+        val track=rows.getOrNull(decoder.currentMediaItemIndex)
+        if(track!==snapshotTrack) {snapshotTrack=track;snapshotTrackJson=track?.toString() ?: "null"}
+        val status=playbackStatus().toString()
+        return buildString(status.length+snapshotTrackJson.length+9) {
+            append(status,0,status.length-1);append(",\"track\":");append(snapshotTrackJson);append('}')
+        }
+    }
     override fun close() {
         if(closed) return
         tick();checkpoint();savePosition();closed=true
@@ -172,7 +184,7 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         // Journal work needs only file hashes to release pins. Do not keep the
         // closed adapter's complete metadata/thumbnail graph while it drains.
         val releaseHashes=if(retained)rows.map {it.getString("sha256")} else emptyList()
-        retained=false;rows=emptyList();playlist=emptyList();history=null
+        retained=false;rows=emptyList();playlist=emptyList();history=null;snapshotTrack=null;snapshotTrackJson="null"
         write {
             try {if(::store.isInitialized) store.close()}
             finally {releaseHashes.forEach(OfflineStore::release)}

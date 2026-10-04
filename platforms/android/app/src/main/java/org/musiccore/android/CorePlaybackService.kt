@@ -161,7 +161,7 @@ class CorePlaybackService: MediaLibraryService() {
             while (isActive) {
                 if (lease?.let { !validLease(it) } == true) stopOutput()
                 prepared?.let {if(!it.pending && (!it.valid() || !StreamPrefetch.allowed(this@CorePlaybackService))) discardPrepared()}
-                offline?.let {it.tick();offlineState=it.snapshot().toString()}
+                offline?.let {it.tick();offlineState=it.snapshotJson()}
                 delay(500)
             }
         }
@@ -214,7 +214,7 @@ class CorePlaybackService: MediaLibraryService() {
                 } catch(failure:Exception) {offlineState=JSONObject(offlineState).put("error",failure.message ?: "저장곡 재생 실패").toString()}
             }}
             "offline-command" -> scope.launch {gate.withLock {
-                try {val body=checkNotNull(internal.second);require(offline!=null);if(body.optString("action") in setOf("play","next","previous","select"))tools.resume();command(body.getString("action"),body);offline?.let {offlineState=it.snapshot().toString()};controls.refresh()}
+                try {val body=checkNotNull(internal.second);require(offline!=null);if(body.optString("action") in setOf("play","next","previous","select"))tools.resume();command(body.getString("action"),body);offline?.let {offlineState=it.snapshotJson()};controls.refresh()}
                 catch(failure:Exception) {offlineState=JSONObject(offlineState).put("error",failure.message ?: "재생 명령 실패").toString()}
             }}
         }
@@ -235,7 +235,7 @@ class CorePlaybackService: MediaLibraryService() {
             adapter.start(planId,index,reference,playWhenReady,resumeId)
             resumeFailurePending=false
             if(playWhenReady) mediaButtonStart=false
-            playlist=adapter.playlist;offlineState=adapter.snapshot().toString();controls.refresh()
+            playlist=adapter.playlist;offlineState=adapter.snapshotJson();controls.refresh()
         } catch(failure:Exception) {stopOutput();throw failure}
     }
 
@@ -864,6 +864,10 @@ class CorePlaybackService: MediaLibraryService() {
         tools.close();prefetch.cancel();scope.cancel();offline?.close();offline=null;offlineState="{\"active\":false}"
         state=null;queue=JSONArray();playlist=emptyList();prepared=null;policyContext=null;lease=null
         localSearch.clear();searchExpiry=null;offlineSubscriptions.clear()
+        // Offline close captured final history/position above. Media3 release
+        // keeps its timeline/holder snapshots, so clear the decoder playlist
+        // while it still accepts commands instead of retaining 5,000 items.
+        decoder.pause();decoder.clearMediaItems()
         // Invalidate while the session still listens: SimpleBasePlayer and
         // PlayerTimeline must replace their cached playlist before release.
         controls.refresh();mediaSession?.release();mediaSession=null;controls.release();decoder.release();route.clear()

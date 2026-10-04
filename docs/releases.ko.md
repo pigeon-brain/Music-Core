@@ -1,5 +1,13 @@
 # 버전과 배포 파일 관리
 
+## 0.3.90 배포 기준
+
+[0.3.90 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.3.90). Core·Windows·Linux·Android와 `manifest.json`, `SHA256SUMS`를 함께 고정한다. 공통13개 Controller 파일은 모든 플랫폼·Windows/Linux frozen Core·APK에서 같은 SHA다. 기존 Unicode·Python native·Linux system 구성 요소의 라이선스와 고지를 포함한다.
+
+Windows 실제 설치본의 연결2개·설정 보존, 서버90의 정상 stop·DB40표·안정된 큐·설정·서비스 보존을 확인했다. Linux는 native 로컬 Core를 포함하며 glibc2.38 이상이 필요하고 Ubuntu24.04/WSLg에서 실제 재생을 측정했다. WSLg 소프트웨어 GPU·임시 Pulse 출력과 물리 Linux GPU/DAC를 구분한다. Android90-dev는 집중2개 서비스 검사·빌드·서명까지 확인했으며 휴대폰 설치·USS/RSS·CPU는 보류다.
+
+[실제 재생 수치와 목표 미달](performance.ko.md) · [서버 적용과 복구 보호](memory-server-deployment.ko.md) · [Core SQLite/PostgreSQL 계약과 frozen 검증](core-postgresql-import-audit.ko.md). 기존 migration revision·음악 원본·샌드박스·오디오 버퍼·품질을 유지했다. 전체 플랫폼 목표는 계속 진행 중이다.
+
 ## 0.3.89 배포 기준
 
 [0.3.89 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.3.89). Core·Windows·Linux·Android와 `manifest.json`, `SHA256SUMS`를 함께 고정한다. Windows 설치본의 연결2개·설정 보존과 실제 재생을 확인했다. Linux 패키지는 native 로컬 Core를 포함하고 glibc2.38 이상이 필요하다. Ubuntu24.04/WSLg에서 실제 원본 재생과 로컬 Core를 확인했으며 물리 DAC·다른 배포판은 미검증이다. Android89-dev는 빌드·서비스 회귀 검사까지 확인했고 휴대폰 검증은 보류다.
@@ -31,7 +39,7 @@ git switch -c codex/example-change
 | --- | --- |
 | `MusicCore-<버전>-core.tar.gz` | Python Core·마이그레이션·빌드된 웹 화면. Python 환경과 설정은 별도 구성한다. |
 | `MusicCore-<버전>-windows-x64.zip` | Windows portable 앱과 포함 로컬 Core. 사용자 설정은 앱 데이터 폴더에 별도 저장한다. |
-| `MusicCore-<버전>-linux-x64.tar.gz` | Linux portable 플레이어. 0.3.89 배포에는 native 로컬 Core를 포함한다. glibc와 필요한 시스템 라이브러리는 Linux 설명서를 따른다. |
+| `MusicCore-<버전>-linux-x64.tar.gz` | Linux portable 플레이어. 0.3.90 배포에는 native 로컬 Core를 포함한다. glibc와 필요한 시스템 라이브러리는 Linux 설명서를 따른다. |
 | `MusicCore-<버전>-dev.apk` | Android 개발 서명 APK. Play Store 배포판과 구분한다. |
 | `SHA256SUMS` | 첨부한 파일의 무결성 확인용 해시. |
 

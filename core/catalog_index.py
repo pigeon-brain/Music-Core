@@ -6,7 +6,6 @@ No GPL source is copied. SQLAlchemy keeps PostgreSQL and local SQLite aligned.
 from sqlalchemy import event, select, delete, update
 from sqlalchemy.orm import Session
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from .models import FileAsset, ArtistIndex, CatalogIndex, CatalogUserTags, UserTags, Library
 from .rules import FIELDS, normalize
 
@@ -20,7 +19,10 @@ def normalized_texts(values, custom=False):
 def upsert(db, model, rows, keys):
     if not rows:
         return
-    insert = pg_insert if db.bind.dialect.name == 'postgresql' else sqlite_insert
+    if db.bind.dialect.name == 'postgresql':
+        from sqlalchemy.dialects.postgresql import insert
+    else:
+        insert = sqlite_insert
     statement = insert(model).values(rows)
     db.execute(statement.on_conflict_do_update(index_elements=keys,
         set_={column.name: getattr(statement.excluded, column.name) for column in model.__table__.columns

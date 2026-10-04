@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 0.3.90
+
+- 공통 플레이어는 같은 메타데이터·품질·AutoDJ 참조를 재직렬화하지 않는다. 외부 서버 직접 연결의 선호도 캐시는 조회와 수정 모두 기존 512개 제한을 적용하며, 퇴출된 항목의 별점·좋아요·사용자 필드는 기기 저장소에서 복원한다. 오래된 항목 수정 후 응답이 사라지던 문제도 고쳤다.
+- Android Core 저장곡 서비스 종료 시 최종 위치·이력을 저장한 다음 Media3 decoder의 큐를 비운다. 종료 후 5,000개 항목 참조가 남던 문제를 재현하고, 전체 큐·위치·모드·이력의 새 서비스 복원을 확인했다.
+- Android 저장곡의 500ms 상태 갱신은 현재 곡의 고정 메타데이터를 한 번 인코딩해 재사용한다. 위치·재생·반복·셔플·오류는 계속 갱신하며 다음 곡과 종료 때 캐시를 바꾸거나 비운다.
+- SQLite 로컬 Core에서 PostgreSQL 전용 import를 실제 사용까지 미룬다. JSON null·SQL NULL·조회·이관·기존 schema를 유지하며 새 Alembic 마이그레이션은 제품 custom type에 의존하지 않는 표준 JSON/JSONB로 생성한다. 실제 격리 PostgreSQL에서 저장·질의·이관과 migration 실행을 확인했다.
+
+공통 관련 검사19개·TypeScript/production 빌드, Core 집중4개·실제 PostgreSQL 계약 및 Windows/Linux native 실행, Android 집중2개·APK 빌드를 확인했다. Windows 실제 설치·연결2개 보존과 서버90 적용·DB40표·큐 보존을 확인했다. 실제40초 재생은 Windows 독립 **USS110.81/RSS598.94MiB/CPU3.06%**, Core 포함 **189.23/697.76MiB/4.07%**다. 독립150/140/130·600은 이번 관측에서 충족했으며 Core 포함·Linux 목표와 Android 휴대폰 확인은 남아 있다. 작은 실행 차이를 확정 개선율로 사용하지 않는다. [성능](docs/performance.ko.md) · [공통 경로](docs/controller-runtime-retention.ko.md) · [Android 종료](docs/android-core-offline-release.ko.md) · [Android 상태](docs/android-offline-status-serialization.ko.md) · [Core DB 경계](docs/core-postgresql-import-audit.ko.md).
+
 ## 0.3.89
 
 - 독립 파일 공급자의 앨범 페이지를 SQLite에서 먼저 자른다. 화면 밖 전체 앨범의 메타데이터를 JavaScript로 가져와 파싱하지 않으며 기존 앨범 ID·대표 곡·총수·검색·아티스트 정렬을 유지한다.
