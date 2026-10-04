@@ -203,15 +203,16 @@ test('first default page does not wait for full catalog indexing',async()=>{
   await waiting;release();await provider.catalogIndex();
 });
 
-test('artist facts survive unavailable info and local files skip unsupported requests',async()=>{
+test('artist facts and tag identity survive unavailable external info',async()=>{
  for(const kind of ['subsonic','files']){
   const calls=[],provider=new SubsonicProvider(crypto.randomUUID(),async(endpoint)=>{
    calls.push(endpoint);
    if(endpoint==='getArtistInfo2')throw Error('not supported');
-   return {data:{artist:{album:[{artist:'Artist',coverArt:'cover',songCount:4,duration:120,year:2020,genre:'Rock'}]}},total:null};
+   return {data:{artist:{musicBrainzId:'11111111-1111-4111-8111-111111111111',album:[{artist:'Artist',coverArt:'cover',songCount:4,duration:120,year:2020,genre:'Rock'}]}},total:null};
   },kind);
   const detail=await createDirectApi(provider)('/browse/artists/artist');
   assert.equal(detail.name,'Artist');assert.equal(detail.tracks,4);assert.equal(detail.cover_id,'cover');
+  assert.equal(detail.musicbrainz_id,'11111111-1111-4111-8111-111111111111');assert.equal(detail.info.links[0].label,'MusicBrainz');
   assert.equal(calls.includes('getArtistInfo2'),kind==='subsonic');
  }
 });

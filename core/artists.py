@@ -17,7 +17,37 @@ from .rules import normalize
 
 ROLES = ('primary', 'featured', 'album', 'composer')
 PERFORMERS = ('primary', 'featured', 'album')
-VERSION = 3
+VERSION = 4
+
+_BRACKETS = dict(zip('([｛（［{「『【〈《', ')]｝）］}」』】〉》'))
+_EXPLICIT = re.compile(r'[;；]\s+|、\s*|\s+(?:feat\.?|ft\.?|featuring)\s+', re.I)
+_AMBIGUOUS = re.compile(r'\s+&\s+|[,，]\s+|\s+with\s+', re.I)
+
+
+def _outside_parts(name, separator):
+    """Keep nested credit annotations intact; malformed brackets stay literal."""
+    stack, cuts, offset = [], [], 0
+    while offset < len(name):
+        char = name[offset]
+        if char in _BRACKETS:
+            stack.append(_BRACKETS[char])
+        elif char in _BRACKETS.values():
+            if not stack or stack.pop() != char:
+                return [name]
+        elif not stack:
+            match = separator.match(name, offset)
+            if match:
+                cuts.append((offset, match.end()))
+                offset = match.end()
+                continue
+        offset += 1
+    if stack:
+        return [name]
+    values, start = [], 0
+    for begin, end in cuts:
+        values.append(name[start:begin].strip()); start = end
+    values.append(name[start:].strip())
+    return values if all(values) else [name]
 
 
 def collaboration_parts(name, known):
@@ -26,18 +56,10 @@ def collaboration_parts(name, known):
     Explicit structured names/MBIDs are protected before calling this function.
     Parenthetical credits are kept together, including punctuation inside CVs.
     """
-    pieces = re.split(r'(\([^)]*\))', name)
-    candidates = []
-    current = ''
-    for piece in pieces:
-        if piece.startswith('('):
-            current += piece
-            continue
-        parts = re.split(r'\s+&\s+|,\s+|\s+with\s+', piece, flags=re.I)
-        current += parts[0]
-        for part in parts[1:]:
-            candidates.append(current.strip());current=part
-    candidates.append(current.strip())
+    explicit = split_name(name)
+    if len(explicit) > 1:
+        return explicit
+    candidates = _outside_parts(name, _AMBIGUOUS)
     return candidates if len(candidates)>1 and all(normalize(n) in known for n in candidates) else [name]
 
 
@@ -56,7 +78,7 @@ def resolution_context(db, exclude_asset_id=None):
 
 def split_name(name):
     # Require space after semicolon: STEINS;GATE is a real unsplit name.
-    return [v.strip() for v in re.split(r';\s+|\s+(?:feat\.?|ft\.?|featuring)\s+', name, flags=re.I) if v.strip()]
+    return _outside_parts(name, _EXPLICIT)
 
 
 def strings(value):
@@ -225,7 +247,9 @@ def refresh_split_candidates(factory):
     with factory() as db:
         ids = list(db.scalars(select(TrackArtist.asset_id).where(
             TrackArtist.credited_name.contains('; ') | TrackArtist.name_key.contains(' feat') |
-            TrackArtist.name_key.contains(' ft.') | TrackArtist.name_key.contains(' featuring')).distinct()))
+            TrackArtist.name_key.contains(' ft.') | TrackArtist.name_key.contains(' featuring') |
+            TrackArtist.credited_name.contains('、') | TrackArtist.name_key.contains('; ') |
+            TrackArtist.credited_name.contains('(') | TrackArtist.credited_name.contains('（')).distinct()))
     for start in range(0, len(ids), 100):
         with factory() as db:
             for asset in db.scalars(select(FileAsset).where(FileAsset.id.in_(ids[start:start+100]))):

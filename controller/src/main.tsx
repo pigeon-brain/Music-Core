@@ -717,11 +717,11 @@ export function App() {
           <nav className="breadcrumb" aria-label="현재 위치"><ol>{breadcrumbs.map((item,index)=><li key={index}>{index>0&&<ChevronRight size={14} aria-hidden="true"/>}{item.page?<button onClick={()=>navigate(item.page!)}>{item.label}</button>:<span aria-current="page">{item.label}</span>}</li>)}</ol></nav></div>
           <span className="library-total"><Disc3 size={15} />{status.file_count.toLocaleString()}곡</span>
         </header>
-        <section className={`page-heading ${page === 'album' || page === 'playlist' ? 'with-art' : ''}`}>
+        <section className={`page-heading ${page === 'album' || page === 'playlist' ? 'with-art' : ''} ${page === 'artist' || page === 'artist-albums' ? 'artist-heading' : ''}`}>
           {page === 'album' && <AlbumCover key={album?.id} api={api} assetId={album?.cover_id} label={album?.title} />}
           {page === 'playlist' && <Artwork assetId={items[0]?.id} label={playlist?.name} className="heading-art" />}
           <div>
-            <h1>{title}</h1>
+            <h1 title={page === 'artist' || page === 'artist-albums' ? title : undefined}>{title}</h1>
             {randomSource && page !== 'album' && <button disabled={!!busy || playback.busy} onClick={() => void run(async () => {
               const next = await playback.random(randomSource);
               setMessage(`${randomLabel} · ${next.queue_count.toLocaleString()}곡`);
@@ -751,6 +751,7 @@ export function App() {
           </button>
           </div>
         </section>
+        {(page === 'artist' || page === 'artist-albums') && <div className="artist-view-switch" role="group" aria-label="아티스트 보기"><button aria-pressed={page === 'artist-albums'} onClick={() => artist && openArtist(artist)}><Disc3 size={17}/>앨범</button><button aria-pressed={page === 'artist'} onClick={() => navigate('artist', null, {artist})}><Music2 size={17}/>참여 곡</button>{status.admin&&!provider&&artist?.id&&<ArtistSplit key={artist.id} api={api} artist={artist} done={artists=>{setReload(v=>v+1);if(artists[0])openArtist(artists[0]);setMessage('아티스트를 분리했습니다.');}}/>}</div>}
         {error && (
           <div className="notice error" role="alert">
             {error}
@@ -771,7 +772,6 @@ export function App() {
         )}
         {status.admin && status.library_count === 0 && page === 'home' && <section className="settings-card"><h2>음악 저장소 추가</h2><p>등록된 저장소가 없습니다. 음악 폴더 또는 Navidrome 서버를 연결하세요.</p><button className="primary" onClick={()=>{sessionStorage.setItem('music-core.settings-tab','storage');navigate('player-settings');}}>저장소 설정</button></section>}
         {(page === 'artist' || page === 'artist-albums') && artist && <ArtistInfo key={artist.id||artist.name} api={api} artist={artist} admin={status.admin&&!provider} open={openArtist} reload={reload}/>}
-        {(page === 'artist' || page === 'artist-albums') && <div className="artist-view-switch" role="group" aria-label="아티스트 보기"><button aria-pressed={page === 'artist-albums'} onClick={() => artist && openArtist(artist)}><Disc3 size={17}/>앨범</button><button aria-pressed={page === 'artist'} onClick={() => navigate('artist', null, {artist})}><Music2 size={17}/>참여 곡</button>{status.admin&&!provider&&artist?.id&&<ArtistSplit key={artist.id} api={api} artist={artist} done={artists=>{setReload(v=>v+1);openArtist(artists[0]);setMessage('아티스트를 분리했습니다.');}}/>}</div>}
         {page === 'playlist-files' ? <PlaylistFiles key={`${status.user_id}:${playlist?.id||'import'}:${playlist?.version||0}`} api={api} userId={status.user_id} libraries={libraries} playlist={playlist} close={()=>back()} saved={p=>{navigate('playlist',p);setMessage('재생목록을 가져왔습니다.');void run(refresh);}}/>
         : page === 'discovery' ? <DiscoveryView api={api} userId={status?.user_id||''} playlists={playlists} playback={playback} seed={radioSeed} savedPlaylist={refresh}/>
         : page === 'folders' ? <React.Suspense fallback={<p role="status">폴더 화면을 불러오는 중…</p>}><FolderBrowser api={api} reload={reload} ready={restoreScroll} playback={playback} openTrack={showDetail} location={folderLocation} onNavigate={location=>navigate('folders',null,{folderLocation:location})} onSettings={()=>navigate('settings')}/></React.Suspense>

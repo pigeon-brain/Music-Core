@@ -192,14 +192,16 @@ export function createDirectApi(provider:SubsonicProvider){
       const years=albums.map((v:any)=>Number(v.year)).filter((v:number)=>v>0);
       const genres=[...new Set<string>(albums.flatMap((v:any)=>v.genres?.map((g:any)=>g.name)||[v.genre].filter(Boolean)))];
       const name=a.name||albums[0]?.artist||'';
+      const musicbrainzId=info.musicBrainzId||a.musicBrainzId;
+      const links=[...(info.lastFmUrl?[{label:'Last.fm',url:info.lastFmUrl}]:[]),...(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(musicbrainzId||'')?[{label:'MusicBrainz',url:`https://musicbrainz.org/artist/${musicbrainzId}`}]:[])];
       result={id,name,aliases:[name],tracks:a.songCount||albums.reduce((n:number,v:any)=>n+(v.songCount||0),0),albums:a.albumCount||albums.length,duration:albums.reduce((n:number,v:any)=>n+(v.duration||0),0),cover_id:a.coverArt||albums[0]?.coverArt||id,
-        genres,years:years.length?[Math.min(...years),Math.max(...years)]:[],formats:[],roles:{},collaborators:[],musicbrainz_id:info.musicBrainzId,
-        info:{biography:info.biography||'',image_url:info.largeImageUrl||info.mediumImageUrl||null,links:info.lastFmUrl?[{label:'Last.fm',url:info.lastFmUrl}]:[]}};
+        genres,years:years.length?[Math.min(...years),Math.max(...years)]:[],formats:[],roles:{},collaborators:[],musicbrainz_id:musicbrainzId,
+        info:{biography:info.biography||'',image_url:info.largeImageUrl||info.mediumImageUrl||null,links}};
     }else if(path==='/browse/artists'){
       let values=(await provider.cached('getArtists')).data.artists.index.flatMap((i:any)=>i.artist||[]);
       if(p.get('query'))values=values.filter((a:any)=>a.name.toLocaleLowerCase().includes(p.get('query')!.toLocaleLowerCase()));
       const offset=Number(p.get('offset'))||0,limit=Number(p.get('limit'))||48;
-      result={total:values.length,items:values.slice(offset,offset+limit).map((a:any)=>({id:a.id,name:a.name,albums:a.albumCount||0,tracks:0,cover_id:a.coverArt||a.id}))};
+      result={total:values.length,items:values.slice(offset,offset+limit).map((a:any)=>({id:a.id,name:a.name,albums:a.albumCount||0,tracks:a.songCount||0,cover_id:a.coverArt||a.id}))};
     }else if(path.startsWith('/browse/collections/album/')){
       const id=path.split('/').pop()!,value=await provider.tracks({release_id:id,limit:5000});
       const disc=(t:Track)=>Math.max(1,Math.trunc(Number(t.metadata.disc_number))||1);

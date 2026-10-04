@@ -13,7 +13,7 @@ Windows·Linux·Android·웹 음악 플레이어와 자체 음악 서버. Music 
 | 분야 | 기능 |
 | --- | --- |
 | 탐색 | 앨범·아티스트·곡, [폴더 트리](docs/folder-browser.ko.md)·현재 폴더의 곡, 랜덤 앨범, 선택형 필터, 앨범·랜덤 앨범·아티스트의 커버 그리드/목록 아이콘 전환, Ctrl+휠 커버 크기 조절(120–300px), 앨범 디스크 스택 |
-| 앨범·아티스트 정보 | 앨범 평점·좋아요, 속성·원본 태그 조회, 사용자 태그·커버 직접 지정, 아티스트 참여 관계·선택형 소개 조회 |
+| 앨범·아티스트 정보 | 앨범 평점·좋아요, 속성·원본 태그 조회, 사용자 태그·커버 직접 지정, [개별 참여자 분리와 아티스트 소개·사진 연결](docs/artist-info-resolution.ko.md) |
 | 재생 | 반복·셔플, 다음 곡에 추가, 큐 드래그 정렬, 편집 한 단계 되돌리기, 앨범 수록곡 선택 |
 | 재생 화면 | [기본형·커버 집중형·스크롤 정보형](docs/player-scenes.ko.md) 아이콘 전환, 옆 재생목록, 실제 메타데이터 기반 정보 카드 |
 | 가사 | 동기 가사, 줄 선택으로 재생 위치 이동, 표시 시간 보정 |
@@ -78,7 +78,7 @@ Music Core 서버 ─────────── Windows · Linux · Android 
 
 자체 서버는 라이브러리 스캔, 목록·기록, 공유 큐와 음원 전송을 담당합니다. 소리 출력은 각 기기의 재생 엔진이 담당합니다. 외부 서버 직접 연결과 오프라인에서는 플레이어가 로컬 큐를 관리합니다.
 
-Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 0.3.95 Linux 배포본에는 Linux용 네이티브 Core가 포함되어 별도 Python 설치가 필요 없습니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다. 변환 재생에는 별도 FFmpeg 실행 파일이 필요합니다.
+Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 0.3.96 Linux 배포본에는 Linux용 네이티브 Core가 포함되어 별도 Python 설치가 필요 없습니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다. 변환 재생에는 별도 FFmpeg 실행 파일이 필요합니다.
 
 자체 음악 폴더의 스캔·검색·커버·재생·기록·스마트 목록·규칙 기반 믹스는 Navidrome 없이 운영할 수 있습니다. Navidrome을 원격 음원 소스로 등록하거나 AudioMuse 음향 추천을 선택한 경우에는 해당 연결이 필요합니다.
 
@@ -118,7 +118,7 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 | Windows | Electron 앱, 원격 서버·로컬 Core, 미니 재생기, OS 어댑터 |
 | Android 8.0+ | 공통 화면, Media3·MediaSession, 직접 서버 연결, 다운로드·캐시 |
 | 웹 | Core 연결, 라이브러리·목록 관리, 브라우저 재생 |
-| Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.95 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
+| Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.96 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
 | macOS·iOS | 미지원 |
 
 서버: Python·FastAPI·SQLAlchemy·Alembic, PostgreSQL 또는 SQLite. 공통 화면: React·TypeScript·Vite. 데스크톱: Electron·OS 어댑터. Android: Kotlin·Media3.
@@ -127,7 +127,7 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 
 기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 고급 DSP·ReplayGain, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. Android 직접 SMB·독립 로컬 라이브러리, 클라우드 태그·커버 스캔과 OAuth 계정 로그인·자동 갱신은 아직 지원하지 않습니다. 새 외부 소스의 실계정 검증은 별도입니다. UI는 한국어 중심입니다.
 
-Linux 0.3.95의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
+Linux 0.3.96의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
 
 원본 전송은 서버에서 플레이어까지의 구간을 뜻합니다. OS 믹서·Bluetooth·DAC 이후의 비트 퍼펙트 출력을 보장하지 않습니다. Bluetooth 기본 전송 상한은 사용자 정책이며 기기의 최대 음질 측정값이 아닙니다.
 

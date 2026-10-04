@@ -5,6 +5,7 @@ Feishin's independent detail/info queries are the behavior reference, no copy.
 """
 import json
 import re
+from collections import OrderedDict
 from datetime import datetime,timezone,timedelta
 from threading import Lock,BoundedSemaphore
 from time import monotonic,sleep
@@ -13,12 +14,14 @@ from urllib.parse import urlparse,unquote
 from fastapi import HTTPException
 from sqlalchemy import select,func
 from .models import Artist,ArtistProfile,TrackArtist,FileAsset,ReleaseTrack,Library,now
-from .artists import canonical_id,artist_assets,PERFORMERS
+from .artists import canonical_id,artist_assets,PERFORMERS,mbid
 
 _mb_lock=Lock()
 _slots=BoundedSemaphore(2)
 _last_mb=0.0
-USER_AGENT='MusicCore/0.3.78 (artist metadata; https://musicbrainz.org/doc/MusicBrainz_API)'
+_search_cache=OrderedDict()
+_search_lock=Lock()
+USER_AGENT='MusicCore/0.3.96 (artist metadata; https://musicbrainz.org/doc/MusicBrainz_API)'
 
 
 def local_detail(db,permitted,artist_id):
@@ -68,11 +71,55 @@ def _read_json(url,params=None):
 
 
 def _musicbrainz(ident):
+    return _musicbrainz_read('/'+ident,{'fmt':'json','inc':'url-rels+aliases'})
+
+
+def _musicbrainz_read(path,params):
     global _last_mb
     with _mb_lock:
         sleep(max(0,1.05-(monotonic()-_last_mb)))
         _last_mb=monotonic()
-        return _read_json('https://musicbrainz.org/ws/2/artist/'+ident,{'fmt':'json','inc':'url-rels+aliases'})
+        return _read_json('https://musicbrainz.org/ws/2/artist'+path,params)
+
+
+def _search_candidates(query):
+    # Treat the supplied name literally, not as executable Lucene syntax.
+    escaped=re.sub(r'([+\-!(){}\[\]^"~*?:\\/|&])',r'\\\1',query)
+    value=_musicbrainz_read('',{'fmt':'json','query':'artist:"'+escaped+'"','limit':20})
+    if not isinstance(value,dict) or not isinstance(value.get('artists',[]),list):
+        raise ValueError('Invalid artist search response')
+    candidates=[];seen=set()
+    for row in value.get('artists',[])[:20]:
+        if not isinstance(row,dict):continue
+        ident=mbid(row.get('id'));name=row.get('name')
+        if not ident or ident in seen or not isinstance(name,str) or not name.strip():continue
+        seen.add(ident)
+        candidates.append(dict(id=ident,name=name[:500],
+            disambiguation=str(row.get('disambiguation') or '')[:1000],
+            type=str(row.get('type') or '')[:100],country=str(row.get('country') or '')[:100]))
+    return candidates
+
+
+def search_info(db,permitted,artist_id,query):
+    local_detail(db,permitted,artist_id)
+    query=query.strip()
+    if not 1<=len(query)<=200:raise HTTPException(422,'검색할 아티스트 이름을 입력하세요.')
+    with _search_lock:
+        cached=_search_cache.get(query)
+        if cached and monotonic()-cached[0]<900:
+            _search_cache.move_to_end(query)
+            return {'candidates':cached[1]}
+    if not _slots.acquire(blocking=False):raise HTTPException(429,'정보 조회 중입니다. 잠시 후 다시 시도하세요.')
+    import httpx
+    try:
+        try:candidates=_search_candidates(query)
+        except (httpx.HTTPError,ValueError):raise HTTPException(502,'아티스트 검색 서비스에 연결하지 못했습니다.') from None
+        with _search_lock:
+            _search_cache[query]=(monotonic(),candidates)
+            _search_cache.move_to_end(query)
+            while len(_search_cache)>64:_search_cache.popitem(last=False)
+        return {'candidates':candidates}
+    finally:_slots.release()
 
 
 def _safe_link(url):
@@ -123,17 +170,20 @@ def fetch_info(ident):
     return info
 
 
-def update_info(db,permitted,artist_id):
-    detail=local_detail(db,permitted,artist_id);aid=detail['id'];ident=detail['musicbrainz_id']
-    if not ident:raise HTTPException(422,'MusicBrainz ID가 없습니다. 곡 정보의 참여자 수정에서 ID를 지정하세요.')
+def update_info(db,permitted,artist_id,musicbrainz_id=None):
+    detail=local_detail(db,permitted,artist_id);aid=detail['id']
     profile=db.get(ArtistProfile,aid)
-    if profile and datetime.fromisoformat(profile.updated_at)>datetime.now(timezone.utc)-timedelta(hours=24):
+    linked=mbid((profile.values or {}).get('musicbrainz_id')) if profile else None
+    ident=musicbrainz_id or linked or detail['musicbrainz_id']
+    if not ident:raise HTTPException(422,'아티스트 이름을 검색한 뒤 소개에 연결할 대상을 선택하세요.')
+    if profile and linked==ident and datetime.fromisoformat(profile.updated_at)>datetime.now(timezone.utc)-timedelta(hours=24):
         return detail
     if not _slots.acquire(blocking=False):raise HTTPException(429,'정보 조회 중입니다. 잠시 후 다시 시도하세요.')
     import httpx
     try:
         try:values=fetch_info(ident)
         except (httpx.HTTPError,ValueError):raise HTTPException(502,'아티스트 정보 서비스에 연결하지 못했습니다. 기존 정보는 유지됩니다.') from None
+        values={**values,'musicbrainz_id':ident}
         if profile:profile.values=values;profile.updated_at=now()
         else:db.add(ArtistProfile(artist_id=aid,values=values,updated_at=now()))
         db.commit()

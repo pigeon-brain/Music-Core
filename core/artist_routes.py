@@ -44,6 +44,16 @@ class SplitInput(BaseModel):
         return self
 
 
+class InfoSearchInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    query: str = Field(min_length=1,max_length=200)
+
+
+class InfoInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    musicbrainz_id: UUID | None = None
+
+
 def data(index):
     return {'version': index.version, 'manual': index.override is not None, **index.values}
 
@@ -55,9 +65,14 @@ def install_artist_routes(app, auth, admin, session, accessible_asset, allowed_i
         return local_detail(db,allowed_ids(db,actor),artist_id)
 
     @app.post('/api/browse/artists/{artist_id}/info')
-    def info(artist_id: UUID,actor=Depends(admin),db=Depends(session)):
+    def info(artist_id: UUID,body: InfoInput | None=None,actor=Depends(admin),db=Depends(session)):
         from .artist_details import update_info
-        return update_info(db,allowed_ids(db,actor),artist_id)
+        return update_info(db,allowed_ids(db,actor),artist_id,str(body.musicbrainz_id) if body and body.musicbrainz_id else None)
+
+    @app.post('/api/browse/artists/{artist_id}/info/search')
+    def search_info(artist_id: UUID,body: InfoSearchInput,actor=Depends(admin),db=Depends(session)):
+        from .artist_details import search_info
+        return search_info(db,allowed_ids(db,actor),artist_id,body.query)
 
     def targets(db, actor, aid):
         aid=canonical_id(db,aid)
