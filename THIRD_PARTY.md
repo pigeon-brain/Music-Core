@@ -26,12 +26,16 @@ This table lists the main components. It is not an exhaustive inventory of trans
 | AndroidX Core, WebKit, WorkManager, Media3 | Android shell, background work and playback | Apache-2.0 | [AndroidX](https://android.googlesource.com/platform/frameworks/support/), [Media3 license](https://github.com/androidx/media/blob/1.10.1/LICENSE) |
 | Kotlin coroutines, OkHttp | Android asynchronous work and HTTP transport | Apache-2.0 | [Coroutines](https://github.com/Kotlin/kotlinx.coroutines), [OkHttp](https://github.com/square/okhttp) |
 | Python | Core runtime | PSF license and included third-party licenses | [Python license](https://docs.python.org/3/license.html) |
+| Go 1.27.1 | Experimental server runtime and standard library | BSD-3-Clause, plus bundled third-party notices | [Go source](https://go.dev/dl/), [included notices](server-go/licenses/Go-LICENSE.txt) |
+| pgx v5.11.0, pgpassfile v1.0.0, pgservicefile 20240606120523, puddle v2.2.2 | Experimental server PostgreSQL protocol and pool | MIT | [jackc/pgx](https://github.com/jackc/pgx), [included license texts](server-go/licenses/README.md) |
+| golang.org/x/text v0.42.0, x/sync v0.23.0 | Unicode normalization and pool synchronization | BSD-3-Clause with patent grant | [Go subrepositories](https://go.googlesource.com/), [included notices](server-go/licenses/README.md) |
 | PyInstaller | Frozen Core packaging | GPL with bootloader exception | [PyInstaller license](https://pyinstaller.org/en/stable/license.html) |
 | Unicode 15.1 data | Shared smart-rule normalization and full case folding | Unicode License V3 | [Unicode data and verification](docs/local-rule-parity.ko.md), [included license](controller/public/Unicode-LICENSE.txt) |
 
 Dependency declarations and version records:
 
 - Core: [pyproject.toml](pyproject.toml), [requirements.lock](requirements.lock).
+- Experimental Go server: [go.mod](server-go/go.mod), [go.sum](server-go/go.sum). Not bundled in current OS installers.
 - Controller: [package.json](controller/package.json), [package-lock.json](controller/package-lock.json).
 - Desktop: [package.json](platforms/desktop/package.json), [package-lock.json](platforms/desktop/package-lock.json), [OutputProbe.csproj](platforms/desktop/native/windows/OutputProbe.csproj).
 - Android: [app/build.gradle.kts](platforms/android/app/build.gradle.kts).

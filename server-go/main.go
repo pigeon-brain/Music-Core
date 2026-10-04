@@ -1,0 +1,261 @@
+// Go catalog pilot. PostgreSQL is retained; other routes use the Python backend
+// during migration. This is not a replacement for the complete Core yet.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"flag"
+	"io"
+	"log"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type principal struct {
+	User      string
+	Libraries []string
+}
+type server struct {
+	pool        *pgxpool.Pool
+	adminDigest [32]byte
+	upstream    *url.URL
+	client      *http.Client
+	proxy       *httputil.ReverseProxy
+}
+
+var errUnauthorized = errors.New("unauthorized")
+
+func (s *server) authenticate(ctx context.Context, tx pgx.Tx, header string) (principal, error) {
+	actor := principal{Libraries: []string{}}
+	if !strings.HasPrefix(header, "Bearer ") {
+		return actor, errUnauthorized
+	}
+	digest := sha256.Sum256([]byte(header[7:]))
+	if subtle.ConstantTimeCompare(digest[:], s.adminDigest[:]) == 1 {
+		actor.User = "owner"
+		rows, err := tx.Query(ctx, `SELECT id FROM libraries ORDER BY id`)
+		if err != nil {
+			return actor, err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id string
+			if err = rows.Scan(&id); err != nil {
+				return actor, err
+			}
+			actor.Libraries = append(actor.Libraries, id)
+		}
+		return actor, rows.Err()
+	}
+	var ids []byte
+	err := tx.QueryRow(ctx, `SELECT user_id,library_ids FROM api_tokens WHERE digest=$1 AND revoked=false`, hex.EncodeToString(digest[:])).Scan(&actor.User, &ids)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return actor, errUnauthorized
+	}
+	if err != nil {
+		return actor, err
+	}
+	if err = json.Unmarshal(ids, &actor.Libraries); err != nil {
+		return actor, err
+	}
+	return actor, nil
+}
+
+// Never turn a remote request into a trusted loopback owner request. Trusted
+// local/Tailscale access stays on the original Python listener during this pilot.
+func stripIdentityHeaders(h http.Header) {
+	for key := range h {
+		lower := strings.ToLower(key)
+		if lower == "forwarded" || strings.HasPrefix(lower, "x-forwarded-") || strings.HasPrefix(lower, "tailscale-") {
+			h.Del(key)
+		}
+	}
+	h.Set("X-Forwarded-Host", "")
+}
+
+func newServer(pool *pgxpool.Pool, token string, upstream *url.URL) *server {
+	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), upstream: upstream,
+		client: &http.Client{Timeout: 45 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	s.proxy = &httputil.ReverseProxy{Rewrite: func(p *httputil.ProxyRequest) {
+		p.SetURL(upstream)
+		// Preserve the client's Host for legacy CORS/URL behavior but always mark
+		// this as untrusted forwarding. Credentials remain the original Bearer.
+		p.Out.Host = p.In.Host
+		stripIdentityHeaders(p.Out.Header)
+	}, ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+		detail(w, 502, "기존 Core에 연결할 수 없습니다.")
+	}}
+	return s
+}
+
+func detail(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{"detail": message})
+}
+
+func (s *server) ensureProjection(ctx context.Context, authorization string) error {
+	u := *s.upstream
+	u.Path = "/api/browse/album-projection"
+	u.RawQuery = ""
+	r, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), nil)
+	if err != nil {
+		return err
+	}
+	r.Header.Set("Authorization", authorization)
+	r.Header.Set("X-Music-Core-Request", "controller")
+	response, err := s.client.Do(r)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	_, err = io.Copy(io.Discard, io.LimitReader(response.Body, 4096))
+	if err != nil {
+		return err
+	}
+	if response.StatusCode != 200 {
+		return errors.New("projection publication failed")
+	}
+	return nil
+}
+
+func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/go/health" && r.Method == http.MethodGet {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"status":"ok","mode":"catalog-pilot","database":"postgresql","full_core_migrated":false}`)
+		return
+	}
+	if r.URL.Path != "/api/browse/albums" || r.Method != http.MethodGet {
+		s.proxy.ServeHTTP(w, r)
+		return
+	}
+	values, parseErr := url.ParseQuery(r.URL.RawQuery)
+	q, err := parseQuery(values)
+	if parseErr != nil {
+		err = parseErr
+	}
+	if err != nil {
+		s.proxy.ServeHTTP(w, r)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
+	defer cancel()
+	for attempt := 0; attempt < 2; attempt++ {
+		result, ready, authErr, readErr := s.read(ctx, r.Header.Get("Authorization"), q)
+		if authErr {
+			detail(w, 401, "토큰이 유효하지 않거나 폐기됐습니다.")
+			return
+		}
+		if readErr != nil {
+			detail(w, 503, "앨범 조회를 처리할 수 없습니다.")
+			return
+		}
+		if ready {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("X-Music-Core-Catalog", "go-postgresql")
+			_, _ = w.Write(result)
+			return
+		}
+		if attempt == 0 {
+			if err = s.ensureProjection(ctx, r.Header.Get("Authorization")); err != nil {
+				s.proxy.ServeHTTP(w, r)
+				return
+			}
+		}
+	}
+	// Catalog changed again, or an obsolete-scope eviction raced publication.
+	// Return the original authorized endpoint rather than stale summaries.
+	s.proxy.ServeHTTP(w, r)
+}
+
+func (s *server) read(ctx context.Context, authorization string, q albumQuery) (json.RawMessage, bool, bool, error) {
+	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, false, false, err
+	}
+	defer tx.Rollback(ctx)
+	actor, err := s.authenticate(ctx, tx, authorization)
+	if errors.Is(err, errUnauthorized) {
+		return nil, false, true, nil
+	}
+	if err != nil {
+		return nil, false, false, err
+	}
+	ready, err := projectionReady(ctx, tx, scopeID(actor.Libraries), actor.Libraries)
+	if err != nil || !ready {
+		return nil, false, false, err
+	}
+	result, err := browse(ctx, tx, actor, q)
+	if err == nil {
+		err = tx.Commit(ctx)
+	}
+	return result, true, false, err
+}
+
+func main() {
+	listen := flag.String("listen", "127.0.0.1:8781", "pilot HTTP address")
+	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL")
+	flag.Parse()
+	token := os.Getenv("MUSIC_CORE_TOKEN")
+	if len(token) < 24 {
+		log.Fatal("MUSIC_CORE_TOKEN must be configured (24+ characters)")
+	}
+	dsn := strings.Replace(os.Getenv("MUSIC_DATABASE_URL"), "postgresql+psycopg://", "postgresql://", 1)
+	if !strings.HasPrefix(dsn, "postgresql://") && !strings.HasPrefix(dsn, "postgres://") {
+		log.Fatal("This pilot requires PostgreSQL MUSIC_DATABASE_URL")
+	}
+	u, err := url.Parse(*backend)
+	if err != nil || u.Scheme != "http" || (u.Hostname() != "127.0.0.1" && u.Hostname() != "localhost" && u.Hostname() != "::1") || u.User != nil || u.RawQuery != "" || (u.Path != "" && u.Path != "/") {
+		log.Fatal("backend must be a loopback HTTP origin")
+	}
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		log.Fatal("Invalid PostgreSQL configuration")
+	}
+	cfg.MaxConns = 4
+	cfg.MinConns = 0
+	cfg.MaxConnIdleTime = 30 * time.Second
+	cfg.ConnConfig.RuntimeParams["application_name"] = "music-core-go-catalog"
+	// Scope/artist/rating selectivity changes per request. A generic prepared
+	// plan can turn the authorized recording aggregate into nested-loop probes
+	// for thousands of albums. Keep parameters bound but plan for their values.
+	cfg.ConnConfig.RuntimeParams["plan_cache_mode"] = "force_custom_plan"
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		log.Fatal("PostgreSQL connection failed")
+	}
+	defer pool.Close()
+	if err = pool.Ping(ctx); err != nil {
+		log.Fatal("PostgreSQL is unavailable")
+	}
+	app := newServer(pool, token, u)
+	httpServer := &http.Server{Addr: *listen, Handler: app, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
+	go func() {
+		<-ctx.Done()
+		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = httpServer.Shutdown(shutdown)
+	}()
+	log.Print("Go catalog pilot started; complete Core still uses Python")
+	if err = httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal("HTTP listener failed")
+	}
+}

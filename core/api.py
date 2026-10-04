@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, update, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import load_only
 
@@ -448,6 +448,15 @@ def create_app(settings: Settings):
         # request validation and authorization still run normally.
         return JSONResponse(album_catalog.browse(db, allowed_ids(db, actor), query, offset, limit, sort, artist, artist_id,
             seed, genre, year, library_id, format, favorite, min_rating, actor.user_id, descending))
+
+    @app.post('/api/browse/album-projection')
+    def prepare_album_projection(actor=Depends(auth), db=Depends(session)):
+        from .album_projection import prepare
+        if db.bind.dialect.name == 'postgresql':
+            db.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ'))
+        result = prepare(db, allowed_ids(db, actor))
+        db.commit()
+        return result
 
     def accessible_album(db, actor, release_id):
         scope = allowed_ids(db, actor)

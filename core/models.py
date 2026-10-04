@@ -263,6 +263,29 @@ class AlbumUserState(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
 
 
+class AlbumProjectionScope(Base):
+    """Rebuildable summaries scoped to an exact set of permitted libraries."""
+    __tablename__ = 'album_projection_scopes'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    libraries: Mapped[list] = mapped_column(DialectJSON())
+    updated_at: Mapped[str] = mapped_column(String(50), default=now)
+
+
+class AlbumProjectionItem(Base):
+    __tablename__ = 'album_projection_items'
+    scope_id: Mapped[str] = mapped_column(ForeignKey('album_projection_scopes.id', ondelete='CASCADE'), primary_key=True)
+    release_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    payload: Mapped[dict] = mapped_column(DialectJSON())
+    title_key: Mapped[str] = mapped_column(Text)
+    artist_key: Mapped[str] = mapped_column(Text)
+    search_text: Mapped[str] = mapped_column(Text)
+    genres: Mapped[list] = mapped_column(DialectJSON())
+    artist_ids: Mapped[list] = mapped_column(DialectJSON())
+    artist_names: Mapped[list] = mapped_column(DialectJSON())
+    __table_args__ = (Index('ix_album_projection_title', 'scope_id', 'title_key', 'release_id'),
+                     Index('ix_album_projection_artist', 'scope_id', 'artist_key', 'release_id'))
+
+
 class MixRecipe(Base):
     __tablename__ = 'mix_recipes'
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
