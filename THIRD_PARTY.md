@@ -88,6 +88,16 @@ Lyrics currently come from embedded tags, matching local `.lrc` / `.txt` files, 
 
 ## Implementation references
 
+### Development-only lint tooling
+
+`controller/tools/oxlint/anti-slop/` includes three selected rules and one shared
+helper from [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop), commit
+`c44ef22ca116d0ba62a3ff663a0bd13a3f3fa40b`, under MIT. The original notice is
+preserved in [LICENSE](controller/tools/oxlint/anti-slop/LICENSE); the selected
+scope and modifications are recorded in [UPSTREAM.md](controller/tools/oxlint/anti-slop/UPSTREAM.md).
+Oxlint and `@oxlint/plugins` 1.86.0 are MIT development dependencies. This tooling
+runs explicitly during development and is not part of playback execution.
+
 Public source from projects such as Navidrome and Feishin, and observed behavior in products such as MusicBee and Symfonium, are documented in [the implementation review](docs/reference-review.ko.md). A design reference is not automatically a runtime dependency. Any incorporated source must retain its applicable upstream license and notices.
 
 Product names and trademarks belong to their respective owners. These references do not imply affiliation or endorsement.
