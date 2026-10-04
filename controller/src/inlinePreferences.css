@@ -8,4 +8,6 @@ tr:hover .inline-preferences .star-outline,tr:focus-within .inline-preferences .
 .track-rating-column{width:152px;white-space:nowrap}
 @media(max-width:760px){.table-scroll table:has(.track-rating-column){min-width:480px}.table-scroll table th.track-rating-column{width:136px}.table-scroll table th.track-duration-column{width:43px}}
 .album-heading-preferences{display:flex;align-items:center;gap:8px;min-height:28px;margin-top:14px;flex-wrap:wrap}
-@media(hover:none){.inline-preferences .star-outline,.inline-heart{opacity:1}}
+.inline-preferences .rating-outline{opacity:0;transition:opacity .12s}
+tr:hover .inline-preferences .rating-outline,tr:focus-within .inline-preferences .rating-outline,.inline-preferences:hover .rating-outline,.inline-preferences:focus-within .rating-outline,.inline-preferences.is-visible .rating-outline{opacity:1}
+@media(hover:none){.inline-preferences .rating-outline,.inline-heart{opacity:1}}

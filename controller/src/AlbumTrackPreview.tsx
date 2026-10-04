@@ -8,6 +8,8 @@ import {queueTracks} from './albumQueueActions';
 import ListPagination from './ListPagination';
 import {useBackAction} from './useBackAction';
 import './albumTrackPreview.css';
+import Artwork from './Artwork';
+import HoldQueueButton from './HoldQueueButton';
 
 type Collection = {id:string; name:string; revision:string; total:number; unavailable_count:number; items:Track[]; offset:number};
 type QueueMode = 'play' | 'next' | 'last';
@@ -90,11 +92,11 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
     setSelected(previous=>{const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next;});
     setNotice('');
   }
-  async function act(ids:string[], mode:QueueMode) {
+  async function act(ids:string[], mode:QueueMode, shuffle=false) {
     if (!ready || !ids.length || disabled || inFlight.current) return;
     inFlight.current = true; setBusy(true); setActionError(''); setNotice('');
     try {
-      await queueTracks(playback, ids, mode);
+      await queueTracks(playback, ids, mode, shuffle);
       if (mounted.current) setNotice(mode === 'play' ? `${ids.length}곡 재생` : `${ids.length}곡을 ${mode === 'next' ? '다음 순서' : '재생 대기열 끝'}에 추가했습니다.`);
     } catch(value) {
       if (mounted.current) setActionError(value instanceof Error ? value.message : '재생 요청에 실패했습니다.');
@@ -105,15 +107,10 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
   return <div ref={ref} className="album-track-preview" role="dialog" aria-labelledby={titleId}
     onClick={event=>event.stopPropagation()} onContextMenu={event=>{event.preventDefault(); event.stopPropagation();}}>
     <header className="album-preview-heading">
-      <div><h2 id={titleId}>{album.title}</h2><p>{album.artists.join(' · ')}</p></div>
+      <Artwork assetId={album.cover_id} label=""/>
+      <div><h2 id={titleId} title={album.title}>{album.title}</h2><p title={album.artists.join(' · ')}>{album.artists.join(' · ')}<span> · {album.count}곡</span></p></div>
       <button type="button" className="album-preview-icon" aria-label="앨범 곡 목록 닫기" title="닫기" onClick={close}><X size={18}/></button>
     </header>
-    <div className="album-preview-toolbar" aria-label="선택한 곡 재생">
-      <span>{chosen.length}곡 선택</span>
-      <button type="button" disabled={disabled || !chosen.length} title="선택한 곡 Next" onClick={()=>void act(chosen, 'next')}><CornerUpRight size={15}/>Next</button>
-      <button type="button" disabled={disabled || !chosen.length} title="선택한 곡 Play" onClick={()=>void act(chosen, 'play')}><Play size={15}/>Play</button>
-      <button type="button" disabled={disabled || !chosen.length} title="선택한 곡 Last" onClick={()=>void act(chosen, 'last')}><ListEnd size={15}/>Last</button>
-    </div>
     <div className="album-preview-content" aria-busy={loading || busy}>
       {loading ? <p className="album-preview-status" role="status">곡 목록 불러오는 중…</p> : error ?
         <div className="album-preview-status"><p role="alert">{error}</p><button type="button" onClick={()=>setReload(value=>value+1)}><RotateCcw size={15}/>다시 시도</button></div> : ready && <>
@@ -122,7 +119,7 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
           <label className="album-preview-select-all"><input type="checkbox" disabled={disabled || !available.length}
             checked={!!available.length && chosen.length === available.length}
             ref={input=>{if (input) input.indeterminate = chosen.length > 0 && chosen.length < available.length;}}
-            onChange={event=>setSelected(new Set(event.target.checked ? available.map(track=>track.id) : []))}/>현재 페이지 전체 선택</label>
+            onChange={event=>setSelected(new Set(event.target.checked ? available.map(track=>track.id) : []))}/>{collection.total > pageSize ? '현재 페이지 전체 선택' : '전체 선택'}</label>
           <ol className="album-preview-tracks" start={offset+1}>{tracks.map((track,index)=>{
             const name = display(track.metadata.title);
             return <li key={track.id} className={selected.has(track.id) ? 'is-selected' : ''}>
@@ -133,9 +130,9 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
                 <span className="album-preview-duration">{duration(track.metadata.duration)}</span>
               </label>
               <div className="album-preview-row-actions" aria-label={`${name} 재생 동작`}>
-                <button type="button" className="album-preview-icon" disabled={disabled || !track.available} aria-label={`${name} Next`} title="Next" onClick={()=>void act([track.id], 'next')}><CornerUpRight size={15}/></button>
+                <HoldQueueButton className="album-preview-icon" disabled={disabled || !track.available} aria-label={`${name} Next`} title="Next" action={shuffle=>void act([track.id], 'next', shuffle)}><CornerUpRight size={15}/></HoldQueueButton>
                 <button type="button" className="album-preview-icon" disabled={disabled || !track.available} aria-label={`${name} Play`} title="Play" onClick={()=>void act([track.id], 'play')}><Play size={15}/></button>
-                <button type="button" className="album-preview-icon" disabled={disabled || !track.available} aria-label={`${name} Last`} title="Last" onClick={()=>void act([track.id], 'last')}><ListEnd size={15}/></button>
+                <HoldQueueButton className="album-preview-icon" disabled={disabled || !track.available} aria-label={`${name} Last`} title="Last" action={shuffle=>void act([track.id], 'last', shuffle)}><ListEnd size={15}/></HoldQueueButton>
               </div>
             </li>;
           })}</ol>
@@ -145,6 +142,14 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
     {actionError && <p className="album-preview-status album-preview-error" role="alert">{actionError} 원하는 동작을 다시 누르세요.</p>}
     {notice && <p className="album-preview-status" role="status">{notice}</p>}
     {ready && collection.total > pageSize && <ListPagination offset={offset} total={collection.total} size={pageSize} change={changePage} disabled={disabled} label="앨범 곡 페이지"/>}
-    {open && <footer><button type="button" onClick={()=>{close(); open(album);}}><ExternalLink size={14}/>앨범 열기</button></footer>}
+    <footer>
+      {open && <button type="button" className="album-preview-open" title="앨범 열기" aria-label="앨범 열기" onClick={()=>{close(); open(album);}}><ExternalLink size={16}/></button>}
+      <div className="album-preview-toolbar" aria-label="선택한 곡 재생">
+        <span>{chosen.length ? `${chosen.length}곡 선택` : '곡을 선택하세요'}</span>
+        <HoldQueueButton disabled={disabled || !chosen.length} title="선택한 곡 Next" aria-label="선택한 곡 Next" action={shuffle=>void act(chosen, 'next', shuffle)}><CornerUpRight size={16}/>Next</HoldQueueButton>
+        <button type="button" className="album-preview-play" disabled={disabled || !chosen.length} title="선택한 곡 Play" onClick={()=>void act(chosen, 'play')}><Play size={16}/>Play</button>
+        <HoldQueueButton disabled={disabled || !chosen.length} title="선택한 곡 Last" aria-label="선택한 곡 Last" action={shuffle=>void act(chosen, 'last', shuffle)}><ListEnd size={16}/>Last</HoldQueueButton>
+      </div>
+    </footer>
   </div>;
 }

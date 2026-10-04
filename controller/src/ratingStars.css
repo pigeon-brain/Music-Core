@@ -1,0 +1,14 @@
+.rating-stars{display:inline-flex;align-items:center;gap:2px;color:var(--accent);--star-size:18px}
+.rating-stars .rating-star{position:relative;display:block;flex:none;width:var(--star-hit-size);height:var(--star-hit-height);color:#aca4b5}
+.rating-stars .rating-star>svg,.rating-stars .rating-fill{position:absolute;top:50%;left:calc((var(--star-hit-size) - var(--star-size))/2);transform:translateY(-50%);pointer-events:none}
+.rating-stars .rating-fill{height:var(--star-size);overflow:hidden;color:var(--accent);transition:opacity .1s}
+.rating-stars .rating-fill>svg{display:block;min-width:var(--star-size);width:var(--star-size);height:var(--star-size);max-width:none}
+.rating-stars.is-previewing .rating-fill{opacity:.48}
+.rating-stars .rating-star>.rating-zone{position:absolute;top:0;bottom:0;min-width:0;margin:0;border:0;border-radius:2px;background:transparent;padding:0;height:auto;cursor:pointer}
+.rating-stars .rating-star>.zone-0{left:0;right:auto;width:20%}
+.rating-stars .rating-star>.zone-1{left:20%;right:auto;width:60%}
+.rating-stars .rating-star>.zone-2{left:80%;right:auto;width:20%}
+.rating-stars .rating-zone:hover,.rating-stars .rating-zone:active{background:transparent}
+.rating-stars .rating-zone:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rating-stars small{margin-left:6px;min-width:28px;font-size:11px;color:var(--muted)}
+.mini-details .rating-stars .rating-star{height:32px}

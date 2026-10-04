@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Heart, Star } from 'lucide-react';
+import { Heart } from 'lucide-react';
+import RatingStars from './RatingStars';
 import type { Api } from './playback/types';
 import {lyricParagraphs, lyricWindow, lyricSeekTime} from './lyricsWindow';
 import {useLyricOffset} from './playback/lyricOffset';
@@ -28,12 +29,8 @@ export function TrackPreferences({ api, assetId, changed, showRating = true }: {
   return <div className="track-preferences">
     <div className="row"><button aria-label="좋아요" aria-pressed={value?.favorite ?? false} className={`icon-button ${value?.favorite ? 'selected-control' : ''}`}
       disabled={!value || busy} onClick={() => void save({ favorite: !value?.favorite })}><Heart size={20} fill={value?.favorite ? 'currentColor' : 'none'} /></button>
-      {showRating && <div className="star-rating" role="group" aria-label={`별점 ${value?.rating || 0}점`}>
-        {[1,2,3,4,5].map(n => <span key={n} className="rating-star"><Star size={22} aria-hidden="true"/>
-          <span className="rating-fill" style={{width:`${Math.max(0,Math.min(1,(value?.rating||0)-n+1))*22}px`}}><Star size={22} fill="currentColor" aria-hidden="true"/></span>
-          {[n-.5,n].map(score=><button key={score} aria-label={`별점 ${score}점`} aria-pressed={value?.rating===score} disabled={!value||busy}
-            onClick={()=>void save({rating:value?.rating===score?0:score})} title={`${score}점${value?.rating===score?' · 다시 누르면 지우기':''}`}/>)}</span>)}
-      <small>{value?.rating || 0}점</small></div>}
+      {showRating && <RatingStars value={value?.rating || 0} size={22} spacing={18} showScore disabled={!value||busy}
+        change={score=>void save({rating:value?.rating===score?0:score})}/>}
     </div>
     {error && <p className="error small" role="alert">{error}</p>}
   </div>;

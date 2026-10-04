@@ -11,6 +11,7 @@ import {queueAlbum} from './albumQueueActions';
 import AlbumProperties from './AlbumProperties';
 import InlinePreferences,{type InlinePreference} from './InlinePreferences';
 import './albumActions.css';
+import HoldQueueButton from './HoldQueueButton';
 
 function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{assetId:string;label:string;api:Api;point:{x:number;y:number};close:()=>void;albumId?:string;changed?:()=>void;playback?:PlaybackClient}){
  const direct=isDirectConnection(),localFiles=playerConnection?.kind==='files';
@@ -21,7 +22,7 @@ function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{
  useEffect(()=>{const abort=new AbortController();void (albumId?Promise.resolve({release_id:albumId}):api<{release_id:string}>(`/assets/${encodeURIComponent(assetId)}/album-identity`,'GET',undefined,{signal:abort.signal})).then(async v=>{if(abort.signal.aborted)return;setReleaseId(v.release_id);const value=await api<InlinePreference>(`/browse/albums/${encodeURIComponent(v.release_id)}/preferences`,'GET',undefined,{signal:abort.signal});if(!abort.signal.aborted)setRating(value);}).catch(e=>{if(!abort.signal.aborted)setError(e.message);});return()=>abort.abort();},[api,assetId,albumId]);
  useEffect(()=>{const abort=new AbortController();void api<typeof state>(`/assets/${assetId}/artwork-state`,'GET',undefined,{signal:abort.signal}).then(setState).catch(e=>{if(!abort.signal.aborted)setError(e.message);});return()=>abort.abort();},[api,assetId]);
  async function act(work:()=>Promise<void>){if(busy)return;setBusy(true);setError('');try{await work();}catch(e){setError(e instanceof Error?e.message:'작업 실패');}finally{setBusy(false);}}
- async function queue(mode:'play'|'next'|'last'){if(!playback||!releaseId)return;await queueAlbum(api,playback,releaseId,mode,shuffle);close();}
+ async function queue(mode:'play'|'next'|'last',held=false){if(!playback||!releaseId)return;await queueAlbum(api,playback,releaseId,mode,shuffle||held);close();}
  async function image(action:'copy'|'save'){
   const response=await fetch(`/api/assets/${encodeURIComponent(assetId)}/artwork`,{headers:{...(token?{Authorization:`Bearer ${token}`}:{ }),'X-Music-User':user},redirect:'error',signal:AbortSignal.timeout(12000)});
   if(!response.ok||response.status===204)throw Error('저장된 커버가 없습니다.');const blob=await response.blob();
@@ -44,8 +45,8 @@ function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{
  if(properties)return <AlbumProperties api={api} assetId={assetId} albumId={releaseId||albumId} label={label} initial={properties} close={close} changed={()=>{changed?.();window.dispatchEvent(new Event('music-core-album-preferences-changed'));}}/>;
  return <PlayerMenu point={point} close={close} label="앨범 메뉴"><p>{label}</p>
   {playback&&<><button role="menuitem" disabled={busy||playback.busy||!releaseId} onClick={()=>void act(()=>queue('play'))}><Play size={16}/>지금 재생</button>
-   <button role="menuitem" disabled={busy||playback.busy||!releaseId} onClick={()=>void act(()=>queue('next'))}><ListStart size={16}/>다음에 재생</button>
-   <button role="menuitem" disabled={busy||playback.busy||!releaseId} onClick={()=>void act(()=>queue('last'))}><ListEnd size={16}/>마지막에 추가</button>
+   <HoldQueueButton role="menuitem" title="다음에 재생" disabled={busy||playback.busy||!releaseId} action={held=>void act(()=>queue('next',held))}><ListStart size={16}/>다음에 재생</HoldQueueButton>
+   <HoldQueueButton role="menuitem" title="마지막에 추가" disabled={busy||playback.busy||!releaseId} action={held=>void act(()=>queue('last',held))}><ListEnd size={16}/>마지막에 추가</HoldQueueButton>
    <button className="album-menu-shuffle" role="menuitemcheckbox" aria-checked={shuffle} disabled={busy||playback.busy} onClick={()=>setShuffle(v=>!v)}><Shuffle size={16}/>앨범 곡 순서 섞기{shuffle&&<Check className="album-menu-check" size={16}/>}</button><hr/></>}
   {rating&&<div className="album-menu-rating"><span>앨범 평점 · 좋아요</span><InlinePreferences api={api} path={`/browse/albums/${encodeURIComponent(releaseId)}/preferences`} label={label} value={rating} alwaysVisible changed={v=>{setRating(v);changed?.();window.dispatchEvent(new Event('music-core-album-preferences-changed'));}}/></div>}
   <button role="menuitem" onClick={()=>setProperties('properties')}><Info size={16}/>속성 · 태그</button>
