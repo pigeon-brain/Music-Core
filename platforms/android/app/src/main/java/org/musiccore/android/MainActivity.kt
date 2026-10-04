@@ -110,7 +110,9 @@ class MainActivity: Activity() {
                                         android.security.KeyChain.choosePrivateKeyAlias(this@MainActivity,{alias->if(waiter.isActive)waiter.resumeWith(Result.success(alias))},null,null,null,-1,null)
                                     };respond(if(selected==null)JSONObject().put("cancelled",true) else JSONObject().put("alias",selected).put("name",selected))}
                                     "credential"->respond(JSONObject().put("token",if(profiles.direct())"" else profiles.credential()))
-                                    "subsonic-request"->{require(profiles.direct());respond(withContext(Dispatchers.IO) {SubsonicTransport.json(profiles.transportRow(),profiles.credential(),body.getString("endpoint"),body.optJSONObject("params") ?: JSONObject())})}
+                                    "subsonic-request"->{require(profiles.subsonic());respond(withContext(Dispatchers.IO) {SubsonicTransport.json(profiles.transportRow(),profiles.credential(),body.getString("endpoint"),body.optJSONObject("params") ?: JSONObject())})}
+                                    "source-request"->{require(profiles.source());val scope=profiles.current();val row=profiles.transportRow();val secret=profiles.credential();val spec=body.optJSONObject("spec") ?: body.optJSONObject("request") ?: body
+                                        val result=withContext(Dispatchers.IO){SourceTransport.exchange(row,secret,spec)};require(scope==profiles.current()){ "소스 연결이 변경됐습니다." };respond(result)}
                                     "save"->respond(withContext(Dispatchers.IO) {profiles.add(body)})
                                     "remove"->{profiles.remove(body.getString("id"));respond(JSONObject().put("removed",true))}
                                     "select"->{
@@ -127,7 +129,7 @@ class MainActivity: Activity() {
                                     }
                                     else->error("지원하지 않는 연결 작업")
                                 }
-                            } catch(e:Exception) {reply.postMessage(JSONObject().put("id",id).put("error",e.message ?: "연결 설정 실패").toString())}
+                            } catch(e:Exception) {reply.postMessage(JSONObject().put("id",id).put("status",(e as? CoreApi.Failure)?.status ?: 0).put("error",e.message ?: "연결 설정 실패").toString())}
                         }
                     }
                     "screen-awake" -> {
@@ -225,7 +227,7 @@ class MainActivity: Activity() {
                         DirectJournal(this).use {journal->snapshot.put("history",journal.events(profiles.current(),true)).put("pending",journal.pending(profiles.current()));if(!snapshot.optBoolean("active")&&request.optJSONObject("body")?.optBoolean("include_saved",true)!=false)snapshot.put("saved",journal.queue(profiles.current()) ?: JSONObject.NULL)}
                         if(!snapshot.has("context"))snapshot.put("context",PlaybackRoute(this).snapshot(profiles.current()));respond(snapshot)}
                     "direct-history-ack" -> {require(profiles.direct());DirectJournal(this).use {it.ack(profiles.current(),request.getJSONObject("body").getJSONArray("ids"),true)};respond(JSONObject().put("accepted",true))}
-                    "direct-history-sync" -> {require(profiles.direct());DirectSyncWorker.schedule(this,profiles.current());respond(JSONObject().put("scheduled",true))}
+                    "direct-history-sync" -> {require(profiles.subsonic()){ "이 소스의 서버 이력 동기화는 지원하지 않습니다." };DirectSyncWorker.schedule(this,profiles.current());respond(JSONObject().put("scheduled",true))}
                     "direct-update" -> {
                         require(profiles.direct())
                         val body=request.getJSONObject("body");require(body.getString("id")==profiles.current())
@@ -237,7 +239,7 @@ class MainActivity: Activity() {
                     "direct-download", "direct-trim" -> controllerScope.launch {
                         try{require(profiles.direct());val body=request.getJSONObject("body")
                             respond(withContext(Dispatchers.IO){val files=DirectMediaFiles(this@MainActivity,profiles)
-                                if(action=="direct-download")files.download(body.getString("id"),body.getLong("max_bytes"))
+                                if(action=="direct-download")files.download(body.getString("id"),body.getLong("max_bytes"),body.optJSONObject("spec"))
                                 else {files.trim(body.getJSONArray("retained"));JSONObject().put("trimmed",true)}})
                         }catch(e:Exception){reply.postMessage(JSONObject().put("id",id).put("error",e.message ?: "원본 저장 실패").toString())}
                     }

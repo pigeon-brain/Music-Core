@@ -14,7 +14,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /** Connection persistence is platform plumbing; its screen is the common Controller. */
-internal class ConnectionProfiles(private val appContext:Context, private val api:CoreApi) {
+internal class ConnectionProfiles(private val appContext:Context, private val api:CoreApi,
+    private val sourceProbe:(JSONObject,String,Boolean)->String=SourceTransport::probe) {
     private val prefs=appContext.getSharedPreferences("core_profiles",Context.MODE_PRIVATE)
     companion object {
         const val SETUP="https://app.musiccore.invalid"
@@ -46,7 +47,9 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
     fun context():JSONObject? = current().takeIf {it.isNotBlank()}?.let {id->
         JSONObject(item(id).toString()).apply {remove("secret");remove("iv");remove("transportSecret");remove("transportIv")}
     }
-    fun direct()=context()?.optString("kind")=="subsonic"
+    fun direct()=context()?.optString("kind")?.let {it=="subsonic"||it in SourceTransport.kinds}==true
+    fun subsonic()=context()?.optString("kind")=="subsonic"
+    fun source()=context()?.optString("kind") in SourceTransport.kinds
     fun item(id:String):JSONObject {val all=items();for(i in 0 until all.length())if(all.getJSONObject(i).getString("id")==id)return all.getJSONObject(i);error("저장된 연결을 찾을 수 없습니다.")}
     fun list():JSONObject {
         val all=items();val public=JSONArray()
@@ -76,29 +79,43 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
     fun transportRow(id:String=current())=JSONObject(item(id).toString()).put("transport",transport(id))
     fun configuration(id:String):JSONObject {
         val row=item(id);val config=transport(id);config.optJSONObject("basic")?.put("password","")
-        return JSONObject().put("id",id).put("name",row.getString("name")).put("url",row.getString("url")).put("kind",row.getString("kind")).put("username",row.optString("username")).put("auth",row.optString("auth","password")).put("remember",row.has("secret")||row.has("transportSecret")).put("advanced",config)
+        return JSONObject().put("id",id).put("name",row.getString("name")).put("url",row.getString("url")).put("kind",row.getString("kind")).put("username",row.optString("username")).put("auth",row.optString("auth","password")).put("remember",row.has("secret")||row.has("transportSecret")).put("advanced",config).put("source",SourceTransport.source(row.optJSONObject("source")))
     }
     suspend fun add(body:JSONObject):JSONObject {
-        val direct=body.optString("kind")=="subsonic"
-        val url=if(direct)SubsonicTransport.server(body.getString("url")) else CoreApi.origin(body.getString("url"))
+        val kind=body.optString("kind","core");require(kind=="core"||kind=="subsonic"||kind in SourceTransport.kinds) {"지원하지 않는 연결 종류입니다."}
+        val direct=kind!="core"
+        val suppliedSource=SourceTransport.source(body.optJSONObject("source"))
+        val url=when(kind){"subsonic"->SubsonicTransport.server(body.getString("url"));"core"->CoreApi.origin(body.getString("url"));else->SourceTransport.server(kind,body.optString("url"),suppliedSource)}
         val name=body.getString("name").trim();val username=body.optString("username").trim();val auth=body.optString("auth","password")
         val all=items();var previous:JSONObject?=null
-        if(body.optString("id").isNotBlank())previous=item(body.getString("id")) else for(i in 0 until all.length()) {
-            val r=all.getJSONObject(i);if(r.getString("url")==url&&r.optString("kind")==(if(direct)"subsonic" else "core"))if(!direct||r.optString("username")==username)previous=r
+        if(body.optString("id").isNotBlank())previous=item(body.getString("id")) else if(kind !in SourceTransport.kinds)for(i in 0 until all.length()) {
+            val r=all.getJSONObject(i);if(r.getString("url")==url&&r.optString("kind")==kind)if(!direct||r.optString("username")==username)previous=r
         }
         var token=if(direct)body.optString("token") else body.optString("token").trim()
-        if(previous!=null&&token.isEmpty()) {
-            require(previous.getString("url")==url&&previous.optString("username")==username&&previous.optString("kind")==(if(direct)"subsonic" else "core")) {"서버·계정을 변경할 때 로그인 정보를 입력하세요."}
+        val reused=previous!=null&&token.isEmpty()
+        if(reused) {
+            require(previous!!.getString("url")==url&&previous.optString("username")==username&&previous.optString("kind")==kind) {"서버·계정을 변경할 때 로그인 정보를 입력하세요."}
+            val oldUser=previous.optJSONObject("source")?.optString("userId").orEmpty();val nextUser=suppliedSource.optString("userId")
+            require(nextUser.isBlank()||oldUser.isBlank()||nextUser==oldUser) {"계정을 변경할 때 로그인 정보를 입력하세요."}
             token=credential(previous.getString("id"))
         }
-        require(name.isNotBlank()&&name.length<=100&&token.length<=4096) {"이름과 접속 토큰을 확인하세요."}
+        require(name.isNotBlank()&&name.length<=100&&token.length<=16384) {"이름과 접속 토큰을 확인하세요."}
         val id=previous?.getString("id") ?: UUID.randomUUID().toString()
         val old=if(previous!=null)transport(id) else JSONObject()
         val config=ConnectionTransport.options(body.optJSONObject("advanced") ?: old)
         config.optJSONObject("basic")?.let {b->if(b.optBoolean("enabled")&&!b.optBoolean("sameCredentials",true)&&b.optString("password").isBlank()&&old.optJSONObject("basic")?.optString("username")==b.optString("username"))b.put("password",old.getJSONObject("basic").optString("password"))}
         require(!config.optBoolean("legacy")||auth=="password") {"레거시 인증은 사용자 이름·비밀번호 방식에서 사용하세요."}
-        val row=JSONObject().put("id",id).put("name",name).put("url",url).put("kind",if(direct)"subsonic" else "core").put("username",username).put("auth",auth)
-        if(direct){require(token.isNotBlank()&&auth in setOf("password","apiKey")&&(auth=="apiKey"||username.isNotBlank()));SubsonicTransport.json(JSONObject(row.toString()).put("transport",config),token,"ping")}
+        val row=JSONObject().put("id",id).put("name",name).put("url",url).put("kind",kind).put("username",username).put("auth",if(reused&&kind in SourceTransport.kinds)previous!!.optString("auth",auth) else auth)
+        if(kind=="subsonic"){require(token.isNotBlank()&&auth in setOf("password","apiKey")&&(auth=="apiKey"||username.isNotBlank()));SubsonicTransport.json(JSONObject(row.toString()).put("transport",config),token,"ping")}
+        else if(kind in SourceTransport.kinds){
+            val source=if(body.has("source"))suppliedSource else SourceTransport.source(previous?.optJSONObject("source"));row.put("source",source)
+            require(!config.optBoolean("legacy")) {"이 소스는 OpenSubsonic 레거시 인증을 사용하지 않습니다."}
+            require(auth in setOf("password","apiKey","token")&&(token.isNotBlank()||kind in setOf("webdav","kodi"))) {"소스 로그인 정보를 입력하세요."}
+            require(auth!="password"||kind in setOf("emby","jellyfin","audiobookshelf","webdav","kodi")) {"이 소스에는 API 또는 OAuth 토큰을 입력하세요."}
+            val privateRow=JSONObject(row.toString()).put("transport",config)
+            token=sourceProbe(privateRow,token,!reused&&auth=="password")
+            row.put("source",SourceTransport.source(privateRow.optJSONObject("source"))).put("auth",privateRow.optString("auth",auth))
+        }
         else {
             require(!config.optBoolean("legacy"));require(!config.optJSONObject("basic")!!.optBoolean("enabled")&&!config.has("certificate")&&config.getJSONArray("headers").length()==0) {"Android Core 연결의 고급 인증은 아직 지원하지 않습니다. OpenSubsonic 직접 연결을 선택하세요."}
             val (status,text)=CoreHttp.shared.exchange(url+"/api/status","/status","GET",null,token)
@@ -111,7 +128,7 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
         sessionTokens.remove(id);sessionTokens.remove("transport:$id");if(!remember){sessionTokens[id]=token;sessionTokens["transport:$id"]=config.toString()}
         return JSONObject().put("id",id)
     }
-    fun select(id:String) {val row=item(id);val token=credential(id);val direct=row.optString("kind")=="subsonic"
+    fun select(id:String) {val row=item(id);val token=credential(id);val direct=row.optString("kind")=="subsonic"||row.optString("kind") in SourceTransport.kinds
         val url=java.net.URI(row.getString("url"));val origin="${url.scheme}://${url.rawAuthority}"
         api.configure(if(direct)origin else row.getString("url"),resetIdentity=direct || token!=CoreApi.token);CoreApi.token=if(direct)"" else token;save(items(),id)}
     fun remove(id:String) {require(id!=current()) {"사용 중인 연결은 삭제할 수 없습니다."};val all=items();val next=JSONArray();for(i in 0 until all.length())if(all.getJSONObject(i).getString("id")!=id)next.put(all.getJSONObject(i));save(next);sessionTokens.remove(id);sessionTokens.remove("transport:$id")}

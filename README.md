@@ -65,6 +65,9 @@ MusicBee 10회 + Navidrome 3회 + Core 2회 = 15회입니다. 같은 MusicBee �
 | 사용할 환경 | 구성 |
 | --- | --- |
 | 기존 Navidrome·OpenSubsonic 서버 | Windows·Linux·Android 플레이어에 서버 주소와 계정 등록 |
+| Plex·Emby·Jellyfin·Audiobookshelf·Kodi | 설치형 플레이어에서 서비스 아이콘 선택 후 서버 주소와 로그인 정보 등록. 기본 탐색·개별 파일 재생. [소스별 범위](docs/player-sources.ko.md) |
+| OneDrive·Google Drive·Dropbox·Box·pCloud | 설치형 플레이어에 유효한 액세스 토큰 직접 입력. 폴더·파일명 탐색과 파일 재생. OAuth 계정 로그인·자동 토큰 갱신·내부 태그 스캔 미구현 |
+| WebDAV·SMB 공유 폴더 | WebDAV는 주소·계정 직접 연결. SMB는 데스크톱 OS가 접근하는 UNC 또는 마운트 폴더 선택. Android 직접 SMB 미지원 |
 | PC·휴대폰에서 같은 Core 라이브러리 사용 | Music Core 서버 + 각 기기 플레이어 |
 | Windows·Linux의 음악 폴더 재생 | 앱에 포함된 Core를 해당 PC에서 실행하거나 독립 파일 모드 사용 |
 
@@ -75,7 +78,7 @@ Music Core 서버 ─────────── Windows · Linux · Android 
 
 자체 서버는 라이브러리 스캔, 목록·기록, 공유 큐와 음원 전송을 담당합니다. 소리 출력은 각 기기의 재생 엔진이 담당합니다. 외부 서버 직접 연결과 오프라인에서는 플레이어가 로컬 큐를 관리합니다.
 
-Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 0.3.94 Linux 배포본에는 Linux용 네이티브 Core가 포함되어 별도 Python 설치가 필요 없습니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다. 변환 재생에는 별도 FFmpeg 실행 파일이 필요합니다.
+Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 때 선택합니다. 0.3.95 Linux 배포본에는 Linux용 네이티브 Core가 포함되어 별도 Python 설치가 필요 없습니다. 서버에 연결하는 플레이어마다 로컬 Core를 실행할 필요는 없습니다. 특정 NAS·VPN 서비스는 필수가 아닙니다. 변환 재생에는 별도 FFmpeg 실행 파일이 필요합니다.
 
 자체 음악 폴더의 스캔·검색·커버·재생·기록·스마트 목록·규칙 기반 믹스는 Navidrome 없이 운영할 수 있습니다. Navidrome을 원격 음원 소스로 등록하거나 AudioMuse 음향 추천을 선택한 경우에는 해당 연결이 필요합니다.
 
@@ -86,6 +89,10 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 | 서비스·규격 | 사용 범위 | 연결 조건 |
 | --- | --- | --- |
 | [Navidrome](https://www.navidrome.org/) · [OpenSubsonic](https://opensubsonic.netlify.app/) | 외부 서버의 음악·커버·가사·목록·별점·재생 기록에 직접 연결. Core의 `/rest`에도 일부 호환 API 제공 | 사용자가 등록한 서버와 인증 정보. 모든 확장 API를 지원하는 것은 아님 |
+| [Plex](https://www.plex.tv/) · [Emby](https://dev.emby.media/) · [Jellyfin](https://jellyfin.org/) · [Kodi JSON-RPC](https://kodi.wiki/view/JSON-RPC_API/v12) | 서비스의 기본 음악 목록·앨범·아티스트·검색·폴더와 원본 파일 재생 API | 해당 서버 주소와 유효한 인증 정보. 새 연결에서 변경한 좋아요·평점·목록·기록은 기기에 저장 |
+| [Audiobookshelf API](https://api.audiobookshelf.org/) | 책·저자·목록·커버 조회와 개별 음원 파일 재생 | 서버 주소와 계정 또는 토큰. 책 전체 진행률·서버 재생 세션 동기화 미구현 |
+| OneDrive · Google Drive · Dropbox · Box · pCloud | 공식 파일 API로 폴더·파일 목록 조회와 파일 재생 | 유효한 액세스 토큰 직접 입력. [앱 등록·Client ID 설명](docs/player-sources.ko.md#클라우드-액세스-토큰과-client-id). 공용 OAuth 등록·자동 갱신·음원 내부 태그/커버 스캔 미완료 |
+| WebDAV · Samba/SMB | WebDAV PROPFIND·파일 GET, 데스크톱 OS의 공유 폴더 접근 | WebDAV 계정 또는 OS가 연결한 UNC/마운트 폴더. Android 직접 SMB 미지원 |
 | [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) · [Navidrome 플러그인](https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin) | 믹스의 선택형 음향 유사도 후보 | 현재는 Navidrome의 `sonicSimilarity` v1 / `getSonicSimilarTracks`와 Core 곡 ID 매핑을 사용. AudioMuse 직접 API 연결·자체 음향 분석은 미구현 |
 | [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) | 명시된 MusicBrainz 아티스트 ID로 유형·지역·활동 기간·외부 링크 조회 | 관리자가 아티스트의 소개·사진 가져오기/갱신을 요청할 때 Core에서 호출 |
 | [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) · [Wikipedia / MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page) | MusicBrainz 관계를 따라 소개 문서·요약·사진 주소 조회 | 위 정보 조회 때 사용. 캐시된 사진은 화면을 열 때 Wikimedia 이미지 서버에서 로드될 수 있음 |
@@ -111,16 +118,16 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 | Windows | Electron 앱, 원격 서버·로컬 Core, 미니 재생기, OS 어댑터 |
 | Android 8.0+ | 공통 화면, Media3·MediaSession, 직접 서버 연결, 다운로드·캐시 |
 | 웹 | Core 연결, 라이브러리·목록 관리, 브라우저 재생 |
-| Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.94 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
+| Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.95 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
 | macOS·iOS | 미지원 |
 
 서버: Python·FastAPI·SQLAlchemy·Alembic, PostgreSQL 또는 SQLite. 공통 화면: React·TypeScript·Vite. 데스크톱: Electron·OS 어댑터. Android: Kotlin·Media3.
 
 ## 제한과 검증
 
-기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 고급 DSP·ReplayGain, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. SMB·WebDAV·Plex·Jellyfin 직접 저장소와 Android 독립 로컬 라이브러리는 아직 지원하지 않습니다. UI는 한국어 중심입니다.
+기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 고급 DSP·ReplayGain, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. Android 직접 SMB·독립 로컬 라이브러리, 클라우드 태그·커버 스캔과 OAuth 계정 로그인·자동 갱신은 아직 지원하지 않습니다. 새 외부 소스의 실계정 검증은 별도입니다. UI는 한국어 중심입니다.
 
-Linux 0.3.94의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
+Linux 0.3.95의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
 
 원본 전송은 서버에서 플레이어까지의 구간을 뜻합니다. OS 믹서·Bluetooth·DAC 이후의 비트 퍼펙트 출력을 보장하지 않습니다. Bluetooth 기본 전송 상한은 사용자 정책이며 기기의 최대 음질 측정값이 아닙니다.
 

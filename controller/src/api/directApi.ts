@@ -29,7 +29,7 @@ export function createDirectApi(provider:SubsonicProvider){
   const receipts=new Map<string,unknown>();
   let flushing:Promise<void>|null=null;
   let needsSync=false,lastSync=0;
-  const flush=()=>flushing??=(store.flush(provider.request).then(async()=>{needsSync=(await store.scoped('outbox')).length>0;}).finally(()=>{flushing=null;lastSync=Date.now();}));
+  const flush=()=>provider.kind!=='subsonic'?Promise.resolve():flushing??=(store.flush(provider.request).then(async()=>{needsSync=(await store.scoped('outbox')).length>0;}).finally(()=>{flushing=null;lastSync=Date.now();}));
   let quality={version:1,preferences:{mode:'auto',network_mode:'auto',metered_kbps:192,unmetered_kbps:0,bluetooth_kbps:256,custom_kbps:320} as StreamPreferences};
   let blobURL:string|null=null,blobAsset:string|null=null,lastReportSave=0,nativePending=0,savedTransport=0;
   const ready=(async()=>{let saved=await store.get<PlaybackState>('queue');let position=await store.get<number>('position');if(NativeEndpoint.present()){const native=await nativeRequest<any>('direct-status');if(native.saved&&native.saved.id===provider.id&&(!saved||native.saved.transport_revision>=saved.transport_revision)){saved=native.saved;position=native.saved.position;}}
@@ -58,7 +58,7 @@ export function createDirectApi(provider:SubsonicProvider){
     if(savedTransport!==queue.state.transport_revision)await saveQueue();
     else if(Date.now()-lastReportSave>10000){lastReportSave=Date.now();await store.set('position',queue.state.position);}
   }
-  const syncLater=async(endpoint:string,params:Record<string,unknown>,id:string)=>{await store.enqueue({id,endpoint,params,created:Date.now()});needsSync=true;void flush().catch(()=>{});};
+  const syncLater=async(endpoint:string,params:Record<string,unknown>,id:string)=>{if(provider.kind!=='subsonic')return;await store.enqueue({id,endpoint,params,created:Date.now()});needsSync=true;void flush().catch(()=>{});};
   function decision(context:StreamContext,start=0):StreamDecision{
     const m=queue.state.current?.track.metadata||{},p=quality.preferences;
     const network=p.network_mode==='auto'?context.network:p.network_mode;
@@ -70,7 +70,7 @@ export function createDirectApi(provider:SubsonicProvider){
       profile:convert?{codec:'mp3',kbps:limit,sample_rate:Math.min(Number(m.sample_rate)||44100,48000)}:null,start:convert?Math.floor(start):0,limit_kbps:limit||null,reasons:convert?['전송 상한']:[],lossy:convert};
   }
   async function media(id:string){
-    if(window.MusicCoreHost&&provider.kind==='subsonic'){const saved=await connectionRequest<{url:string|null}>('media-ticket',{id});if(saved.url){blobAsset=id;return saved.url;}blobAsset=null;}
+    if(window.MusicCoreHost&&provider.kind!=='files'){const saved=await connectionRequest<{url:string|null}>('media-ticket',{id});if(saved.url){blobAsset=id;return saved.url;}blobAsset=null;}
     if(blobAsset!==id){if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null;blobAsset=null;const blob=await store.media(id);if(blob){blobURL=URL.createObjectURL(blob);blobAsset=id;}}
     return blobURL;
   }
@@ -104,16 +104,16 @@ export function createDirectApi(provider:SubsonicProvider){
         if(body.action==='remove')await store.removePlan(body.id);
         else if(body.action==='trim')await store.trim();
         else if(body.action==='limit')await store.set('offline-limit',body.bytes);
-        else if(body.action==='sync'){await flush();if(NativeEndpoint.present())await nativeRequest('direct-history-sync');}
+        else if(body.action==='sync'){await flush();if(NativeEndpoint.present()&&provider.kind==='subsonic')await nativeRequest('direct-history-sync');}
         else if(body.action==='save'){
           const tracks=await source(body.source),maxBytes=await store.get<number>('offline-limit')||2*1024**3;
           await navigator.storage?.persist?.();let bytes=0;
           await store.set('download-state',{name:body.name,total:tracks.length,done:0,error:null});
           try{for(const [index,track] of tracks.entries()){
             if(provider.kind==='files'){await store.saveNativeMedia(track,0);await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});continue;}
-            if(window.MusicCoreHost){const value=await connectionRequest<{bytes:number}>('media-download',{id:track.id,max_bytes:maxBytes});await store.saveNativeMedia(track,value.bytes);bytes+=value.bytes;await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});window.dispatchEvent(new Event('music-core-offline-changed'));continue;}
+            if(window.MusicCoreHost){const value=await connectionRequest<{bytes:number}>('media-download',{id:track.id,max_bytes:maxBytes,spec:track.metadata.provider_media});await store.saveNativeMedia(track,value.bytes);bytes+=value.bytes;await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});window.dispatchEvent(new Event('music-core-offline-changed'));continue;}
             if(NativeEndpoint.present()) {
-              const value=await nativeRequest<{bytes:number}>('direct-download',{id:track.id,max_bytes:maxBytes},options?.signal,120000);
+              const value=await nativeRequest<{bytes:number}>('direct-download',{id:track.id,max_bytes:maxBytes,spec:track.metadata.provider_media},options?.signal,120000);
               await store.saveNativeMedia(track,value.bytes);bytes+=value.bytes;
               await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});window.dispatchEvent(new Event('music-core-offline-changed'));continue;
             }
@@ -130,9 +130,9 @@ export function createDirectApi(provider:SubsonicProvider){
       result={plans:await store.plans(),used_bytes:(await store.mediaInfo()).reduce((sum,t)=>sum+t.bytes,0),max_bytes:await store.get<number>('offline-limit')||2*1024**3,
         pending:(await store.scoped<PendingWrite>('outbox')).length+nativePending,download:await store.get('download-state')};
     }
-    else if(path==='/libraries')result=[{id:'remote',name:'음악 서버',kind:'navidrome',status:'complete',path:null,last_scan:null,scan_report:{}}];
+    else if(path==='/libraries')result=[{id:'remote',name:'음악 소스',kind:provider.kind,status:'complete',path:null,last_scan:null,scan_report:{}}];
     else if(path==='/playlists'){
-      if(method==='POST'&&(body.kind==='SMART'||provider.kind==='files')){
+      if(method==='POST'&&(body.kind==='SMART'||provider.kind!=='subsonic')){
         if(!body.name?.trim()||!['SMART','STATIC'].includes(body.kind)||body.rule&&ruleError(body.rule))throw new CoreApiError('목록 이름과 조건을 확인하세요.',422);
         const list={id:'player:'+crypto.randomUUID(),name:body.name.trim(),kind:body.kind,rule:body.rule||null,entries:body.entries||[],sort_by:body.sort_by||'title',limit:Math.max(1,Math.min(5000,body.limit||5000)),version:1} as Playlist;
         await store.set('local-playlists',[...(await store.get<Playlist[]>('local-playlists')||[]),list]);result=list;
@@ -237,7 +237,7 @@ export function createDirectApi(provider:SubsonicProvider){
       }else if(action==='lyrics'){
         const value=await provider.cached('getLyricsBySongId',{id}).catch(()=>({data:{},total:null}));
         const first=(value.data as Record<string,any>).lyricsList?.structuredLyrics?.[0];result={source:'서버 가사',synced:!!first?.synced,text:(first?.line||[]).map((l:any)=>l.value).join('\n'),lines:first?.synced?(first.line||[]).map((l:any)=>({time:l.start/1000,text:l.value})):[]};
-      }else if(action==='playback-ticket')result={url:provider.stream(id),expires_in:21600};
+      }else if(action==='playback-ticket'){await provider.track(id);result={url:provider.stream(id),expires_in:21600};}
       else if(action==='provenance')result={normalized:(await provider.track(id)).metadata,file_tags:{},identity:'provider',mappings:[]};
       else throw new CoreApiError('이 서버에서는 해당 기능을 지원하지 않습니다.',501);
     }else if(path.startsWith('/playback/')){
@@ -255,6 +255,7 @@ export function createDirectApi(provider:SubsonicProvider){
         queue.command('play');await nativeState();result={session:queue.state,receipt,duplicate:false,lease_token:'local',lease_seconds:86400};await saveQueue();
       }else if(path.endsWith('/output/ticket')){
         if(!s.current)throw Error('재생할 곡이 없습니다.');const saved=await media(s.current.asset_id),stream=decision(body.context,body.start||0);
+        await provider.track(s.current.asset_id);
         const url=new URL(provider.stream(s.current.asset_id),'https://player.invalid');if(stream.profile){url.searchParams.set('maxBitRate',String(stream.profile.kbps));url.searchParams.set('format','mp3');url.searchParams.set('timeOffset',String(stream.start));}
         queue.state.output={...s.output,quality:{...quality,context:body.context,stream}};
         result={url:saved||url.pathname+url.search,entry_id:s.current.id,playback_id:s.playback_id,quality_version:quality.version,stream};

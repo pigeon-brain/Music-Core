@@ -3,11 +3,13 @@ import type {Track,Playlist} from '../types';
 import type {Album} from '../AlbumBrowser';
 import {PlayerStore} from './playerStore';
 import {FolderBrowser,checkFolderAbort,withFolderAbort,type FolderPage} from './folderBrowser';
+import type {SourceKind} from './sourceProtocol';
+type DirectKind=SourceKind|'subsonic'|'files';
 
 export type SubsonicResult={data:Record<string,any>;total:number|null};
 export type ProviderRequest=(endpoint:string,params?:Record<string,unknown>,signal?:AbortSignal)=>Promise<SubsonicResult>;
 export interface MusicProvider {
-  id:string; kind:'core'|'subsonic'|'files';
+  id:string; kind:'core'|DirectKind;
   capabilities:{sharedQueue:boolean;advancedLists:boolean;offline:boolean;transcoding:boolean;localFiles:boolean};
   tracks(query:Record<string,any>,signal?:AbortSignal):Promise<{total:number;items:Track[]}>;
   albums(query:URLSearchParams,signal?:AbortSignal):Promise<{total:number;items:Album[]}>;
@@ -22,7 +24,7 @@ export function songTrack(s:Record<string,any>):Track & {release_id:string} {
       codec:String(s.suffix||'').toUpperCase(),duration:s.duration,year:s.year,track_number:s.track,disc_number:s.discNumber,
       sample_rate:s.samplingRate,bit_depth:s.bitDepth,bitrate:s.bitRate?Number(s.bitRate)*1000:undefined,channels:s.channelCount,size_bytes:s.size,favorite:!!s.starred,rating:s.userRating||0,total_play_count:s.playCount||0,
       genre:s.genres?.map((g:any)=>g.name)||[s.genre].filter(Boolean),composer:s.composer||[],added_at:s.created,last_played:s.played,total_last_played:s.played,
-      cover_id:s.coverArt||s.id}};
+      cover_id:s.coverArt||s.id,provider_media:s.provider_media}};
 }
 export function albumValue(a:Record<string,any>):Album {
   const refs=a.artists?.length?a.artists:a.artistId?[{id:a.artistId,name:a.artist}]:[];
@@ -38,14 +40,14 @@ export function albumValue(a:Record<string,any>):Album {
 }
 export class SubsonicProvider implements MusicProvider {
   readonly capabilities;
-  readonly kind:'subsonic'|'files';
+  readonly kind:DirectKind;
   private songs=new Map<string,Track>();
   private count:number|null=null;
   private revision:string|undefined;
   private indexing:Promise<string>|null=null;
   private folderBrowser:FolderBrowser;
   readonly store:PlayerStore;
-  constructor(readonly id:string,readonly request:ProviderRequest,kind:'subsonic'|'files'='subsonic'){this.store=new PlayerStore(id);this.kind=kind;this.capabilities={sharedQueue:false,advancedLists:true,offline:true,transcoding:kind!=='files',localFiles:kind==='files'};this.folderBrowser=new FolderBrowser(request,songTrack,kind);}
+  constructor(readonly id:string,readonly request:ProviderRequest,kind:DirectKind='subsonic'){this.store=new PlayerStore(id);this.kind=kind;this.capabilities={sharedQueue:false,advancedLists:true,offline:true,transcoding:kind==='subsonic',localFiles:kind==='files'};this.folderBrowser=new FolderBrowser(request,songTrack,kind==='files'?'files':'subsonic');}
   async folders(query:URLSearchParams,signal?:AbortSignal):Promise<FolderPage>{
     const page=await this.folderBrowser.browse(query,signal);
     checkFolderAbort(signal);
@@ -81,7 +83,12 @@ export class SubsonicProvider implements MusicProvider {
       return value;}
     catch(error){if([401,403].includes((error as {status?:number}).status||0))throw error;const saved=await this.store.get<SubsonicResult>(key);if(saved)return saved;throw error;}
   }
-  stream(id:string,download=false){return `/subsonic-stream?id=${encodeURIComponent(id)}${download?'&download=1':''}`;}
+  stream(id:string,download=false){
+    if(this.kind==='subsonic'||this.kind==='files')return `/subsonic-stream?id=${encodeURIComponent(id)}${download?'&download=1':''}`;
+    const spec=this.songs.get(id)?.metadata.provider_media;
+    if(!spec)throw Error('재생할 곡의 소스 정보를 먼저 불러와야 합니다.');
+    return `/source-media?spec=${encodeURIComponent(JSON.stringify(spec))}&id=${encodeURIComponent(id)}${download?'&download=1':''}`;
+  }
   remember(items:Track[]){for(const t of items){this.songs.delete(t.id);this.songs.set(t.id,t);}while(this.songs.size>512)this.songs.delete(this.songs.keys().next().value!);return items;}
   async track(id:string){const saved=this.songs.get(id);if(saved)return saved;try{const value=(await this.overlay([songTrack((await this.request('getSong',{id})).data.song)]))[0];await this.store.tracks([value]);return this.remember([value])[0];}catch(error){if([401,403].includes((error as {status?:number}).status||0))throw error;const old=await this.store.track(id);if(old)return this.remember([old])[0];throw error;}}
   async status(){let stat:any;
@@ -110,7 +117,7 @@ export class SubsonicProvider implements MusicProvider {
         if(!saved&&(!query.sort_by||query.sort_by==='title')&&!query.descending&&!query.rule){
           // Show one server page immediately. A durable local index is built in
           // the background for global sorting, without retaining all tracks.
-          void this.catalogIndex().catch(()=>{});
+          if(this.kind==='subsonic'||this.kind==='files')void this.catalogIndex().catch(()=>{});
         }else{const indexed=await this.store.catalogPage(await this.catalogIndex(),query);this.remember(indexed.items);return indexed;}
       }
       const response=await this.cached('search3',{query:query.query||'',artistCount:0,albumCount:0,songCount:Math.min(limit,500),songOffset:offset});
@@ -165,5 +172,15 @@ export class SubsonicProvider implements MusicProvider {
   async playlists():Promise<Playlist[]>{return [...((await this.cached('getPlaylists')).data.playlists?.playlist||[]).map((p:any)=>({id:p.id,name:p.name,kind:'STATIC',rule:null,entries:[],sort_by:'title',limit:5000,version:1})),...(await this.store.get<Playlist[]>('local-playlists')||[])];}
   async playlist(id:string){const local=(await this.store.get<Playlist[]>('local-playlists')||[]).find(p=>p.id===id);if(local){const value=await this.tracks(local.kind==='SMART'?{rule:local.rule,sort_by:local.sort_by,descending:local.sort_by==='total_play_count',limit:local.limit}:{asset_ids:local.entries,limit:5000});return {playlist:local,items:value.items};}const result=(await this.cached('getPlaylist',{id})).data.playlist;const tracks=this.remember(await this.overlay((result.entry||[]).map(songTrack)));await this.store.tracks(tracks);return {playlist:{id,name:result.name,kind:'STATIC' as const,rule:null,entries:tracks.map(t=>t.id),sort_by:'title',limit:5000,version:1},items:tracks};}
 }
-export function directProvider(){const kind=playerConnection?.kind;return kind==='subsonic'||kind==='files'?new SubsonicProvider(playerConnection!.id,
-  (endpoint,params)=>connectionRequest<SubsonicResult>(kind==='files'?'files-request':'subsonic-request',{endpoint,params}),kind):null;}
+export function directProvider(){
+  const connection=playerConnection,kind=connection?.kind;
+  if(!connection||!kind||kind==='core'||kind==='local')return null;
+  if(kind==='subsonic'||kind==='files')return new SubsonicProvider(connection.id,
+    (endpoint,params,signal)=>connectionRequest<SubsonicResult>(kind==='files'?'files-request':'subsonic-request',{endpoint,params},signal),kind);
+  // Keep protocol adapters out of the Core/Subsonic startup bundle.
+  let adapter:Promise<ProviderRequest>|undefined;
+  return new SubsonicProvider(connection.id,(endpoint,params,signal)=>{
+    adapter??=import('./sourceProtocol').then(({createSourceRequest})=>createSourceRequest(kind,{...connection.source,url:connection.url,name:connection.name},(spec,abort)=>connectionRequest('source-request',spec,abort)));
+    return adapter.then(request=>request(endpoint,params,signal));
+  },kind);
+}

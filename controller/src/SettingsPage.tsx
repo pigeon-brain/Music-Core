@@ -1,4 +1,4 @@
-import {playerConnection} from './connectionBridge';
+import {isDirectConnection} from './connectionBridge';
 import RemoteSources from './RemoteSources';
 import StateImport from './StateImport';
 import SourcePlaylists from './SourcePlaylists';
@@ -22,7 +22,7 @@ const AboutSettings=lazy(()=>import('./AboutSettings'));
 const tabs=[{id:'general',label:'일반',icon:LayoutList},{id:'playback',label:'재생',icon:Headphones},{id:'storage',label:'저장소',icon:Server},{id:'quality',label:'전송 품질',icon:SlidersHorizontal},{id:'offline',label:'오프라인',icon:Download},{id:'devices',label:'기기·권한',icon:Headphones},{id:'import',label:'기록 가져오기',icon:Download},{id:'about',label:'정보',icon:Info}] as const;
 type Tab=typeof tabs[number]['id'];
 export default function SettingsPage({api,playback,profileId,userId,output,online,admin=false,pageSize,resize,openOffline,libraryContent,initialTab}:{api:Api;playback:PlaybackClient;profileId:string;userId:string;output?:PlaybackState['output'];online:boolean;admin?:boolean;pageSize:number;resize:(n:number)=>void;openOffline:()=>void;libraryContent?:ReactNode;initialTab?:Tab}) {
-  const direct=playerConnection?.kind==='subsonic'||playerConnection?.kind==='files';
+  const direct=isDirectConnection();
   const available=tabs.filter(t=>(!direct||t.id!=='import')&&(t.id!=='offline'||NativeEndpoint.present()||direct));
   const display = useDisplayPreferences();
   const [tab,setTab]=useState<Tab>(()=>{if(initialTab&&available.some(t=>t.id===initialTab))return initialTab;try{const value=sessionStorage.getItem('music-core.settings-tab');return available.some(t=>t.id===value)?value as Tab:'general';}catch{return 'general';}});
@@ -32,11 +32,11 @@ export default function SettingsPage({api,playback,profileId,userId,output,onlin
       let next=index;if(e.key==='ArrowRight')next=(index+1)%available.length;else if(e.key==='ArrowLeft')next=(index+available.length-1)%available.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=available.length-1;else return;
       e.preventDefault();select(available[next].id);document.getElementById(`settings-tab-${available[next].id}`)?.focus();
     }}><item.icon size={18}/>{item.label}</button>)}</div>
-    <div role="tabpanel" id="settings-panel-import" aria-labelledby="settings-tab-import" hidden={tab!=='import'}>{tab==='import'&&(online?<StateImport key={userId} api={api}/>:<p>Core에 연결한 뒤 기록을 가져올 수 있습니다.</p>)}</div>
-    <div role="tabpanel" id="settings-panel-storage" aria-labelledby="settings-tab-storage" hidden={tab!=='storage'}>{tab==='storage'&&<><Connections libraryContent={online?libraryContent:undefined}/>{online&&admin&&<RemoteSources api={api}/>} {online&&!direct&&<SourcePlaylists key={`playlists:${userId}`} api={api} admin={admin}/>}
+    <div role="tabpanel" id="settings-panel-import" aria-labelledby="settings-tab-import" hidden={tab!=='import'}>{tab==='import'&&!direct&&(online?<StateImport key={userId} api={api}/>:<p>Core에 연결한 뒤 기록을 가져올 수 있습니다.</p>)}</div>
+    <div role="tabpanel" id="settings-panel-storage" aria-labelledby="settings-tab-storage" hidden={tab!=='storage'}>{tab==='storage'&&<><Connections libraryContent={online&&!direct?libraryContent:undefined}/>{online&&!direct&&admin&&<RemoteSources api={api}/>} {online&&!direct&&<SourcePlaylists key={`playlists:${userId}`} api={api} admin={admin}/>}
     </>}</div>
     <div role="tabpanel" id="settings-panel-quality" aria-labelledby="settings-tab-quality" hidden={tab!=='quality'}>
-      {tab==='quality'&&(online?<StreamSettings key={`${userId}:${profileId}`} api={api} profileId={profileId} userId={userId}/>:<p className="settings-notice">전송 품질 설정은 Core에 연결한 뒤 사용할 수 있습니다.</p>)}
+      {tab==='quality'&&(online||direct?<StreamSettings key={`${userId}:${profileId}`} api={api} profileId={profileId} userId={userId}/>:<p className="settings-notice">전송 품질 설정은 Core에 연결한 뒤 사용할 수 있습니다.</p>)}
     </div>
     <div role="tabpanel" id="settings-panel-devices" aria-labelledby="settings-tab-devices" hidden={tab!=='devices'}>
       {tab==='devices'&&<MediaSourceManagement api={api} client={playback} online={online} admin={admin}/>}

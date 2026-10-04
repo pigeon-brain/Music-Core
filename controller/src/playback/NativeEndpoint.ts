@@ -1,5 +1,5 @@
 import type { ClaimResult, PlaybackState } from './types';
-import {playerConnection} from '../connectionBridge';
+import {isDirectConnection} from '../connectionBridge';
 
 type Bridge = { postMessage: (message: string) => void; onmessage: ((message: { data: string }) => void) | null };
 declare global { interface Window { MusicCoreNativeBridge?: Bridge } }
@@ -59,7 +59,7 @@ export class NativeEndpoint {
   owns() { return this.state?.output.id === this.clientId && !!this.state.output.connected; }
   update(state: PlaybackState) {
     this.state = state;
-    if(playerConnection?.kind==='subsonic' && this.owns()) {
+    if(isDirectConnection() && this.owns()) {
       const key=`${state.transport_revision}:${state.output.quality?.version||0}:${state.output.quality?.stream?.limit_kbps||0}`;
       if(key!==this.revision&&!this.sending)void this.sendDirect();
     }
@@ -81,13 +81,13 @@ export class NativeEndpoint {
     finally{this.sending=false;}
   }
   async acceptClaim(result: ClaimResult, requestStarted: number) {
-    if(playerConnection?.kind==='subsonic') {this.revision='';this.sentQueue=undefined;this.update(result.session);return;}
+    if(isDirectConnection()) {this.revision='';this.sentQueue=undefined;this.update(result.session);return;}
     // A large queue must not cross Android's Binder transaction limit. The service fetches it from Core.
     await nativeRequest('claim', { result: { ...result, session: { id: result.session.id, output: result.session.output } }, elapsedMs: Math.max(0, Math.round(performance.now() - requestStarted)) });
     this.state = result.session;
   }
   async allowAudio() { /* The native service owns audio focus and playback. */ }
-  stop() { void nativeRequest(playerConnection?.kind==='subsonic'?'direct-stop':'stop').catch(() => {}); }
+  stop() { void nativeRequest(isDirectConnection()?'direct-stop':'stop').catch(() => {}); }
   dispose() { /* Destroying the common UI must not stop the native service. */ }
 }
 

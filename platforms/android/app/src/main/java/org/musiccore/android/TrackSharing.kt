@@ -20,17 +20,18 @@ internal class TrackSharing(private val activity:Activity,private val api:CoreAp
  suspend fun share(body:JSONObject):JSONObject {
   check(!busy){"앞선 파일 공유를 처리 중입니다."}
   val id=body.getString("id");val name=body.getString("filename")
-  require(id.isNotBlank()&&id.length<=512&&name.length in 1..200&&name.none {it<' '||it in "<>:\"/\\|?*"})
+  require(id.isNotBlank()&&id.length<=4096&&name.length in 1..200&&name.none {it<' '||it in "<>:\"/\\|?*"})
   val scope=profiles.current();val secret=profiles.credential();val row=profiles.transportRow();val direct=profiles.direct();val base=api.base
   val partial=File(root,"download.partial")
   busy=true
   try {
    val target=withContext(Dispatchers.IO){
     check(root.exists()||root.mkdirs());val limit=512L*1024*1024
-    val query=if(direct)SubsonicTransport.request(row,secret,"download",JSONObject().put("id",id))
+    val query=if(profiles.subsonic())SubsonicTransport.request(row,secret,"download",JSONObject().put("id",id))
      else Request.Builder().url(base+"/api/assets/"+android.net.Uri.encode(id)+"/stream").header("Authorization","Bearer $secret")
     val client=SubsonicTransport.client(row).newBuilder().readTimeout(60,TimeUnit.SECONDS).callTimeout(90,TimeUnit.SECONDS).build()
-    client.newCall(query.build()).execute().use {response->
+    val response=if(profiles.source())SourceTransport.openMedia(row,secret,checkNotNull(body.optJSONObject("spec")){"소스 원본 주소가 없습니다."}) else client.newCall(query.build()).execute()
+    response.use {response->
      require(response.isSuccessful){"원본 파일을 가져오지 못했습니다 (${response.code})."}
      val data=response.body?:error("빈 음원 파일");require(data.contentLength()<=limit){"파일 공유는 512MiB까지 지원합니다."}
      var bytes=0L;data.byteStream().use {input->partial.outputStream().use {out->val buffer=ByteArray(65536)

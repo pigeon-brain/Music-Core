@@ -10,7 +10,7 @@ import {LyricsContent,type Lyrics} from './TrackExtras';
 import OfflinePlaylistEditor from './OfflinePlaylistEditor';
 import StreamCacheSettings,{type StreamCache} from './StreamCacheSettings';
 import type {Api} from './playback/types';
-import {playerConnection} from './connectionBridge';
+import {isDirectConnection} from './connectionBridge';
 import {useScreenAwake} from './playback/useScreenAwake';
 import {previousAction,readPlaybackPreferences} from './playback/preferences';
 
@@ -44,7 +44,7 @@ function SavedExtras({track,position,seek}:{track:SavedTrack;position?:number;se
 
 export function SaveOffline({name,source,done,api}:{name:string;source:{asset_ids:string[]}|{playlist_id:string};done:()=>void;api?:Api}) {
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
-  const direct=playerConnection?.kind==='subsonic';
+  const direct=isDirectConnection();
   if(!NativeEndpoint.present()&&!direct) return null;
   return <span className="offline-save"><button disabled={busy || ('asset_ids' in source && !source.asset_ids.length)} onClick={()=>{
     setBusy(true);setError('');void (direct&&api?api('/player/offline','POST',{action:'save',name,source}):call('save',{name,source,automatic:'playlist_id' in source})).then(done).catch(e=>setError(e.message)).finally(()=>setBusy(false));
@@ -52,6 +52,7 @@ export function SaveOffline({name,source,done,api}:{name:string;source:{asset_id
 }
 
 export default function OfflineView({back}:{back?:()=>void}) {
+  const direct=isDirectConnection();
   const [editor,setEditor]=useState<{id:string|null;kind?:'STATIC'|'SMART'}|null>(null);
   const [data,setData]=useState<Snapshot|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [plan,setPlan]=useState<Plan|null>(null),[tracks,setTracks]=useState<SavedTrack[]>([]);
@@ -83,8 +84,8 @@ export default function OfflineView({back}:{back?:()=>void}) {
   };
   if(editor) return <OfflinePlaylistEditor planId={editor.id} newKind={editor.kind} close={()=>setEditor(null)}/>;
   return <section className="offline-view">
-    {back&&<div className="row between"><h1>저장된 음악</h1><button onClick={back}>Core 연결</button></div>}
-    <p className="muted">이 기기에 원본 파일을 저장합니다. 재생목록 자동 갱신은 Core에 연결됐을 때 실행됩니다.</p>
+    {back&&<div className="row between"><h1>저장된 음악</h1><button onClick={back}>{direct?'음악 소스':'Core 연결'}</button></div>}
+    <p className="muted">{direct?'이 기기에 원본 파일을 저장합니다. 선택한 음악 소스에 연결해 보관 목록을 갱신할 수 있습니다.':'이 기기에 원본 파일을 저장합니다. 재생목록 자동 갱신은 Core에 연결됐을 때 실행됩니다.'}</p>
     {error&&<p className="error" role="alert">{error}</p>}
     {data&&<>
       {data.stream_cache&&<StreamCacheSettings key={data.stream_cache.scope} value={data.stream_cache} busy={busy}
@@ -101,7 +102,7 @@ export default function OfflineView({back}:{back?:()=>void}) {
         <div className="row"><button disabled={busy} onClick={()=>void run(()=>call('sync'))}><RefreshCw size={16}/>지금 갱신·동기화</button>
           <button disabled={busy} onClick={()=>void run(()=>call('trim'))}>보관하지 않는 캐시 정리</button></div>
         <small>Android가 데이터 사용량을 제한하지 않는 연결에서 다운로드합니다. 종량제 Wi-Fi는 제외됩니다. 일시정지는 파일 다운로드에 적용하며 좋아요·별점·재생 기록은 연결 시 동기화합니다. 절전 상태에서는 작업이 늦어질 수 있습니다.</small>
-        <small>시스템 이어 듣기는 마지막으로 저장곡을 재생했을 때만 적용합니다. 재부팅·정보 조회만으로는 재생하지 않습니다. Core 스트리밍은 앱에서 출력을 다시 연결하세요.</small>
+        <small>시스템 이어 듣기는 마지막으로 저장곡을 재생했을 때만 적용합니다. 재부팅·정보 조회만으로는 재생하지 않습니다. {direct?'스트리밍은 앱에서 재생하세요.':'Core 스트리밍은 앱에서 출력을 다시 연결하세요.'}</small>
         {data.downloads_paused&&<p>다운로드 일시정지 중</p>}
       </div>
       {!playback?.active&&data.resume&&<section className="panel" aria-label="저장곡 재생 복원">
@@ -118,7 +119,7 @@ export default function OfflineView({back}:{back?:()=>void}) {
           <button disabled={busy} aria-label={`${p.name} 보관 해제`} onClick={()=>{if(confirm(`‘${p.name}’의 기기 보관을 해제할까요?`))void run(async()=>{await call('remove',{plan_id:p.id});if(plan?.id===p.id){setPlan(null);setTracks([]);}},false);}}><Trash2 size={16}/></button></div></div>
         {p.editable&&<button disabled={busy} onClick={()=>setEditor({id:p.id})}>목록 편집</button>}{p.draft_status==='pending'&&<small>{p.kind==='SMART'?' 규칙 전송 대기 · 이전 저장 결과':' 목록 편집 전송 대기'}</small>}{p.draft_status==='conflict'&&<p className="error">목록 편집 충돌 · 편집 화면에서 내용을 비교하세요.</p>}
         {p.playable_count!==undefined&&<p className="small">현재 재생 가능 {p.playable_count}/{p.playback_count??p.count}곡{p.updating_snapshot?' · 새 다운로드가 완료되면 저장 목록을 교체합니다.':''}</p>}
-        {p.status==='ready'&&!!p.missing_files&&<p className="small">파일이 없거나 크기가 다릅니다. Core에 연결한 뒤 ‘지금 갱신·동기화’를 누르세요.</p>}
+        {p.status==='ready'&&!!p.missing_files&&<p className="small">파일이 없거나 크기가 다릅니다. {direct?'음악 소스':'Core'}에 연결한 뒤 ‘지금 갱신·동기화’를 누르세요.</p>}
         {!!p.unavailable&&<p className="small">원본에 연결되지 않는 {p.unavailable}곡은 재생에서 제외됐습니다. 편집본에는 유지됩니다.</p>}{p.error&&<p className="error">{p.error}</p>}
         {p.status==='retry_wait'&&!!p.next_retry_at&&<p className="small">{new Date(p.next_retry_at).toLocaleTimeString()} 이후 재시도 · 절전 상태에서는 늦어질 수 있습니다.</p>}
       </article>)}</div>
@@ -137,7 +138,7 @@ export default function OfflineView({back}:{back?:()=>void}) {
       </section>}
       {!!data.outbox.filter(o=>o.status!=='recording').length&&<section className="panel"><h2>동기화</h2><p>전송 대기 {data.outbox.filter(o=>o.status==='pending').length}건</p>
         {data.outbox.filter(o=>o.status==='conflict').map(o=><div key={o.id} className="offline-conflict"><p>{o.kind==='preferences'?'좋아요·별점':'재생 기록'} · {o.error}</p>
-          {o.kind==='preferences'&&<><button disabled={busy} onClick={()=>void run(()=>call('resolve',{id:o.id,choice:'server'}))}>Core 값 사용</button> <button disabled={busy} onClick={()=>void run(()=>call('resolve',{id:o.id,choice:'local'}))}>내 변경 다시 적용</button> </>}
+          {o.kind==='preferences'&&<><button disabled={busy} onClick={()=>void run(()=>call('resolve',{id:o.id,choice:'server'}))}>{direct?'서버 값 사용':'Core 값 사용'}</button> <button disabled={busy} onClick={()=>void run(()=>call('resolve',{id:o.id,choice:'local'}))}>내 변경 다시 적용</button> </>}
           <button disabled={busy} onClick={()=>void run(()=>call('resolve',{id:o.id,choice:'discard'}))}>이 변경 취소</button></div>)}
       </section>}
       {playback?.error&&<p className="error" role="alert">{playback.error}</p>}

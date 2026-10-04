@@ -1,4 +1,3 @@
-import {playerConnection} from './connectionBridge';
 import {useDisplayPreferences} from './displayPreferences';
 import AlbumDiscStack, {albumDiscs} from './AlbumDiscStack';
 import useAlbumGridZoom from './useAlbumGridZoom';
@@ -118,7 +117,7 @@ export default function AlbumBrowser({ api, playback, open, smart, reload, home,
       <button onClick={home.songs}><Music2 size={27} strokeWidth={1.3} /><span><strong>{home.tracks.toLocaleString()}</strong><small>곡</small></span></button>
       <button onClick={home.lists}><ListMusic size={27} strokeWidth={1.3} /><span><strong>{home.playlists}</strong><small>재생목록</small></span></button>
     </div>}
-    {home && playerConnection?.kind!=='subsonic'&&<button className="smart-invitation" onClick={smart}><SlidersHorizontal size={23} /><span><strong>스마트 재생목록 만들기</strong><small>장르·연도·사용자 태그 등으로 조건 설정</small></span><ChevronRight size={19} /></button>}
+    {home &&<button className="smart-invitation" onClick={smart}><SlidersHorizontal size={23} /><span><strong>스마트 재생목록 만들기</strong><small>장르·연도·사용자 태그 등으로 조건 설정</small></span><ChevronRight size={19} /></button>}
     {menu&&<AlbumActions assetId={menu.album.cover_id} albumId={menu.album.id} playback={playback} label={menu.album.title} api={api} point={menu} close={closeMenu}/>}
     {preview&&<AlbumTrackPreview key={preview.album.id} api={api} album={preview.album} playback={playback} anchor={preview.anchor} close={closePreview} open={open}/>}
   </section>;

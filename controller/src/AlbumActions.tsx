@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom';
 import {FolderOpen,Copy,Download,Trash2,RotateCcw,Settings2,Info,ImagePlus,Play,ListStart,ListEnd,Shuffle,Check} from 'lucide-react';
 import Artwork,{ArtworkAuth,ArtworkUser} from './Artwork';
 import {clearArtworkCache} from './artworkCache';
-import {connectionRequest,playerConnection} from './connectionBridge';
+import {connectionRequest,playerConnection,isDirectConnection} from './connectionBridge';
 import PlayerMenu from './playback/PlayerMenu';
 import type {Api} from './playback/types';
 import type {PlaybackClient} from './playback/usePlayback';
@@ -13,6 +13,7 @@ import InlinePreferences,{type InlinePreference} from './InlinePreferences';
 import './albumActions.css';
 
 function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{assetId:string;label:string;api:Api;point:{x:number;y:number};close:()=>void;albumId?:string;changed?:()=>void;playback?:PlaybackClient}){
+ const direct=isDirectConnection(),localFiles=playerConnection?.kind==='files';
  const token=useContext(ArtworkAuth),user=useContext(ArtworkUser);
  const [state,setState]=useState<{hidden:boolean;version:number}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [properties,setProperties]=useState<'properties'|'artwork'|null>(null),[rating,setRating]=useState<InlinePreference|null>(null),[releaseId,setReleaseId]=useState(albumId||'');
@@ -48,11 +49,11 @@ function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{
    <button className="album-menu-shuffle" role="menuitemcheckbox" aria-checked={shuffle} disabled={busy||playback.busy} onClick={()=>setShuffle(v=>!v)}><Shuffle size={16}/>앨범 곡 순서 섞기{shuffle&&<Check className="album-menu-check" size={16}/>}</button><hr/></>}
   {rating&&<div className="album-menu-rating"><span>앨범 평점 · 좋아요</span><InlinePreferences api={api} path={`/browse/albums/${encodeURIComponent(releaseId)}/preferences`} label={label} value={rating} alwaysVisible changed={v=>{setRating(v);changed?.();window.dispatchEvent(new Event('music-core-album-preferences-changed'));}}/></div>}
   <button role="menuitem" onClick={()=>setProperties('properties')}><Info size={16}/>속성 · 태그</button>
-  <button role="menuitem" onClick={()=>setProperties('artwork')}><ImagePlus size={16}/>커버 직접 지정</button><hr/>
-  {window.MusicCoreHost&&playerConnection?.kind!=='subsonic'&&<><button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal())}><FolderOpen size={16}/>파일 위치 보기</button><button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal(true))}><Settings2 size={16}/>파일 위치 연결 변경</button><hr/></>}
+  {!direct&&<button role="menuitem" onClick={()=>setProperties('artwork')}><ImagePlus size={16}/>커버 직접 지정</button>}<hr/>
+  {window.MusicCoreHost&&(!direct||localFiles)&&<><button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal())}><FolderOpen size={16}/>파일 위치 보기</button>{!localFiles&&<button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal(true))}><Settings2 size={16}/>파일 위치 연결 변경</button>}<hr/></>}
   <button role="menuitem" disabled={busy||!state||state.hidden} onClick={()=>void act(()=>image('copy'))}><Copy size={16}/>사진 복사</button>
   <button role="menuitem" disabled={busy||!state||state.hidden} onClick={()=>void act(()=>image('save'))}><Download size={16}/>사진 저장</button>
-  {playerConnection?.kind!=='subsonic'&&<button role="menuitem" disabled={busy||!state} onClick={()=>void act(visibility)}>{state?.hidden?<RotateCcw size={16}/>:<Trash2 size={16}/>}사진 {state?.hidden?'복원':'제거'}</button>}
+  {!direct&&<button role="menuitem" disabled={busy||!state} onClick={()=>void act(visibility)}>{state?.hidden?<RotateCcw size={16}/>:<Trash2 size={16}/>}사진 {state?.hidden?'복원':'제거'}</button>}
   {error&&<p className="album-action-error" role="alert">{error}</p>}{notice&&<p className="album-action-notice" role="status">{notice}</p>}
  </PlayerMenu>;
 }

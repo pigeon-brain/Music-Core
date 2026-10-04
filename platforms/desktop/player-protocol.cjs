@@ -1,5 +1,6 @@
 const path=require('node:path');const {pathToFileURL}=require('node:url');
 const {requestURL}=require('./subsonic-client.cjs');
+const sources=require('./source-client.cjs');
 const playerURL='music-core://player/index.html';
 function install(protocol,net,root,active){
  let thumbnails,thumbnailScope;
@@ -10,7 +11,7 @@ function install(protocol,net,root,active){
    const url=new URL(request.url),current=active();
    if(url.hostname!=='player'||url.pathname!=='/stream'||!current||url.searchParams.get('scope')!==current.item.id||!['GET','HEAD'].includes(request.method))throw Error('Invalid media request');
    const id=url.searchParams.get('id');
-   const file=current.item.kind==='files'?await current.files.file(current.item,id):current.item.kind==='subsonic'&&url.searchParams.get('offline')==='1'?current.media.file(current.item.id,id):null;
+   const file=current.item.kind==='files'?await current.files.file(current.item,id):(current.item.kind==='subsonic'||sources.kinds.has(current.item.kind))&&url.searchParams.get('offline')==='1'?current.media.file(current.item.id,id):null;
    if(!file)throw Error('Unavailable media');
    const headers=new Headers(request.headers);headers.delete('if-range');
    const descriptor=await require('./file-stream.cjs').fileResponse(file,new Request(url,{method:'HEAD',headers}));
@@ -24,6 +25,19 @@ function install(protocol,net,root,active){
   const url=new URL(request.url);if(url.hostname!=='player')return new Response(null,{status:404});
   if(url.pathname==='/bootstrap.html')return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><title>Music Core</title></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'"}});
   const current=active();
+  if(url.pathname==='/subsonic-stream'&&url.searchParams.get('offline')==='1'&&current&&sources.kinds.has(current.item.kind)&&['GET','HEAD'].includes(request.method))return localRedirect(current,url);
+  if(url.pathname==='/source-media'){
+   if(!current||!sources.kinds.has(current.item.kind)||!['GET','HEAD'].includes(request.method))return new Response(null,{status:401});
+   const original=url.searchParams.get('size')==='0';
+   try{
+    if((url.searchParams.get('spec')||'').length>16384)throw Error('Invalid descriptor');
+    const spec=JSON.parse(url.searchParams.get('spec')),headers=new Headers();for(const key of ['range','if-range'])if(request.headers.has(key))headers.set(key,request.headers.get(key));
+    const response=await sources.media(current.item,current.secret,spec,{headers,method:request.method,signal:request.signal,fetcher:net.fetch.bind(net),...(original?{cache:'no-store'}:{})});
+    if(!original)return response;
+    const responseHeaders=new Headers(response.headers);responseHeaders.set('Cache-Control','no-store');responseHeaders.delete('etag');responseHeaders.delete('last-modified');
+    return new Response(response.body,{status:response.status,statusText:response.statusText,headers:responseHeaders});
+   }catch{return new Response(null,{status:502,...(original?{headers:{'Cache-Control':'no-store'}}:{})});}
+  }
   if(url.pathname.startsWith('/api/')||url.pathname==='/subsonic-stream'){
    if(!current)return Response.json({detail:'음악 서버를 선택하세요.'},{status:401});
    const headers=new Headers(request.headers);headers.delete('origin');headers.delete('host');headers.delete('authorization');

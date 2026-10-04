@@ -10,3 +10,10 @@ test('streamed offline media enforces a shared disk budget, isolates accounts an
  assert.equal(await adapter.ticket('B','one'),null);assert.match(await adapter.ticket('A','one'),/offline=1/);
  await adapter.trim('A',[]);assert.equal(await adapter.ticket('A','one'),null);
 });
+test('new direct providers download with native credentials into isolated offline media',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'music-source-offline-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const adapter=new DirectMedia(root),item={id:'JF',kind:'jellyfin',url:'https://example.test/jf'};let calls=0;
+ const net={fetch:async(url,init)=>{calls++;assert.equal(new URL(url).pathname,'/jf/Audio/song/stream');assert.equal(new URL(url).searchParams.get('static'),'true');assert.equal(init.headers.get('X-Emby-Token'),'test-native-secret');return new Response('audio');}};
+ assert.equal((await adapter.download(item,'test-native-secret','song',100,net)).bytes,5);assert.equal(await fs.readFile(adapter.file(item.id,'song'),'utf8'),'audio');assert.equal(calls,1);assert.equal(await adapter.ticket('other','song'),null);assert.match(await adapter.ticket(item.id,'song'),/offline=1/);
+ await adapter.trim(item.id,[]);assert.equal(await adapter.ticket(item.id,'song'),null);
+});

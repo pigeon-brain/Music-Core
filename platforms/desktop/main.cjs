@@ -2,6 +2,7 @@ const {app,BrowserWindow,ipcMain,session,Menu,dialog,safeStorage,screen,shell,cl
 const {ScreenAwake}=require('./screen-awake.cjs');
 const {install:installPlayerProtocol,playerURL}=require('./player-protocol.cjs');
 const subsonic=require('./subsonic-client.cjs');
+const sources=require('./source-client.cjs');
 const {LocalFiles}=require('./local-files.cjs');
 const {DirectMedia}=require('./direct-media.cjs');
 // A 2D music UI does not need the Windows GPU driver's large private pools.
@@ -34,9 +35,10 @@ else {
   async function select(id){
     const item=connections.hydrated(id);
     if(item.kind!=='local')connections.credential(id);
-    const destination=item.kind==='files'?'files://local':item.kind==='local'?await local.start():item.kind==='subsonic'?item.url:origin(item.url);
+    const destination=item.kind==='files'?'files://local':item.kind==='local'?await local.start():item.kind==='subsonic'||sources.kinds.has(item.kind)?item.url:origin(item.url);
     if(item.kind==='files'){await localFiles.root(item);localFiles.start(item);}
     else if(item.kind==='subsonic'){try{await subsonic.jsonRequest(item,connections.credential(id),'ping',{},3000);}catch{logStartup('offline-player');}}
+    else if(sources.kinds.has(item.kind)){/* Direct providers load cached libraries and report network state in the Controller. */}
     else {const response=await require('./connection-http.cjs').request(item,connections.credential(id),destination+'/api/status',{headers:connections.credential(id)?{Authorization:'Bearer '+connections.credential(id)}:{},redirect:'error',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('저장된 서버 연결 실패 ('+response.status+').');}
     connections.select(id);core=destination;cache={...unknown('출력 정보 확인 중')};at=0;
     logStartup('connecting');
@@ -134,6 +136,7 @@ else {
         return files.share(body,async()=>{
           const signal=AbortSignal.timeout(90000);
           if(item.kind==='files')return net.fetch(pathToFileURL(await localFiles.file(item,body.id)).href,{signal});
+          if(sources.kinds.has(item.kind))return sources.media(item,secret,body.spec||sources.downloadDescriptor(item,body.id),{signal,fetcher:net.fetch.bind(net)});
           const url=item.kind==='subsonic'?subsonic.requestURL(item,secret,'download',{id:body.id}):destination+'/api/assets/'+encodeURIComponent(body.id)+'/stream';
           return require('./connection-http.cjs').request(item,secret,url,{signal,redirect:'error',headers:item.kind==='subsonic'?{}:{Authorization:'Bearer '+secret}},net.fetch.bind(net));
         });
@@ -141,11 +144,12 @@ else {
       if(action==='musicbee-status')return {supported:process.platform==='win32'};
       if(action==='musicbee-read'){if(process.platform!=='win32')throw Error('MusicBee 직접 읽기는 Windows에서 지원합니다.');return musicbeeHistory.read();}
       if(action==='musicbee-install'){if(process.platform!=='win32')throw Error('MusicBee 도우미는 Windows용입니다.');return musicbeeHistory.install(app.getPath('appData'));}
-      if(action==='context'){const current=connections.data.items.find(p=>p.id===connections.data.activeId);return current?{id:current.id,name:current.name,kind:current.kind,url:current.url,username:current.username}:null;}
+      if(action==='context'){const current=connections.data.items.find(p=>p.id===connections.data.activeId);return current?{id:current.id,name:current.name,kind:current.kind,url:current.url,username:current.username,auth:current.auth,source:current.source}:null;}
+      if(action==='source-request'){const item=connections.hydrated(connections.data.activeId);return sources.request(item,connections.credential(),body);}
       if(action==='subsonic-request'){const item=connections.hydrated(connections.data.activeId);if(item.kind!=='subsonic')throw Error('OpenSubsonic 직접 연결을 선택하세요.');return subsonic.jsonRequest(item,connections.credential(),body.endpoint,body.params);}
       if(action==='files-request'){const item=connections.get(connections.data.activeId);if(item.kind!=='files')throw Error('로컬 음악 폴더를 선택하세요.');return localFiles.request(item,body.endpoint,body.params);}
       if(action==='media-ticket')return {url:await directMedia.ticket(connections.data.activeId,body.id)};
-      if(action==='media-download'){const item=connections.hydrated(connections.data.activeId);return directMedia.download(item,connections.credential(),body.id,body.max_bytes,net);}
+      if(action==='media-download'){const item=connections.hydrated(connections.data.activeId);return directMedia.download(item,connections.credential(),body.id,body.max_bytes,net,body.spec);}
       if(action==='media-trim'){await directMedia.trim(connections.data.activeId,body.retained);return {trimmed:true};}
       if(action==='files-add'){const chosen=await dialog.showOpenDialog(window,{title:'플레이어에서 사용할 음악 폴더',properties:['openDirectory']});if(chosen.canceled)return {cancelled:true};const item=await connections.folder(chosen.filePaths[0]);return recovery.select(item.id);}
       if(action==='credential'){const current=connections.data.items.find(p=>p.id===connections.data.activeId);return {token:current?.kind==='core'?connections.credential():''};}

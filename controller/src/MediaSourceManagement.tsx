@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {ChevronDown,MonitorSpeaker,RefreshCw,Server} from 'lucide-react';
 import Connections from './Connections';
 import RemoteSources from './RemoteSources';
-import {playerConnection} from './connectionBridge';
+import {playerConnection,isDirectConnection} from './connectionBridge';
 import {stateLabel} from './playback/types';
 import type {Api} from './playback/types';
 import type {PlaybackClient} from './playback/usePlayback';
@@ -10,7 +10,7 @@ import type {PlaybackClient} from './playback/usePlayback';
 export default function MediaSourceManagement({api,client,online,admin}:{api:Api;client:PlaybackClient;online:boolean;admin:boolean}){
   const [open,setOpen]=useState(false),[sourcesOpen,setSourcesOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const state=client.state;
-  const shared=!['subsonic','files'].includes(playerConnection?.kind||'core');
+  const shared=!isDirectConnection();
   const disabled=busy||client.busy||!online;
   async function run(work:()=>Promise<unknown>){if(busy)return;setBusy(true);setError('');try{await work();}catch(e){setError(e instanceof Error?e.message:'연결을 확인하세요.');}finally{setBusy(false);}}
   return <section className="settings-card media-source-management">

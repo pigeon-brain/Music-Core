@@ -24,7 +24,23 @@ class ControllerResources(private val context: Context, private val api: CoreApi
         if (request.method != "GET" || (!setup && !player && "${uri.scheme}://${uri.authority}" != api.base)) return null
         if(setup && uri.path!="/" && !uri.path.orEmpty().startsWith("/assets/"))return empty(404)
         val path = uri.path ?: return null
-        if(player && profiles.direct() && (path=="/subsonic-stream" || Regex("^/api/assets/[^/]+/artwork$").matches(path))) {
+        if(player && profiles.source() && path=="/source-media") {
+            return try {
+                val encoded=uri.getQueryParameter("spec") ?: return empty(400)
+                require(encoded.length<=32768);val spec=JSONObject(encoded)
+                val original=uri.getQueryParameter("size")=="0"
+                val range=request.requestHeaders.entries.firstOrNull {it.key.equals("Range",true)}?.value
+                val response=SourceTransport.openMedia(profiles.transportRow(),profiles.credential(),spec,range,original)
+                if(response.code !in setOf(200,206)){val status=response.code;response.close();empty(if(status in 400..599)status else 502)}
+                else {
+                    val body=response.body ?: run {response.close();return empty(502)}
+                    WebResourceResponse(body.contentType()?.toString()?.substringBefore(';') ?: "application/octet-stream",null,response.code,"OK",
+                        response.headers.toMap().filterKeys {it.lowercase() in setOf("content-length","content-range","accept-ranges")}+
+                            mapOf("Cache-Control" to "no-store","X-Content-Type-Options" to "nosniff"),SourceTransport.stream(response))
+                }
+            }catch(e:CoreApi.Failure){empty(e.status)}catch(_:Exception){empty(503)}
+        }
+        if(player && profiles.subsonic() && (path=="/subsonic-stream" || Regex("^/api/assets/[^/]+/artwork$").matches(path))) {
             return try {
                 val row=profiles.transportRow()
                 val cover=path.endsWith("/artwork")

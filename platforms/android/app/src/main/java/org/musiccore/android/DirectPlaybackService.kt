@@ -65,21 +65,7 @@ class DirectPlaybackService:MediaSessionService() {
         profiles=ConnectionProfiles(this,CoreApi(this));route=PlaybackRoute(this);journal=DirectJournal(this)
         // Media3 creates the call on its loader thread. KeyChain must never be
         // queried on the service's main thread, including a process restart.
-        val calls=okhttp3.Call.Factory {request->SubsonicTransport.client(profiles.transportRow()).newCall(request)}
-        val upstream=DefaultDataSource.Factory(this,OkHttpDataSource.Factory(calls))
-        val resolving=ResolvingDataSource.Factory(upstream) {spec->
-            if(spec.uri.scheme!="musiccore-direct")spec else {
-                val scope=spec.uri.host;require(scope==profiles.current()) {"음악 서버가 변경됐습니다."}
-                val id=spec.uri.getQueryParameter("asset") ?: error("곡 ID 없음")
-                val local=DirectMediaFiles(this,profiles).file(id)
-                if(local.isFile)spec.withUri(Uri.fromFile(local))
-                else {
-                    val params=JSONObject().put("id",id)
-                    spec.uri.getQueryParameter("maxBitRate")?.let {params.put("maxBitRate",it).put("format","mp3")}
-                    spec.withUri(Uri.parse(SubsonicTransport.url(profiles.transportRow(),profiles.credential(),"stream",params).toString())).withRequestHeaders(ConnectionTransport.headers(profiles.transportRow(),profiles.credential()))
-                }
-            }
-        }
+        val resolving=androidx.media3.datasource.DataSource.Factory {DirectDataSource(this,profiles)}
         player=ExoPlayer.Builder(this,route.renderers).setLoadControl(AudioBufferPolicy.create()).setMediaSourceFactory(DefaultMediaSourceFactory(resolving).setLoadErrorHandlingPolicy(CoreLoadErrorPolicy())).build().apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),true)
             setHandleAudioBecomingNoisy(true);setWakeMode(C.WAKE_MODE_NETWORK)
@@ -121,7 +107,7 @@ class DirectPlaybackService:MediaSessionService() {
     private fun qualify(){val e=entry(listeningEntry) ?: return;val progress=listen ?: return
         val duration=e.getJSONObject("track").getJSONObject("metadata").optDouble("duration",0.0).takeIf {it>0} ?: (player.duration.coerceAtLeast(0)/1000.0)
         if(duration<=0||progress.millis/1000.0<minOf(duration/2,240.0))return
-        val body=progress.snapshot();if(journal.record(profiles.current(),body,e.getJSONObject("track").getJSONObject("metadata").optInt("total_play_count"))){progress.body.put("submitted",true);DirectSyncWorker.schedule(this,profiles.current())}
+        val body=progress.snapshot();if(journal.record(profiles.current(),body,e.getJSONObject("track").getJSONObject("metadata").optInt("total_play_count"))){progress.body.put("submitted",true);if(profiles.subsonic())DirectSyncWorker.schedule(this,profiles.current()) else journal.ack(profiles.current(),JSONArray().put(body.getString("event_id")))}
     }
     private fun finishListen(){qualify();listen?.let {journal.checkpoint(profiles.current(),listeningEntry ?: return,it.snapshot())}}
     private fun checkpoint(){if(state==null)return;checkpointAt=SystemClock.elapsedRealtime();listen?.sample(checkpointAt,player.currentPosition,player.isPlaying);qualify();finishListen()
@@ -144,7 +130,8 @@ class DirectPlaybackService:MediaSessionService() {
                 val entry=queue.getJSONObject(i);val m=entry.getJSONObject("track").getJSONObject("metadata")
                 val uri=Uri.Builder().scheme("musiccore-direct").authority(profiles.current()).appendQueryParameter("asset",entry.getString("asset_id"))
                 val limit=snapshot.optInt("native_limit_kbps",0)
-                if(limit>0 && (m.optInt("bitrate",0)==0 || m.optInt("bitrate")>limit))uri.appendQueryParameter("maxBitRate",limit.toString())
+                if(profiles.subsonic()&&limit>0 && (m.optInt("bitrate",0)==0 || m.optInt("bitrate")>limit))uri.appendQueryParameter("maxBitRate",limit.toString())
+                if(profiles.source()){val spec=m.optJSONObject("provider_media") ?: error("소스 원본 주소가 없습니다.");require(spec.toString().length<=32768);uri.appendQueryParameter("spec",spec.toString())}
                 val artist=m.opt("artist");val display=if(artist is JSONArray)(0 until artist.length()).joinToString(", "){artist.optString(it)} else artist?.toString()
                 MediaItem.Builder().setMediaId(entry.getString("id")).setUri(uri.build())
                     .setMediaMetadata(MediaMetadata.Builder().setTitle(m.optString("title")).setArtist(display).setAlbumTitle(m.optString("album")).build()).build()

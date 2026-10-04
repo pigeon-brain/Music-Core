@@ -11,7 +11,7 @@ import { BrowserEndpoint } from './BrowserEndpoint';
 import { NativeEndpoint } from './NativeEndpoint';
 import {browserProfileId,refreshDesktopContext} from './streamQuality';
 import {sessionEvents} from './sessionEvents';
-import {playerConnection} from '../connectionBridge';
+import {isDirectConnection} from '../connectionBridge';
 import { mergeState, queueHint } from './types';
 import { assertQueueGuard, type QueueGuard } from './queueMove';
 import type { Action, ActionValues, Api, ClaimResult, CommandResult, PlaybackState, QueueSource, SessionSummary } from './types';
@@ -156,7 +156,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       if(!NativeEndpoint.present())return;
       clearTimeout(timer);if(adapter&&playerVisible())void poll();
     });
-    if(!NativeEndpoint.present()&&playerConnection?.kind!=='subsonic')void (async()=>{
+    if(!NativeEndpoint.present()&&!isDirectConnection())void (async()=>{
       while(!stopped){
         try{await sessionEvents(token,eventsAbort.signal,event=>{
           const current=stateRef.current;

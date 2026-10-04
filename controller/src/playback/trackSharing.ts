@@ -20,8 +20,8 @@ export async function webSearch(track:QueueEntry['track']){
 }
 export async function shareFile(api:Api,track:QueueEntry['track']){
  const filename=mediaFilename(track);
- if(NativeEndpoint.present()){const r=await nativeRequest<{cancelled?:boolean}>('share-file',{id:track.id,filename},undefined,120000);return r.cancelled?'':'파일 공유 창을 열었습니다.';}
- if(window.MusicCoreHost){const r=await connectionRequest<{cancelled?:boolean}>('share-file',{id:track.id,filename});return r.cancelled?'':'원본 파일을 저장했습니다. 이 파일을 첨부해 공유하세요.';}
+ if(NativeEndpoint.present()){const r=await nativeRequest<{cancelled?:boolean}>('share-file',{id:track.id,filename,spec:track.metadata.provider_media},undefined,120000);return r.cancelled?'':'파일 공유 창을 열었습니다.';}
+ if(window.MusicCoreHost){const r=await connectionRequest<{cancelled?:boolean}>('share-file',{id:track.id,filename,spec:track.metadata.provider_media});return r.cancelled?'':'원본 파일을 저장했습니다. 이 파일을 첨부해 공유하세요.';}
  // Browsers that cannot share files download directly: no full-song allocation or retained cache.
  if(!navigator.canShare?.({files:[new File([''],'test.audio')]})){
   const url=playerConnection?.kind==='subsonic'?`/subsonic-stream?id=${encodeURIComponent(track.id)}&download=1`:(await api<{url:string}>(`/assets/${track.id}/playback-ticket`,'POST')).url;

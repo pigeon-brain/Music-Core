@@ -88,6 +88,35 @@ test('a selected song can start a complete queue beyond the visible page',()=>{
  assert.throws(()=>q.command('replace',{start_asset_id:'outside'},tracks));assert.equal(q.state,before);
 });
 globalThis.window=new EventTarget();
+
+test('new direct sources retain media identity and device preferences without unsupported server writes',async()=>{
+ const calls=[],spec={path:'/Audio/song/stream',query:{static:true}};
+ const song={id:'song',title:'Track',albumId:'album',album:'Album',provider_media:spec};
+ const provider=new SubsonicProvider(crypto.randomUUID(),async(endpoint)=>{calls.push(endpoint);
+  if(endpoint==='getSong')return {data:{song},total:null};
+  if(endpoint==='getAlbum')return {data:{album:{id:'album',name:'Album',song:[song]}},total:null};
+  if(endpoint==='getPlaylists')return {data:{playlists:{playlist:[]}},total:0};
+  throw Error('Unsupported remote operation: '+endpoint);
+ },'jellyfin');
+ const api=createDirectApi(provider);
+ const track=await provider.track('song');assert.deepEqual(track.metadata.provider_media,spec);
+ const saved=await api('/assets/song/preferences','PATCH',{expected_version:1,favorite:true,rating:3.5});
+ assert.equal(saved.rating,3.5);assert.equal((await provider.store.scoped('outbox')).length,0);
+ const list=await api('/playlists','POST',{name:'Device playlist',kind:'STATIC',entries:['song']});
+ assert.ok(list.id.startsWith('player:'));assert.equal((await api('/playlists/'+encodeURIComponent(list.id)+'/items')).items.length,1);
+ assert.ok(!calls.includes('createPlaylist')&&!calls.includes('setRating')&&!calls.includes('star'));
+ const ticket=await api('/assets/song/playback-ticket','POST');const url=new URL(ticket.url,'https://player.invalid');
+ assert.equal(url.pathname,'/source-media');assert.deepEqual(JSON.parse(url.searchParams.get('spec')),spec);
+ const restored=new SubsonicProvider(provider.id,async()=>{throw Error('offline');},'jellyfin');
+ assert.equal((await restored.track('song')).metadata.rating,3.5);
+ assert.equal(restored.capabilities.transcoding,false);
+});
+
+test('new source first page never starts a complete cloud catalog scan',async()=>{
+ const calls=[];const provider=new SubsonicProvider(crypto.randomUUID(),async(endpoint,params)=>{calls.push({endpoint,params});return {data:{searchResult3:{song:[{id:'file',title:'file',provider_media:{path:'/content'}}]}},total:1};},'onedrive');
+ const page=await provider.tracks({limit:20});await new Promise(r=>setTimeout(r,20));
+ assert.equal(page.items.length,1);assert.equal(calls.length,1);assert.equal(calls[0].params.songCount,20);
+});
 Object.defineProperty(globalThis,'navigator',{value:{storage:{persist:async()=>true}},configurable:true});
 const songs=['a','b'].map(id=>({id,title:id,albumId:'album',album:'Test',artistId:'artist',artist:'Artist',suffix:'flac',bitRate:1000,duration:100,track:1}));
 function mock(){let online=true;const calls=[];return {calls,set online(value){online=value;},request:async(endpoint,params={})=>{

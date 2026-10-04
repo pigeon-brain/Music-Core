@@ -8,6 +8,7 @@ import notices from '../public/assets/third-party-notices.txt?raw';
 import idbNotice from '../public/THIRD_PARTY_NOTICES.txt?raw';
 import links from './projectLinks.json';
 import DisplaySettingsBackup from './DisplaySettingsBackup';
+import {sourceChoices} from './sourceCatalog';
 type Section='backup'|'help'|'changes'|'privacy'|'licenses';
 const sections:{id:Section;label:string;description:string;icon:ElementType}[]=[
   {id:'backup',label:'백업 및 복원',description:'화면·재생 설정을 파일로 저장하거나 불러오기',icon:Archive},
@@ -21,7 +22,7 @@ export default function AboutSettings({pageSize}:{pageSize:number}){
   const heading=useRef<HTMLHeadingElement>(null);
   const [section,setSection]=useState<Section|null>(null),[notice,setNotice]=useState(''),[report,setReport]=useState(false);
   const platform=NativeEndpoint.present()?'Android 앱':window.MusicCoreHost?'데스크톱 앱':'웹 플레이어';
-  const provider=({core:'Music Core',local:'로컬 Core',subsonic:'OpenSubsonic',files:'로컬 파일'} as const)[playerConnection?.kind||'core'];
+  const provider=sourceChoices.find(s=>s.id===(playerConnection?.kind||'core'))?.name||'음악 소스';
   const summary=`Music Core\n공통 화면 버전: ${__MUSIC_CORE_VERSION__}\n실행 환경: ${platform}\n음악 소스: ${provider}`;
   const external=[['공식 문서',links.documentation],['커뮤니티',links.community],['소스 코드',links.source]].flatMap(([label,url])=>{const href=publicUrl(url);return href?[{label,href}]:[];});
   function choose(value:Section|null){setSection(value);setNotice('');}

@@ -1,4 +1,4 @@
-import {playerConnection} from '../connectionBridge';
+import {isDirectConnection} from '../connectionBridge';
 import { useEffect, useRef, useState } from 'react';
 import { Undo2, ListMusic, Pause, Play, SkipBack, SkipForward, X, MonitorSpeaker, Settings, ChevronRight, Repeat, Repeat1, Shuffle, Volume2, VolumeX } from 'lucide-react';
 import { display, duration } from '../types';
@@ -22,7 +22,7 @@ export function OutputControls({ client, run }: Props) {
   if (!state) return <p>출력을 불러오는 중입니다…</p>;
   return <div className="output-controls">
     <div className="output-heading"><MonitorSpeaker size={24} /><div><strong>{state.output.label || '출력 기기 없음'}</strong>
-      <span role="status">{client.connected ? stateLabel[state.observed_state] : 'Core 연결 끊김 · 재생 상태 확인 불가'}</span></div></div>
+      <span role="status">{client.connected ? stateLabel[state.observed_state] : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가'}</span></div></div>
     <div className="output-actions">
       <button className="primary" disabled={client.busy || !state.queue_count} onClick={() => run(client.claimHere)}>
         {state.output.connected && state.output.id !== client.clientId ? '이 기기로 출력 전환' : '여기서 재생'}</button>
@@ -52,7 +52,7 @@ export function PlaybackQueue({ client, run }: Props) {
   };
   if (!state) return <p role="status">재생 세션을 불러오는 중입니다…</p>;
   return <section className="playback-queue">
-    {playerConnection?.kind!=='subsonic'&&<details className="session-settings"><summary>재생 세션 · {state.name}</summary>
+    {!isDirectConnection()&&<details className="session-settings"><summary>재생 세션 · {state.name}</summary>
       <div className="row playlist-tools"><label>재생 세션<select aria-label="재생 세션" value={state.id} disabled={client.busy} onChange={e => run(() => client.switchSession(e.target.value))}>
         {client.sessions.map(session => <option key={session.id} value={session.id}>{session.name}</option>)}
       </select></label><input aria-label="새 세션 이름" placeholder="새 세션 이름" value={name} onChange={e => setName(e.target.value)} />
@@ -85,7 +85,7 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
   }, []);
   useEffect(()=>{if(closeWhen&&picker.current)picker.current.open=false;},[closeWhen]);
   return (<details className="output-picker" ref={picker} onToggle={e=>{if(e.currentTarget.open)onOpen?.();}}><summary aria-label="출력 기기 선택">{format&&<span className="output-track-format" title={format}>{format}</span>}<MonitorSpeaker size={22} /><span className="output-device-status"><strong>{state?.output.label || '출력 기기'}</strong>
-      <small role="status">{state ? client.connected ? stateLabel[state.observed_state] : 'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중'}</small></span></summary>
+      <small role="status">{state ? client.connected ? stateLabel[state.observed_state] : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중'}</small></span></summary>
       <div className="output-popover"><div className="row between"><h2>출력 기기</h2><button className="icon-button" aria-label="출력 창 닫기" onClick={() => { if (picker.current) { picker.current.open = false; picker.current.querySelector('summary')?.focus(); } }}><X size={18} /></button></div><OutputControls client={client} run={run} />{openSettings&&<button className="settings-link" onClick={()=>{if(picker.current)picker.current.open=false;openSettings();}}><Settings size={18}/><span>전송 품질·기기 설정</span><ChevronRight size={18}/></button>}</div>
     </details>);
 }
