@@ -1,7 +1,7 @@
 const path=require('node:path');
 const THUMBNAIL=0x0323,LIVE_PREVIEW=0x0326;
 const BUTTON_RETRY_DELAYS=[100,250,500,1000,2000];
-const commands=new Set(['previous','play','pause','next','stop']);
+const commands=new Set(['previous','play','pause','next']);
 function cleanState(value={}){
   const text=name=>typeof value[name]==='string'?value[name].replace(/[\u0000-\u001f]/g,' ').slice(0,240):'';
   return {title:text('title'),artist:text('artist'),key:text('key'),playing:value.playing===true,enabled:value.enabled===true};
@@ -12,7 +12,7 @@ class TaskbarPlayer {
     this.buttonTimer=null;this.buttonAttempt=0;this.buttonsAvailable=false;this.disposed=false;
     if(platform!=='win32')return;
     try{this.adapter=adapter||require('./native/taskbar-preview.node');}catch{this.adapter=null;}
-    this.icons=Object.fromEntries(['previous','play','pause','next','stop'].map(name=>[name,nativeImage.createFromPath(path.join(__dirname,'taskbar-icons',name+'.png'))]));
+    this.icons=Object.fromEntries(['previous','play','pause','next'].map(name=>[name,nativeImage.createFromPath(path.join(__dirname,'taskbar-icons',name+'.png'))]));
     if(this.adapter){
       window.hookWindowMessage(THUMBNAIL,(_w,l)=>{
         const packed=l.readUInt32LE(0),width=packed>>>16,height=packed&0xffff;
@@ -32,8 +32,8 @@ class TaskbarPlayer {
     if(!this.icons||this.disposed||this.window.isDestroyed())return false;
     const current=this.state;
     const toggle=current.playing?'pause':'play';
-    const labels={previous:'이전 곡',play:'재생',pause:'일시정지',next:'다음 곡',stop:'정지'};
-    const buttons=['previous',toggle,'next','stop'].map(action=>({
+    const labels={previous:'이전 곡',play:'재생',pause:'일시정지',next:'다음 곡'};
+    const buttons=['previous',toggle,'next'].map(action=>({
       tooltip:labels[action],icon:this.icons[action],flags:current.enabled?[]:['disabled'],
       click:()=>{
         // A failed shell update can leave an older callback installed. Resolve

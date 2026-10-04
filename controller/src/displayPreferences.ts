@@ -9,7 +9,8 @@ export const albumCoverSizeMin = 120;
 export const albumCoverSizeMax = 300;
 const event = displayPreferenceEvent;
 export function normalizeAlbumView(value: unknown): AlbumView {
-  return value === 'list' || value === 'stack' ? value : 'grid';
+  if (value === 'grid' || value === 'compact') return 'grid';
+  return value === 'list' ? 'list' : 'stack';
 }
 export function normalizeArtistView(value: unknown): ArtistView {return value === 'list' ? 'list' : 'grid';}
 export function readArtistView(): ArtistView {return normalizeArtistView(read(artistViewKey, 'grid'));}
@@ -29,7 +30,7 @@ function save(key: string, value: string) {try {localStorage.setItem(key, value)
 export function useDisplayPreferences() {
   const collapsed = useSyncExternalStore(subscribe, () => read('music-core.sidebar-collapsed', 'false') === 'true');
   const view = useSyncExternalStore(subscribe, () => {
-    const stored = read('music-core.album-view', 'grid');
+    const stored = read('music-core.album-view', 'stack');
     return normalizeAlbumView(stored);
   });
   const coverSize = useSyncExternalStore(subscribe, readAlbumCoverSize);

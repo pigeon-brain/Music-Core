@@ -4,8 +4,9 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/displayPreferences';export * from './src/useAlbumGridZoom';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false,loader:{'.css':'empty'}});
 const {normalizeAlbumView,normalizeArtistView,readArtistView,setArtistView,normalizeAlbumCoverSize,readAlbumCoverSize,setAlbumCoverSize,albumCoverSizeAfterWheel,attachAlbumGridZoom}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
-test('album view defaults to grid, migrates compact, and retains list and stack',()=>{
-  for(const value of [undefined,null,'compact','unknown'])assert.equal(normalizeAlbumView(value),'grid');
+test('album view defaults to stack and retains saved grid, compact, and list choices',()=>{
+  for(const value of [undefined,null,'unknown'])assert.equal(normalizeAlbumView(value),'stack');
+  for(const value of ['grid','compact'])assert.equal(normalizeAlbumView(value),'grid');
   assert.equal(normalizeAlbumView('list'),'list');assert.equal(normalizeAlbumView('stack'),'stack');
 });
 

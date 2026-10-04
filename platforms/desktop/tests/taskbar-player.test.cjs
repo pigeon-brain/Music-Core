@@ -15,7 +15,8 @@ test('thumbnail controls dispatch existing transport commands and disable on bus
   player.update({title:'Track',artist:'Artist',key:'one',playing:true,enabled:true});
   assert.equal(window.tooltip,'Track — Artist');assert.equal(window.buttons[1].tooltip,'일시정지');
   for(const button of window.buttons)button.click();
-  assert.deepEqual(window.events.map(e=>e[1]),['previous','pause','next','stop']);
+  assert.equal(window.buttons.length,3);
+  assert.deepEqual(window.events.map(e=>e[1]),['previous','pause','next']);
   player.update({title:'Track',key:'one',enabled:false});window.events=[];
   for(const button of window.buttons)button.click();assert.equal(window.events.length,0);
   player.reset();assert(window.buttons.every(b=>b.flags.includes('disabled')));assert.equal(window.tooltip,'Music Core');player.dispose();
