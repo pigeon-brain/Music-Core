@@ -35,7 +35,11 @@ window.fetch=async(input,init)=>{
  else if(/^\/browse\/artists\/[^/]+$/.test(path))value={id:uid(800),name:longMetadata?longArtist:'Music Core Ensemble',albums:1,tracks:32,cover_id:uid(3),genres:['Instrumental'],info:{biography:'A chamber ensemble recording original instrumental music. Artist profiles describe the artist, while credits identify participants and their roles on this recording.',country:'Japan'}};
  else if(path.startsWith('/browse/artists'))value=page(artists.filter(a=>a.name.includes(params.get('query')||'')));
  else if(path==='/catalog/query'){const rows=stackFixture&&body.release_id?tracksForDiscAlbum(body.release_id):body.asset_ids?tracks.filter(t=>body.asset_ids.includes(t.id)):body.release_id?tracks.slice(0,32):tracks;value={total:rows.length,items:rows.slice(body.offset||0,(body.offset||0)+(body.limit||100))};}
- else if(path.startsWith('/browse/collections/album/')){(window as any).albumRequests=((window as any).albumRequests||0)+1;const id=path.split('/').at(-1)!;value={...page(stackFixture?tracksForDiscAlbum(id):tracks.slice(0,32)),id:stackFixture?id:uid(999),name:stackFixture?'앨범 001':'October Sessions',revision:'a'.repeat(64),unavailable_count:0,offset:Number(params.get('offset')||0)};}
+ else if(path.startsWith('/browse/collections/album/')){(window as any).albumRequests=((window as any).albumRequests||0)+1;
+ const delay=(window as any).discDelay||0,fail=(window as any).discError;
+ if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+ if(fail)return Response.json({detail:'디스크 요청 실패'},{status:500});
+ const id=path.split('/').at(-1)!;value={...page(stackFixture?tracksForDiscAlbum(id):tracks.slice(0,32)),id:stackFixture?id:uid(999),name:stackFixture?'앨범 001':'October Sessions',revision:'a'.repeat(64),unavailable_count:0,offset:Number(params.get('offset')||0)};}
  else if(path.match(/^\/playlists\/[^/]+\/items$/))value={total:tracks.length,items:tracks};
  else if(path==='/playback/sessions')value=[{id:state.id,name:state.name,version:state.version}];
  else if(path.endsWith('/commands')){(window as any).lastCommand=body;if((window as any).albumConflict && body.source?.collection){(window as any).albumConflict=false;return Response.json({detail:'목록이 변경됐습니다. 다시 여세요.'},{status:409});}

@@ -23,11 +23,12 @@
 .album-disc-tabs button{flex:none;display:flex;align-items:center;gap:6px;padding:7px 9px;font-size:12px}
 .album-disc-tabs button small{font-size:10px;color:var(--muted)}
 .album-disc-tabs button[aria-selected=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel,#fff));color:var(--accent)}
-.album-disc-body{overflow:auto;min-height:0;max-height:280px;padding:0 12px;scrollbar-width:thin}
+.album-disc-body{overflow:auto;min-height:0;height:360px;flex:0 1 360px;padding:0 12px;scrollbar-width:thin}
 .album-disc-summary{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
-.album-disc-summary>.artwork{width:42px;height:42px}
+.album-disc-summary>.artwork{width:96px;height:96px;flex:none}
 .album-disc-summary>span{display:flex;flex-direction:column;gap:4px}
 .album-disc-summary small{color:var(--muted);font-size:11px}
+.album-disc-loading{height:20px;line-height:20px;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .album-disc-tracks{margin:0;padding:0;list-style:none}
 .album-disc-tracks li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12px}
 .album-disc-track-number{min-width:22px;text-align:right;font-size:10px;color:var(--muted)}
@@ -38,8 +39,9 @@
 .album-disc-status.error p{margin:0 0 8px}
 .album-disc-pages{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 12px;flex:none;font-size:11px}
 .album-disc-pages button{padding:5px 8px}
+.album-disc-pages-empty{visibility:hidden}
 .album-disc-footer{display:flex;justify-content:flex-end;padding:9px 12px;border-top:1px solid var(--line);flex:none}
 .album-disc-footer button{font-size:12px;padding:7px 12px}
 @media(hover:hover) and (pointer:fine){.album-disc-stack:hover .album-stack-back-near{transform:translate(10px,-3px) rotate(3deg)}.album-disc-stack:hover .album-stack-back-far{transform:translate(20px,-5px) rotate(6deg)}}
-@media(max-width:760px){.album-browser .browse-toolbar>.search{flex-basis:360px;width:100%;max-width:360px}.album-disc-tabs button{min-height:40px}.album-disc-body{max-height:250px}.album-disc-heading .icon-button{min-width:40px;min-height:40px}.album-disc-popover .album-disc-footer button{min-height:40px}}
+@media(max-width:760px){.album-browser .browse-toolbar>.search{flex-basis:360px;width:100%;max-width:360px}.album-disc-tabs button{min-height:40px}.album-disc-body{height:320px;flex-basis:320px}.album-disc-summary>.artwork{width:88px;height:88px}.album-disc-heading .icon-button{min-width:40px;min-height:40px}.album-disc-popover .album-disc-footer button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.album-stack-back{transition:none}}

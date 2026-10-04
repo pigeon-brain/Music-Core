@@ -51,11 +51,14 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
   dismiss: () => void; open: (album: Album) => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const firstTab = useRef<HTMLButtonElement>(null);
+  // Retained only while this popover is open; at most four 100-track pages.
+  const pages = useRef(new Map<number, TrackPage>());
   const [position, setPosition] = useState<CSSProperties>({visibility: 'hidden'});
   const [selected, setSelected] = useState(discs[0]?.number ?? 1);
   const [page, setPage] = useState(0);
-  const [result, setResult] = useState<TrackPage | null>(null);
+  const [snapshot, setSnapshot] = useState<{result: TrackPage; number: number; page: number} | null>(null);
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [retry, setRetry] = useState(0);
   const selectedIndex = Math.max(0, discs.findIndex(disc => disc.number === selected));
   const disc = discs[selectedIndex];
@@ -85,6 +88,8 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
   }, [anchor]);
   useEffect(() => {
     firstTab.current?.focus({preventScroll: true});
+  }, [anchor]);
+  useEffect(() => {
     function outside(event: PointerEvent) {
       if (event.target instanceof Node && !panel.current?.contains(event.target) && !anchor?.contains(event.target)) close();
     }
@@ -95,13 +100,26 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
   }, [anchor, close]);
   useEffect(() => {
     const abort = new AbortController();
-    setLoading(true); setError(''); setResult(null);
+    const cached = pages.current.get(offset);
+    setError('');
+    if (cached) {
+      setSnapshot({result: cached, number: selected, page}); setLoading(false);
+      return () => abort.abort();
+    }
+    setLoading(true);
     void api<TrackPage>(`/browse/collections/album/${encodeURIComponent(album.id)}?offset=${offset}&limit=${pageSize}`, 'GET', undefined, {signal: abort.signal})
-      .then(value => {if (!abort.signal.aborted) setResult(value);})
+      .then(value => {
+        if (abort.signal.aborted) return;
+        pages.current.set(offset, value);
+        if (pages.current.size > 4) pages.current.delete(pages.current.keys().next().value!);
+        // Commit the disc identity and its rows together; never label old rows as the new CD.
+        setSnapshot({result: value, number: selected, page});
+      })
       .catch(cause => {if (!abort.signal.aborted) setError(cause instanceof Error ? cause.message : '곡을 불러오지 못했습니다.');})
       .finally(() => {if (!abort.signal.aborted) setLoading(false);});
     return () => abort.abort();
-  }, [api, album.id, offset, retry]);
+  }, [api, album.id, selected, page, offset, retry]);
+  useEffect(() => {body.current?.scrollTo({top: 0});}, [snapshot?.number, snapshot?.page]);
 
   function choose(number: number) {setSelected(number); setPage(0);}
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -114,10 +132,14 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
     event.preventDefault(); choose(discs[next].number);
     panel.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   }
+  const shownDisc = discs.find(item => item.number === snapshot?.number) || disc;
+  const shownPage = snapshot?.page || 0;
+  const pending = loading || !snapshot || snapshot.number !== selected || snapshot.page !== page;
+  const result = snapshot?.result;
   const tracks = result?.items.filter(track => {
     const number = Number(track.metadata.disc_number);
-    return (Number.isInteger(number) && number > 0 ? number : 1) === selected;
-  }).slice(0, Math.min(pageSize, Math.max(0, disc.count - page * pageSize))) || [];
+    return (Number.isInteger(number) && number > 0 ? number : 1) === shownDisc.number;
+  }).slice(0, Math.min(pageSize, Math.max(0, shownDisc.count - shownPage * pageSize))) || [];
 
   return createPortal(<div ref={panel} id={id} className="album-disc-popover" style={position} role="dialog" aria-label={`${album.title} 디스크`}>
     <div className="album-disc-heading"><strong title={album.title}>{album.title}</strong>
@@ -127,23 +149,25 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
         type="button" role="tab" aria-selected={selected === item.number} aria-controls={`${id}-tracks`} tabIndex={selected === item.number ? 0 : -1}
         onClick={() => choose(item.number)} onKeyDown={event => moveTab(event, index)}>{item.label || `CD ${item.number}`}<small>{item.count}곡</small></button>)}
     </div>
-    <div className="album-disc-body" id={`${id}-tracks`} role="tabpanel" aria-labelledby={`${id}-disc-${selected}`} aria-busy={loading} tabIndex={0}>
-      <div className="album-disc-summary"><Artwork assetId={disc.cover_id || album.cover_id} label={`${album.title} ${disc.label || `CD ${disc.number}`} 커버`}/>
-        <span><strong>{disc.label || `CD ${disc.number}`}</strong><small>{disc.count}곡</small></span></div>
-      {loading ? <p className="album-disc-status" role="status">곡을 불러오는 중…</p> : error ? <div className="album-disc-status error" role="alert"><p>{error}</p><button onClick={() => setRetry(value => value + 1)}>다시 시도</button></div> : <>
+    <div ref={body} className="album-disc-body" id={`${id}-tracks`} role="tabpanel" aria-labelledby={`${id}-disc-${snapshot?.number ?? selected}`} aria-busy={pending && !error} tabIndex={0}>
+      <div className="album-disc-summary"><Artwork assetId={shownDisc.cover_id || album.cover_id} label={`${album.title} ${shownDisc.label || `CD ${shownDisc.number}`} 커버`}/>
+        <span><strong>{shownDisc.label || `CD ${shownDisc.number}`}</strong><small>{shownDisc.count}곡</small></span></div>
+      <div className="album-disc-loading" role="status">{pending && !error ? `${disc.label || `CD ${disc.number}`} 곡을 불러오는 중…` : ''}</div>
+      {error && <div className="album-disc-status error" role="alert"><p>{error}</p><button onClick={() => {pages.current.delete(offset); setRetry(value => value + 1);}}>다시 시도</button></div>}
+      {snapshot && <>
         {!!result?.unavailable_count && <p className="album-disc-status">연결되지 않은 {result.unavailable_count}곡 제외</p>}
         {tracks.length ? <ol className="album-disc-tracks">{tracks.map((track, index) => <li key={track.id}>
-          <span className="album-disc-track-number">{display(track.metadata.track_number || page * pageSize + index + 1)}</span>
+          <span className="album-disc-track-number">{display(track.metadata.track_number || shownPage * pageSize + index + 1)}</span>
           <span className="album-disc-track-name" title={display(track.metadata.title)}>{display(track.metadata.title)}</span>
           <span className="tabular">{duration(track.metadata.duration)}</span>
         </li>)}</ol> : <p className="album-disc-status">이 디스크의 곡이 없습니다. 앨범을 열어 최신 목록을 확인하세요.</p>}
       </>}
     </div>
-    {disc.count > pageSize && <div className="album-disc-pages" aria-label="디스크 곡 페이지">
-      <button aria-label="이전 곡 페이지" disabled={loading || page === 0} onClick={() => setPage(value => value - 1)}><ChevronLeft size={15}/></button>
+    <div className={`album-disc-pages${disc.count <= pageSize ? ' album-disc-pages-empty' : ''}`} aria-label="디스크 곡 페이지" aria-hidden={disc.count <= pageSize || undefined}>
+      <button aria-label="이전 곡 페이지" disabled={pending || page === 0 || disc.count <= pageSize} onClick={() => setPage(value => value - 1)}><ChevronLeft size={15}/></button>
       <span>{page + 1} / {Math.ceil(disc.count / pageSize)}</span>
-      <button aria-label="다음 곡 페이지" disabled={loading || (page + 1) * pageSize >= disc.count} onClick={() => setPage(value => value + 1)}><ChevronRight size={15}/></button>
-    </div>}
+      <button aria-label="다음 곡 페이지" disabled={pending || (page + 1) * pageSize >= disc.count} onClick={() => setPage(value => value + 1)}><ChevronRight size={15}/></button>
+    </div>
     <div className="album-disc-footer"><button onClick={() => {close(); open(album);}}>앨범 열기</button></div>
   </div>, document.body);
 }

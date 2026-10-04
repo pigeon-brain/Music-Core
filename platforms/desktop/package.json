@@ -1,6 +1,6 @@
 {
   "name": "music-core-desktop",
-  "version": "0.3.98",
+  "version": "0.3.99",
   "private": true,
   "description": "Music Core common Controller with native output observation",
   "main": "main.cjs",
