@@ -120,10 +120,10 @@ class LocalFiles {
   }else throw Error('로컬 파일 공급자가 지원하지 않는 요청입니다.');
   return {data,total};
  }
- async artwork(item,id){
+ async artwork(item,id,original=false){
   const file=await this.file(item,id),folder=path.dirname(file);
   for(const name of ['cover.jpg','folder.jpg','cover.png','folder.png']){const cover=path.join(folder,name);try{const resolved=await fs.realpath(cover);if(path.dirname(resolved)!==folder)continue;return {url:pathToFileURL(resolved).href};}catch{}}
-  return this.metadata.read(file,true);
+  return this.metadata.read(file,original?'original':true);
  }
  close(){this.metadata.close();this.db.close();}
 }

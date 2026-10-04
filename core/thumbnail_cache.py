@@ -88,7 +88,7 @@ class ThumbnailCache:
             return MISSING
 
     def _write(self, key, art):
-        if not self.directory or not art or len(art[0]) > min(self.max_bytes,8*1024*1024):
+        if key[3] == 0 or not self.directory or not art or len(art[0]) > min(self.max_bytes,8*1024*1024):
             return
         # Serialize only tiny SSD writes/eviction; decoding and cache hits stay
         # independent. Recheck budget after each completed atomic write.
@@ -135,20 +135,20 @@ class ThumbnailCache:
                 except OSError:
                     pass
 
-    def _original(self, path, key, embedded, persist=True):
-        # Navidrome reader_resized.go resolves its cached original before
-        # deriving another size. Share this layer between 384/960 requests.
+    def _original(self, path, key, embedded):
+        # Share only an in-flight read. Original bytes must never enter either
+        # cache, including when creating a small thumbnail.
         original_key = key[:3] + (0,) + key[4:]
         def read():
             if embedded:
                 info = path.stat()
                 return embedded_art(str(path), info.st_mtime_ns, info.st_size)
             return artwork_for(path)
-        return self._get(original_key, read, remember=False, persist=persist)
+        return self._get(original_key, read, remember=False, persist=False, use_cache=False)
 
-    def _get(self, key, render, *, remember=True, persist=True):
+    def _get(self, key, render, *, remember=True, persist=True, use_cache=True):
         with self.lock:
-            cached = self.items.get(key)
+            cached = self.items.get(key) if use_cache else None
             if cached and cached[1] > time.monotonic():
                 self.items.move_to_end(key)
                 return cached[0]
@@ -160,7 +160,7 @@ class ThumbnailCache:
         if not owner:
             return pending.result()
         try:
-            art = self._read(key)
+            art = self._read(key) if use_cache else MISSING
             if art is MISSING:
                 art = render()
                 if persist:
@@ -180,27 +180,13 @@ class ThumbnailCache:
         key = source_key(path, size, embedded, revision)
         def render():
             with self.jobs:
-                original = self._original(path, key, embedded, persist=remember)
+                original = self._original(path, key, embedded)
                 return self.renderer(original, size) if size else original
         if size:
             art = self._get(key, render, remember=remember)
         else:
             with self.jobs:
                 art = self._original(path, key, embedded)
-                if art:
-                    from io import BytesIO
-                    from PIL import Image
-                    import warnings
-                    with warnings.catch_warnings():
-                        warnings.simplefilter('ignore', Image.DecompressionBombWarning)
-                        try:
-                            with Image.open(BytesIO(art[0])) as image:
-                                large = image.width * image.height > 20_000_000 or len(art[0]) > 8 * 1024 * 1024
-                        except (OSError, ValueError, Image.DecompressionBombError):
-                            large = True
-                    if large:
-                        # Copy/save/lightbox receives a bounded derivative for large scans.
-                        art = self._get(key[:3]+(960,)+key[4:], lambda: self.renderer(art, 960), remember=remember)
         # Check even on a negative cache hit; folder art has a separate revision
         # and may be added after the scanner's embedded-art hint became stale.
         if embedded and art is None:
@@ -209,7 +195,7 @@ class ThumbnailCache:
 
     def warm(self, path, size, *, embedded=False, revision=''):
         # Warming an existing SSD entry must not load its bytes or populate RAM.
-        if not self.directory:
+        if not self.directory or not size:
             return
         key = source_key(path, size, embedded, revision)
         try:

@@ -9,6 +9,11 @@ import java.net.HttpURLConnection
 import java.net.URI
 import org.json.JSONObject
 
+internal fun coverArtParams(id:String,size:String?):JSONObject = JSONObject().put("id",id).also {params->
+    // OpenSubsonic returns the source image when size is omitted.
+    if(size!="0")params.put("size",size ?: "384")
+}
+
 /** Package the exact common Controller build so navigation is available without a server. */
 class ControllerResources(private val context: Context, private val api: CoreApi) {
     private val profiles=ConnectionProfiles(context,api)
@@ -22,14 +27,15 @@ class ControllerResources(private val context: Context, private val api: CoreApi
         if(player && profiles.direct() && (path=="/subsonic-stream" || Regex("^/api/assets/[^/]+/artwork$").matches(path))) {
             return try {
                 val row=profiles.transportRow()
-                val params=JSONObject()
                 val cover=path.endsWith("/artwork")
-                if(cover)params.put("id",uri.pathSegments[2]).put("size",uri.getQueryParameter("size") ?: "384")
-                else for(key in listOf("id","maxBitRate","format","timeOffset"))uri.getQueryParameter(key)?.let {params.put(key,it)}
+                val params=if(cover)coverArtParams(uri.pathSegments[2],uri.getQueryParameter("size")) else JSONObject()
+                val original=cover && uri.getQueryParameter("size")=="0"
+                if(!cover)for(key in listOf("id","maxBitRate","format","timeOffset"))uri.getQueryParameter(key)?.let {params.put(key,it)}
                 val endpoint=if(cover)"getCoverArt" else if(uri.getQueryParameter("download")=="1")"download" else "stream"
                 val cached=if(!cover)DirectMediaFiles(context,profiles).file(params.optString("id")) else null
                 if(cached?.isFile==true && !params.has("maxBitRate"))return WebResourceResponse("application/octet-stream",null,200,"OK",emptyMap(),cached.inputStream())
                 val query=SubsonicTransport.request(row,profiles.credential(),endpoint,params)
+                if(original)query.header("Cache-Control","no-store").header("Pragma","no-cache")
                 request.requestHeaders.entries.firstOrNull {it.key.equals("Range",true)}?.value?.takeIf {Regex("^bytes=[0-9]*-[0-9]*$").matches(it)}?.let {query.header("Range",it)}
                 val response=SubsonicTransport.client(row).newCall(query.build()).execute()
                 if(response.code !in setOf(200,206)) {val status=response.code;response.close();empty(if(status in 400..599)status else 502)}
@@ -37,12 +43,15 @@ class ControllerResources(private val context: Context, private val api: CoreApi
                     val body=response.body ?: run {response.close();return empty(502)}
                     val stream=object:FilterInputStream(body.byteStream()) {override fun close(){try{super.close()}finally{response.close()}}}
                     WebResourceResponse(body.contentType()?.toString()?.substringBefore(';') ?: "application/octet-stream",null,response.code,"OK",
-                        response.headers.toMap().filterKeys {it.lowercase() in setOf("content-length","content-range","accept-ranges")},stream)
+                        response.headers.toMap().filterKeys {it.lowercase() in setOf("content-length","content-range","accept-ranges")}+
+                            if(original)mapOf("Cache-Control" to "no-store","X-Content-Type-Options" to "nosniff") else emptyMap(),stream)
                 }
             }catch(_:Exception){empty(503)}
         }
         if(path.startsWith("/_offline/")) {
             val match=Regex("^/_offline/([a-f0-9]{32})/([a-f0-9-]{36})/([a-f0-9]{64})/artwork$").matchEntire(path) ?: return empty(404)
+            // Offline extras contain a thumbnail, never an original to enlarge.
+            if(uri.getQueryParameter("size")=="0")return empty(404)
             return try {
                 OfflineStore(context,api).use {store->
                     if(store.scope!=match.groupValues[1]) return empty(404)
@@ -67,6 +76,7 @@ class ControllerResources(private val context: Context, private val api: CoreApi
             val connection = URI(api.base + path + (uri.encodedQuery?.let { "?" + it } ?: "")).toURL().openConnection() as HttpURLConnection
             return try {
                 connection.instanceFollowRedirects=false; connection.connectTimeout=8000; connection.readTimeout=8000
+                if(uri.getQueryParameter("size")=="0") {connection.useCaches=false;connection.setRequestProperty("Cache-Control","no-store")}
                 val authorization = request.requestHeaders.entries.firstOrNull { it.key.equals("Authorization",true) }?.value
                 if (authorization != null) connection.setRequestProperty("Authorization", authorization)
                 else if (CoreApi.token.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer ${CoreApi.token}")

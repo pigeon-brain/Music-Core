@@ -27,29 +27,41 @@ class RemoteArtwork:
             return None
         key = (source.library_id, source.generation, remote.cover_id, size)
         with self.lock:
-            cached = self.cache.get(key)
+            cached = self.cache.get(key) if size else None
             if cached and cached[0] > time.monotonic():
                 self.cache.move_to_end(key)
                 return cached[1]
         data = bytearray()
         deadline = time.monotonic() + 20
+        byte_limit = (8 if size else 32) * 1024 * 1024
         try:
+            parameters = {'id': remote.cover_id}
+            if size:
+                parameters['size'] = size
             with httpx.Client(timeout=httpx.Timeout(10, connect=5), follow_redirects=False, transport=provider.transport) as client:
                 with client.stream('POST', provider.url + '/rest/getCoverArt.view',
-                        data=provider._parameters({'id': remote.cover_id, 'size': size or 960}),
+                        data=provider._parameters(parameters),
                         headers={'Accept-Encoding': 'identity'}) as response:
                     response.raise_for_status()
                     for chunk in response.iter_bytes():
-                        if len(data) + len(chunk) > 8 * 1024 * 1024 or time.monotonic() > deadline:
+                        if len(data) + len(chunk) > byte_limit:
+                            if not size:
+                                raise HTTPException(413, '원본 사진은 32MiB까지 지원합니다.', headers={'Cache-Control': 'private, no-store'})
+                            raise ValueError()
+                        if time.monotonic() > deadline:
                             raise ValueError()
                         data.extend(chunk)
             if not image_type(data):
                 raise ValueError()
-            art = self.renderer((bytes(data),image_type(data)), size or 960)
+            art = (bytes(data), image_type(data))
+            if size:
+                art = self.renderer(art, size)
             if art is None:
                 raise ValueError()
         except (httpx.HTTPError, ValueError, OSError, RuntimeError):
             raise HTTPException(502, '원격 앨범 커버를 불러오지 못했습니다.') from None
+        if not size:
+            return art
         with self.lock:
             previous = self.cache.pop(key, None)
             if previous:

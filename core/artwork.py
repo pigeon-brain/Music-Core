@@ -48,6 +48,34 @@ def image_type(data):
     return None
 
 
+class OriginalArtworkError(ValueError):
+    def __init__(self, status_code, message):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def original_artwork(art):
+    """Check raster headers without decoding or changing the original bytes."""
+    from PIL import Image, UnidentifiedImageError
+    if len(art[0]) > 32 * 1024 * 1024:
+        raise OriginalArtworkError(413, '원본 사진은 32MiB까지 지원합니다.')
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', Image.DecompressionBombWarning)
+            with Image.open(BytesIO(art[0]), formats=['JPEG', 'PNG', 'WEBP']) as image:
+                if image.format not in {'JPEG', 'PNG', 'WEBP'}:
+                    raise ValueError('Unsupported raster format')
+                if image.width * image.height > 20_000_000:
+                    raise OriginalArtworkError(413, '원본 사진은 2천만 픽셀까지 지원합니다.')
+    except Image.DecompressionBombError:
+        raise OriginalArtworkError(413, '원본 사진은 2천만 픽셀까지 지원합니다.') from None
+    except OriginalArtworkError:
+        raise
+    except (OSError, ValueError, UnidentifiedImageError):
+        raise OriginalArtworkError(422, '원본 사진을 읽을 수 없습니다.') from None
+    return art
+
+
 def embedded_art(path: str, mtime_ns: int, size: int):
     # Stat values invalidate the bounded cache after file replacement. The API
     # checks permission and resolves the mounted path before every cache lookup.

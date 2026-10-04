@@ -28,19 +28,25 @@ function install(protocol,net,root,active){
    if(!current)return Response.json({detail:'음악 서버를 선택하세요.'},{status:401});
    const headers=new Headers(request.headers);headers.delete('origin');headers.delete('host');headers.delete('authorization');
    let destination;
+   const original=/^\/api\/assets\/[^/]+\/artwork$/.test(url.pathname)&&url.searchParams.get('size')==='0';
+   if(original){headers.set('Cache-Control','no-store');headers.set('Pragma','no-cache');}
    if(current.item.kind==='files'){
     try {
      if(url.pathname==='/subsonic-stream')return localRedirect(current,url);
      const match=/^\/api\/assets\/([^/]+)\/artwork$/.exec(url.pathname);if(!match)return new Response(null,{status:404});
-     const cover=await current.files.artwork(current.item,decodeURIComponent(match[1]));if(!cover)return new Response(null,{status:404});
+     const cover=await current.files.artwork(current.item,decodeURIComponent(match[1]),original);if(!cover)return new Response(null,{status:404,...(original?{headers:{'Cache-Control':'no-store'}}:{})});
+     if(original){
+      const image=await require('./original-artwork.cjs').originalArtwork(cover,request.signal);if(!image)return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
+      return new Response(image.data,{headers:{'Content-Type':image.mime,'Content-Length':String(image.data.length),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+     }
      if(thumbnailScope!==current.item.id){thumbnails?.clear();thumbnails=new (require('./artwork-thumbnails.cjs').ArtworkThumbnails)(current.nativeImage);thumbnailScope=current.item.id;}
      const size=Number(url.searchParams.get('size'))>384?960:384;
      const image=await thumbnails.get(cover,size);if(!image)return new Response(null,{status:404});
      return new Response(image,{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=3600'}});
-    }catch{return new Response(null,{status:404});}
+    }catch{return new Response(null,{status:404,...(original?{headers:{'Cache-Control':'no-store'}}:{})});}
    }else if(current.item.kind==='subsonic'){
     const match=/^\/api\/assets\/([^/]+)\/artwork$/.exec(url.pathname);
-    if(match)destination=requestURL(current.item,current.secret,'getCoverArt',{id:decodeURIComponent(match[1]),size:url.searchParams.get('size')||384});
+    if(match)destination=requestURL(current.item,current.secret,'getCoverArt',{id:decodeURIComponent(match[1]),...(!original?{size:url.searchParams.get('size')||384}:{})});
     else if(url.pathname==='/subsonic-stream'){
      if(url.searchParams.get('offline')==='1')return localRedirect(current,url);
      destination=requestURL(current.item,current.secret,url.searchParams.get('download')==='1'?'download':'stream',Object.fromEntries([...url.searchParams].filter(([k])=>['id','maxBitRate','format','timeOffset'].includes(k))));
@@ -53,8 +59,11 @@ function install(protocol,net,root,active){
    const method=request.method;
    // Chromium's network service keeps streamed audio out of the Node/Undici
    // heap. Range and cancellation remain attached to the media request.
-   return require('./connection-http.cjs').request(current.item,current.secret,destination,{method,headers,redirect:'error',signal:request.signal,
+   const response=await require('./connection-http.cjs').request(current.item,current.secret,destination,{method,headers,redirect:'error',signal:request.signal,...(original?{cache:'no-store'}:{}),
     ...(!['GET','HEAD'].includes(method)?{body:await request.arrayBuffer()}:{} )},net.fetch.bind(net));
+   if(!original)return response;
+   const responseHeaders=new Headers(response.headers);responseHeaders.set('Cache-Control','no-store');responseHeaders.delete('etag');responseHeaders.delete('last-modified');
+   return new Response(response.body,{status:response.status,statusText:response.statusText,headers:responseHeaders});
   }
   let decoded;try{decoded=decodeURIComponent(url.pathname);}catch{return new Response(null,{status:400});}
   const file=path.resolve(root,'.'+(decoded==='/'?'/index.html':decoded));

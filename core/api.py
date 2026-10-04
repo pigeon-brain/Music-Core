@@ -591,13 +591,24 @@ def create_app(settings: Settings):
         if hidden:
             return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
         if custom:
-            art=thumbnail_cache._get(('override',actor.user_id,digest,size,'webp-v1'),
-                lambda: artwork_renderer((custom,'image/webp'),size) if size else (custom,'image/webp'))
+            art = thumbnail_cache._get(('override',actor.user_id,digest,size,'webp-v1'),
+                lambda: artwork_renderer((custom,'image/webp'),size)) if size else (custom,'image/webp')
         else:
             art = remote_artwork.get(asset, db, size) if remote else thumbnail_cache.get(
                 resolve_asset(asset, db), size, embedded=embedded is True, revision=asset.content_hash)
         if art is None:
             return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
+        if not size:
+            # Originals belong only to this response/viewer. Reopening must
+            # reread the authorized source rather than revalidate stored bytes.
+            from .artwork import original_artwork, OriginalArtworkError
+            try:
+                art = original_artwork(art)
+            except OriginalArtworkError as error:
+                raise HTTPException(error.status_code, str(error), headers={"Cache-Control": "private, no-store"}) from None
+            return Response(art[0], media_type=art[1], headers={
+                "Cache-Control": "private, no-store", "Vary": "Authorization, X-Music-User",
+                "X-Content-Type-Options": "nosniff"})
         etag = '"' + hashlib.sha256(actor.user_id.encode() + b'\0' + art[0]).hexdigest() + '"'
         headers = {"Cache-Control": "private, no-cache", "ETag": etag,
                    "Vary": "Authorization, X-Music-User", "X-Content-Type-Options": "nosniff"}

@@ -52,17 +52,19 @@ def test_uploaded_cover_validates_image_and_survives_a_rescan(environment):
     assert client.get(f'/api/assets/{asset}/properties').json()['custom_artwork']
 
 
-def test_large_jpeg_scans_use_decoder_draft_and_bounded_original_response(environment):
+def test_large_jpeg_scans_use_decoder_draft_and_reject_oversized_original(environment):
     client,root,library,_=environment
     make_song(root/'a.wav')
     image=Image.new('RGB',(4500,5000),'green');image.save(root/'cover.jpg','JPEG');image.close()
     client.post(f'/api/libraries/{library}/scan')
     asset=client.post('/api/catalog/query',json={}).json()['items'][0]['id']
-    for requested in (384,960,0):
+    for requested in (384,960):
         response=client.get(f'/api/assets/{asset}/artwork?size={requested}')
         assert response.status_code==200
         with Image.open(BytesIO(response.content)) as image:
-            assert max(image.size)<= (requested or 960)
+            assert max(image.size)<=requested
+    original=client.get(f'/api/assets/{asset}/artwork?size=0')
+    assert original.status_code==413 and '2천만' in original.json()['detail']
     # Old compressed-size cap also rejected a valid small JPEG with trailing data.
     data=BytesIO();Image.new('RGB',(40,40),'red').save(data,'JPEG')
     (root/'cover.jpg').write_bytes(data.getvalue()+b'\0'*(8*1024*1024))

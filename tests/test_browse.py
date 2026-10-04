@@ -44,7 +44,7 @@ def test_embedded_art_auth_revocation_missing_and_change(environment):
     image = client.get(url)
     assert image.status_code == 200 and image.content == PNG
     assert image.headers['content-type'] == 'image/png'
-    assert image.headers['cache-control'] == 'private, no-cache'
+    assert image.headers['cache-control'] == 'private, no-store'
     assert path.read_bytes() == before
     scoped = client.post('/api/tokens', json={'user_id': 'listener', 'library_ids': [library]}).json()
     headers = {'Authorization': 'Bearer ' + scoped['token']}

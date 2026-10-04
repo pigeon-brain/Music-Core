@@ -81,17 +81,19 @@ def test_disk_budget_evicts_only_cache_files(tmp_path, monkeypatch):
     assert foreign.read_bytes()==b'keep'
 
 
-def test_another_size_and_original_after_restart_reuse_the_persisted_source(tmp_path, monkeypatch):
+def test_only_derivatives_persist_and_original_reads_are_transient(tmp_path, monkeypatch):
     audio=tmp_path/'a.wav';make_song(audio)
     original=picture('red');calls=[]
     monkeypatch.setattr(module,'embedded_art',lambda *args:calls.append(args) or original)
     folder=tmp_path/'cache';cache=ThumbnailCache(folder,jobs=1)
     assert cache.get(audio,384,embedded=True)
-    monkeypatch.setattr(module,'embedded_art',lambda *args:(_ for _ in ()).throw(AssertionError('Another size must reuse the cached original.')))
     restarted=ThumbnailCache(folder,jobs=1)
     assert restarted.get(audio,960,embedded=True)==resize_artwork(original,960)
     assert restarted.get(audio,0,embedded=True)==original
-    assert len(calls)==1
+    assert restarted.get(audio,0,embedded=True)==original
+    assert len(calls)==4
+    assert {p.suffix for p in folder.iterdir()}=={'.webp'}
+    assert not restarted.pending and all(key[3]!=0 for key in restarted.items)
 
 
 def test_warming_does_not_retain_originals_or_thumbnails_and_disk_hits_do_not_read_body(tmp_path, monkeypatch):
