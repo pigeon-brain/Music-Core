@@ -1,0 +1,112 @@
+[
+  {
+    "file": "plex.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/98820a4dc8c363ca72fa2c0d294ea4a0a9bba75d/icons/plex.svg",
+    "sha256": "129500c2bda2175c95402d12e0a96642de61a2561d45a4d9719edc8abd43c8ea",
+    "bytes": 1181,
+    "author": "Simple Icons contributors",
+    "license": "CC0-1.0",
+    "licenseFile": "simple-icons-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "emby.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/98820a4dc8c363ca72fa2c0d294ea4a0a9bba75d/icons/emby.svg",
+    "sha256": "f7552ef158518580d3430d65cd9aca015c62862f59b43adc9f0b8a584051be4f",
+    "bytes": 795,
+    "author": "Simple Icons contributors",
+    "license": "CC0-1.0",
+    "licenseFile": "simple-icons-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "box.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/98820a4dc8c363ca72fa2c0d294ea4a0a9bba75d/icons/box.svg",
+    "sha256": "c9ca7b6ad192cd1dcc82669eef3330037ba0f8b798cfe6fe7e98f40f998ed708",
+    "bytes": 1035,
+    "author": "Simple Icons contributors",
+    "license": "CC0-1.0",
+    "licenseFile": "simple-icons-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "dropbox.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/98820a4dc8c363ca72fa2c0d294ea4a0a9bba75d/icons/dropbox.svg",
+    "sha256": "1c9ea4ac8e318f3f6a598568df1a38ece03b7bc52a3a72d48c9e760340d7aeec",
+    "bytes": 336,
+    "author": "Simple Icons contributors",
+    "license": "CC0-1.0",
+    "licenseFile": "simple-icons-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "kodi.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/98820a4dc8c363ca72fa2c0d294ea4a0a9bba75d/icons/kodi.svg",
+    "sha256": "839728a9a99747ee450e82f55865d88f75a2eebc1bfdf8f355b63362fcacdafa",
+    "bytes": 1279,
+    "author": "Simple Icons contributors",
+    "license": "CC0-1.0",
+    "licenseFile": "simple-icons-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "jellyfin.svg",
+    "source": "https://raw.githubusercontent.com/jellyfin/jellyfin-ux/69a2b7b1237732a134dd501ff55b9404cf2d1601/logos/SVG/jellyfin-icon--color-on-light.svg",
+    "sha256": "cf3262b0eee6a47b8a09515ef01dd9a2151cb58022645e68acbf09efc9d0ed20",
+    "bytes": 1270,
+    "author": "Jellyfin project",
+    "license": "CC-BY-SA-4.0",
+    "licenseFile": "jellyfin-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "opensubsonic.svg",
+    "source": "https://raw.githubusercontent.com/opensubsonic/open-subsonic-api/bed1688a7b0afe9f528a3dc1400a46ab7961b280/assets/icons/logo.svg",
+    "sha256": "80455db7655f3ede38b9cb291de8b64999fa5f0aefde7aa69ec20d3e6762f314",
+    "bytes": 1772,
+    "author": "OpenSubsonic project",
+    "license": "Apache-2.0",
+    "licenseFile": "opensubsonic-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "audiobookshelf.png",
+    "source": "https://raw.githubusercontent.com/advplyr/audiobookshelf/2a0507ffc69b876141fd3a8f4c1a2678701bc2d3/client/static/Logo.png",
+    "sha256": "2463e4f96353d42e030b895231bd0ad18980313e4bbe648e78ed1047391cecb9",
+    "bytes": 9231,
+    "author": "Audiobookshelf project",
+    "license": "GPL-3.0",
+    "licenseFile": "audiobookshelf-LICENSE.txt",
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "google-drive.png",
+    "source": "https://www.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png",
+    "sha256": "72ea8d2de5e0568158cf48029cb9121564ab20c275465a65453776baf1160ebd",
+    "bytes": 2168,
+    "author": "Google",
+    "license": "Google brand terms; trademark retained",
+    "licenseFile": null,
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "onedrive.svg",
+    "source": "https://res.cdn.office.net/files/fabric-cdn-prod_20221201.001/assets/brand-icons/product/svg/onedrive_48x1.svg",
+    "sha256": "393fe3509c33de52e4dcfb7aece1a5ea41d8114ac1be0d68b13948cc28962f6a",
+    "bytes": 658,
+    "author": "Microsoft",
+    "license": "Microsoft brand terms; trademark retained",
+    "licenseFile": null,
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  },
+  {
+    "file": "pcloud.png",
+    "source": "https://pcdn-www.pcloud.com/ZWc5h/images/favicons/favicon-96x96.png",
+    "sha256": "2fa1c2ce5e13c57777bfd2f3762b71434b6b388f94c11af6e14c5bd7c335b6be",
+    "bytes": 3174,
+    "author": "pCloud",
+    "license": "pCloud brand asset; trademark retained",
+    "licenseFile": null,
+    "modifications": "None. Original asset bytes; monochrome SVGs are displayed through a CSS mask in the brand color."
+  }
+]

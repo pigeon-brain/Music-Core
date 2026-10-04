@@ -1,0 +1,33 @@
+Music source logos
+==================
+
+Original asset files are included in controller/src/assets/source-logos.
+provenance.json records their exact source URLs, SHA-256 hashes and authors.
+No original asset bytes have been modified. Monochrome SVGs are displayed
+using a CSS mask in the brand color; color assets retain their original colors.
+All assets are bundled locally; displaying this chooser makes no logo CDN requests.
+
+Plex, Emby, Box, Dropbox, Kodi
+  Simple Icons contributors, CC0-1.0. See simple-icons-LICENSE.txt.
+  https://github.com/simple-icons/simple-icons/tree/98820a4dc8c363ca72fa2c0d294ea4a0a9bba75d
+
+Jellyfin
+  Jellyfin project, CC BY-SA 4.0. See jellyfin-LICENSE.txt.
+  https://github.com/jellyfin/jellyfin-ux/tree/69a2b7b1237732a134dd501ff55b9404cf2d1601
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+OpenSubsonic
+  OpenSubsonic project, Apache License 2.0. See opensubsonic-LICENSE.txt.
+  https://github.com/opensubsonic/open-subsonic-api/tree/bed1688a7b0afe9f528a3dc1400a46ab7961b280
+
+Audiobookshelf
+  Audiobookshelf project, GNU GPL version 3. See audiobookshelf-LICENSE.txt.
+  https://github.com/advplyr/audiobookshelf/tree/2a0507ffc69b876141fd3a8f4c1a2678701bc2d3
+
+Google Drive, OneDrive, pCloud
+  Original product icons from Google, Microsoft and pCloud official sites/CDNs.
+  Used to identify the corresponding connection providers. These assets are
+  not relicensed under Music Core's GPL. Their copyrights and trademarks remain
+  with their respective owners; no affiliation or endorsement is implied.
+
+Lucide supplies the existing generic icons for Core, local folders, WebDAV and SMB.

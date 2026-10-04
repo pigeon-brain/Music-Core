@@ -46,6 +46,21 @@ Distributions must retain the license texts and notices of the components actual
 
 ## External services and protocols
 
+### Bundled source logos
+
+The shared connection chooser uses existing product logos. Original files are kept in `controller/src/assets/source-logos`; [source URLs, SHA-256 hashes and authors](controller/public/assets/source-logos/provenance.json) and [distribution notices](controller/public/assets/source-logos/NOTICE.txt) are included with the Controller. They are bundled locally, with no runtime logo CDN requests. Original asset bytes are unchanged; monochrome SVGs use CSS masks in the brand color.
+
+| Logos | Asset source | License / rights |
+|---|---|---|
+| Plex, Emby, Box, Dropbox, Kodi | Simple Icons, fixed commit in the provenance record | CC0-1.0; brand trademarks retained |
+| Jellyfin | Jellyfin UX repository | CC BY-SA 4.0; attribution and full license included |
+| OpenSubsonic | OpenSubsonic API repository | Apache-2.0; full license included |
+| Audiobookshelf | Audiobookshelf repository | GPL-3.0; original asset source and full license included |
+| Google Drive, OneDrive, pCloud | Respective official product sites/CDNs | Vendor copyrights and trademarks retained; no GPL relicensing or endorsement claimed |
+
+Generic folder, local Core, WebDAV and SMB icons continue to use Lucide.
+
+
 | Service or tool | Current integration | Licensing / source |
 |---|---|---|
 | Navidrome / OpenSubsonic | Optional remote music source. The player can connect directly; Core also exposes a supported subset of `/rest` endpoints. | Navidrome is a separate GPL-3.0 server, not bundled: [Navidrome](https://github.com/navidrome/navidrome). Protocol: [OpenSubsonic](https://opensubsonic.netlify.app/). |

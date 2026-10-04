@@ -1,4 +1,16 @@
-import {Cloud,Folder,Globe,HardDrive,Headphones,Music2,Server} from 'lucide-react';
+import {Folder,Globe,HardDrive,Music2,Server} from 'lucide-react';
+import './sourceLogos.css';
+import plexLogo from './assets/source-logos/plex.svg?url';
+import embyLogo from './assets/source-logos/emby.svg?url';
+import jellyfinLogo from './assets/source-logos/jellyfin.svg?url';
+import subsonicLogo from './assets/source-logos/opensubsonic.svg?url';
+import audiobookshelfLogo from './assets/source-logos/audiobookshelf.png?url';
+import kodiLogo from './assets/source-logos/kodi.svg?url';
+import onedriveLogo from './assets/source-logos/onedrive.svg?url';
+import boxLogo from './assets/source-logos/box.svg?url';
+import pcloudLogo from './assets/source-logos/pcloud.png?url';
+import driveLogo from './assets/source-logos/google-drive.png?url';
+import dropboxLogo from './assets/source-logos/dropbox.svg?url';
 export type SourceKind='core'|'subsonic'|'plex'|'emby'|'jellyfin'|'audiobookshelf'|'kodi'|'webdav'|'onedrive'|'gdrive'|'dropbox'|'box'|'pcloud';
 export type SourceOptions={userId?:string;libraryId?:string;rootPath?:string;region?:string};
 type SourceChoice={id:SourceKind|'smb'|'files'|'local';name:string;group:'미디어 서버'|'클라우드 저장소'|'네트워크 공유'|'이 기기';color:string;auth?:'password'|'token';url?:string};
@@ -22,16 +34,25 @@ export const sourceChoices:SourceChoice[]=[
 ];
 export const isSourceKind=(kind:string):kind is SourceKind=>sourceChoices.some(c=>c.id===kind&&!!c.auth);
 export const isCloudKind=(kind:string)=>sourceChoices.some(c=>c.id===kind&&c.group==='클라우드 저장소');
+// Existing upstream assets, bundled locally. Their URLs, hashes and licenses are
+// recorded in public/assets/source-logos/provenance.json.
+const sourceLogos:Partial<Record<SourceKind,{url:string;monochrome?:boolean}>>={
+ plex:{url:plexLogo,monochrome:true},emby:{url:embyLogo,monochrome:true},
+ jellyfin:{url:jellyfinLogo},subsonic:{url:subsonicLogo,monochrome:true},
+ audiobookshelf:{url:audiobookshelfLogo},kodi:{url:kodiLogo,monochrome:true},
+ onedrive:{url:onedriveLogo},box:{url:boxLogo,monochrome:true},
+ pcloud:{url:pcloudLogo},gdrive:{url:driveLogo},dropbox:{url:dropboxLogo,monochrome:true},
+};
 export function SourceIcon({kind,size=28}:{kind:string;size?:number}){
  const choice=sourceChoices.find(c=>c.id===kind),color=choice?.color||'#827399';
- // Small local vectors: no remote logo requests or image decoding on startup.
- const props={width:size,height:size,viewBox:'0 0 32 32',fill:'none','aria-hidden':true as const,style:{color,flexShrink:0}};
- if(kind==='plex')return <svg {...props}><path d="M7 4h9l9 12-9 12H7l9-12z" fill="currentColor"/></svg>;
- if(kind==='emby')return <svg {...props}><path d="m16 2 14 14-14 14L2 16z" fill="currentColor"/><path d="m13 9 10 7-10 7z" fill="white"/></svg>;
- if(kind==='jellyfin')return <svg {...props}><path d="M16 3c3 0 14 21 12 24-2 3-22 3-24 0C2 24 13 3 16 3Z" stroke="currentColor" strokeWidth="3"/><path d="m16 12 5 10H11z" fill="currentColor"/></svg>;
- if(kind==='dropbox')return <svg {...props}>{[[2,8],[16,8],[2,20],[16,20]].map(([x,y])=><path key={x+':'+y} d={`m${x} ${y} 7-5 7 5-7 5z`} fill="currentColor"/>)}</svg>;
- if(kind==='gdrive')return <svg {...props}><path d="m12 3 8 0L7 26H0z" fill="#34a853"/><path d="m12 3 8 0 12 23h-8z" fill="#fbbc04"/><path d="M7 26h25l-4 7H3z" fill="#4285f4"/></svg>;
- const Icon=kind==='audiobookshelf'?Headphones:kind==='webdav'?Globe:kind==='smb'||kind==='files'?Folder:kind==='local'?HardDrive:kind==='core'?Music2:isCloudKind(kind)?Cloud:Server;
+ const logo=sourceLogos[kind as SourceKind];
+ if(logo){
+  const style={width:size,height:size};
+  return logo.monochrome
+   ? <span className="source-logo source-logo--mask" aria-hidden="true" style={{...style,backgroundColor:color,maskImage:`url("${logo.url}")`,WebkitMaskImage:`url("${logo.url}")`}}/>
+   : <img className="source-logo" src={logo.url} width={size} height={size} alt="" aria-hidden="true" draggable={false}/>;
+ }
+ const Icon=kind==='webdav'?Globe:kind==='smb'||kind==='files'?Folder:kind==='local'?HardDrive:kind==='core'?Music2:Server;
  return <Icon size={size} color={color} aria-hidden="true" style={{flexShrink:0}}/>;
 }
 export function SourceChooser({choose,busy,localSupported,fileSupported}:{choose:(id:SourceChoice['id'])=>void;busy:boolean;localSupported?:boolean;fileSupported?:boolean}){
