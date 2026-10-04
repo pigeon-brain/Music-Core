@@ -6,6 +6,7 @@ import type {Api} from './playback/types';
 import type {PlaybackClient} from './playback/usePlayback';
 import {display,duration,type Track} from './types';
 import {albumTaste,decadeRule,decades,homeAlbumMix,homeTrackMix,tasteRule,type Taste} from './homeMix';
+import {installHomeAlbumScroll} from './homeAlbumScroll';
 import './homeMixes.css';
 
 const tabs:{key:Taste;label:string}[]=[{key:'favorite',label:'좋아요 곡'},{key:'rated',label:'높은 별점 곡'},{key:'favorite-albums',label:'좋아요 앨범'},{key:'rated-albums',label:'높은 별점 앨범'}];
@@ -24,17 +25,7 @@ export default function HomeMixes({api,playback,direct,reload,openTrack,openAlbu
   },[api,taste,reload]);
   useEffect(()=>{
     const row=albumRow.current;if(!row)return;
-    const wheel=(event:WheelEvent)=>{
-      // Leave horizontal trackpad gestures and browser zoom to the browser.
-      if(event.ctrlKey||event.metaKey||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
-      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?row.clientWidth:1);
-      const next=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,row.scrollLeft+delta));
-      // At either end (or without overflow), allow normal page scrolling.
-      if(Math.abs(next-row.scrollLeft)<.5)return;
-      event.preventDefault();row.scrollLeft=next;
-    };
-    row.addEventListener('wheel',wheel,{passive:false});
-    return()=>row.removeEventListener('wheel',wheel);
+    return installHomeAlbumScroll(row);
   },[taste,loading,albums.length]);
   useEffect(()=>{if(!picker)return;const dialog=pickerRef.current;dialog?.showModal();return()=>dialog?.close();},[picker]);
   useEffect(()=>{if(!picker)return;const abort=new AbortController();setYears(null);setYearError('');

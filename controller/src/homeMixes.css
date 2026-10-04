@@ -5,4 +5,7 @@
 .home-mix-card small{white-space:normal;overflow-wrap:anywhere}.home-mix-card strong,.home-mix-card:hover strong{text-decoration:none}.page-home .collection-stats{margin-top:26px}
 .home-mixes,.home-taste-panel{min-width:0}.home-taste-albums{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(140px,16%,184px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;gap:18px;padding:4px 3px 12px}.home-taste-albums:focus-visible,.home-taste-albums>button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
 .home-taste-albums>button{display:block}
+.home-taste-albums{scroll-behavior:auto;touch-action:auto}
+.home-taste-albums img{-webkit-user-drag:none;user-select:none}
+.home-taste-albums.is-dragging,.home-taste-albums.is-dragging *{cursor:grabbing;user-select:none}
 @media(max-width:620px){.home-taste-albums{grid-auto-columns:clamp(132px,38vw,168px);gap:12px}}
