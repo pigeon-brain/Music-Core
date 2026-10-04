@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 독립 Core·Controller·Endpoint — 원안 1·3·4장 | Python Core, React/TypeScript 공통 Controller, Electron/Kotlin 플랫폼 어댑터. [구조](platform-architecture.ko.md), `core/api.py`, `controller/src/api/client.ts` | 독립 Endpoint Agent·Zone Manager·서버 DSP. 앱 출력 임대는 독립 Endpoint 완료가 아님 |
 | OS 공통 화면·업무 로직 — 원안 11.2, 사용자 재확인 | 같은 Controller를 웹·Windows·Linux·Android에 포함. 0.3.90의 공통13개 파일 일치 확인. Kotlin은 저장·서비스·미디어·권한 어댑터. [패키지 경계](player-optimization.ko.md) | macOS/iOS 패키지·출력 어댑터, 전체 접근성·해상도·실기기 흐름 |
-| 독립 서버와 범용 플레이어 — 사용자 추가 요구 | Core 연결, **Core 없이 Navidrome/OpenSubsonic 직접 연결**, 데스크톱 독립 파일. Core도 다른 플레이어용 `/rest` 제공. `controller/src/api/musicProvider.ts`, `core/subsonic.py`; [독립 구현](independent-player.ko.md) | 여러 서버 혼합 단일 큐·추가 공급자. Go 재구성은 제안이며 언어 변경/이식 완료가 아님 |
+| 독립 서버와 범용 플레이어 — 사용자 추가 요구 | Core 연결, **Core 없이 Navidrome/OpenSubsonic 직접 연결**, 데스크톱 독립 파일. Core도 다른 플레이어용 `/rest` 제공. `controller/src/api/musicProvider.ts`, `core/subsonic.py`; [독립 구현](independent-player.ko.md) | 여러 서버 혼합 단일 큐·추가 공급자. Go 전환은 승인되어 앨범 조회/요약 후보를 검증 중. 운영 Python·내장 Core 교체는 미완료([현황](go-server-migration.ko.md)) |
 | 데이터 소유권·원본 보존 — 원안 3.2·12장 | NAS 읽기 전용, Core UUID·관계·수동 수정·사용자 상태. 공유 세션은 Core, 직접/오프라인 큐는 공통 플레이어 소유. `core/models.py`, `controller/src/api/playerStore.ts` | 신규 동기화·메타데이터·출력에도 소유권·출처·충돌 정책 적용 |
 | Navidrome 병행·조건부 대체 — 원안 3·14.8·16장 | 설치 Core와 운영 DB 복사본의 네트워크 격리 시험에서 기본 탐색·재생·목록·기록·변환, 기본 공급자 요청 0건. [서버 독립](server-independence.ko.md) | Navidrome 유지. AudioMuse는 Navidrome 경유. 최종 이관·기존 앱 호환·일상 사용·롤백 후 대체 판단 |
 | 개인 정보 없는 배포·첫 실행 등록 | Core/OpenSubsonic/파일 연결, 계정별 암호화 저장·복구·전환. `platforms/desktop/connections.cjs`; [연결](connection-and-layout.ko.md), [설정 보존](connection-persistence.ko.md) | 신규 공급자/OS 설정 이행·실사용. 개인 주소·키·DB·원시 운영 자료는 배포에서 제외 |

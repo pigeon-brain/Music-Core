@@ -13,6 +13,7 @@ import statistics
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import httpx
@@ -38,6 +39,20 @@ def canonical(page):
     for item in page.get('items', []):
         item['artist_refs'] = sorted(item.get('artist_refs', []), key=lambda a:(a['id'],a['name']))
     return page
+
+
+def equivalent(before, after):
+    before, after = canonical(before), canonical(after)
+    if len(before.get('items', [])) != len(after.get('items', [])):
+        return False
+    for a,b in zip(before.get('items', []),after.get('items', [])):
+        # PostgreSQL float8 SUM has no specified input order. Permit only a
+        # sub-nanosecond aggregate-duration delta; all other fields stay exact.
+        if not math.isclose(a.get('duration',0), b.get('duration',0), rel_tol=0, abs_tol=1e-9):
+            return False
+        a=dict(a);b=dict(b);a.pop('duration',None);b.pop('duration',None)
+        if a!=b:return False
+    return {k:v for k,v in before.items() if k!='items'} == {k:v for k,v in after.items() if k!='items'}
 
 
 def memory(pid):
@@ -136,7 +151,17 @@ try:
                     b=go.get('/api/browse/albums',params=case,headers=headers)
                     assert a.status_code==b.status_code==200, f'HTTP mismatch ({a.status_code}/{b.status_code})'
                     assert b.headers.get('x-music-core-catalog')=='go-postgresql', 'unexpected legacy fallback'
-                    if canonical(a.json()) != canonical(b.json()):
+                    if not equivalent(a.json(), b.json()):
+                        before_items={item['id']:item for item in canonical(a.json()).get('items',[])}
+                        after_items={item['id']:item for item in canonical(b.json()).get('items',[])}
+                        differences=[]
+                        for key in before_items.keys() & after_items.keys():
+                            fields=[field for field in before_items[key].keys() | after_items[key].keys()
+                                    if before_items[key].get(field)!=after_items[key].get(field)]
+                            if fields:
+                                differences.append({'fields':fields,'before':before_items[key],'after':after_items[key]})
+                        Path('mismatch-summary-private.json').write_text(json.dumps({'case':case,
+                            'totals':[a.json().get('total'),b.json().get('total')], 'differences':differences[:2]},ensure_ascii=False))
                         # Save private detail on the disposable test host only.
                         Path('mismatch-private.json').write_text(json.dumps({'case':case,'python':a.json(),'go':b.json()},ensure_ascii=False))
                         raise AssertionError('Album contract differs; private detail saved')
@@ -159,7 +184,7 @@ try:
             headers={'Authorization':'Bearer '+read_token}
             a=py.get('/api/browse/albums',headers=headers)
             b=go.get('/api/browse/albums',headers=headers)
-            assert canonical(a.json())==canonical(b.json()) and b.json()['total']==0
+            assert equivalent(a.json(),b.json()) and b.json()['total']==0
             checks+=1
             with factory() as db:
                 token_row=db.scalar(select(ApiToken).where(ApiToken.digest==hashlib.sha256(read_token.encode()).hexdigest()))
@@ -173,14 +198,14 @@ try:
             headers={'Authorization':'Bearer '+read_token}
             a=py.get('/api/browse/albums',params={'favorite':'true','sort':'rating'},headers=headers)
             b=go.get('/api/browse/albums',params={'favorite':'true','sort':'rating'},headers=headers)
-            assert canonical(a.json())==canonical(b.json());checks+=1
+            assert equivalent(a.json(),b.json());checks+=1
 
             # Mutating only the disposable DB invalidates the published projection.
             with factory() as db:
                 asset=db.get(FileAsset,samples[0][0]); before=asset.status; asset.status='missing'; db.commit()
             a=py.get('/api/browse/albums',params={'sort':'title'})
             b=go.get('/api/browse/albums',params={'sort':'title'})
-            assert canonical(a.json())==canonical(b.json());checks+=1
+            assert equivalent(a.json(),b.json());checks+=1
             with factory() as db:
                 db.get(FileAsset,samples[0][0]).status=before; db.commit()
             go.get('/api/browse/albums').raise_for_status()
@@ -192,6 +217,13 @@ try:
             dsn=make_url(os.environ['MUSIC_DATABASE_URL']).set(drivername='postgresql').render_as_string(hide_password=False)
             with psycopg.connect(dsn) as conn:
                 conn.execute('SET TRANSACTION READ ONLY')
+                alias_collisions = conn.execute('''SELECT count(*) FROM (
+                    SELECT rt.release_id,ta.artist_id FROM track_artists ta
+                    JOIN file_assets f ON f.id=ta.asset_id
+                    JOIN release_tracks rt ON rt.id=f.release_track_id
+                    WHERE f.library_id=ANY(%s) AND f.status='available' AND NOT f.catalog_duplicate
+                    GROUP BY rt.release_id,ta.artist_id HAVING count(DISTINCT ta.credited_name)>1
+                    ) collisions''', (libraries,)).fetchone()[0]
                 for sort in ('title','rating','play_count'):
                     source=Path('plan-sql',sort+'.sql')
                     if not source.exists():continue
@@ -231,7 +263,7 @@ try:
                 if baseline_client:
                     old=canonical(baseline_client.get('/api/browse/albums',params=params).json())
                     new=canonical(go.get('/api/browse/albums',params=params).json())
-                    assert old==new,'Before/after album response differs'
+                    assert equivalent(old,new),'Before/after album response differs'
                     timings={'before':[],'after':[]}
                     for client in (baseline_client,go):
                         for _ in range(10):client.get('/api/browse/albums',params=params).raise_for_status()
@@ -245,13 +277,55 @@ try:
             if baseline:resources['go_before']=memory(baseline.pid)
             resources['combined']={k:resources['python'][k]+resources['go'][k] for k in resources['python']}
             # Warm Go reads remain independent of the indexing bridge process.
+            py.post('/api/browse/album-projection').raise_for_status()
+            owner_scope=hashlib.sha256(('1\n'+'\n'.join(sorted(libraries))).encode()).hexdigest()
+            def projection_snapshot():
+                with psycopg.connect(dsn) as conn:
+                    rows=conn.execute('''SELECT release_id,payload,title_key,artist_key,search_text,
+                        genres,artist_ids,artist_names FROM album_projection_items WHERE scope_id=%s''',(owner_scope,)).fetchall()
+                return {row[0]:row[1:] for row in rows}
+            expected_projection=projection_snapshot()
+            independent_expected = {}
+            for sort in ('title','rating','play_count'):
+                independent_expected[sort] = canonical(py.get('/api/browse/albums',params={'sort':sort}).json())
             legacy.terminate();legacy.wait(timeout=10)
             for sort in ('title','rating','play_count'):
                 response=go.get('/api/browse/albums',params={'sort':sort})
                 assert response.status_code==200 and response.headers.get('x-music-core-catalog')=='go-postgresql'
+            # Delete only rebuildable summaries in the disposable clone. With
+            # Python stopped, neither cold scope publication nor revision refresh
+            # can silently succeed via the compatibility proxy.
+            with psycopg.connect(dsn,autocommit=True) as conn:
+                conn.execute('DELETE FROM album_projection_scopes')
+            start=time.perf_counter()
+            for sort,expected in independent_expected.items():
+                response=go.get('/api/browse/albums',params={'sort':sort})
+                assert response.status_code==200 and response.headers.get('x-music-core-catalog')=='go-postgresql'
+                assert equivalent(response.json(),expected), 'Cold Go projection differs'
+            cold_ms=(time.perf_counter()-start)*1000
+            actual_projection=projection_snapshot()
+            assert expected_projection.keys()==actual_projection.keys()
+            for key,expected in expected_projection.items():
+                actual=actual_projection[key]
+                if not equivalent({'items':[expected[0]]},{'items':[actual[0]]}) or expected[1:]!=actual[1:]:
+                    Path('projection-mismatch-private.json').write_text(json.dumps({'before':expected,'after':actual},ensure_ascii=False))
+                    raise AssertionError('Full Go projection differs; private detail saved')
+            with psycopg.connect(dsn,autocommit=True) as conn:
+                conn.execute('DELETE FROM album_projection_scopes')
+            with ThreadPoolExecutor(max_workers=4) as threads:
+                responses=list(threads.map(lambda _:go.get('/api/browse/albums',params={'sort':'title'}),range(4)))
+            assert all(r.status_code==200 and r.headers.get('x-music-core-catalog')=='go-postgresql'
+                       and equivalent(r.json(),independent_expected['title']) for r in responses)
+            with psycopg.connect(dsn,autocommit=True) as conn:
+                conn.execute('UPDATE libraries SET catalog_revision=catalog_revision+1')
+            response=go.get('/api/browse/albums',params={'sort':'title'})
+            assert response.status_code==200 and equivalent(response.json(),independent_expected['title'])
+            assert response.headers.get('x-music-core-catalog')=='go-postgresql'
             print(json.dumps({'equivalent_responses':checks,'auth_checks_passed':True,'live_preferences':True,
                 'revision_invalidation':True,'live_permission_withdrawal':True,
-                'warm_reads_without_python':True,'conditions':conditions,
+                'warm_reads_without_python':True,'cold_and_revision_without_python':True,
+                'cold_rebuild_three_pages_ms':round(cold_ms,3),'artist_alias_collision_groups':alias_collisions,'conditions':conditions,
+                'full_projection_equivalent_albums':len(actual_projection),'concurrent_cold_requests_without_python':4,
                 'http':result,'before_after':before_after,'ranking_fixture_passed':fixture_checked,
                 'resources_mib':resources,'query_plans':plans},ensure_ascii=False))
 finally:

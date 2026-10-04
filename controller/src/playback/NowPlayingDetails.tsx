@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {ArrowUpRight, Disc3, AudioLines, Users} from 'lucide-react';
 import Artwork from '../Artwork';
 import type {ArtistRef} from '../ArtistBrowser';
@@ -35,6 +35,24 @@ function creditsFrom(metadata: Record<string, unknown>): Credit[] {
   }
   const seen = new Set<string>();
   return credits.filter(credit => {const key = `${credit.role}:${credit.id || credit.name}`; if (seen.has(key)) return false; seen.add(key); return true;}).slice(0, 24);
+}
+
+function ArtistBiography({biography}: {biography: string}) {
+  const paragraph = useRef<HTMLParagraphElement>(null), id = useId();
+  const [expanded, setExpanded] = useState(false), [overflowing, setOverflowing] = useState(false);
+  useLayoutEffect(() => {
+    const element = paragraph.current;
+    if (!element) return;
+    const measure = () => setOverflowing(element.scrollHeight > parseFloat(getComputedStyle(element).lineHeight) * 5 + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [biography]);
+  return <div className="now-playing-biography">
+    <p ref={paragraph} id={id} className={`now-playing-detail-biography${expanded ? ' is-expanded' : ''}`} tabIndex={expanded ? 0 : undefined} role={expanded ? 'region' : undefined} aria-label={expanded ? '아티스트 소개 전문' : undefined}>{biography}</p>
+    {overflowing && <button className="now-playing-biography-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}>{expanded ? '소개 접기' : '소개 더 보기'}</button>}
+  </div>;
 }
 
 /** Facts use the current track; a visible card reads one cached artist profile. */
@@ -80,7 +98,7 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
   const detail = current?.detail;
   const biography = useMemo(() => {
     const source = text(detail?.info?.biography).slice(0, 32768);
-    return source ? (new DOMParser().parseFromString(source, 'text/html').body.textContent || '').trim().slice(0, 600) : '';
+    return source ? (new DOMParser().parseFromString(source, 'text/html').body.textContent || '').trim().slice(0, 32768) : '';
   }, [detail?.info?.biography]);
   const metadata = track.metadata, album = text(metadata.album), genre = names(metadata.genre);
   const year = positive(metadata.year), sampleRate = positive(metadata.sample_rate), depth = positive(metadata.bit_depth);
@@ -99,12 +117,13 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
       <div className="now-playing-artist-summary">
         {detail?.cover_id && <Artwork assetId={detail.cover_id} label={`${artist?.name || detail.name} 관련 앨범 커버`} className="now-playing-artist-artwork"/>}
         <div className="now-playing-artist-names"><button className="now-playing-detail-name" title={detail?.name || artist.name} onClick={() => openArtist(artist)}>{detail?.name || artist.name}</button>
-          {detail && <p className="now-playing-detail-muted">{[['앨범', detail.albums], ['곡', detail.tracks]].filter(([, count]) => typeof count === 'number' && Number.isFinite(count)).map(([label, count]) => `${Number(count).toLocaleString()}${label}`).join(' · ')}</p>}
+          {detail && <p className="now-playing-detail-muted">{[['앨범', detail.albums], ['곡', detail.tracks]].filter(([, count]) => typeof count === 'number' && Number.isFinite(count)).map(([label, count]) => `${label} ${Number(count).toLocaleString()}개`).join(' · ')}</p>}
         </div>
       </div>
       {(detail?.info?.area || detail?.info?.country) && <p className="now-playing-detail-muted">{[text(detail.info.area), text(detail.info.country)].filter(Boolean).join(' · ')}</p>}
       {!!profileGenres.length && <p className="now-playing-detail-muted">{profileGenres.slice(0, 6).join(' · ')}</p>}
-      {biography && <p className="now-playing-detail-biography">{biography}{biography.length === 600 ? '…' : ''}</p>}
+      {biography && <ArtistBiography key={requestKey} biography={biography}/>}
+      {detail && !biography && <p className="now-playing-detail-status">등록된 아티스트 소개 없음</p>}
       {artistId && visibleKey === requestKey && !current && <p className="now-playing-detail-status" role="status">아티스트 정보 불러오는 중…</p>}
       {current?.failed && <p className="now-playing-detail-status">아티스트 상세정보를 불러오지 못했습니다.</p>}
     </section>}

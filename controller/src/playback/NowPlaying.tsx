@@ -133,7 +133,7 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
       <button className="icon-button" aria-label={mini ? '전체 재생 화면으로' : '재생 화면 닫기'} disabled={changing} onClick={() => mini ? void switchLayout('full') : close()}>{mini ? <Maximize2 size={20}/> : <ChevronDown size={26}/>}</button>
       <h1 id="now-playing-title">{mini ? '미니 재생기' : '지금 재생'}</h1>
       <div className="now-playing-shortcuts">
-        {!mini && <><div className="player-scene-toolbar" role="group" aria-label="재생 화면 보기">{scenes.map(({id,label,icon:Icon})=><button key={id} className="icon-button" aria-label={label} title={label} aria-pressed={scene===id} onClick={()=>setScene(id)}><Icon size={19}/></button>)}</div><button className="icon-button" aria-label="가사로 이동" onClick={() => void jump(lyrics)}><AlignLeft size={20}/></button>
+        {!mini && <><div className="player-scene-toolbar" role="group" aria-label="재생 화면 보기">{scenes.map(({id,label,icon:Icon})=><button key={id} className="icon-button" aria-label={label} title={label} aria-pressed={scene===id} onClick={()=>setScene(id)}><Icon size={19}/></button>)}</div><button className="icon-button" aria-label="가사로 이동" disabled={!track} onClick={() => void jump(lyrics)}><AlignLeft size={20}/></button>
         <button className="icon-button player-queue-toggle" aria-label="재생목록" title="재생목록" aria-expanded={queueOpen} aria-controls="playback-queue-panel" onClick={openQueue}><ListMusic size={20}/></button>
         <button className="icon-button" aria-label="미니 재생기로" disabled={changing} onClick={() => void switchLayout(preferences.mini)}><Minimize2 size={20}/></button></>}
         <button className="icon-button" aria-label="재생 중 추가 작업" aria-haspopup="dialog" onClick={()=>setToolsRequest(v=>v+1)}><MoreHorizontal size={22}/></button>
@@ -143,7 +143,7 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     {!mini && <div className="now-playing-workspace">
     <div className="now-playing-scroll" ref={scroll}>
       <div className="now-playing-content">
-        <section className="player-scene-stage"><div className="player-scene-cover">{cover}</div><div className="player-scene-side"><div className="player-scene-info">{info}{preference}</div><section className="player-scene-card album-tracks-card">{albumSongs}</section></div><section className="player-scene-card lyrics-card">{lyricSection}</section></section>
+        {track ? <section className="player-scene-stage"><div className="player-scene-cover">{cover}</div><div className="player-scene-side"><div className="player-scene-info">{info}{preference}</div><section className="player-scene-card album-tracks-card">{albumSongs}</section></div><section className="player-scene-card lyrics-card">{lyricSection}</section></section> : <section className="player-empty-state"><Disc3 size={48} aria-hidden="true"/><h2>선택된 곡 없음</h2><p>라이브러리에서 곡을 선택하세요.</p><button onClick={close}>돌아가기</button></section>}
         {track&&<NowPlayingDetails key={track.id} api={api} track={track} openArtist={openArtist} openAlbum={release?.asset===track.id?visitAlbum:undefined}/>}
       </div>
     </div>

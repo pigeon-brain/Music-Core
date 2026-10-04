@@ -251,7 +251,15 @@ export function createDirectApi(provider:SubsonicProvider){
         if(receipts.has(body.command_id))return {session:queue.state,receipt:receipts.get(body.command_id),duplicate:true} as T;
         if(body.expected_version!==s.version)throw new CoreApiError('큐가 변경됐습니다.',409);
         const tracks=body.source?await source(body.source):[];
-        result={session:queue.command(body.action as Action,body,tracks),receipt,duplicate:false};receipt.applied_version=queue.state.version;await saveQueue();receipts.set(body.command_id,receipt);while(receipts.size>128)receipts.delete(receipts.keys().next().value!);
+        // Source loading can outlive cancellation or a newer transport/queue edit.
+        // Recheck immediately before the synchronous mutation, as Core's CAS does.
+        if(options?.signal?.aborted)throw new DOMException('Aborted','AbortError');
+        if(receipts.has(body.command_id))return {session:queue.state,receipt:receipts.get(body.command_id),duplicate:true} as T;
+        if(body.expected_version!==queue.state.version)throw new CoreApiError('큐가 변경됐습니다.',409);
+        result={session:queue.command(body.action as Action,body,tracks),receipt,duplicate:false};receipt.applied_version=queue.state.version;
+        // Publish the receipt before yielding to storage so an in-flight retry
+        // cannot apply the same batch twice.
+        receipts.set(body.command_id,receipt);while(receipts.size>128)receipts.delete(receipts.keys().next().value!);await saveQueue();
       }else if(path.endsWith('/output/claim')){
         s.output={id:body.client_id,label:'이 기기',generation:s.output.generation+1,connected:true,expires_at:null};
         queue.command('play');await nativeState();result={session:queue.state,receipt,duplicate:false,lease_token:'local',lease_seconds:86400};await saveQueue();

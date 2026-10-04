@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -34,7 +35,6 @@ type server struct {
 	pool        *pgxpool.Pool
 	adminDigest [32]byte
 	upstream    *url.URL
-	client      *http.Client
 	proxy       *httputil.ReverseProxy
 }
 
@@ -89,8 +89,7 @@ func stripIdentityHeaders(h http.Header) {
 }
 
 func newServer(pool *pgxpool.Pool, token string, upstream *url.URL) *server {
-	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), upstream: upstream,
-		client: &http.Client{Timeout: 45 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), upstream: upstream}
 	s.proxy = &httputil.ReverseProxy{Rewrite: func(p *httputil.ProxyRequest) {
 		p.SetURL(upstream)
 		// Preserve the client's Host for legacy CORS/URL behavior but always mark
@@ -111,28 +110,35 @@ func detail(w http.ResponseWriter, status int, message string) {
 }
 
 func (s *server) ensureProjection(ctx context.Context, authorization string) error {
-	u := *s.upstream
-	u.Path = "/api/browse/album-projection"
-	u.RawQuery = ""
-	r, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), nil)
-	if err != nil {
-		return err
-	}
-	r.Header.Set("Authorization", authorization)
-	r.Header.Set("X-Music-Core-Request", "controller")
-	response, err := s.client.Do(r)
-	if err != nil {
-		return err
-	}
-	defer response.Body.Close()
-	_, err = io.Copy(io.Discard, io.LimitReader(response.Body, 4096))
-	if err != nil {
-		return err
-	}
-	if response.StatusCode != 200 {
-		return errors.New("projection publication failed")
+	for attempt := 0; attempt < 3; attempt++ {
+		err := s.publishProjection(ctx, authorization)
+		var conflict *pgconn.PgError
+		if !errors.As(err, &conflict) || (conflict.Code != "40001" && conflict.Code != "40P01") {
+			return err
+		}
+		// A publisher waiting on the advisory lock can have an obsolete snapshot.
+		// Retry in a fresh transaction, including the current token permission.
+		if attempt == 2 {
+			return err
+		}
 	}
 	return nil
+}
+
+func (s *server) publishProjection(ctx context.Context, authorization string) error {
+	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead})
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	actor, err := s.authenticate(ctx, tx, authorization)
+	if err != nil {
+		return err
+	}
+	if _, err = prepareProjection(ctx, tx, actor.Libraries); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -175,6 +181,10 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if attempt == 0 {
 			if err = s.ensureProjection(ctx, r.Header.Get("Authorization")); err != nil {
+				if errors.Is(err, errUnauthorized) {
+					detail(w, 401, "토큰이 유효하지 않거나 폐기됐습니다.")
+					return
+				}
 				s.proxy.ServeHTTP(w, r)
 				return
 			}
