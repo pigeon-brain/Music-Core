@@ -1,10 +1,10 @@
 # Music Core 성능 비교
 
-## 2026-10-04 · 다음 최적화의 검증 범위
+## 2026-10-04 · 0.3.91 최적화와 검증 범위
 
-0.3.90 최종 재생 측정은 아래에 그대로 보존한다. 이후 소스의 Android 활성 큐 축소와 Desktop 가사 조기 제한은 [Android 보유 분석](android-active-retention-audit.ko.md), [가사 읽기 검증](bounded-local-lyrics.ko.md)에 기록했다. Android 재생·복구의 영향 범위 19개 검사가 통과했지만 휴대폰 USS/RSS·CPU는 미측정이다. 직렬화 예제의 크기나 단위 검사 결과를 전체 앱의 메모리 절감량으로 바꾸지 않는다.
+0.3.90 최종 재생 측정은 아래에 그대로 보존한다. 0.3.91의 Android 활성 큐 축소와 Desktop 가사 조기 제한은 [Android 보유 분석](android-active-retention-audit.ko.md), [가사 읽기 검증](bounded-local-lyrics.ko.md)에 기록했다. Android 재생·복구의 영향 범위 19개 검사가 통과했지만 휴대폰 USS/RSS·CPU는 미측정이다. 직렬화 예제의 크기나 단위 검사 결과를 전체 앱의 메모리 절감량으로 바꾸지 않는다.
 
-추가 [Linux 비용 분해](linux-residency-cost.ko.md)는 수정 전 0.3.90의 재생 한 시점 USS258.72/RSS773.12/PSS391.37MiB를 확인했다. 새로운 개선율이나 40표본 재측정이 아니다. [Core 시작 비용](core-memory-cost-audit.ko.md)의 optional v1 제외는 약 1.6MiB 후보에 그쳐 제품에 적용하지 않았다. 프레임워크 검증·DB 복구·오디오 버퍼·샌드박스를 유지한다. 이번 소스 변경은 아직 릴리스·설치본에 포함되지 않았다.
+추가 [Linux 비용 분해](linux-residency-cost.ko.md)는 수정 전 0.3.90의 재생 한 시점 USS258.72/RSS773.12/PSS391.37MiB를 확인했다. 새로운 개선율이나 40표본 재측정이 아니다. [Core 시작 비용](core-memory-cost-audit.ko.md)의 optional v1 제외는 약 1.6MiB 후보에 그쳐 제품에 적용하지 않았다. 프레임워크 검증·DB 복구·오디오 버퍼·샌드박스를 유지한다. 0.3.91 네 플랫폼 패키지와 Windows 실제 설치·연결2개 보존, 서버의 VERSION/Controller14파일 적용을 확인했다. Core 실행 코드·migration·의존성은 변경하지 않았으며, 서버 DB40표·큐·설정·서비스 구성은 보존했다. Linux WSLg 패키지의 시작·제공HTTP11파일·가사4개·종료를 확인했다. 이번 변경 후 전체 재생 USS/RSS·CPU는 재측정하지 않았다. 아래0.3.90 수치를0.3.91 측정으로 바꾸지 않는다. [배포 검증](platform-release-0.3.91.ko.md).
 
 ## 2026-10-04 · 0.3.90 실제 재생과 목표
 

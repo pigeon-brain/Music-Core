@@ -1,10 +1,12 @@
 # 변경 기록
 
-## 미배포 변경
+## 0.3.91
 
 - Android Core 네이티브 서비스는 전체 OS 큐의 occurrence ID·표시 metadata만 보유한다. 현재 곡의 원문과 공통 화면·Direct/Offline 저장 원문은 유지한다. 5,000곡·중복 선택·힌트·metadata 갱신·충돌·임대·중단/재개 영향 범위 19개 검사가 통과했다. 휴대폰 USS/RSS·CPU는 미측정이다.
 - Desktop 파일 공급자는 큰 가사 sidecar를 전부 할당한 뒤 거부하지 않고 기존 문자 제한을 읽는 도중 검사한다. UTF-8·타임스탬프·fallback·root 경계를 유지하고 FD를 닫는다. 일반 재생 메모리의 새 개선율을 주장하지 않는다.
 - Core 시작·Linux 실제 재생 매핑의 비용 분해를 기록했다. 작은 효과의 모듈 제외나 검증·오디오·샌드박스 제한은 적용하지 않았다. [성능과 검증 범위](docs/performance.ko.md).
+
+Windows 실제 설치·연결2개 보존, Linux WSLg의 정상 샌드박스 시작·Core HTTP11파일·가사4개·정상 종료, Android APK 버전/서명/빈 기본URL·공통 Controller13파일 일치를 확인했다. 서버는 VERSION과 Controller14파일만 적용하고 DB40표·큐·설정·Core/migration/의존성을 보존했다. 전체 재생 메모리의 마지막 실측은0.3.90이며,0.3.91의 새 전체 USS/RSS·CPU나 휴대폰 절감율을 주장하지 않는다. [검증 범위](docs/platform-release-0.3.91.ko.md).
 
 ## 0.3.90
 

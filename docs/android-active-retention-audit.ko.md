@@ -1,6 +1,6 @@
 # Android 재생 중 큐 보유 경계 분석
 
-2026-10-04. `0.3.90` 이후 재생 중 객체 보유 후보를 먼저 읽기 전용으로 검토했고, 승인 뒤 Core 네이티브 큐 보유만 축소했다. 사용자 DB·앱·휴대폰을 변경하지 않았으며 Android 전체 검사·APK 빌드를 실행하지 않았다. 실제 휴대폰 USS/RSS, Robolectric heap 또는 Java 객체 크기를 측정하지 않았다. 아래 보유 표는 수정 전의 분석이며, 실제 적용과 새 집중 검사는 마지막 절에 구분한다.
+2026-10-04. `0.3.90` 이후 재생 중 객체 보유 후보를 먼저 읽기 전용으로 검토했고, 승인 뒤 Core 네이티브 큐 보유만 축소했다. 초기 읽기 전용 분석에서는 사용자 DB·앱·휴대폰을 변경하지 않았고 Android 검사·APK 빌드를 실행하지 않았다. 실제 휴대폰 USS/RSS, Robolectric heap 또는 Java 객체 크기를 측정하지 않았다. 아래 보유 표는 수정 전의 분석이며, 실제 적용과 새 집중 검사는 마지막 절에 구분한다.
 
 ## 소스에서 확인한 보유
 
@@ -66,3 +66,7 @@ HTTP409에서는 기존처럼 authoritative fresh를 먼저 native state에 보�
 ignored `.local/android-native-queue-baseline-91.xml`, `android-native-queue-bootstrap-baseline-91.xml`, `android-native-queue-after-91.xml`을 보존했다. `.local/android-active-retention-source-before-91.json`은 수정 전 소스 fingerprint다. 기존 준비전환·임대만료·중단 후 새 claim·오프라인 전환/재개/SQLite metadata 검사의 통합 실행과 APK 빌드는 부모 작업에서 변경 영향 범위로 수행한다. 새 집중 검사 통과는 공통 화면 실제 재연결, 휴대폰 음질·백그라운드 실행·USS/RSS 측정의 증거로 표현하지 않는다.
 
 부모의 최종 통합 검사에서는 새 3개와 CoreStreamRecovery 13개, 중단 후 새 claim·오프라인 decoder 해제·시스템 재개 각각 1개를 실행해 **총 19개, 실패/오류/skip 0개**를 확인했다. quiet search·Direct 및 전체 Android 검사는 변경 영향이 없어 반복하지 않았다. 결과는 Git에서 제외된 `.local/android-native-queue-final91.json`에 보존한다. 소스 검증과 실제 배포·휴대폰 측정은 계속 구분한다.
+
+## 0.3.91 패키지
+
+Android 0.3.91-dev APK를 빌드하고 versionCode91·동일 개발 서명·빈 기본 Core URL을 manifest와 DEX에서 확인했다. 공통 Controller13파일은 Windows·Linux·Core와 같은 원본을 사용한다. 이 패키지 검증은 위19개 검사와 별개이며, 휴대폰 설치·음질·백그라운드·USS/RSS·CPU 실측은 계속 보류다.
