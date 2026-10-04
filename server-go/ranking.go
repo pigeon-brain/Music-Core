@@ -11,12 +11,16 @@ func rankingStats(q albumQuery) string {
 	favorite := q.Sort == "favorite" || q.Favorite != nil
 	rating := q.Sort == "rating" || q.MinRating != nil
 	tagFavorite, tagRating := "NULL::boolean", "NULL::double precision"
-	providerPlays, providerFavorite, providerRating := "0::bigint", "NULL::integer", "NULL::double precision"
+	providerPlays, providerFavorite, providerRating := "0::numeric", "NULL::integer", "NULL::double precision"
 	ownFavorite, ownRating := "false", "0::double precision"
 	recordPlays := "0::numeric"
 	history, historyJoin, ownJoin := "", "", ""
 	if plays {
-		providerPlays = `greatest(coalesce(("values"->>'imported_play_count')::bigint,("values"->>'navidrome_play_count')::bigint,0),0)`
+		// The two service families contribute their largest alias count. Cast
+		// before addition, matching sum(bigint)'s numeric overflow behavior.
+		count := `greatest(coalesce(("values"->>'imported_play_count')::bigint,("values"->>'navidrome_play_count')::bigint,0),0)`
+		providerPlays = fmt.Sprintf(`coalesce(max(%s) FILTER (WHERE instance LIKE 'musicbee:%%'),0)::numeric
+ + coalesce(max(%s) FILTER (WHERE instance NOT LIKE 'musicbee:%%'),0)::numeric`, count, count)
 		history = `rank_history AS MATERIALIZED (
  SELECT recording_id,count(*) AS plays FROM listen_events WHERE user_id=$3
  AND recording_id IN (SELECT recording FROM rank_candidates) GROUP BY recording_id),`
@@ -36,23 +40,31 @@ func rankingStats(q albumQuery) string {
 	if favorite || rating {
 		ownJoin = ` LEFT JOIN core_user_state own ON own.recording_id=c.recording AND own.user_id=$3`
 	}
-	return fmt.Sprintf(`rank_candidates AS MATERIALIZED (
+	prefix := fmt.Sprintf(`rank_candidates AS MATERIALIZED (
  SELECT f.id AS asset,rt.release_id AS release,rt.recording_id AS recording,%s AS favorite,%s AS rating
  FROM file_assets f JOIN release_tracks rt ON rt.id=f.release_track_id JOIN libraries l ON l.id=f.library_id
  WHERE f.library_id=ANY($2::varchar[]) AND f.status='available' AND l.status NOT IN ('unavailable','not_scanned')
  AND rt.release_id IN (SELECT release_id FROM filtered)
-), %s rank_services AS MATERIALIZED (
- SELECT asset_id,CASE WHEN instance LIKE 'musicbee:%%' THEN 'musicbee' ELSE 'navidrome' END AS service,
- max(%s) AS plays,max(%s) AS favorite,max(%s) AS rating
- FROM provider_user_state WHERE user_id=$3 AND asset_id IN (SELECT asset FROM rank_candidates) GROUP BY asset_id,service
-), rank_imported AS MATERIALIZED (
- SELECT asset_id,sum(plays) AS plays,max(favorite) AS favorite,max(rating) AS rating FROM rank_services GROUP BY asset_id
-), rank_records AS MATERIALIZED (
+), %s rank_imported AS MATERIALIZED (
+ SELECT asset_id,%s AS plays,max(%s) AS favorite,max(%s) AS rating
+ FROM provider_user_state WHERE user_id=$3 AND asset_id IN (SELECT asset FROM rank_candidates) GROUP BY asset_id
+), `, tagFavorite, tagRating, history, providerPlays, providerFavorite, providerRating)
+	if !plays {
+		// MAX across recordings and then the album is the same MAX across
+		// its assets. Only listening counts need recording deduplication.
+		return prefix + fmt.Sprintf(`stats AS MATERIALIZED (
+ SELECT c.release,0::numeric AS play_count,
+ max(CASE WHEN (%s) IS TRUE THEN 1 ELSE 0 END)=1 AS favorite,max(%s) AS rating
+ FROM rank_candidates c LEFT JOIN rank_imported i ON i.asset_id=c.asset %s
+ GROUP BY c.release
+)`, ownFavorite, ownRating, ownJoin)
+	}
+	return prefix + fmt.Sprintf(`rank_records AS MATERIALIZED (
  SELECT c.release,c.recording,max(%s) AS plays,
  max(CASE WHEN (%s) IS TRUE THEN 1 ELSE 0 END) AS favorite,max(%s) AS rating
  FROM rank_candidates c LEFT JOIN rank_imported i ON i.asset_id=c.asset %s %s
  GROUP BY c.release,c.recording
 ), stats AS MATERIALIZED (
  SELECT release,sum(plays) AS play_count,max(favorite)=1 AS favorite,max(rating) AS rating FROM rank_records GROUP BY release
-)`, tagFavorite, tagRating, history, providerPlays, providerFavorite, providerRating, recordPlays, ownFavorite, ownRating, historyJoin, ownJoin)
+)`, recordPlays, ownFavorite, ownRating, historyJoin, ownJoin)
 }

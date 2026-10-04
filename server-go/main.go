@@ -12,6 +12,7 @@ import (
 	"flag"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -208,6 +209,21 @@ func (s *server) read(ctx context.Context, authorization string, q albumQuery) (
 	return result, true, false, err
 }
 
+func serveUntilShutdown(ctx context.Context, httpServer *http.Server, listener net.Listener) error {
+	served := make(chan error, 1)
+	go func() { served <- httpServer.Serve(listener) }()
+	select {
+	case err := <-served:
+		return err
+	case <-ctx.Done():
+		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		// Shutdown closes the listener before it finishes draining active requests.
+		// Keep the caller alive until the drain completes or its deadline expires.
+		return httpServer.Shutdown(shutdown)
+	}
+}
+
 func main() {
 	listen := flag.String("listen", "127.0.0.1:8781", "pilot HTTP address")
 	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL")
@@ -248,14 +264,12 @@ func main() {
 	}
 	app := newServer(pool, token, u)
 	httpServer := &http.Server{Addr: *listen, Handler: app, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
-	go func() {
-		<-ctx.Done()
-		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		_ = httpServer.Shutdown(shutdown)
-	}()
-	log.Print("Go catalog pilot started; complete Core still uses Python")
-	if err = httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	listener, err := net.Listen("tcp", httpServer.Addr)
+	if err != nil {
 		log.Fatal("HTTP listener failed")
+	}
+	log.Print("Go catalog pilot started; complete Core still uses Python")
+	if err = serveUntilShutdown(ctx, httpServer, listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal("HTTP server failed")
 	}
 }

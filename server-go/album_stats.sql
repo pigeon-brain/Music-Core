@@ -12,19 +12,19 @@ album_candidates AS MATERIALIZED (
     SELECT recording_id, count(*) AS plays FROM listen_events
     WHERE user_id=$3 AND recording_id IN (SELECT recording FROM album_candidates)
     GROUP BY recording_id
-), by_service AS MATERIALIZED (
+), imported AS MATERIALIZED (
     SELECT asset_id,
-           CASE WHEN instance LIKE 'musicbee:%' THEN 'musicbee' ELSE 'navidrome' END AS service,
-           max(greatest(coalesce(("values"->>'imported_play_count')::bigint,
-                                ("values"->>'navidrome_play_count')::bigint,0),0)) AS plays,
+           coalesce(max(greatest(coalesce(("values"->>'imported_play_count')::bigint,
+                                         ("values"->>'navidrome_play_count')::bigint,0),0))
+                    FILTER (WHERE instance LIKE 'musicbee:%'),0)::numeric
+           + coalesce(max(greatest(coalesce(("values"->>'imported_play_count')::bigint,
+                                           ("values"->>'navidrome_play_count')::bigint,0),0))
+                      FILTER (WHERE instance NOT LIKE 'musicbee:%'),0)::numeric AS plays,
            max(CASE WHEN ("values"->>'favorite')::boolean IS TRUE THEN 1
                     WHEN "values"::jsonb ? 'favorite' THEN 0 ELSE NULL END) AS favorite,
            max(("values"->>'rating')::double precision) AS rating
     FROM provider_user_state WHERE user_id=$3 AND asset_id IN (SELECT asset FROM album_candidates)
-    GROUP BY asset_id, service
-), imported AS MATERIALIZED (
-    SELECT asset_id, sum(plays) AS plays, max(favorite) AS favorite, max(rating) AS rating
-    FROM by_service GROUP BY asset_id
+    GROUP BY asset_id
 ), records AS MATERIALIZED (
     SELECT c.release, c.recording,
            max(coalesce(h.plays,0)+coalesce(i.plays,0)) AS plays,

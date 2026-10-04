@@ -46,7 +46,7 @@ def memory(pid):
     return {'rss_mib':values['Rss'], 'uss_mib':values['Private_Clean']+values['Private_Dirty'], 'pss_mib':values['Pss']}
 
 
-legacy_port, go_port = port(), port()
+legacy_port, go_port, baseline_port = port(), port(), port()
 env = dict(os.environ, MUSIC_SCAN_ON_STARTUP='false', MUSIC_SCAN_INTERVAL_SECONDS='0',
            MUSIC_ARTWORK_PRECACHE='false', MUSIC_SOURCE_PLAYLIST_SYNC_INTERVAL_SECONDS='86400')
 launch = """
@@ -61,6 +61,8 @@ python_log = Path('python-probe-private.log').open('w')
 go_log = Path('go-probe-private.log').open('w')
 legacy = subprocess.Popen([sys.executable, '-c', launch, str(legacy_port)], env=env, stdout=python_log, stderr=python_log)
 candidate = None
+baseline = None
+baseline_client = None
 owner_headers = {'Authorization':'Bearer '+os.environ['MUSIC_CORE_TOKEN']}
 read_token = 'test-go-reader-'+uuid4().hex
 restricted_token = 'test-go-restricted-'+uuid4().hex
@@ -101,6 +103,17 @@ try:
                 if candidate.poll() is not None:raise RuntimeError('Go probe exited')
                 time.sleep(.1)
             else:raise RuntimeError('Go probe did not start')
+            if os.environ.get('GO_CATALOG_BASELINE_BINARY'):
+                baseline = subprocess.Popen([os.environ['GO_CATALOG_BASELINE_BINARY'],'-listen',f'127.0.0.1:{baseline_port}',
+                    '-backend',f'http://127.0.0.1:{legacy_port}'],env=env,stdout=go_log,stderr=go_log)
+                baseline_client = httpx.Client(base_url=f'http://127.0.0.1:{baseline_port}',headers=owner_headers,timeout=60)
+                for _ in range(100):
+                    try:
+                        if baseline_client.get('/go/health').status_code==200:break
+                    except httpx.TransportError:pass
+                    if baseline.poll() is not None:raise RuntimeError('Baseline probe exited')
+                    time.sleep(.1)
+                else:raise RuntimeError('Baseline probe did not start')
             page = py.get('/api/browse/albums',params={'limit':100,'sort':'title'}).json()
             cases = [{}]
             for sort in ('added','title','artist','random','count','play_count','year','duration','size_bytes','rating','favorite'):
@@ -138,6 +151,19 @@ try:
                 db.scalar(select(ApiToken).where(ApiToken.digest==hashlib.sha256(restricted_token.encode()).hexdigest())).revoked=True
                 db.commit()
             assert go.get('/api/browse/albums',headers={'Authorization':'Bearer '+restricted_token}).status_code==401
+
+            # A previously valid token must immediately lose withdrawn scope.
+            with factory() as db:
+                token_row=db.scalar(select(ApiToken).where(ApiToken.digest==hashlib.sha256(read_token.encode()).hexdigest()))
+                token_row.library_ids=[];db.commit()
+            headers={'Authorization':'Bearer '+read_token}
+            a=py.get('/api/browse/albums',headers=headers)
+            b=go.get('/api/browse/albums',headers=headers)
+            assert canonical(a.json())==canonical(b.json()) and b.json()['total']==0
+            checks+=1
+            with factory() as db:
+                token_row=db.scalar(select(ApiToken).where(ApiToken.digest==hashlib.sha256(read_token.encode()).hexdigest()))
+                token_row.library_ids=libraries;db.commit()
 
             # Preferences must change immediately without catalog regeneration.
             release = samples[0][2]
@@ -184,7 +210,14 @@ try:
                             'jit':plan.get('JIT'),'estimated_cost':plan['Plan'].get('Total Cost'),
                             'slowest_nodes':sorted(nodes,key=lambda n:n['Actual Total Time']*n['Actual Loops'],reverse=True)[:10], 'nodes':nodes}
                     conn.execute('DEALLOCATE go_plan')
+            fixture=Path('plan-sql/ranking-fixture.sql')
+            fixture_checked=False
+            if fixture.exists():
+                with psycopg.connect(dsn,autocommit=True) as conn:
+                    conn.execute(fixture.read_text(),prepare=False)
+                fixture_checked=True
             result={}
+            before_after={}
             for sort in ('title','rating','play_count'):
                 params={'sort':sort,'limit':50};timings={'python':[],'go':[]}
                 for client in (py,go):
@@ -195,16 +228,35 @@ try:
                         timings[name].append((time.perf_counter()-start)*1000)
                 result[sort]={name:{'median_ms':round(statistics.median(v),3),'p95_ms':round(sorted(v)[math.ceil(.95*len(v))-1],3),
                                   'raw_ms':v} for name,v in timings.items()}
+                if baseline_client:
+                    old=canonical(baseline_client.get('/api/browse/albums',params=params).json())
+                    new=canonical(go.get('/api/browse/albums',params=params).json())
+                    assert old==new,'Before/after album response differs'
+                    timings={'before':[],'after':[]}
+                    for client in (baseline_client,go):
+                        for _ in range(10):client.get('/api/browse/albums',params=params).raise_for_status()
+                    for name,client in [('before',baseline_client),('after',go),('after',go),('before',baseline_client)]:
+                        for _ in range(40):
+                            start=time.perf_counter();r=client.get('/api/browse/albums',params=params);r.raise_for_status()
+                            timings[name].append((time.perf_counter()-start)*1000)
+                    before_after[sort]={name:{'median_ms':round(statistics.median(v),3),'p95_ms':round(sorted(v)[math.ceil(.95*len(v))-1],3),
+                                             'raw_ms':v} for name,v in timings.items()}
             resources={'python':memory(legacy.pid),'go':memory(candidate.pid)}
+            if baseline:resources['go_before']=memory(baseline.pid)
             resources['combined']={k:resources['python'][k]+resources['go'][k] for k in resources['python']}
             # Warm Go reads remain independent of the indexing bridge process.
             legacy.terminate();legacy.wait(timeout=10)
-            assert go.get('/api/browse/albums',params={'sort':'title'}).headers.get('x-music-core-catalog')=='go-postgresql'
+            for sort in ('title','rating','play_count'):
+                response=go.get('/api/browse/albums',params={'sort':sort})
+                assert response.status_code==200 and response.headers.get('x-music-core-catalog')=='go-postgresql'
             print(json.dumps({'equivalent_responses':checks,'auth_checks_passed':True,'live_preferences':True,
-                'revision_invalidation':True,'warm_reads_without_python':True,'conditions':conditions,
-                'http':result,'resources_mib':resources,'query_plans':plans},ensure_ascii=False))
+                'revision_invalidation':True,'live_permission_withdrawal':True,
+                'warm_reads_without_python':True,'conditions':conditions,
+                'http':result,'before_after':before_after,'ranking_fixture_passed':fixture_checked,
+                'resources_mib':resources,'query_plans':plans},ensure_ascii=False))
 finally:
-    for process in (candidate,legacy):
+    if baseline_client:baseline_client.close()
+    for process in (baseline,candidate,legacy):
         if process is not None and process.poll() is None:
             process.terminate()
             try:process.wait(timeout=10)
