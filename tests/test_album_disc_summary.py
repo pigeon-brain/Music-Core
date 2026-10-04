@@ -43,7 +43,7 @@ def test_disc_summary_matches_available_collection_without_merging_editions(envi
     assert 'discs' not in refreshed
 
 
-def test_disc_summaries_batch_only_current_page_scalar_metadata(environment):
+def test_disc_summaries_reuse_revision_scoped_projection_without_loading_tags(environment):
     client, root, library, app = environment
     for name in ['A', 'B']:
         tagged_song(root/name/'a.wav', name, 1)
@@ -58,5 +58,5 @@ def test_disc_summaries_batch_only_current_page_scalar_metadata(environment):
     finally: event.remove(app.state.engine, 'before_cursor_execute', record)
     assert album['title']=='B' and album['disc_count']==2
     summary=[(sql,p) for sql,p in queries if ' AS disc' in sql]
-    assert len(summary)==1 and album['id'] in summary[0][1]
+    assert summary==[]
     assert not any(re.search(r'(?:SELECT |, )file_assets\.(?:tags|raw_tags)(?: AS \w+)?(?:,|\s+FROM)',sql) for sql,_ in queries)

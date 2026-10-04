@@ -13,7 +13,7 @@ import sys
 
 from sqlalchemy import select, func, case, exists, cast, BigInteger, Integer
 from sqlalchemy.orm import aliased
-from .models import FileAsset, ReleaseTrack, Library, ArtistIndex, Artist, TrackArtist, CoreUserState, ProviderUserState, AlbumUserState
+from .models import FileAsset, ReleaseTrack, Library, Artist, TrackArtist, AlbumUserState
 from . import artists
 from .rules import normalize
 
@@ -108,26 +108,29 @@ class AlbumCatalog:
         result = sorted(result, key=ordering, reverse=sort == 'added' if descending is None else descending)
         page = result[offset:offset + limit]
         if user_id and not ranked: stats = self.user_stats(db, permitted, user_id, [g['id'] for g in page])
-        discs = self.disc_summaries(db, permitted, [g['id'] for g in page]) if include_disc_summary else {}
-        return {'total': len(result), 'items': [{**g, **stats.get(g['id'], {}), **discs.get(g['id'], {})} for g in page]}
+        return {'total': len(result), 'items': [
+            {**{k:v for k,v in g.items() if include_disc_summary or k not in ('disc_count','discs')},
+             **stats.get(g['id'], {})} for g in page]}
 
     @staticmethod
     def disc_summaries(db, permitted, releases):
-        """One scalar query for this page; never load track objects or tag blobs.
+        """Scalar disc metadata; None selects the revision-scoped projection.
 
         Release identity is authoritative. A matching title or a lone disc 2 tag
         does not create a second disc or combine separate album editions.
         """
-        if not releases: return {}
+        if releases is not None and not releases: return {}
         tagged = cast(FileAsset.tags['disc_number'].as_integer(), Integer)
         number = case((tagged > 0, tagged), else_=1)
         statement = select(ReleaseTrack.release_id, number.label('disc'), func.count(),
             func.min(FileAsset.id),
             func.min(case((FileAsset.tags['has_embedded_art'].as_boolean().is_(True), FileAsset.id), else_=None)))
         statement = statement.join(FileAsset).join(Library, FileAsset.library_id==Library.id).where(
-            ReleaseTrack.release_id.in_(releases), FileAsset.library_id.in_(permitted),
+            FileAsset.library_id.in_(permitted),
             FileAsset.status=='available', FileAsset.catalog_duplicate.is_(False),
             Library.status.notin_(['unavailable', 'not_scanned'])).group_by(ReleaseTrack.release_id, number)
+        if releases is not None:
+            statement = statement.where(ReleaseTrack.release_id.in_(releases))
         groups = {}
         for rid, disc, count, first, art in db.execute(statement):
             groups.setdefault(rid, []).append(dict(number=int(disc), label=f'CD {disc}', count=count, cover_id=art or first))
@@ -137,17 +140,9 @@ class AlbumCatalog:
     @staticmethod
     def user_stats(db, permitted, user_id, releases, *, all_releases=False):
         if not releases: return {}
-        from types import SimpleNamespace
-        from .catalog_sql import CatalogSQL
-        query = SimpleNamespace(asset_ids=[],release_id=None,artist_id=None,artist_name=None,query='',include_unavailable=False,rule=None,include_duplicates=True)
-        planner = CatalogSQL(db,user_id,permitted,query,releases=None if all_releases else releases)
-        count, favorite, rating = planner.value('total_play_count'), planner.value('favorite'), planner.value('rating')
-        # Repeated encodings of one recording must not multiply listening counts.
-        tracks = planner.statement.with_only_columns(ReleaseTrack.release_id.label('release'), ReleaseTrack.recording_id.label('recording'),
-            func.max(count).label('plays'), func.max(case((favorite.is_(True),1),else_=0)).label('favorite'),
-            func.max(rating).label('rating')).group_by(ReleaseTrack.release_id,ReleaseTrack.recording_id).subquery()
+        from .album_stats import read
         result = {rid:dict(play_count=int(plays or 0),favorite=bool(fav),rating=float(stars or 0),preference_version=0)
-            for rid,plays,fav,stars in db.execute(select(tracks.c.release,func.sum(tracks.c.plays),func.max(tracks.c.favorite),func.max(tracks.c.rating)).group_by(tracks.c.release))}
+            for rid,plays,fav,stars in read(db, permitted, user_id, releases, all_releases)}
         for rid,values,version in db.execute(select(AlbumUserState.release_id,AlbumUserState.values,AlbumUserState.version)
                 .where(AlbumUserState.user_id==user_id,AlbumUserState.release_id.in_(releases))):
             result.setdefault(rid,dict(play_count=0,favorite=False,rating=0)).update(**values,preference_version=version)
@@ -179,7 +174,7 @@ class AlbumCatalog:
         groups = {}
         for release, first, art, count, duration, added, size_bytes, title, year, library in rows:
             groups[release]=dict(id=release,title=title or '알 수 없는 앨범',artists=set(),genres=set(),year=year,
-                count=count,duration=duration or 0,size_bytes=size_bytes or 0,cover_id=art or first,has_art=bool(art),added=added,
+                count=count,duration=duration or 0,size_bytes=int(size_bytes or 0),cover_id=art or first,has_art=bool(art),added=added,
                 artist_refs={},library_ids={library},formats=set())
         # Genres/formats only, distinct in SQL; no complete file tags or raw
         # artist credits enter Python during cache construction.
@@ -203,7 +198,11 @@ class AlbumCatalog:
                 members.setdefault(('name',name_key),set()).add(rid)
             if display:
                 groups[rid]['artists'].add(name);groups[rid]['artist_refs'][aid]=name
+        # Disc metadata follows the same committed library revision as the
+        # projection. Avoid scanning the page's files again on every request.
+        discs = AlbumCatalog.disc_summaries(db, permitted, None)
         for g in groups.values():
+            g.update(discs.get(g['id'], {}))
             g['artists'] = sorted(g['artists'], key=normalize)
             g['genres'] = sorted(g['genres'], key=normalize)
             g['artist_refs'] = [dict(id=aid, name=name) for aid, name in g['artist_refs'].items()]

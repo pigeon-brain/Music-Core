@@ -443,8 +443,11 @@ def create_app(settings: Settings):
                       year: int | None = Query(default=None, ge=0, le=9999), library_id: UUID | None = None,
                       format: str | None = Query(default=None, max_length=50), favorite: bool | None = None,
                       min_rating: float | None = Query(default=None, ge=0.5, le=5), descending: bool | None = None, actor=Depends(auth), db=Depends(session)):
-        return album_catalog.browse(db, allowed_ids(db, actor), query, offset, limit, sort, artist, artist_id,
-            seed, genre, year, library_id, format, favorite, min_rating, actor.user_id, descending)
+        # The projection contains only JSON scalars/lists/maps. Returning the
+        # response directly avoids a second recursive generic encoder walk;
+        # request validation and authorization still run normally.
+        return JSONResponse(album_catalog.browse(db, allowed_ids(db, actor), query, offset, limit, sort, artist, artist_id,
+            seed, genre, year, library_id, format, favorite, min_rating, actor.user_id, descending))
 
     def accessible_album(db, actor, release_id):
         scope = allowed_ids(db, actor)
