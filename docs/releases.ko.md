@@ -1,5 +1,9 @@
 # 버전과 배포 파일 관리
 
+## 0.3.107 · Android 다운로드
+
+[Android APK 다운로드](https://github.com/kimwoo666/Music-Core/releases/download/v0.3.107/MusicCore-0.3.107-dev.apk) · [릴리스](https://github.com/kimwoo666/Music-Core/releases/tag/v0.3.107). 이번 GitHub 산출물은 APK·manifest·SHA256SUMS다. 같은 개발 서명과 versionCode107을 확인했으며 최신 공통 Controller37개 파일을 포함한다. 휴대폰 검증은 보류다. 비공개 저장소 접근 계정으로 로그인해야 다운로드할 수 있다. [변경·검증·플랫폼 범위](android-release-0.3.107.ko.md).
+
 ## 0.3.90 배포 기준
 
 [0.3.90 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.3.90). Core·Windows·Linux·Android와 `manifest.json`, `SHA256SUMS`를 함께 고정한다. 공통13개 Controller 파일은 모든 플랫폼·Windows/Linux frozen Core·APK에서 같은 SHA다. 기존 Unicode·Python native·Linux system 구성 요소의 라이선스와 고지를 포함한다.
