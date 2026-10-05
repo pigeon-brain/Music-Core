@@ -29,6 +29,7 @@ type remoteSourcesRuntime struct {
 	mu     sync.Mutex
 	closed bool
 	active sync.WaitGroup
+	probes chan struct{}
 }
 
 func newRemoteSourcesRuntime() *remoteSourcesRuntime {
@@ -49,7 +50,7 @@ func newRemoteSourcesRuntime() *remoteSourcesRuntime {
 		TLSHandshakeTimeout: 5 * time.Second, ExpectContinueTimeout: time.Second,
 		ResponseHeaderTimeout: 30 * time.Second, DisableCompression: true,
 	}
-	return &remoteSourcesRuntime{ctx: ctx, cancel: cancel, client: &http.Client{
+	return &remoteSourcesRuntime{ctx: ctx, cancel: cancel, probes: make(chan struct{}, 2), client: &http.Client{
 		Transport:     transport,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}

@@ -151,6 +151,9 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.serveSourceRegistry(w, r) {
+		return
+	}
 	if s.serveArtworkActions(w, r) {
 		return
 	}

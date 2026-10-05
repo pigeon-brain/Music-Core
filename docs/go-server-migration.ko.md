@@ -4,6 +4,7 @@
 
 ## 구현한 경계
 
+- Go `GET /api/sources`·`PUT /api/sources/{id}` 후보를 검증했다. 관리자 권한·Fernet 호환·스캔 차단·실패 rollback·저장 직전 설정 재확인과 동시 2개 제공자 확인을 처리한다. Linux 합성 TCP/PostgreSQL 325 PASS, 0 SKIP이며 실제 등록·Go 스캔 owner는 남아 있다. [소스 계약·미지원 경계](go-sources.ko.md).
 - Go가 `GET /api/browse/albums`의 인증·권한·필터·11가지 정렬·페이지 조회를 처리한다. `/go/health`는 `full_core_migrated: false`를 반환한다.
 - `POST /api/catalog/query`의 곡 조회도 Go 후보로 연결했다. 7종 정렬·검색·구조화 아티스트/발매·스마트 규칙·사용자 기록·가용성·개수/페이지 계약을 읽기 전용 PostgreSQL에서 처리한다. 선택한 페이지의 메타데이터만 복원하며 전체 곡 객체를 캐시하지 않는다. 아직 잘못된 요청의 상세 검증 응답·1MiB 초과 본문·순환 발매 연결은 기존 Python 경로를 사용한다.
 - Linux 원본 파일의 `POST /api/assets/{id}/playback-ticket`, `GET/HEAD /api/assets/{id}/stream`, `GET/HEAD /api/media/{id}?ticket=…`를 Go 후보로 연결했다. HMAC·만료·현재 토큰 권한·출력 임대/프리로드 조건과 루트 identity·크기·mtime을 확인한다. 검증한 파일 핸들로 Range/HEAD를 전송하며 DB 연결은 전송 전에 반환한다. 등록 원격 원본과 로컬/원격 FFmpeg 변환은 이후 격리 Go owner에서 검증했다. Linux 외 파일 접근·ticket 누락 검증은 아직 Python 경로다.
