@@ -84,6 +84,16 @@ func artworkResize(ctx context.Context, data []byte, size int) ([]byte, string, 
 // admission gate. Every call owns one isolated process, bounded input/output,
 // cancellation, and a 30-second deadline; no decoded pixels enter Go's heap.
 func artworkResizeWithBinary(parent context.Context, binary string, data []byte, size int) ([]byte, string, error) {
+	return artworkResizeUsing(parent, data, size, func(ctx context.Context, cancel context.CancelFunc, input []byte, mime string, lowres, width, height, orientation int, canvas *artworkRenderCanvas) ([]byte, error) {
+		return artworkRenderProcess(ctx, cancel, binary, input, mime, lowres, width, height, orientation, canvas)
+	})
+}
+
+type artworkRenderFunc func(context.Context, context.CancelFunc, []byte, string, int, int, int, int, *artworkRenderCanvas) ([]byte, error)
+
+// Header, orientation, first-frame and admission contracts are shared by both
+// isolated CLI rendering and the explicitly owned recyclable native workers.
+func artworkResizeUsing(parent context.Context, data []byte, size int, render artworkRenderFunc) ([]byte, string, error) {
 	if err := parent.Err(); err != nil {
 		return nil, "", err
 	}
@@ -142,8 +152,10 @@ func artworkResizeWithBinary(parent context.Context, binary string, data []byte,
 	if err != nil {
 		return nil, "", nil
 	}
-	result, err := artworkRenderProcess(ctx, cancel, binary, input, mime, lowres, w, h, orientation, canvas)
-	if err != nil && ctx.Err() == nil && mime == "image/jpeg" && lowres > 0 && width <= 20_000_000/height {
+	result, err := render(ctx, cancel, input, mime, lowres, w, h, orientation, canvas)
+	var decoderExit *exec.ExitError
+	decodeFailure := errors.Is(err, errArtworkDecode) || errors.As(err, &decoderExit)
+	if decodeFailure && ctx.Err() == nil && mime == "image/jpeg" && lowres > 0 && width <= 20_000_000/height {
 		// FFmpeg explicitly rejects lowres for lossless/weird-subsampling
 		// JPEG. A full decoder retry is safe only below the same 20MP gate.
 		release()
@@ -152,7 +164,7 @@ func artworkResizeWithBinary(parent context.Context, binary string, data []byte,
 			return nil, "", reserveErr
 		}
 		release = fullRelease
-		result, err = artworkRenderProcess(ctx, cancel, binary, input, mime, 0, w, h, orientation, canvas)
+		result, err = render(ctx, cancel, input, mime, 0, w, h, orientation, canvas)
 	}
 	if err != nil {
 		if parent.Err() != nil {
@@ -160,6 +172,9 @@ func artworkResizeWithBinary(parent context.Context, binary string, data []byte,
 		}
 		if errors.Is(err, errArtworkRender) {
 			return nil, "", errArtworkRender
+		}
+		if errors.Is(err, errArtworkDecode) {
+			return nil, "", nil
 		}
 		if ctx.Err() != nil {
 			return nil, "", ctx.Err()
@@ -171,6 +186,12 @@ func artworkResizeWithBinary(parent context.Context, binary string, data []byte,
 			return nil, "", nil
 		}
 		return nil, "", errArtworkRender
+	}
+	// The framed worker reports unreadable pixel data as an empty result,
+	// matching Pillow's None. The CLI renderer already converts empty stdout
+	// into an explicit process failure before reaching this shared boundary.
+	if len(result) == 0 {
+		return nil, "", nil
 	}
 	if artworkImageType(result) != "image/webp" || validateOriginalArtwork(result) != nil {
 		return nil, "", errArtworkRender

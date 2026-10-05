@@ -189,6 +189,23 @@ func TestArtworkRenderActualFFmpeg(t *testing.T) {
 	if err != nil {
 		t.Skip("configured actual FFmpeg is unavailable")
 	}
+	checkArtworkRenderer(t, func(ctx context.Context, data []byte, size int) ([]byte, string, error) {
+		return artworkResizeWithBinary(ctx, resolved, data, size)
+	})
+}
+
+func TestArtworkRenderNativeWorker(t *testing.T) {
+	binary := os.Getenv("MUSIC_GO_ARTWORK_NATIVE_WORKER")
+	if binary == "" {
+		t.Skip("requires explicitly built native artwork worker")
+	}
+	renderer := newArtworkNativeRenderer(binary)
+	defer renderer.close()
+	checkArtworkRenderer(t, renderer.resize)
+}
+
+func checkArtworkRenderer(t *testing.T, render func(context.Context, []byte, int) ([]byte, string, error)) {
+	t.Helper()
 	for _, test := range artworkRenderCases(t) {
 		t.Run(test.Name, func(t *testing.T) {
 			data, err := base64.StdEncoding.DecodeString(test.Data)
@@ -199,7 +216,7 @@ func TestArtworkRenderActualFFmpeg(t *testing.T) {
 			if hex.EncodeToString(before[:]) != test.InputSHA256 {
 				t.Fatal("synthetic image bytes changed")
 			}
-			result, mime, err := artworkResizeWithBinary(context.Background(), resolved, data, test.Size)
+			result, mime, err := render(context.Background(), data, test.Size)
 			if err != nil {
 				t.Fatal(err)
 			}

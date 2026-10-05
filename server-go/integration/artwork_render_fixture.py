@@ -91,6 +91,7 @@ for alpha in (False, True):
         for background in ((0, 0, 0, 0), (40, 180, 80, 255)):
             collect(f"animated_alpha{alpha}_offset{offset}_bg{background}", animated_canvas(alpha, offset, background), 384)
 collect("progressive_jpeg", encode("JPEG", width=4000, height=2000, progressive=True), 384)
+collect("png_alignment_20MP", encode("PNG", width=5001, height=3999), 384)
 large = encode("JPEG", width=20000, height=8000, mode="L")
 for size in (384, 960):
     collect("jpeg_160MP_" + str(size), large, size)

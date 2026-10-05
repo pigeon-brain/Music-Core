@@ -17,6 +17,12 @@ func TestArtworkMeasurement(t *testing.T) {
 		t.Skip("requires explicit synthetic measurement destination")
 	}
 	result := map[string][]float64{}
+	render := artworkResize
+	if binary := os.Getenv("MUSIC_GO_ARTWORK_NATIVE_WORKER"); binary != "" {
+		r := newArtworkNativeRenderer(binary)
+		defer r.close()
+		render = r.resize
+	}
 	for _, example := range artworkRenderCases(t) {
 		switch example.Name {
 		case "jpeg_RGB_384", "png_RGB_384", "webp_RGB_384", "progressive_jpeg":
@@ -27,12 +33,12 @@ func TestArtworkMeasurement(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, _, err = artworkResize(context.Background(), data, example.Size); err != nil {
+		if _, _, err = render(context.Background(), data, example.Size); err != nil {
 			t.Fatal(err)
 		}
 		for i := 0; i < 20; i++ {
 			start := time.Now()
-			output, mime, err := artworkResize(context.Background(), data, example.Size)
+			output, mime, err := render(context.Background(), data, example.Size)
 			duration := time.Since(start)
 			if err != nil || len(output) == 0 || mime != "image/webp" {
 				t.Fatal("synthetic renderer measurement failed")

@@ -45,6 +45,7 @@ type artworkRuntime struct {
 	diskCount   int
 	diskChecked time.Time
 	render      func(context.Context, []byte, int) ([]byte, string, error)
+	renderClose func()
 }
 
 func newArtworkRuntime(directory string, limit int64, render func(context.Context, []byte, int) ([]byte, string, error)) *artworkRuntime {
@@ -68,6 +69,9 @@ func (r *artworkRuntime) close() {
 		r.bytes = 0
 		r.mu.Unlock()
 		r.workers.Wait()
+		if r.renderClose != nil {
+			r.renderClose()
+		}
 		r.diskMu.Lock()
 		if r.directory != nil {
 			r.directory.Close()
