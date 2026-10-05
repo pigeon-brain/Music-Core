@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-05",
+  "version": "0.3.107",
+  "status": "isolated_candidate",
+  "operating_server_replaced": false,
+  "production_data_changed": false,
+  "python_playback_http_started": false,
+  "temporary_database_and_remote_stage_cleaned": true,
+  "verification": {
+    "windows_go_test": "passed",
+    "go_vet": "passed",
+    "linux_cross_build": "passed",
+    "linux_actual_first_run_top_level_passes": 22,
+    "latest_store_rerun_top_level_passes": 1,
+    "postgres_configure_authorization_atomicity": "passed",
+    "postgres_same_command_concurrency": {
+      "requests": 8,
+      "applied": 1,
+      "duplicate": 7
+    },
+    "postgres_distinct_command_concurrency": {
+      "requests": 8,
+      "applied": 1,
+      "conflict": 7
+    },
+    "actual_go_http": "passed",
+    "python_configure_cases": 28,
+    "preview_input_cases": 274,
+    "preview_input_native_valid": 104,
+    "preview_input_delegated_surrogate": 1,
+    "preview_input_invalid_rejected": 169,
+    "python_choose_cases": 145,
+    "python_quota_cases": 358,
+    "python_artist_key_cases": 82,
+    "python_random_seeds": 11,
+    "python_provider_cases": 15,
+    "provider_cancellation_redirect_size_limit": "passed"
+  },
+  "not_connected": [
+    "discovery_database_candidate_generation",
+    "discovery_preview_http",
+    "autodj_refill_storage",
+    "autodj_scheduler"
+  ],
+  "new_comparative_performance_measurement": false
+}

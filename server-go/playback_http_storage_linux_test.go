@@ -169,7 +169,20 @@ func testPlaybackHTTPStorage(t *testing.T, s *server, ctx context.Context, autho
 	bad := playbackClone(lease).(map[string]any)
 	bad["lease_token"] = strings.Repeat("wrong", 10)
 	request("POST", base+"/output/ticket", bad, 409, nil)
-	request("POST", base+"/auto-dj", map[string]any{}, 503, nil)
+	configure := map[string]any{"command_id": identity(), "expected_version": read()["version"], "enabled": false}
+	_, configured := request("PUT", base+"/autodj", configure, 200, nil)
+	if configured["duplicate"] != false || read()["auto_dj"].(map[string]any)["enabled"] != false {
+		t.Fatal("native AutoDJ configuration was not committed")
+	}
+	_, replayed := request("PUT", base+"/autodj", configure, 200, nil)
+	if replayed["duplicate"] != true {
+		t.Fatal("native AutoDJ receipt was not replayed")
+	}
+	request("PUT", base+"/autodj", map[string]any{}, 422, nil)
+	request("POST", base+"/autodj", configure, 405, nil)
+	request("PUT", "/api/playback/sessions/invalid/autodj", configure, 422, nil)
+	request("PUT", base+"/autodj", map[string]any{"command_id": identity(), "expected_version": json.Number("9223372036854775808"), "enabled": false}, 409, nil)
+	request("POST", base+"/auto-dj", map[string]any{}, 404, nil)
 	request("POST", base+"/commands", map[string]any{}, 401, map[string]string{"Authorization": "Bearer synthetic-invalid"})
 	request("POST", base+"/commands", map[string]any{"action": "pause", "command_id": identity(), "expected_version": json.Number("9223372036854775808")}, 409, nil)
 	// The real SSE route must leave on owner shutdown, before HTTP drain waits.

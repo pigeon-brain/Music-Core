@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 미배포 · Go AutoDJ 설정 저장·추천 계약
+
+- AutoDJ 설정 PUT을 격리 Go 재생 owner에 연결했다. 현재 큐 권한·믹스 참조·버전 CAS·영수증·원본 snapshot을 원자 저장하며 재전송에도 현재 권한을 확인한다.
+- 실제 Python configure28개·Preview 입력274개·후보 선정145개/배분358개와 격리 Linux PostgreSQL의 권한/rollback·동시 같은 명령8개/다른 명령8개를 검증했다. seed 셔플과 제한된 OpenSubsonic 음향 추천 어댑터도 비교했다.
+- 추천 DB 후보 조회·Preview HTTP·AutoDJ 자동 보충/스케줄러는 아직 연결 전이다. 운영 교체와 새 성능 측정도 하지 않았다. [검증과 다음 연결](docs/go-autodj-storage.ko.md).
+
 ## 미배포 · Go 재생 HTTP·티켓·코덱·변환 연결
 
 - 세션·큐 명령·출력 보고·품질/티켓·SSE를 같은 Go runtime으로 연결했다. Linux의 확인한 원본 FD로 FFprobe·실제 FFmpeg 변환, 제한된 캐시·공유 작업·취소·종료·완료 Range/HEAD를 구현했다. 큰 버전의 정확 비교와 빈 해시 캐시 격리도 보완했다.

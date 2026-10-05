@@ -1,0 +1,5520 @@
+[
+  {
+    "name": "enable no lease and unavailable seed",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "asset_id": "00000000-0000-4000-8000-000000000003",
+            "custom": {
+              "large": 18446744073709551615
+            }
+          }
+        ],
+        "queue_version": 4,
+        "repeat_mode": "off",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": true,
+          "recipe_id": "00000000-0000-4000-8000-000000000005",
+          "recipe_name": "원래 🎵 믹스",
+          "recipe_version": 6,
+          "recipe": {
+            "sources": [
+              {
+                "name": "전체",
+                "weight": 2
+              },
+              {
+                "name": "목록",
+                "kind": "playlist",
+                "playlist_id": "00000000-0000-4000-8000-000000000006"
+              },
+              {
+                "name": "음향",
+                "kind": "sonic",
+                "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "exclude_asset_ids": [
+              "00000000-0000-4000-8000-000000000008"
+            ]
+          },
+          "target": 20,
+          "low_water": 5,
+          "credential_digest": "synthetic-configure-actor-digest",
+          "sonic_seed_mode": "fixed",
+          "last_seed": null,
+          "distribution": {
+            "version": 1,
+            "counts": [
+              0,
+              0,
+              0
+            ],
+            "since": "1970-01-01T00:16:40+00:00"
+          },
+          "message": "남은 곡 수를 확인합니다.",
+          "added": 0,
+          "last_fill": null
+        },
+        "version": 8,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": "00000000-0000-4000-8000-000000000002",
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "1970-01-01T00:16:40+00:00"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": false
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 0,
+        "last_fill": null
+      },
+      "version": 8,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "1970-01-01T00:16:40+00:00"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert",
+      "commit",
+      "expire",
+      "owned"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert"
+    ]
+  },
+  {
+    "name": "current seed mode",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "current"
+    },
+    "request_hash": "bfe42856ddf65e0820c7a307eaacf4ea2d4390a36bd28788bb17714ea04cd269",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "asset_id": "00000000-0000-4000-8000-000000000003",
+            "custom": {
+              "large": 18446744073709551615
+            }
+          }
+        ],
+        "queue_version": 4,
+        "repeat_mode": "off",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": true,
+          "recipe_id": "00000000-0000-4000-8000-000000000005",
+          "recipe_name": "원래 🎵 믹스",
+          "recipe_version": 6,
+          "recipe": {
+            "sources": [
+              {
+                "name": "전체",
+                "weight": 2
+              },
+              {
+                "name": "목록",
+                "kind": "playlist",
+                "playlist_id": "00000000-0000-4000-8000-000000000006"
+              },
+              {
+                "name": "음향",
+                "kind": "sonic",
+                "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "exclude_asset_ids": [
+              "00000000-0000-4000-8000-000000000008"
+            ]
+          },
+          "target": 20,
+          "low_water": 5,
+          "credential_digest": "synthetic-configure-actor-digest",
+          "sonic_seed_mode": "current",
+          "last_seed": null,
+          "distribution": {
+            "version": 1,
+            "counts": [
+              0,
+              0,
+              0
+            ],
+            "since": "1970-01-01T00:16:40+00:00"
+          },
+          "message": "남은 곡 수를 확인합니다.",
+          "added": 0,
+          "last_fill": null
+        },
+        "version": 8,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": "00000000-0000-4000-8000-000000000002",
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "1970-01-01T00:16:40+00:00"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": false
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "current",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 0,
+        "last_fill": null
+      },
+      "version": 8,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "1970-01-01T00:16:40+00:00"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert",
+      "commit",
+      "expire",
+      "owned"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert"
+    ]
+  },
+  {
+    "name": "queue tail seed mode",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "queue_tail"
+    },
+    "request_hash": "0a6e0fe581fadfbcbf5f06c5e5892434d5d89ba961f6595df284b2bc38dc25ad",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "asset_id": "00000000-0000-4000-8000-000000000003",
+            "custom": {
+              "large": 18446744073709551615
+            }
+          }
+        ],
+        "queue_version": 4,
+        "repeat_mode": "off",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": true,
+          "recipe_id": "00000000-0000-4000-8000-000000000005",
+          "recipe_name": "원래 🎵 믹스",
+          "recipe_version": 6,
+          "recipe": {
+            "sources": [
+              {
+                "name": "전체",
+                "weight": 2
+              },
+              {
+                "name": "목록",
+                "kind": "playlist",
+                "playlist_id": "00000000-0000-4000-8000-000000000006"
+              },
+              {
+                "name": "음향",
+                "kind": "sonic",
+                "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "exclude_asset_ids": [
+              "00000000-0000-4000-8000-000000000008"
+            ]
+          },
+          "target": 20,
+          "low_water": 5,
+          "credential_digest": "synthetic-configure-actor-digest",
+          "sonic_seed_mode": "queue_tail",
+          "last_seed": null,
+          "distribution": {
+            "version": 1,
+            "counts": [
+              0,
+              0,
+              0
+            ],
+            "since": "1970-01-01T00:16:40+00:00"
+          },
+          "message": "남은 곡 수를 확인합니다.",
+          "added": 0,
+          "last_fill": null
+        },
+        "version": 8,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": "00000000-0000-4000-8000-000000000002",
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "1970-01-01T00:16:40+00:00"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": false
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "queue_tail",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 0,
+        "last_fill": null
+      },
+      "version": 8,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "1970-01-01T00:16:40+00:00"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert",
+      "commit",
+      "expire",
+      "owned"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert"
+    ]
+  },
+  {
+    "name": "disable preserves private snapshot and drops continuation",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            5,
+            3,
+            2
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 10,
+        "last_fill": null,
+        "custom": {
+          "large": 18446744073709551615
+        },
+        "continuation": {
+          "entry_id": "00000000-0000-4000-8000-000000000002",
+          "playback_id": "00000000-0000-4000-8000-000000000004",
+          "transport_revision": 3,
+          "output_generation": 2,
+          "expires_at": 1060.0
+        }
+      },
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": false,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "ca2660389994ecc8464bc783721148158efbe43ce8cd2165fcaec171d1daa21a",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "asset_id": "00000000-0000-4000-8000-000000000003",
+            "custom": {
+              "large": 18446744073709551615
+            }
+          }
+        ],
+        "queue_version": 4,
+        "repeat_mode": "off",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": false,
+          "recipe_id": "00000000-0000-4000-8000-000000000005",
+          "recipe_name": "원래 🎵 믹스",
+          "recipe_version": 6,
+          "recipe": {
+            "sources": [
+              {
+                "name": "전체",
+                "weight": 2
+              },
+              {
+                "name": "목록",
+                "kind": "playlist",
+                "playlist_id": "00000000-0000-4000-8000-000000000006"
+              },
+              {
+                "name": "음향",
+                "kind": "sonic",
+                "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "exclude_asset_ids": [
+              "00000000-0000-4000-8000-000000000008"
+            ]
+          },
+          "target": 20,
+          "low_water": 5,
+          "credential_digest": "synthetic-configure-actor-digest",
+          "sonic_seed_mode": "fixed",
+          "last_seed": null,
+          "distribution": {
+            "version": 1,
+            "counts": [
+              5,
+              3,
+              2
+            ],
+            "since": "1970-01-01T00:16:40+00:00"
+          },
+          "message": "꺼짐",
+          "added": 10,
+          "last_fill": null,
+          "custom": {
+            "large": 18446744073709551615
+          }
+        },
+        "version": 8,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": "00000000-0000-4000-8000-000000000002",
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "1970-01-01T00:16:40+00:00"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": false
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": false,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            5,
+            3,
+            2
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "꺼짐",
+        "added": 10,
+        "last_fill": null,
+        "custom": {
+          "large": 18446744073709551615
+        }
+      },
+      "version": 8,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "1970-01-01T00:16:40+00:00"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "update",
+      "receipt_insert",
+      "commit",
+      "expire",
+      "owned"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "update",
+      "receipt_insert"
+    ]
+  },
+  {
+    "name": "disable null config and empty queue",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": null,
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": false,
+      "recipe_id": null,
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b91ea7cbcef7577e6518b11f2e222c55ae0e4537710f4b12f505f70a62126127",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [],
+        "queue_version": 4,
+        "repeat_mode": "off",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": false,
+          "message": "꺼짐"
+        },
+        "version": 8,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": null,
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "1970-01-01T00:16:40+00:00"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": false
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": false,
+        "message": "꺼짐"
+      },
+      "version": 8,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": null,
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "1970-01-01T00:16:40+00:00"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "update",
+      "receipt_insert",
+      "commit",
+      "expire",
+      "owned"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "update",
+      "receipt_insert"
+    ]
+  },
+  {
+    "name": "replay live version before recipe checks",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 12,
+      "repeat_mode": "all",
+      "shuffled": false,
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            5,
+            3,
+            2
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 10,
+        "last_fill": null,
+        "custom": {
+          "large": 18446744073709551615
+        },
+        "continuation": {
+          "entry_id": "00000000-0000-4000-8000-000000000002",
+          "playback_id": "00000000-0000-4000-8000-000000000004",
+          "transport_revision": 3,
+          "output_generation": 2,
+          "expires_at": 1060.0
+        }
+      },
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": null,
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": {
+      "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+      "result": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      }
+    },
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "asset_id": "00000000-0000-4000-8000-000000000003",
+            "custom": {
+              "large": 18446744073709551615
+            }
+          }
+        ],
+        "queue_version": 4,
+        "repeat_mode": "all",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": true,
+          "recipe_id": "00000000-0000-4000-8000-000000000005",
+          "recipe_name": "원래 🎵 믹스",
+          "recipe_version": 6,
+          "recipe": {
+            "sources": [
+              {
+                "name": "전체",
+                "weight": 2
+              },
+              {
+                "name": "목록",
+                "kind": "playlist",
+                "playlist_id": "00000000-0000-4000-8000-000000000006"
+              },
+              {
+                "name": "음향",
+                "kind": "sonic",
+                "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "exclude_asset_ids": [
+              "00000000-0000-4000-8000-000000000008"
+            ]
+          },
+          "target": 20,
+          "low_water": 5,
+          "credential_digest": "synthetic-configure-actor-digest",
+          "sonic_seed_mode": "fixed",
+          "last_seed": null,
+          "distribution": {
+            "version": 1,
+            "counts": [
+              5,
+              3,
+              2
+            ],
+            "since": "1970-01-01T00:16:40+00:00"
+          },
+          "message": "남은 곡 수를 확인합니다.",
+          "added": 10,
+          "last_fill": null,
+          "custom": {
+            "large": 18446744073709551615
+          },
+          "continuation": {
+            "entry_id": "00000000-0000-4000-8000-000000000002",
+            "playback_id": "00000000-0000-4000-8000-000000000004",
+            "transport_revision": 3,
+            "output_generation": 2,
+            "expires_at": 1060.0
+          }
+        },
+        "version": 12,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": "00000000-0000-4000-8000-000000000002",
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "old"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": true
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "all",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            5,
+            3,
+            2
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 10,
+        "last_fill": null,
+        "custom": {
+          "large": 18446744073709551615
+        },
+        "continuation": {
+          "entry_id": "00000000-0000-4000-8000-000000000002",
+          "playback_id": "00000000-0000-4000-8000-000000000004",
+          "transport_revision": 3,
+          "output_generation": 2,
+          "expires_at": 1060.0
+        }
+      },
+      "version": 12,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "replay preserves original credential",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 12,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            5,
+            3,
+            2
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 10,
+        "last_fill": null,
+        "custom": {
+          "large": 18446744073709551615
+        },
+        "continuation": {
+          "entry_id": "00000000-0000-4000-8000-000000000002",
+          "playback_id": "00000000-0000-4000-8000-000000000004",
+          "transport_revision": 3,
+          "output_generation": 2,
+          "expires_at": 1060.0
+        }
+      },
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-new-credential-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": null
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": null
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": {
+      "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+      "result": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      }
+    },
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "asset_id": "00000000-0000-4000-8000-000000000003",
+            "custom": {
+              "large": 18446744073709551615
+            }
+          }
+        ],
+        "queue_version": 4,
+        "repeat_mode": "off",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": true,
+          "recipe_id": "00000000-0000-4000-8000-000000000005",
+          "recipe_name": "원래 🎵 믹스",
+          "recipe_version": 6,
+          "recipe": {
+            "sources": [
+              {
+                "name": "전체",
+                "weight": 2
+              },
+              {
+                "name": "목록",
+                "kind": "playlist",
+                "playlist_id": "00000000-0000-4000-8000-000000000006"
+              },
+              {
+                "name": "음향",
+                "kind": "sonic",
+                "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "exclude_asset_ids": [
+              "00000000-0000-4000-8000-000000000008"
+            ]
+          },
+          "target": 20,
+          "low_water": 5,
+          "credential_digest": "synthetic-configure-actor-digest",
+          "sonic_seed_mode": "fixed",
+          "last_seed": null,
+          "distribution": {
+            "version": 1,
+            "counts": [
+              5,
+              3,
+              2
+            ],
+            "since": "1970-01-01T00:16:40+00:00"
+          },
+          "message": "남은 곡 수를 확인합니다.",
+          "added": 10,
+          "last_fill": null,
+          "custom": {
+            "large": 18446744073709551615
+          },
+          "continuation": {
+            "entry_id": "00000000-0000-4000-8000-000000000002",
+            "playback_id": "00000000-0000-4000-8000-000000000004",
+            "transport_revision": 3,
+            "output_generation": 2,
+            "expires_at": 1060.0
+          }
+        },
+        "version": 12,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": "00000000-0000-4000-8000-000000000002",
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "old"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": true
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            5,
+            3,
+            2
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 10,
+        "last_fill": null,
+        "custom": {
+          "large": 18446744073709551615
+        },
+        "continuation": {
+          "entry_id": "00000000-0000-4000-8000-000000000002",
+          "playback_id": "00000000-0000-4000-8000-000000000004",
+          "transport_revision": 3,
+          "output_generation": 2,
+          "expires_at": 1060.0
+        }
+      },
+      "version": 12,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "receipt hash conflict",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": {
+      "request_hash": "wrong-hash",
+      "result": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      }
+    },
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 409,
+    "error": "이미 사용한 명령 ID의 내용이 다릅니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "version conflict before recipe",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": null,
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 6,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "c06fbf4bb5a56c7c10e57a291d13d0e4db0a097be627f9390e6a485392142179",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 409,
+    "error": "재생 큐가 변경됐습니다. 다시 확인하세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "large unmatched version",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 18446744073709551615,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "75e73e78b6221dc10c39c22b9882d6e9047494917517d7551bba8150e97a18ce",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 409,
+    "error": "재생 큐가 변경됐습니다. 다시 확인하세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "repeat before missing recipe",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "all",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": null,
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 409,
+    "error": "AutoDJ를 켜려면 반복과 셔플을 끄세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "all",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "shuffle before missing recipe",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": true,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": null,
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 409,
+    "error": "AutoDJ를 켜려면 반복과 셔플을 끄세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": true,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "empty before missing recipe",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": null,
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 409,
+    "error": "먼저 곡이나 믹스를 재생하세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "low water before missing recipe",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": null,
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 4,
+      "low_water": 4,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "a16c8266b59881c01829b630631798066590e36b656c54bccf9e72252ed7a96a",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 422,
+    "error": "채우기 기준은 유지할 곡 수보다 작아야 합니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "missing recipe",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": null,
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "저장한 믹스를 선택하세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read"
+    ]
+  },
+  {
+    "name": "null recipe id",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": null,
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b4cee50fe2da46fae721990282531325b21806047413ca3a11f775562df5e953",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "저장한 믹스를 선택하세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read"
+    ]
+  },
+  {
+    "name": "foreign recipe",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "foreign",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "저장한 믹스를 선택하세요.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read"
+    ]
+  },
+  {
+    "name": "missing playlist",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": null
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "재생 목록을 찾을 수 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference"
+    ]
+  },
+  {
+    "name": "foreign playlist",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "foreign"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "재생 목록을 찾을 수 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference"
+    ]
+  },
+  {
+    "name": "missing sonic asset",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": null
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "곡을 찾을 수 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference"
+    ]
+  },
+  {
+    "name": "forbidden sonic library",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000010",
+        "status": "available"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "곡을 찾을 수 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference"
+    ]
+  },
+  {
+    "name": "admin grants other sonic library",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000010",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": true
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000010",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "expected": {
+      "session": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner_id": "owner",
+        "name": "합성 큐",
+        "queue": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "asset_id": "00000000-0000-4000-8000-000000000003",
+            "custom": {
+              "large": 18446744073709551615
+            }
+          }
+        ],
+        "queue_version": 4,
+        "repeat_mode": "off",
+        "shuffled": false,
+        "ordered_ids": [],
+        "auto_dj": {
+          "enabled": true,
+          "recipe_id": "00000000-0000-4000-8000-000000000005",
+          "recipe_name": "원래 🎵 믹스",
+          "recipe_version": 6,
+          "recipe": {
+            "sources": [
+              {
+                "name": "전체",
+                "weight": 2
+              },
+              {
+                "name": "목록",
+                "kind": "playlist",
+                "playlist_id": "00000000-0000-4000-8000-000000000006"
+              },
+              {
+                "name": "음향",
+                "kind": "sonic",
+                "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "exclude_asset_ids": [
+              "00000000-0000-4000-8000-000000000008"
+            ]
+          },
+          "target": 20,
+          "low_water": 5,
+          "credential_digest": "synthetic-configure-actor-digest",
+          "sonic_seed_mode": "fixed",
+          "last_seed": null,
+          "distribution": {
+            "version": 1,
+            "counts": [
+              0,
+              0,
+              0
+            ],
+            "since": "1970-01-01T00:16:40+00:00"
+          },
+          "message": "남은 곡 수를 확인합니다.",
+          "added": 0,
+          "last_fill": null
+        },
+        "version": 8,
+        "transport_revision": 3,
+        "seek_revision": 2,
+        "current_entry_id": "00000000-0000-4000-8000-000000000002",
+        "desired_state": "paused",
+        "desired_position": 3.0,
+        "playback_id": "00000000-0000-4000-8000-000000000004",
+        "playback_started_at": "old",
+        "listened_seconds": 7.0,
+        "output_id": null,
+        "output_label": null,
+        "output_generation": 2,
+        "lease_digest": null,
+        "lease_until": null,
+        "report_sequence": 5,
+        "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+        "reported_revision": 3,
+        "reported_state": "paused",
+        "reported_position": 6.0,
+        "reported_at": 999.0,
+        "reported_error": null,
+        "updated_at": "1970-01-01T00:16:40+00:00"
+      },
+      "receipt": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      },
+      "duplicate": false
+    },
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": {
+        "enabled": true,
+        "recipe_id": "00000000-0000-4000-8000-000000000005",
+        "recipe_name": "원래 🎵 믹스",
+        "recipe_version": 6,
+        "recipe": {
+          "sources": [
+            {
+              "name": "전체",
+              "weight": 2
+            },
+            {
+              "name": "목록",
+              "kind": "playlist",
+              "playlist_id": "00000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "음향",
+              "kind": "sonic",
+              "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+            }
+          ],
+          "exclude_asset_ids": [
+            "00000000-0000-4000-8000-000000000008"
+          ]
+        },
+        "target": 20,
+        "low_water": 5,
+        "credential_digest": "synthetic-configure-actor-digest",
+        "sonic_seed_mode": "fixed",
+        "last_seed": null,
+        "distribution": {
+          "version": 1,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "since": "1970-01-01T00:16:40+00:00"
+        },
+        "message": "남은 곡 수를 확인합니다.",
+        "added": 0,
+        "last_fill": null
+      },
+      "version": 8,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "1970-01-01T00:16:40+00:00"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert",
+      "commit",
+      "expire",
+      "owned"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert"
+    ]
+  },
+  {
+    "name": "admin does not bypass playlist owner",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": true
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "foreign"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "재생 목록을 찾을 수 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference"
+    ]
+  },
+  {
+    "name": "foreign session",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "foreign",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 404,
+    "error": "재생 세션을 찾을 수 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "rollback"
+    ],
+    "store_events": [
+      "owned"
+    ]
+  },
+  {
+    "name": "queue permission before replay",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": {
+      "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+      "result": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      }
+    },
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 403,
+    "error": "이 세션의 음악에 접근할 권한이 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "rollback"
+    ],
+    "store_events": [
+      "owned"
+    ]
+  },
+  {
+    "name": "queue missing before replay",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": null,
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": {
+      "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+      "result": {
+        "command_id": "00000000-0000-4000-8000-000000000011",
+        "action": "autodj",
+        "applied_version": 8
+      }
+    },
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 403,
+    "error": "이 세션의 음악에 접근할 권한이 없습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "rollback"
+    ],
+    "store_events": [
+      "owned"
+    ]
+  },
+  {
+    "name": "sonic mode requires sonic source",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체"
+          }
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "current"
+    },
+    "request_hash": "bfe42856ddf65e0820c7a307eaacf4ea2d4390a36bd28788bb17714ea04cd269",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": false,
+    "status": 422,
+    "error": "음향 추천 소스가 있는 믹스에서 기준 곡을 바꿀 수 있습니다.",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read"
+    ]
+  },
+  {
+    "name": "receipt commit failure rolls back state",
+    "row": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "version": 7,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "auto_dj": null,
+      "ordered_ids": [],
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "updated_at": "old"
+    },
+    "recipe": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "owner_id": "owner",
+      "name": "원래 🎵 믹스",
+      "version": 6,
+      "config": {
+        "sources": [
+          {
+            "name": "전체",
+            "weight": 2
+          },
+          {
+            "name": "목록",
+            "kind": "playlist",
+            "playlist_id": "00000000-0000-4000-8000-000000000006"
+          },
+          {
+            "name": "음향",
+            "kind": "sonic",
+            "seed_asset_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "exclude_asset_ids": [
+          "00000000-0000-4000-8000-000000000008"
+        ]
+      }
+    },
+    "actor": {
+      "user_id": "owner",
+      "credential_digest": "synthetic-configure-actor-digest",
+      "library_ids": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "admin": false
+    },
+    "assets": {
+      "00000000-0000-4000-8000-000000000003": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "available"
+      },
+      "00000000-0000-4000-8000-000000000007": {
+        "library_id": "00000000-0000-4000-8000-000000000009",
+        "status": "missing"
+      }
+    },
+    "playlists": {
+      "00000000-0000-4000-8000-000000000006": {
+        "owner_id": "owner"
+      }
+    },
+    "body": {
+      "command_id": "00000000-0000-4000-8000-000000000011",
+      "expected_version": 7,
+      "enabled": true,
+      "recipe_id": "00000000-0000-4000-8000-000000000005",
+      "target": 20,
+      "low_water": 5,
+      "sonic_seed_mode": "fixed"
+    },
+    "request_hash": "b95c405f7f15ed547c21a0ec2fd902e78258292b1ecc79c4078ed41f837846ba",
+    "saved": null,
+    "now": 1000.0,
+    "receipt_failure": true,
+    "python_error": "IntegrityError",
+    "stored": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner_id": "owner",
+      "name": "합성 큐",
+      "queue": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "asset_id": "00000000-0000-4000-8000-000000000003",
+          "custom": {
+            "large": 18446744073709551615
+          }
+        }
+      ],
+      "queue_version": 4,
+      "repeat_mode": "off",
+      "shuffled": false,
+      "ordered_ids": [],
+      "auto_dj": null,
+      "version": 7,
+      "transport_revision": 3,
+      "seek_revision": 2,
+      "current_entry_id": "00000000-0000-4000-8000-000000000002",
+      "desired_state": "paused",
+      "desired_position": 3.0,
+      "playback_id": "00000000-0000-4000-8000-000000000004",
+      "playback_started_at": "old",
+      "listened_seconds": 7.0,
+      "output_id": null,
+      "output_label": null,
+      "output_generation": 2,
+      "lease_digest": null,
+      "lease_until": null,
+      "report_sequence": 5,
+      "reported_entry_id": "00000000-0000-4000-8000-000000000002",
+      "reported_revision": 3,
+      "reported_state": "paused",
+      "reported_position": 6.0,
+      "reported_at": 999.0,
+      "reported_error": null,
+      "updated_at": "old"
+    },
+    "events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert",
+      "commit",
+      "rollback"
+    ],
+    "store_events": [
+      "owned",
+      "receipt_read",
+      "recipe_read",
+      "playlist_reference",
+      "sonic_reference",
+      "update",
+      "receipt_insert"
+    ]
+  }
+]

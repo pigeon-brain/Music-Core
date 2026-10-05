@@ -281,6 +281,39 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 		}
 		return true
 	}
+	if len(path) == 3 && path[2] == "autodj" {
+		if r.Method != http.MethodPut {
+			detail(w, 405, "Method Not Allowed")
+			return true
+		}
+		parsedID, parseErr := playbackUUID(id)
+		if parseErr != nil {
+			reply(422, playbackHTTPPathValidation("session_id", id))
+			return true
+		}
+		id = parsedID
+		raw, ok := body("autodj")
+		if !ok {
+			return true
+		}
+		values, parseErr := parsePlaybackAutoDJInput(raw)
+		if parseErr != nil {
+			reply(422, playbackHTTPBodyValidation("autodj", raw, parseErr))
+			return true
+		}
+		mutation, err := s.executePlaybackAutoDJConfigure(ctx, authorization, id, values)
+		if err != nil {
+			fail(err)
+			return true
+		}
+		view, err := s.playbackPublicView(ctx, authorization, id, nil, nil, nil)
+		if err != nil {
+			fail(err)
+			return true
+		}
+		reply(200, map[string]any{"session": view, "receipt": mutation.Receipt, "duplicate": mutation.Duplicate})
+		return true
+	}
 	if r.Method != http.MethodPost {
 		detail(w, 405, "Method Not Allowed")
 		return true
@@ -358,12 +391,7 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 			}
 		}
 	} else {
-		// AutoDJ cannot delegate a writer while this process owns output state.
-		if len(path) == 3 && path[2] == "auto-dj" {
-			detail(w, 503, "Go 자동 믹스 연결을 준비 중입니다.")
-		} else {
-			detail(w, 404, "Not Found")
-		}
+		detail(w, 404, "Not Found")
 		return true
 	}
 	if err != nil {
