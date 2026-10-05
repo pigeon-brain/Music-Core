@@ -37,7 +37,7 @@ Linux 실제 TCP + 신규 빈 임시 PostgreSQL: **325 PASS, 0 FAIL, 0 SKIP**. �
 
 Windows 순수 입력·제공자·암호화와 기존 remote runtime 검사를 통과했고 Windows/Linux 컴파일·vet를 확인했다. DB 쓰기 검증은 Linux다. race 검사는 CGO 도구체인이 없어 실행하지 않았으며 경합은 실제 동시 HTTP·취소 사례로 확인했다. 이 검사는 HTTP 성능·서버 전체 USS/RSS 개선 측정이 아니다.
 
-서버 측 임시 프로세스·DB 0개, 임시 폴더 삭제를 확인했다. 로컬 검사 실행파일과 일회용 전송 도구도 소스 게시 후 정리한다. [검사 이름·SHA·정리 증거](performance/Go-source-registry-2026-10-06.json).
+서버 측 임시 프로세스·DB 0개, 임시 폴더 삭제를 확인했다. 소스 커밋 `b28b2f5`를 GitHub에 게시하고 원격 SHA를 확인한 뒤 Windows CIM과 실행 중인 모든 WSL의 exe/cwd/fd/maps/cmdline 참조를 검사했다. 로컬 검사 실행파일과 일회용 전송 도구 2개, **46.22MiB**를 삭제했다. 현재 설치본·후보 소스·의존성·검사 기록은 보존했다. [검사 이름·SHA·정리 증거](performance/Go-source-registry-2026-10-06.json).
 
 ## 남은 전환
 

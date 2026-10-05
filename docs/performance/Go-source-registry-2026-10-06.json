@@ -361,5 +361,24 @@
     "server-go/integration/source_registry_contract_fixture.py": "ac5fec4b207a50fbcc03ef3f88a3d282248b1c7bfef7157c8ad29ddbeb733b83"
   },
   "temporary_binary_sha256": "60ff9a7592d0e41edbdbb96c11babd5189270e2d8e3bd22f4da8b27cdf9ce6d7",
-  "local_cleanup": "pending publication"
+  "local_cleanup": {
+    "sourceCommit": "b28b2f5e0fde55a84e8116fae7ffd04f4566fd00",
+    "removed": [
+      {
+        "path": "output/go-source-registry-linux.test",
+        "bytes": 48460264,
+        "sha256": "60ff9a7592d0e41edbdbb96c11babd5189270e2d8e3bd22f4da8b27cdf9ce6d7"
+      },
+      {
+        "path": "output/run-source-registry-probe.py",
+        "bytes": 5821,
+        "sha256": "80192c44f19d4c1da5a16fd827b6b4d239d24d1149976262692cb8d52ac4364d"
+      }
+    ],
+    "removedBytes": 48466085.0,
+    "windowsProcessCheck": "CIM authoritative",
+    "wslProcessCheck": "all running distros: exe/cwd/fd/maps/cmdline, zero references",
+    "errors": []
+  },
+  "source_commit": "b28b2f5e0fde55a84e8116fae7ffd04f4566fd00"
 }
