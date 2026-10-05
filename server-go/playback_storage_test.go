@@ -289,6 +289,7 @@ func TestPlaybackStoragePostgres(t *testing.T) {
 	concurrent(true)
 	concurrent(false)
 	testPlaybackOutputStorage(t, s, ctx, "Bearer "+token, sessionID, assetID, owner, read, identity)
+	testPlaybackStreamStorage(t, s, ctx, "Bearer "+token, sessionID, assetID, tokenID, read, identity)
 
 	// Saved settings are scoped by user + profile, never by device alone.
 	profile := identity()
