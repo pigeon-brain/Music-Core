@@ -34,6 +34,12 @@ func sourceRegistryFailure(kind string) error {
 // Only the internal registry's read probes may use this path. Credentials stay
 // in the POST body; errors never contain an upstream URL, body, or error text.
 func sourceRegistryCall(parent context.Context, runtime *remoteSourcesRuntime, base, username, password, method string, parameters url.Values) (map[string]any, error) {
+	return sourceRegistryRead(parent, runtime, base, username, password, method, parameters, 15*time.Second)
+}
+
+// Scans already have a complete-list deadline. Do not replace it with a 15s
+// per-page cap; a slow but progressing page must keep the original contract.
+func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, base, username, password, method string, parameters url.Values, budget time.Duration) (map[string]any, error) {
 	if method != "ping" && method != "search3" {
 		return nil, &coreHTTPError{400, "저장소 확인 요청 형식이 올바르지 않습니다."}
 	}
@@ -45,7 +51,11 @@ func sourceRegistryCall(parent context.Context, runtime *remoteSourcesRuntime, b
 		return nil, err
 	}
 	defer release()
-	ctx, cancel := context.WithTimeout(owned, 15*time.Second)
+	ctx, cancel := context.WithCancel(owned)
+	if budget > 0 {
+		cancel()
+		ctx, cancel = context.WithTimeout(owned, budget)
+	}
 	defer cancel()
 	// Bound large compressed/decoded probe bodies across sources. Queued probes
 	// own no DB lease or body buffer and participate in runtime cancellation.

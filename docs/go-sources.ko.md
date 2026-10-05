@@ -19,7 +19,7 @@
 - 확인 요청은 runtime 전체에서 동시 2개다. 대기 중에는 DB 연결과 응답 버퍼를 보유하지 않는다.
 - 대기 포함 전체 15초, 응답 헤더와 각 body read 유휴 5초, 압축 전후 각각 8MiB를 제한한다. gzip·zlib·raw deflate를 지원한다.
 - 요청 취소와 runtime 종료는 대기·네트워크 작업을 취소한다. 연결 실패·종료·DB 쓰기 실패 때 새 설정이 일부 저장되지 않는다.
-- queued/running 스캔 중 설정을 거절하고 저장 직전에도 재확인한다. Go 스캔 제출자가 없어 새 스캔 시작과 설정 쓰기의 완전한 상호 잠금은 미완료다. 제출자도 같은 라이브러리 행 잠금을 사용해야 한다.
+- queued/running 스캔 중 설정을 거절하고 저장 직전에도 재확인한다. [Go 원격 스캔 제출자](go-scan-jobs.ko.md)도 같은 라이브러리 행 잠금을 사용한다. 연결 확인 중 제출된 queued 작업을 실제 PostgreSQL에서 확인해 늦은 설정 저장이 409인 것을 검증했다.
 - 비밀번호·URL·제공자 오류 원문은 실패 응답에 넣지 않는다. 제공자 오류 코드는 0~999 정수만 표시하며 다른 값은 `unknown`이다.
 
 ## 확인 결과
@@ -41,7 +41,7 @@ Windows 순수 입력·제공자·암호화와 기존 remote runtime 검사를 �
 
 ## 남은 전환
 
-`POST /api/sources/navidrome`·Go 스캔 작업자·스캔 제출/재시작 복구·카탈로그 원자 갱신·운영 활성화·OS 패키징은 남아 있다. 소비하는 작업자 없이 성공처럼 보이는 스캔 job을 만들지 않는다. fixture의 Python 등록 경로 5건은 참고 계약이며 Go 등록 완료 증거가 아니다.
+`POST /api/sources/navidrome`·로컬 파일 스캔·운영 활성화·OS 패키징은 남아 있다. 기존 원격 소스의 작업자·제출/재시작 복구·카탈로그 원자 갱신은 [별도 후보 검증](go-scan-jobs.ko.md)을 마쳤다. runtime이 없는 일반 pilot에서는 스캔 제출을 Go가 처리하지 않는다. fixture의 Python 등록 경로 5건은 참고 계약이며 Go 등록 완료 증거가 아니다.
 
 일반 CLI는 remote runtime을 활성화하지 않는다. PUT에 runtime이 없거나 미지원 소스 종류/URL, 1MiB 초과 본문·다른 Content-Type이면 pilot에 남긴다. Python이 정규화하는 비정형 URL 6개는 Go HTTP 전송과 호환되지 않는다. 요청 JSON의 BOM/UTF16·단독 surrogate는 일반 422, 제공자 응답의 NaN/Infinity·단독 surrogate와 br/zstd는 미지원이다. 독립 실행 전 이 호환 경계·HEAD/405도 정리해야 한다.
 

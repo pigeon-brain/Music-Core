@@ -1,0 +1,2291 @@
+{
+  "source": [
+    "core/jobs.py",
+    "core/models.py",
+    "core/api.py",
+    "core/settings.py"
+  ],
+  "library_id": "10000000-0000-4000-8000-000000000001",
+  "second_library_id": "10000000-0000-4000-8000-000000000002",
+  "stamp": "2026-01-02T12:00:00+00:00",
+  "finish": "2026-01-02T12:01:00+00:00",
+  "progress": {
+    "stage": "reading",
+    "files_seen": 4,
+    "files_read": 2,
+    "bytes_read": 8192,
+    "unchanged": 1,
+    "error_count": 1
+  },
+  "worker_cases": [
+    {
+      "name": "complete",
+      "queued": {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [],
+        "status": "complete",
+        "finished_at": "2026-01-02T12:01:00+00:00"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "complete",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "started_at": "2026-01-02T12:00:00+00:00",
+          "added": 2,
+          "updated": 1,
+          "moved": 0,
+          "missing": 0,
+          "unchanged": 1,
+          "errors": [],
+          "status": "complete",
+          "finished_at": "2026-01-02T12:01:00+00:00"
+        },
+        "error": null
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "partial",
+      "queued": {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [
+          {
+            "path": "synthetic.flac",
+            "message": "ValueError"
+          }
+        ],
+        "status": "partial",
+        "finished_at": "2026-01-02T12:01:00+00:00"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "partial",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "started_at": "2026-01-02T12:00:00+00:00",
+          "added": 2,
+          "updated": 1,
+          "moved": 0,
+          "missing": 0,
+          "unchanged": 1,
+          "errors": [
+            {
+              "path": "synthetic.flac",
+              "message": "ValueError"
+            }
+          ],
+          "status": "partial",
+          "finished_at": "2026-01-02T12:01:00+00:00"
+        },
+        "error": null
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-000000000004",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "unavailable",
+      "queued": {
+        "id": "00000000-0000-0000-0000-000000000005",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-000000000005",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-000000000005",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [],
+        "status": "unavailable",
+        "message": "Synthetic unavailable storage"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-000000000005",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "failed",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "started_at": "2026-01-02T12:00:00+00:00",
+          "added": 2,
+          "updated": 1,
+          "moved": 0,
+          "missing": 0,
+          "unchanged": 1,
+          "errors": [],
+          "status": "unavailable",
+          "message": "Synthetic unavailable storage"
+        },
+        "error": null
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-000000000006",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "ValueError",
+      "queued": {
+        "id": "00000000-0000-0000-0000-000000000007",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-000000000007",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-000000000007",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [],
+        "status": "complete",
+        "finished_at": "2026-01-02T12:01:00+00:00"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-000000000007",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "failed",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": "스캔 실패 (ValueError)"
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-000000000008",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "OSError",
+      "queued": {
+        "id": "00000000-0000-0000-0000-000000000009",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-000000000009",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-000000000009",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [],
+        "status": "complete",
+        "finished_at": "2026-01-02T12:01:00+00:00"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-000000000009",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "failed",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": "스캔 실패 (OSError)"
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-00000000000a",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "missing report status",
+      "queued": {
+        "id": "00000000-0000-0000-0000-00000000000b",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-00000000000b",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-00000000000b",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [],
+        "status": "complete",
+        "finished_at": "2026-01-02T12:01:00+00:00"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-00000000000b",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "failed",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": "스캔 실패 (KeyError)"
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-00000000000c",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "stop at progress",
+      "queued": {
+        "id": "00000000-0000-0000-0000-00000000000d",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-00000000000d",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-00000000000d",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [],
+        "status": "complete",
+        "finished_at": "2026-01-02T12:01:00+00:00"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-00000000000d",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "interrupted",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": "서버 종료로 스캔을 중단했습니다. 다시 실행하세요."
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-00000000000e",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "stop after progress",
+      "queued": {
+        "id": "00000000-0000-0000-0000-00000000000f",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "running": {
+        "id": "00000000-0000-0000-0000-00000000000f",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "duplicate_running": {
+        "id": "00000000-0000-0000-0000-00000000000f",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "reading",
+          "files_seen": 4,
+          "files_read": 2,
+          "bytes_read": 8192,
+          "unchanged": 1,
+          "error_count": 1
+        },
+        "error": null
+      },
+      "scanner_report": {
+        "started_at": "2026-01-02T12:00:00+00:00",
+        "added": 2,
+        "updated": 1,
+        "moved": 0,
+        "missing": 0,
+        "unchanged": 1,
+        "errors": [],
+        "status": "complete",
+        "finished_at": "2026-01-02T12:01:00+00:00"
+      },
+      "final": {
+        "id": "00000000-0000-0000-0000-00000000000f",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "complete",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "started_at": "2026-01-02T12:00:00+00:00",
+          "added": 2,
+          "updated": 1,
+          "moved": 0,
+          "missing": 0,
+          "unchanged": 1,
+          "errors": [],
+          "status": "complete",
+          "finished_at": "2026-01-02T12:01:00+00:00"
+        },
+        "error": null
+      },
+      "resubmission_after_finish": {
+        "id": "00000000-0000-0000-0000-000000000010",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "worker_stopped": true
+    },
+    {
+      "name": "queued dedup and stop before worker starts",
+      "queued": {
+        "id": "00000000-0000-0000-0000-000000000011",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "duplicate_queued": {
+        "id": "00000000-0000-0000-0000-000000000011",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "other_library": {
+        "id": "00000000-0000-0000-0000-000000000012",
+        "library_id": "10000000-0000-4000-8000-000000000002",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      "pending_before_stop": 2,
+      "after_stop": [
+        {
+          "id": "00000000-0000-0000-0000-000000000011",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000012",
+          "library_id": "10000000-0000-4000-8000-000000000002",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "submit after stop has no guard",
+      "queued": {
+        "id": "00000000-0000-0000-0000-000000000013",
+        "library_id": "10000000-0000-4000-8000-000000000003",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      }
+    }
+  ],
+  "restart": {
+    "before": [
+      {
+        "id": "00000000-0000-0000-0000-000000000065",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "saved-queued"
+        },
+        "error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000066",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "running",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {
+          "stage": "saved-running"
+        },
+        "error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000067",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "complete",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-complete"
+        },
+        "error": "saved error"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000068",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "partial",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-partial"
+        },
+        "error": "saved error"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000069",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "failed",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-failed"
+        },
+        "error": "saved error"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000006a",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "interrupted",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-interrupted"
+        },
+        "error": "saved error"
+      }
+    ],
+    "after": [
+      {
+        "id": "00000000-0000-0000-0000-000000000065",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "interrupted",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "stage": "saved-queued"
+        },
+        "error": "서버가 다시 시작됐습니다. 스캔을 다시 실행하세요."
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000066",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "interrupted",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:01:00+00:00",
+        "progress": {
+          "stage": "saved-running"
+        },
+        "error": "서버가 다시 시작됐습니다. 스캔을 다시 실행하세요."
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000067",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "complete",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-complete"
+        },
+        "error": "saved error"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000068",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "partial",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-partial"
+        },
+        "error": "saved error"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000069",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "failed",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-failed"
+        },
+        "error": "saved error"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000006a",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "interrupted",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": "2026-01-02T12:00:00+00:00",
+        "progress": {
+          "stage": "saved-interrupted"
+        },
+        "error": "saved error"
+      }
+    ],
+    "worker_stopped": true,
+    "startup_jobs": [
+      {
+        "id": "00000000-0000-0000-0000-000000000014",
+        "library_id": "10000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000015",
+        "library_id": "10000000-0000-4000-8000-000000000002",
+        "status": "queued",
+        "created_at": "2026-01-02T12:00:00+00:00",
+        "finished_at": null,
+        "progress": {},
+        "error": null
+      }
+    ],
+    "startup_pending": 2
+  },
+  "due_cases": [
+    {
+      "name": "disabled",
+      "interval_seconds": 0,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:00:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [],
+      "result": [],
+      "error_class": null,
+      "after_jobs": []
+    },
+    {
+      "name": "stopping",
+      "interval_seconds": 300,
+      "stopping": true,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:01:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [],
+      "result": [],
+      "error_class": null,
+      "after_jobs": []
+    },
+    {
+      "name": "startup baseline before boundary",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:04:59+00:00",
+      "last_scan": null,
+      "initial_jobs": [],
+      "result": [],
+      "error_class": null,
+      "after_jobs": []
+    },
+    {
+      "name": "startup baseline exact boundary",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:05:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [],
+      "result": [
+        {
+          "id": "00000000-0000-0000-0000-000000000016",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-000000000016",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "future last scan",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:05:00+00:00",
+      "last_scan": "2026-01-02T13:00:00+00:00",
+      "initial_jobs": [],
+      "result": [],
+      "error_class": null,
+      "after_jobs": []
+    },
+    {
+      "name": "offset last scan due",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:05:00+00:00",
+      "last_scan": "2026-01-02T20:59:59+09:00",
+      "initial_jobs": [],
+      "result": [
+        {
+          "id": "00000000-0000-0000-0000-000000000017",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-000000000017",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "queued suppresses",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T13:00:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "running suppresses",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T13:00:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "running",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "running",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "failed attempt before boundary",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:05:59+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "failed attempt exact boundary",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [
+        {
+          "id": "00000000-0000-0000-0000-000000000018",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-000000000018",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "interrupted attempt exact boundary",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "interrupted",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [
+        {
+          "id": "00000000-0000-0000-0000-000000000019",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-000000000019",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "interrupted",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "finished time preferred to created time",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "complete",
+          "created_at": "2026-01-02T14:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001a",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "complete",
+          "created_at": "2026-01-02T14:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "latest library last scan wins",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": "2026-01-02T12:05:00+00:00",
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "complete",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "complete",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": "2026-01-02T12:01:00+00:00",
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "future latest attempt",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T13:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T13:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "SQL max is lexical across offsets",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": null,
+      "initial_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T12:04:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c9",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "complete",
+          "created_at": "2026-01-02T20:00:00+09:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "result": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001b",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ],
+      "error_class": null,
+      "after_jobs": [
+        {
+          "id": "00000000-0000-0000-0000-00000000001b",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c8",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "failed",
+          "created_at": "2026-01-02T12:04:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c9",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "complete",
+          "created_at": "2026-01-02T20:00:00+09:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "invalid last scan",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": "invalid",
+      "initial_jobs": [],
+      "result": null,
+      "error_class": "ValueError",
+      "after_jobs": []
+    },
+    {
+      "name": "naive last scan",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00+00:00",
+      "last_scan": "2026-01-02T12:00:00",
+      "initial_jobs": [],
+      "result": null,
+      "error_class": "TypeError",
+      "after_jobs": []
+    },
+    {
+      "name": "naive supplied timestamp",
+      "interval_seconds": 300,
+      "stopping": false,
+      "started_at": "2026-01-02T12:00:00+00:00",
+      "timestamp": "2026-01-02T12:06:00",
+      "last_scan": null,
+      "initial_jobs": [],
+      "result": null,
+      "error_class": "TypeError",
+      "after_jobs": []
+    }
+  ],
+  "settings_cases": [
+    {
+      "interval_seconds": 0,
+      "scan_on_startup": false,
+      "error": null
+    },
+    {
+      "interval_seconds": 300,
+      "scan_on_startup": true,
+      "error": null
+    },
+    {
+      "interval_seconds": 604800,
+      "scan_on_startup": false,
+      "error": null
+    },
+    {
+      "interval_seconds": -1,
+      "scan_on_startup": false,
+      "error": {
+        "class": "ValueError",
+        "message": "MUSIC_SCAN_INTERVAL_SECONDS must be 0 or 300..604800"
+      }
+    },
+    {
+      "interval_seconds": 299,
+      "scan_on_startup": false,
+      "error": {
+        "class": "ValueError",
+        "message": "MUSIC_SCAN_INTERVAL_SECONDS must be 0 or 300..604800"
+      }
+    },
+    {
+      "interval_seconds": 604801,
+      "scan_on_startup": false,
+      "error": {
+        "class": "ValueError",
+        "message": "MUSIC_SCAN_INTERVAL_SECONDS must be 0 or 300..604800"
+      }
+    },
+    {
+      "interval_seconds": true,
+      "scan_on_startup": false,
+      "error": {
+        "class": "ValueError",
+        "message": "MUSIC_SCAN_INTERVAL_SECONDS must be 0 or 300..604800"
+      }
+    },
+    {
+      "interval_seconds": 300.0,
+      "scan_on_startup": false,
+      "error": {
+        "class": "ValueError",
+        "message": "MUSIC_SCAN_INTERVAL_SECONDS must be 0 or 300..604800"
+      }
+    },
+    {
+      "interval_seconds": 300,
+      "scan_on_startup": 1,
+      "error": {
+        "class": "ValueError",
+        "message": "MUSIC_SCAN_ON_STARTUP must be a boolean"
+      }
+    },
+    {
+      "interval_seconds": 300,
+      "scan_on_startup": "false",
+      "error": {
+        "class": "ValueError",
+        "message": "MUSIC_SCAN_ON_STARTUP must be a boolean"
+      }
+    }
+  ],
+  "api": {
+    "evidence": {
+      "source": "core/api.py",
+      "functions": [
+        "session",
+        "auth",
+        "admin",
+        "start_scan",
+        "scan_jobs",
+        "scan_job"
+      ],
+      "function_lines": {
+        "session": 253,
+        "auth": 257,
+        "admin": 276,
+        "start_scan": 418,
+        "scan_jobs": 424,
+        "scan_job": 428
+      }
+    },
+    "cases": [
+      {
+        "name": "missing auth POST /api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "method": "POST",
+        "url": "/api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "actor": "missing auth",
+        "status": 401,
+        "json": {
+          "detail": "Core 접속 토큰을 입력하세요."
+        }
+      },
+      {
+        "name": "missing auth GET /api/scans",
+        "method": "GET",
+        "url": "/api/scans",
+        "actor": "missing auth",
+        "status": 401,
+        "json": {
+          "detail": "Core 접속 토큰을 입력하세요."
+        }
+      },
+      {
+        "name": "missing auth GET /api/scans/missing",
+        "method": "GET",
+        "url": "/api/scans/missing",
+        "actor": "missing auth",
+        "status": 401,
+        "json": {
+          "detail": "Core 접속 토큰을 입력하세요."
+        }
+      },
+      {
+        "name": "bad format POST /api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "method": "POST",
+        "url": "/api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "actor": "bad format",
+        "status": 401,
+        "json": {
+          "detail": "인증 형식이 올바르지 않습니다."
+        }
+      },
+      {
+        "name": "bad format GET /api/scans",
+        "method": "GET",
+        "url": "/api/scans",
+        "actor": "bad format",
+        "status": 401,
+        "json": {
+          "detail": "인증 형식이 올바르지 않습니다."
+        }
+      },
+      {
+        "name": "bad format GET /api/scans/missing",
+        "method": "GET",
+        "url": "/api/scans/missing",
+        "actor": "bad format",
+        "status": 401,
+        "json": {
+          "detail": "인증 형식이 올바르지 않습니다."
+        }
+      },
+      {
+        "name": "invalid token POST /api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "method": "POST",
+        "url": "/api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "actor": "invalid token",
+        "status": 401,
+        "json": {
+          "detail": "토큰이 유효하지 않거나 폐기됐습니다."
+        }
+      },
+      {
+        "name": "invalid token GET /api/scans",
+        "method": "GET",
+        "url": "/api/scans",
+        "actor": "invalid token",
+        "status": 401,
+        "json": {
+          "detail": "토큰이 유효하지 않거나 폐기됐습니다."
+        }
+      },
+      {
+        "name": "invalid token GET /api/scans/missing",
+        "method": "GET",
+        "url": "/api/scans/missing",
+        "actor": "invalid token",
+        "status": 401,
+        "json": {
+          "detail": "토큰이 유효하지 않거나 폐기됐습니다."
+        }
+      },
+      {
+        "name": "reader forbidden POST /api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "method": "POST",
+        "url": "/api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "actor": "reader forbidden",
+        "status": 403,
+        "json": {
+          "detail": "관리자 권한이 필요합니다."
+        }
+      },
+      {
+        "name": "reader forbidden GET /api/scans",
+        "method": "GET",
+        "url": "/api/scans",
+        "actor": "reader forbidden",
+        "status": 403,
+        "json": {
+          "detail": "관리자 권한이 필요합니다."
+        }
+      },
+      {
+        "name": "reader forbidden GET /api/scans/missing",
+        "method": "GET",
+        "url": "/api/scans/missing",
+        "actor": "reader forbidden",
+        "status": 403,
+        "json": {
+          "detail": "관리자 권한이 필요합니다."
+        }
+      },
+      {
+        "name": "library missing",
+        "method": "POST",
+        "url": "/api/libraries/missing/scans",
+        "actor": "admin",
+        "status": 404,
+        "json": {
+          "detail": "라이브러리를 찾을 수 없습니다."
+        }
+      },
+      {
+        "name": "job missing",
+        "method": "GET",
+        "url": "/api/scans/missing",
+        "actor": "admin",
+        "status": 404,
+        "json": {
+          "detail": "스캔 작업을 찾을 수 없습니다."
+        }
+      },
+      {
+        "name": "async accepted",
+        "method": "POST",
+        "url": "/api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "actor": "admin",
+        "status": 202,
+        "json": {
+          "id": "00000000-0000-0000-0000-00000000001c",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      },
+      {
+        "name": "async queued duplicate accepted",
+        "method": "POST",
+        "url": "/api/libraries/10000000-0000-4000-8000-000000000001/scans",
+        "actor": "admin",
+        "status": 202,
+        "json": {
+          "id": "00000000-0000-0000-0000-00000000001c",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      },
+      {
+        "name": "job get",
+        "method": "GET",
+        "url": "/api/scans/00000000-0000-0000-0000-00000000001c",
+        "actor": "admin",
+        "status": 200,
+        "json": {
+          "id": "00000000-0000-0000-0000-00000000001c",
+          "library_id": "10000000-0000-4000-8000-000000000001",
+          "status": "queued",
+          "created_at": "2026-01-02T12:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      },
+      {
+        "name": "list newest 50 of 55",
+        "method": "GET",
+        "url": "/api/scans",
+        "actor": "admin",
+        "status": 200,
+        "json": [
+          {
+            "id": "00000000-0000-0000-0000-00000000041e",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:54+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 54
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000041d",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:53+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 53
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000041c",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:52+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 52
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000041b",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:51+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 51
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000041a",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:50+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 50
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000419",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:49+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 49
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000418",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:48+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 48
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000417",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:47+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 47
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000416",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:46+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 46
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000415",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:45+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 45
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000414",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:44+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 44
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000413",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:43+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 43
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000412",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:42+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 42
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000411",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:41+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 41
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000410",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:40+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 40
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000040f",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:39+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 39
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000040e",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:38+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 38
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000040d",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:37+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 37
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000040c",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:36+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 36
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000040b",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:35+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 35
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000040a",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:34+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 34
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000409",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:33+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 33
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000408",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:32+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 32
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000407",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:31+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 31
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000406",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:30+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 30
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000405",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:29+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 29
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000404",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:28+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 28
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000403",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:27+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 27
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000402",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:26+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 26
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000401",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:25+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 25
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000400",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:24+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 24
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003ff",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:23+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 23
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003fe",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:22+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 22
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003fd",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:21+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 21
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003fc",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:20+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 20
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003fb",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:19+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 19
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003fa",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:18+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 18
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f9",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:17+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 17
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f8",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:16+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 16
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f7",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:15+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 15
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f6",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:14+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 14
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f5",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:13+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 13
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f4",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:12+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 12
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f3",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:11+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 11
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f2",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:10+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 10
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f1",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:09+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 9
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003f0",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:08+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 8
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003ef",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:07+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 7
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003ee",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:06+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 6
+            },
+            "error": null
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000003ed",
+            "library_id": "10000000-0000-4000-8000-000000000001",
+            "status": "complete",
+            "created_at": "2026-01-02T12:00:05+00:00",
+            "finished_at": "2026-01-02T12:01:00+00:00",
+            "progress": {
+              "added": 5
+            },
+            "error": null
+          }
+        ]
+      }
+    ],
+    "list_seed_count": 55
+  }
+}
