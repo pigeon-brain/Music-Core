@@ -108,6 +108,11 @@ export function App() {
   const [checkingAccess, setCheckingAccess] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
   const [busy, setBusy] = useState(0);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [page, setPage] = useState<Page>('home');
@@ -767,8 +772,11 @@ export function App() {
         )}
         {message && (
           <div className="notice success" role="status">
-            <Check size={16} />
-            {message}
+            <Check size={16} aria-hidden="true" />
+            <span>{message}</span>
+            <button aria-label="알림 닫기" className="icon-button" onClick={() => setMessage("")}>
+              <X size={16} aria-hidden="true" />
+            </button>
           </div>
         )}
         {status.admin && status.library_count === 0 && page === 'home' && <section className="settings-card"><h2>음악 저장소 추가</h2><p>등록된 저장소가 없습니다. 음악 폴더 또는 Navidrome 서버를 연결하세요.</p><button className="primary" onClick={()=>{sessionStorage.setItem('music-core.settings-tab','storage');navigate('player-settings');}}>저장소 설정</button></section>}
