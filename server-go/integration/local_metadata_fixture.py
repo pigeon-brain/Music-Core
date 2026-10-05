@@ -25,10 +25,10 @@ sys.path.insert(0, str(ROOT))
 
 import mutagen
 from mutagen import id3
-from mutagen.apev2 import APEBinaryValue
+from mutagen.apev2 import APEBinaryValue, APETextValue
 from mutagen.flac import Picture
 from mutagen.mp4 import AtomDataType, MP4Cover, MP4FreeForm
-from core.scanner import extract
+from core.scanner import extract, text_values
 
 
 FORMATS = [
@@ -148,6 +148,24 @@ def record(path, format, options, features):
            'tags': None, 'raw': None, 'error_class': None}
     try:
         row['tags'], row['raw'] = extract(path)
+        audio = mutagen.File(path)
+        # Keep the actual Core oracle unchanged. Recover values from Mutagen's
+        # real APE sequence separately to demonstrate the current text_values
+        # omission, rather than inventing expected tags in a Go test.
+        corrected = dict(row['raw'])
+        for key, value in (audio.tags or {}).items():
+            if (isinstance(value, APETextValue) and
+                    not str(key).upper().startswith('APIC') and
+                    str(key).lower() not in {'covr', 'metadata_block_picture'}):
+                values = text_values(list(value))
+                if values:
+                    corrected[str(key)] = values
+        row['corrected_raw'] = corrected
+        row['corrected_has_embedded_art'] = bool(
+            row['tags']['has_embedded_art'] or any(
+                str(key).lower() == 'metadata_block_picture' or
+                (isinstance(value, APEBinaryValue) and str(key).lower().startswith('cover art ('))
+                for key, value in (audio.tags or {}).items()))
     except Exception as error:
         row['status'], row['error_class'] = 'error', type(error).__name__
     return row

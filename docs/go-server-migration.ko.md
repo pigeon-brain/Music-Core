@@ -154,8 +154,10 @@ Go 수정 전 USS/RSS는 18.41/18.41MiB였다. 이번 수정은 메모리 감소
 ## 전체 전환에 남은 범위
 
 로컬 스캔의 Linux FD 순회·읽기 전후 해시 경계를 합성 환경에서 확인했다.
-실제 Mutagen/TagLib 27개 파일 비교에서는 다중 raw 값·비트레이트와 손상
-MP3 처리 차이가 남아 운영 extractor로 채택하지 않았다. 로컬 스캔 게시와
+실제 Mutagen/TagLib 27개 파일 비교 뒤 별도 bounded raw reader로 다중 값
+보존과 WavPack 텍스트·그림 존재를 보완했다. 정상 25개 raw와 손상 2개
+입력을 Windows/Linux에서 검증했지만 기술 정보·worker가 남아 운영
+extractor로 채택하지 않았다. 로컬 스캔 게시와
 이동/누락·아티스트/앨범 reconcile도 아직 연결되지 않았다.
 [구현 증거와 남은 계약](go-local-scan-boundary.ko.md).
 

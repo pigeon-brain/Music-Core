@@ -1,6 +1,69 @@
 {
   "cases": [
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -134,6 +197,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -268,6 +394,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -403,6 +592,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -539,6 +791,66 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -662,6 +974,66 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -786,6 +1158,66 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -911,6 +1343,66 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1037,6 +1529,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1172,6 +1727,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1308,6 +1926,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1445,6 +2126,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1583,6 +2327,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1716,6 +2523,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1850,6 +2720,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1985,6 +2918,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2121,6 +3117,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2254,6 +3313,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2405,6 +3527,69 @@
       "tags": null
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2454,6 +3639,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": true,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2504,6 +3752,73 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:LONG_UNICODE": [
+          "가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵",
+          "short second value"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "unicode_8192_character_limit",
@@ -2632,6 +3947,70 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:LONG_UNICODE": [
+          "가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵",
+          "short second value"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
       "error_class": null,
       "features": [
         "unicode_8192_character_limit",
@@ -2746,6 +4125,73 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "long_unicode": [
+          "가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵",
+          "short second value"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "unicode_8192_character_limit",
@@ -2874,6 +4320,73 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "LONG_UNICODE": [
+          "가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵",
+          "short second value"
+        ],
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
       "error_class": null,
       "features": [
         "unicode_8192_character_limit",
@@ -2914,6 +4427,69 @@
       }
     },
     {
+      "corrected_has_embedded_art": false,
+      "corrected_raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
       "error_class": null,
       "features": [
         "id3_date",
