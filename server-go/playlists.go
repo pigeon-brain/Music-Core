@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"math/big"
@@ -12,7 +10,6 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type playlistDocument struct {
@@ -202,23 +199,6 @@ func playlistItems(ctx context.Context, tx pgx.Tx, actor principal, item *stored
 	}
 	return map[string]any{"items": tracks, "total": len(item.Entries), "version": item.Version}, nil
 }
-func playlistID() (string, error) {
-	bytes := make([]byte, 16)
-	if _, err := rand.Read(bytes); err != nil {
-		return "", err
-	}
-	bytes[6] = (bytes[6] & 15) | 64
-	bytes[8] = (bytes[8] & 63) | 128
-	text := hex.EncodeToString(bytes)
-	return text[:8] + "-" + text[8:12] + "-" + text[12:16] + "-" + text[16:20] + "-" + text[20:], nil
-}
-func playlistWriteError(err error) error {
-	var constraint *pgconn.PgError
-	if errors.As(err, &constraint) && strings.HasPrefix(constraint.Code, "23") {
-		return &coreHTTPError{409, "이미 등록됐거나 다른 요청과 충돌했습니다. 새로고침하세요."}
-	}
-	return err
-}
 func (s *server) writePlaylist(ctx context.Context, auth, id string, input playlistInput) (*playlistDocument, error) {
 	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
 	if err != nil {
@@ -250,7 +230,7 @@ func (s *server) writePlaylist(ctx context.Context, auth, id string, input playl
 		return nil, err
 	}
 	if creating {
-		if id, err = playlistID(); err != nil {
+		if id, err = documentID(); err != nil {
 			return nil, err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO playlists (id,owner_id,name,kind,rule,entries,sort_by,"limit",version) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,1)`, id, actor.User, input.Name, input.Kind, rule, entries, input.SortBy, input.Limit)
@@ -262,10 +242,10 @@ func (s *server) writePlaylist(ctx context.Context, auth, id string, input playl
 		}
 	}
 	if err != nil {
-		return nil, playlistWriteError(err)
+		return nil, documentWriteError(err)
 	}
 	if err = tx.Commit(ctx); err != nil {
-		return nil, playlistWriteError(err)
+		return nil, documentWriteError(err)
 	}
 	stored, err := scanPlaylist(s.pool.QueryRow(ctx, `SELECT `+playlistColumns+` FROM playlists WHERE id=$1`, id))
 	if err != nil {
@@ -291,12 +271,12 @@ func (s *server) removePlaylist(ctx context.Context, auth, id string, version *b
 	}
 	changed, err := tx.Exec(ctx, `DELETE FROM playlists WHERE id=$1 AND version=$2`, id, version.Int64())
 	if err != nil {
-		return playlistWriteError(err)
+		return documentWriteError(err)
 	}
 	if changed.RowsAffected() != 1 {
 		return &coreHTTPError{409, "목록이 변경됐습니다. 새로고침하세요."}
 	}
-	return playlistWriteError(tx.Commit(ctx))
+	return documentWriteError(tx.Commit(ctx))
 }
 func (s *server) servePlaylists(w http.ResponseWriter, r *http.Request) bool {
 	id := ""

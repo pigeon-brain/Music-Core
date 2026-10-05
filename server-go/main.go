@@ -154,6 +154,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveMedia(w, r) {
 		return
 	}
+	if s.serveTokens(w, r) {
+		return
+	}
 	if s.servePreferences(w, r) {
 		return
 	}
@@ -170,6 +173,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.serveArtists(w, r) {
+		return
+	}
+	if s.serveFolders(w, r) {
 		return
 	}
 	if s.serveTracks(w, r) {
