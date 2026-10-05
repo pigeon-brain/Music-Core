@@ -147,6 +147,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `{"status":"ok","mode":"catalog-pilot","database":"postgresql","full_core_migrated":false}`)
 		return
 	}
+	if s.serveTracks(w, r) {
+		return
+	}
 	if r.URL.Path != "/api/browse/albums" || r.Method != http.MethodGet {
 		s.proxy.ServeHTTP(w, r)
 		return
