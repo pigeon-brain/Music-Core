@@ -1,0 +1,2068 @@
+[
+  {
+    "label": "minimal",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "9a1044fa3d955dee91048213c5c788e82c6883ff1d271a17deab8a3c08e55372"
+  },
+  {
+    "label": "version-False",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": false, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "9a1044fa3d955dee91048213c5c788e82c6883ff1d271a17deab8a3c08e55372"
+  },
+  {
+    "label": "version-True",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": true, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 1,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "779662ecaaf3d13582fa4d5e85d5da6c782cc3dd2ff94790012e2ce3c9736e38"
+  },
+  {
+    "label": "version-1.0",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 1.0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 1,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "779662ecaaf3d13582fa4d5e85d5da6c782cc3dd2ff94790012e2ce3c9736e38"
+  },
+  {
+    "label": "version-'2'",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": \"2\", \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 2,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "7b51f3015cdb15beb07d4b8e76da0fef90b55f40433f1712cf92542c33843f90"
+  },
+  {
+    "label": "version-'2.0'",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": \"2.0\", \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 2,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "7b51f3015cdb15beb07d4b8e76da0fef90b55f40433f1712cf92542c33843f90"
+  },
+  {
+    "label": "version-' 2 '",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": \" 2 \", \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 2,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "7b51f3015cdb15beb07d4b8e76da0fef90b55f40433f1712cf92542c33843f90"
+  },
+  {
+    "label": "version-'2_000'",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": \"2_000\", \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 2000,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "7edd9550dd2b1a5ba719c1258bf3c1d3074b4952c92fdd8b58b2696e7ee7816a"
+  },
+  {
+    "label": "version--1",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": -1, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "version-1.5",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 1.5, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "version-None",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": null, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "version-'1e2'",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": \"1e2\", \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "name-''",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"\", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "name-' '",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \" \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "name-'\\x1c Saved \\x1f'",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"\\u001c Saved \\u001f\", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "af0c0bd7a972e6b09e6440468dc2e54065068c6e2fab4cbc00f8c0faba0004fc"
+  },
+  {
+    "label": "name-'xxxxxxxxxxxxxxxxxxx",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "a56ea8a0ba2fc21347bbb62443fa22fe921c1526d31222b6bc96fc6473670cc1"
+  },
+  {
+    "label": "name-'xxxxxxxxxxxxxxxxxxx",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "name-None",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": null, \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "name-42",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": 42, \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "user-''",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "user-'uuuuuuuuuuuuuuuuuuu",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "6672434c6ed07429971685d5887772b115178cc113ff8d5b0961e8e7e4e75e31"
+  },
+  {
+    "label": "user-'uuuuuuuuuuuuuuuuuuu",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "user-None",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": null, \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "user-42",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": 42, \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "uuid-45B4665C-A24A-4D66-AC6D-86CBE0FF68B9",
+    "raw": "{\"operation_id\": \"45B4665C-A24A-4D66-AC6D-86CBE0FF68B9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "9a1044fa3d955dee91048213c5c788e82c6883ff1d271a17deab8a3c08e55372"
+  },
+  {
+    "label": "uuid-45b4665ca24a4d66ac6d86cbe0ff68b9",
+    "raw": "{\"operation_id\": \"45b4665ca24a4d66ac6d86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "9a1044fa3d955dee91048213c5c788e82c6883ff1d271a17deab8a3c08e55372"
+  },
+  {
+    "label": "uuid-urn:uuid:45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+    "raw": "{\"operation_id\": \"urn:uuid:45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "9a1044fa3d955dee91048213c5c788e82c6883ff1d271a17deab8a3c08e55372"
+  },
+  {
+    "label": "uuid-{45b4665c-a24a-4d66-ac6d-86cbe0ff68b9}",
+    "raw": "{\"operation_id\": \"{45b4665c-a24a-4d66-ac6d-86cbe0ff68b9}\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "contains",
+        "value": "off vocal"
+      }
+    },
+    "digest": "9a1044fa3d955dee91048213c5c788e82c6883ff1d271a17deab8a3c08e55372"
+  },
+  {
+    "label": "uuid-",
+    "raw": "{\"operation_id\": \"\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "uuid-None",
+    "raw": "{\"operation_id\": null, \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "number-4",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": 4}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": 4
+      }
+    },
+    "digest": "88dcf8efe6bd5a0bef60f1a95f51de90c9bf00965916ef7dd409bedb03bd8033"
+  },
+  {
+    "label": "number-4.5",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": 4.5}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": 4.5
+      }
+    },
+    "digest": "a58ff970e94d26afa6c6767694e35804a3c6ae2d5d04018b1847fd9fdc5170b6"
+  },
+  {
+    "label": "number-1e-07",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": 1e-07}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": 1e-07
+      }
+    },
+    "digest": "b8c54f210828e07643554435b784046e27d3d1f8ea10a8959df02df568dcaa1b"
+  },
+  {
+    "label": "number-0.0001",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": 0.0001}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": 0.0001
+      }
+    },
+    "digest": "9c8443458323db1857b9f2d5c14e6c410b93bba66a01acdbd15361ec115acce1"
+  },
+  {
+    "label": "number-1000000000000000.0",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": 1000000000000000.0}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": 1000000000000000.0
+      }
+    },
+    "digest": "b8a720d6535019fc376c6c876aff0d1db14d831d3cab110dcde6870d56c71e69"
+  },
+  {
+    "label": "number-1e+16",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": 1e+16}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": 1e+16
+      }
+    },
+    "digest": "20b8802ab784b6f487a91ea70d0c6e0585fc3dd3035b935883ee43aebd476171"
+  },
+  {
+    "label": "number--0.0",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": -0.0}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": -0.0
+      }
+    },
+    "digest": "18b37e918ed440717c90fce142d79ac0010521ff64cf4b7f379c5d2df9741765"
+  },
+  {
+    "label": "number-9223372036854775808",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": 9223372036854775808}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "rating",
+        "op": "gte",
+        "value": 9223372036854775808
+      }
+    },
+    "digest": "c1b7ee07370844ad0a2fc3804f2d9559b7290bab12b4b002414eb92c2fe04830"
+  },
+  {
+    "label": "number-True",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": true}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "number-'4'",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"rating\", \"op\": \"gte\", \"value\": \"4\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "exists-None",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"exists\", \"value\": null}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "exists",
+        "value": null
+      }
+    },
+    "digest": "7c48808a7f6182bf1b121c84201fb6c6d3fab35ce06a9c4a548b68c3d9458b70"
+  },
+  {
+    "label": "exists-{'曲🎵': ['初音', 1e-07, True, None]}",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"exists\", \"value\": {\"曲🎵\": [\"初音\", 1e-07, true, null]}}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "exists",
+        "value": {
+          "曲🎵": [
+            "初音",
+            1e-07,
+            true,
+            null
+          ]
+        }
+      }
+    },
+    "digest": "88c1efde415a3aae1dfed0f94b13b8c8c21c323fb6648bbcf2ed4bdb90ca82c9"
+  },
+  {
+    "label": "exists-[]",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"exists\", \"value\": []}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "exists",
+        "value": []
+      }
+    },
+    "digest": "10ed76cd8a698d7ee7938f394f2a4d80ad22e148d2651d692d826f731081e9d0"
+  },
+  {
+    "label": "exists-False",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"exists\", \"value\": false}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "exists",
+        "value": false
+      }
+    },
+    "digest": "e796b9316d44a09a204837a445324c18b99cf9d7fac94bcaa2b2a8b3d5acfc6c"
+  },
+  {
+    "label": "exists--0.0",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"exists\", \"value\": -0.0}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "condition",
+        "children": [],
+        "field": "title",
+        "op": "exists",
+        "value": -0.0
+      }
+    },
+    "digest": "42865c8b6f72b28a7b2cd9899bf5e77b68277412f3585be8e2439bc671e9db98"
+  },
+  {
+    "label": "multi-exclusion",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"any\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"instrument\"}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "any",
+            "children": [
+              {
+                "kind": "condition",
+                "children": [],
+                "field": "title",
+                "op": "contains",
+                "value": "off vocal"
+              },
+              {
+                "kind": "condition",
+                "children": [],
+                "field": "title",
+                "op": "contains",
+                "value": "instrument"
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "5efc7fc7c6cc3d243d902ca62a0e4d1a7489274f83cc59526bded62d1fd4d093"
+  },
+  {
+    "label": "hundred-nodes",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"any\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "any",
+        "children": [
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          },
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "9fedb3ca4e33617b83eeac54cbc35c91b6fed33d514f361624adfa0e1998e17b"
+  },
+  {
+    "label": "too-many-nodes",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"any\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "depth-1",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "condition",
+            "children": [],
+            "field": "title",
+            "op": "contains",
+            "value": "off vocal"
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "2e1978ed0d5e3c170adb48fb2e320f6b371be8c885d79145e1492e550f5471b7"
+  },
+  {
+    "label": "depth-2",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "condition",
+                "children": [],
+                "field": "title",
+                "op": "contains",
+                "value": "off vocal"
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "a40f9e8c184350df9ba122325a06c10a87e4b0ed6e39660f601fd91d01318ad2"
+  },
+  {
+    "label": "depth-3",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "not",
+                "children": [
+                  {
+                    "kind": "condition",
+                    "children": [],
+                    "field": "title",
+                    "op": "contains",
+                    "value": "off vocal"
+                  }
+                ],
+                "field": null,
+                "op": null,
+                "value": null
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "30ea9e5377d3fb5dfc13dd4798ba6d65bfd39a03b7083a3079dd1b8c980416d1"
+  },
+  {
+    "label": "depth-4",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "not",
+                "children": [
+                  {
+                    "kind": "not",
+                    "children": [
+                      {
+                        "kind": "condition",
+                        "children": [],
+                        "field": "title",
+                        "op": "contains",
+                        "value": "off vocal"
+                      }
+                    ],
+                    "field": null,
+                    "op": null,
+                    "value": null
+                  }
+                ],
+                "field": null,
+                "op": null,
+                "value": null
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "3af8f703d40a37138a8c0143961db4f83f1961ba52df0fe4f335e84bd8e9c755"
+  },
+  {
+    "label": "depth-5",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "not",
+                "children": [
+                  {
+                    "kind": "not",
+                    "children": [
+                      {
+                        "kind": "not",
+                        "children": [
+                          {
+                            "kind": "condition",
+                            "children": [],
+                            "field": "title",
+                            "op": "contains",
+                            "value": "off vocal"
+                          }
+                        ],
+                        "field": null,
+                        "op": null,
+                        "value": null
+                      }
+                    ],
+                    "field": null,
+                    "op": null,
+                    "value": null
+                  }
+                ],
+                "field": null,
+                "op": null,
+                "value": null
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "cf60da9932e839260a9f4ee12d3deb1015b55175630633ee80f4de065a41ceed"
+  },
+  {
+    "label": "depth-6",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "not",
+                "children": [
+                  {
+                    "kind": "not",
+                    "children": [
+                      {
+                        "kind": "not",
+                        "children": [
+                          {
+                            "kind": "not",
+                            "children": [
+                              {
+                                "kind": "condition",
+                                "children": [],
+                                "field": "title",
+                                "op": "contains",
+                                "value": "off vocal"
+                              }
+                            ],
+                            "field": null,
+                            "op": null,
+                            "value": null
+                          }
+                        ],
+                        "field": null,
+                        "op": null,
+                        "value": null
+                      }
+                    ],
+                    "field": null,
+                    "op": null,
+                    "value": null
+                  }
+                ],
+                "field": null,
+                "op": null,
+                "value": null
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "f2fff71046fb0a68f2321938374e3083a8eb068c30a046d5b2408e0564e3a965"
+  },
+  {
+    "label": "depth-7",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}]}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "not",
+                "children": [
+                  {
+                    "kind": "not",
+                    "children": [
+                      {
+                        "kind": "not",
+                        "children": [
+                          {
+                            "kind": "not",
+                            "children": [
+                              {
+                                "kind": "not",
+                                "children": [
+                                  {
+                                    "kind": "condition",
+                                    "children": [],
+                                    "field": "title",
+                                    "op": "contains",
+                                    "value": "off vocal"
+                                  }
+                                ],
+                                "field": null,
+                                "op": null,
+                                "value": null
+                              }
+                            ],
+                            "field": null,
+                            "op": null,
+                            "value": null
+                          }
+                        ],
+                        "field": null,
+                        "op": null,
+                        "value": null
+                      }
+                    ],
+                    "field": null,
+                    "op": null,
+                    "value": null
+                  }
+                ],
+                "field": null,
+                "op": null,
+                "value": null
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "43588c2b0a1c226dd06a7051b6e71080409f732ec03debfe6fd89e72fe1aa833"
+  },
+  {
+    "label": "depth-8",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}]}]}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 0,
+      "name": "Saved 初音<&>🎵",
+      "rule": {
+        "kind": "not",
+        "children": [
+          {
+            "kind": "not",
+            "children": [
+              {
+                "kind": "not",
+                "children": [
+                  {
+                    "kind": "not",
+                    "children": [
+                      {
+                        "kind": "not",
+                        "children": [
+                          {
+                            "kind": "not",
+                            "children": [
+                              {
+                                "kind": "not",
+                                "children": [
+                                  {
+                                    "kind": "not",
+                                    "children": [
+                                      {
+                                        "kind": "condition",
+                                        "children": [],
+                                        "field": "title",
+                                        "op": "contains",
+                                        "value": "off vocal"
+                                      }
+                                    ],
+                                    "field": null,
+                                    "op": null,
+                                    "value": null
+                                  }
+                                ],
+                                "field": null,
+                                "op": null,
+                                "value": null
+                              }
+                            ],
+                            "field": null,
+                            "op": null,
+                            "value": null
+                          }
+                        ],
+                        "field": null,
+                        "op": null,
+                        "value": null
+                      }
+                    ],
+                    "field": null,
+                    "op": null,
+                    "value": null
+                  }
+                ],
+                "field": null,
+                "op": null,
+                "value": null
+              }
+            ],
+            "field": null,
+            "op": null,
+            "value": null
+          }
+        ],
+        "field": null,
+        "op": null,
+        "value": null
+      }
+    },
+    "digest": "cd26bfe37752a8e9d70e7d2baa086bdd9e6a58021ca4dd153ece940e5670abf9"
+  },
+  {
+    "label": "depth-9",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}]}]}]}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "depth-10",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"not\", \"children\": [{\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}]}]}]}]}]}]}]}]}]}]}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "missing-name",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "missing-rule",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \"}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "missing-user_id",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "missing-operation_id",
+    "raw": "{\"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "missing-expected_version",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "unknown",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0, \"name\": \"  Saved 初音<&>🎵  \", \"rule\": {\"kind\": \"condition\", \"field\": \"title\", \"op\": \"contains\", \"value\": \"off vocal\"}, \"unexpected\": true}",
+    "deleting": false,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "delete-version-0",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 0}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "delete-version-1",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 1}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 1
+    },
+    "digest": "e5148e59d60ae1bab88806b2efb62d775dcd6cd9c1702b3e53fefefffac35849"
+  },
+  {
+    "label": "delete-version-'1'",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": \"1\"}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 1
+    },
+    "digest": "e5148e59d60ae1bab88806b2efb62d775dcd6cd9c1702b3e53fefefffac35849"
+  },
+  {
+    "label": "delete-version-True",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": true}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": true,
+    "normalized": {
+      "operation_id": "45b4665c-a24a-4d66-ac6d-86cbe0ff68b9",
+      "user_id": "synthetic-フィルター🎵",
+      "expected_version": 1
+    },
+    "digest": "e5148e59d60ae1bab88806b2efb62d775dcd6cd9c1702b3e53fefefffac35849"
+  },
+  {
+    "label": "delete-version--1",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": -1}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "delete-version-1.5",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 1.5}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "delete-version-None",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": null}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  },
+  {
+    "label": "delete-extra",
+    "raw": "{\"operation_id\": \"45b4665c-a24a-4d66-ac6d-86cbe0ff68b9\", \"user_id\": \"synthetic-フィルター🎵\", \"expected_version\": 1, \"name\": \"unknown\"}",
+    "deleting": true,
+    "preset_id": "dd886812-4a08-4cb1-8250-67ef23e01c00",
+    "valid": false
+  }
+]

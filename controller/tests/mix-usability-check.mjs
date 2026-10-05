@@ -1,7 +1,7 @@
 // Run from controller with PLAYWRIGHT_MODULE set to an existing runtime.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {createServer} from 'vite';
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -15,6 +15,7 @@ try {
   await server.listen(); browser = await chromium.launch({headless: true});
   for (const width of [1200, 390]) {
     const page = await browser.newPage({viewport: {width, height: 900}}), errors = [];
+    await page.route('**/api/assets/*/artwork?*',async route=>route.fulfill({contentType:'image/png',body:await readFile('tests/player-cover.png')}));
     page.on('pageerror', error => errors.push(error.message));
     const capture = async name => {
       const size = await page.evaluate(() => ({client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth}));
@@ -29,39 +30,77 @@ try {
     const closed = async selector => assert.equal(await page.locator(`${selector}[open]`).count(), 0);
     try {
       await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/mix-preview.html`);
-      await page.getByRole('button', {name: '믹스 만들기', exact: true}).waitFor();
-      await closed('.mix-advanced');
+      await page.locator('.album-card').first().waitFor();
+      assert.equal(await page.getByLabel('랜덤 믹스 단위').inputValue(), 'album');
+      await closed('.random-mix-settings');
+      assert.equal(await page.getByLabel('제외할 제목 단어', {exact: true}).count(), 0);
+      assert.equal(await page.getByText('조건 사용', {exact:true}).count(), 0);
+      assert.equal(await page.locator('.mix-mode').count(), 0);
+      assert.equal(await page.locator('.album-card').count(), 3);
+      await page.getByRole('button', {name:'목록 재생',exact:true}).waitFor();
+      assert.equal(await page.getByRole('button', {name:'큐에 추가',exact:true}).isVisible(), true);
+      await capture('random-default-albums');
+      await page.getByRole('button', {name:'목록 재생',exact:true}).click();
+      await page.getByText('목록 순서로 재생합니다.', {exact:true}).waitFor();
+      assert.deepEqual(await read(page,'queue'), ['a1','a2','a-off','a3','c-off','b1','b2','b-instrument']);
+      const beforeSeed=(await read(page,'api-calls')).filter(call=>call.path.startsWith('/browse/albums?')).at(-1).path;
+      await page.getByRole('button',{name:'다시 섞기',exact:true}).click();
+      await page.waitForFunction(before=>JSON.parse(document.querySelector('[data-testid="api-calls"]').textContent).filter(call=>call.path.startsWith('/browse/albums?')).at(-1)?.path!==before,beforeSeed);
+      await page.locator('.random-mix-settings>summary').click();
+      await page.getByRole('button', {name:'제목 제외 추가',exact:true}).click();
       await page.getByLabel('제외할 제목 단어', {exact: true}).fill('off vocal, instrument');
       await page.getByRole('button', {name: '추가', exact: true}).click();
       await tags(); await capture('random-input');
-      await page.getByRole('button', {name: '믹스 만들기', exact: true}).click();
+      await page.getByRole('button',{name:'목록 재생',exact:true}).click();
+      await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-testid="queue"]').textContent).join(',')==='a1,a2,a3,b1,b2');
+      assert.deepEqual(await read(page,'queue'),albumIds);
+      await page.getByRole('button',{name:'큐에 추가',exact:true}).click();
+      await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-testid="queue"]').textContent).length===10);
+      assert.deepEqual(await read(page,'queue'),[...albumIds,...albumIds]);
+      await capture('random-filtered-albums');
+      await page.getByLabel('랜덤 믹스 단위').selectOption('track');
       await page.locator('.random-mix-results li').first().waitFor();
       assert.equal(await page.locator('.random-mix-results li').count(), 5);
       assert.doesNotMatch(await page.locator('.random-mix-results').textContent(), /off vocal|instrument/i);
-      assert.deepEqual(await read(page, 'queue'), ['previous']);
-      assert.deepEqual(await read(page, 'playback-calls'), []);
       await capture('random-tracks');
-      await page.getByRole('button', {name: '재생', exact: true}).click();
-      await page.getByText('선택한 순서로 재생합니다.', {exact: true}).waitFor();
+      await page.getByRole('button', {name: '목록 재생', exact: true}).click();
+      await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-testid="queue"]').textContent).join(',')==='a3,a2,a1,b2,b1');
       assert.deepEqual(await read(page, 'queue'), trackIds);
-      assert.deepEqual(await read(page, 'playback-calls'), [{action: 'shuffle', values: {shuffled: false}}, {action: 'replace', source: {asset_ids: trackIds}}]);
-
-      await page.getByRole('button', {name: /앨범 단위/}).click();
-      await tags();
-      assert.equal(await page.locator('.random-mix-results').count(), 0);
-      await page.getByRole('button', {name: '믹스 만들기', exact: true}).click();
-      await page.locator('.random-mix-results li').first().waitFor();
-      assert.deepEqual(await page.locator('.random-mix-results strong').allTextContents(), ['첫 CD 첫 곡', '첫 CD 두 번째 곡', '다음 CD 첫 곡', '두 번째 앨범 첫 곡', '두 번째 앨범 두 번째 곡']);
-      assert.deepEqual(await read(page, 'queue'), trackIds);
-      assert.equal((await read(page, 'playback-calls')).length, 2);
-      assert.doesNotMatch(await page.locator('.random-mix-results').textContent(), /off vocal|instrument/i);
-      await capture('random-albums');
-      await page.getByRole('button', {name: '재생', exact: true}).click();
-      await page.getByText('선택한 순서로 재생합니다.', {exact: true}).waitFor();
+      await page.getByLabel('랜덤 믹스 단위').selectOption('album');
+      await page.locator('.album-card').first().waitFor();
+      await page.getByRole('button',{name:'앨범 a Play',exact:true}).click();
+      await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-testid="queue"]').textContent).join(',')==='a1,a2,a3');
+      assert.deepEqual(await read(page,'queue'),['a1','a2','a3']);
+      const beforeEmpty = (await read(page,'playback-calls')).length;
+      await page.getByRole('button',{name:'앨범 c Play',exact:true}).click();
+      await page.getByText('조건에 맞는 재생 가능한 곡이 없습니다.',{exact:true}).waitFor();
+      assert.deepEqual(await read(page,'queue'),['a1','a2','a3']);
+      assert.equal((await read(page,'playback-calls')).length,beforeEmpty);
+      for (const [mode,action] of [['Next','insert_next'],['Last','append']]) {
+        const button=page.getByRole('button',{name:`앨범 a ${mode} (Hold to shuffle)`,exact:true});
+        await button.scrollIntoViewIfNeeded(); await button.hover();
+        const box=await button.boundingBox(),count=(await read(page,'playback-calls')).length;
+        await page.mouse.move(box.x+box.width/2,box.y+box.height/2); await page.mouse.down();
+        await page.waitForFunction(count=>JSON.parse(document.querySelector('[data-testid="playback-calls"]').textContent).length>count,count);
+        await page.mouse.up();
+        const calls=await read(page,'playback-calls');
+        assert.equal(calls.length,count+1); assert.equal(calls.at(-1).action,action);
+        assert.deepEqual([...calls.at(-1).values.source.asset_ids].sort(),['a1','a2','a3']);
+      }
+      await page.getByRole('button',{name:'앨범 a 곡 선택 미리보기',exact:true}).click();
+      const preview=page.getByRole('dialog');
+      await preview.locator('.album-preview-tracks li').first().waitFor();
+      assert.equal(await preview.locator('.album-preview-tracks li').count(),3);
+      assert.doesNotMatch(await preview.locator('.album-preview-tracks').textContent(),/off vocal|instrument/i);
+      await preview.locator('.album-preview-select-all input').check();
+      await preview.locator('.album-preview-play').click();
+      await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-testid="queue"]').textContent).join(',')==='a1,a2,a3');
+      await preview.getByRole('button',{name:'앨범 a 앨범 열기',exact:true}).click();
+      assert.equal((await read(page,'opened-album')).id,'a');
+      assert.ok((await read(page,'opened-album')).rule);
+      await page.getByRole('button',{name:'목록 재생',exact:true}).click();
+      await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-testid="queue"]').textContent).length===5);
       assert.deepEqual(await read(page, 'queue'), albumIds);
-      await page.getByRole('button', {name: '큐에 추가', exact: true}).click();
-      await page.getByText('큐에 추가했습니다.', {exact: true}).waitFor();
-      assert.deepEqual(await read(page, 'queue'), [...albumIds, ...albumIds]);
 
       await page.getByRole('button', {name: '발견 검사', exact: true}).click();
       await page.getByRole('button', {name: '곡 미리 고르기', exact: true}).waitFor();

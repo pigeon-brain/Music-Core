@@ -351,7 +351,7 @@ export function App() {
                     release_id: page === 'album' ? album?.id : undefined,
                     artist_id: page === 'artist' ? artist?.id : undefined,
                     artist_name: page === 'artist' && !artist?.id ? artist?.name : undefined,
-                    rule: page === "favorites" ? tasteRule("favorite") : page === "rated" ? tasteRule("rated") : page === "smart" ? appliedRule : page === "frequent" ? {kind:"condition",field:"total_play_count",op:"gt",value:0} : null,
+                    rule: page === "favorites" ? tasteRule("favorite") : page === "rated" ? tasteRule("rated") : page === "smart" || page === 'album' ? appliedRule : page === "frequent" ? {kind:"condition",field:"total_play_count",op:"gt",value:0} : null,
                     include_unavailable: page !== "smart" && page !== "artist",
                   }, {signal: abort.signal},
                 );
@@ -373,7 +373,7 @@ export function App() {
   }, [api, status, page, playlist?.id, album?.id, artist?.id, artist?.name, query, sort, offset, appliedRule, reload, pageSize]);
   function navigate(next: Page, p: Playlist | null = null, extra: Partial<Screen> = {}, preserveOverlay = false) {
     const value: Screen = {...currentScreen.current, page: next, playlist: p, menuOpen: false, playerOpen: false, detail: null,
-      query: '', offset: 0, collectionOffset: 0, browse: emptyBrowse(), scroll: {x: 0, y: 0}, ...extra};
+      query: '', offset: 0, collectionOffset: 0, browse: emptyBrowse(), appliedRule: next==='album'?null:currentScreen.current.appliedRule, scroll: {x: 0, y: 0}, ...extra};
     if (next === 'smart') Object.assign(value, {rule: p?.rule || defaultRule(), appliedRule: p?.rule || null,
       name: p?.name || '', limit: p?.limit || 100, sort: p?.sort_by || 'title'});
     if (page === next && playlist?.id === p?.id && !Object.keys(extra).length && !playerOpen && !detail) {
@@ -673,7 +673,7 @@ export function App() {
           >
             <LibraryBig size={19} /> 모든 곡
           </button>
-          <button className={page==='random-albums'?'active':''} title="랜덤 믹스" onClick={()=>navigate('random-albums')}><Shuffle size={19}/>랜덤 믹스</button>
+          <button className={page==='random-albums'?'active':''} title="랜덤 믹스" onClick={()=>navigate('random-albums',null,{browse:{...emptyBrowse(),sort:'random',seed:crypto.randomUUID()}})}><Shuffle size={19}/>랜덤 믹스</button>
           <button className={page==='favorites'?'active':''} title="좋아요" onClick={()=>navigate('favorites')}><Heart size={19}/>좋아요</button>
           <button className={page === 'frequent' ? 'active' : ''} title="즐겨 듣는 곡" onClick={() => navigate('frequent')}><Headphones size={19}/>즐겨 듣는 곡</button>
           {!provider&&<button className={page === 'discovery' ? 'active' : ''} title="믹스·라디오" onClick={() => {navigate('discovery', null, {radioSeed: null});}}><SlidersHorizontal size={19}/>믹스·라디오</button>}
@@ -744,8 +744,8 @@ export function App() {
             {page === 'album' && <div className="row artist-links">{(album?.artist_refs || album?.artists.map((name): ArtistRef => ({name})) || []).map(value => <button key={value.id || value.name} onClick={() => openArtist(value)}>{value.name}</button>)}</div>}
             {page === 'album' && album && <AlbumPreferences key={album.id} api={api} albumId={album.id} label={album.title}/>}
           </div>
-          <div className={`heading-actions ${['albums','home','artist-albums','artists'].includes(page) ? 'album-heading-actions' : ''}`}>
-          {['albums','home','artist-albums'].includes(page) && <AlbumViewButtons value={displayPreferences.view} onChange={displayPreferences.setView}/>}
+          <div className={`heading-actions ${['albums','random-albums','home','artist-albums','artists'].includes(page) ? 'album-heading-actions' : ''}`}>
+          {['albums','random-albums','home','artist-albums'].includes(page) && <AlbumViewButtons value={displayPreferences.view} onChange={displayPreferences.setView}/>}
           {page === 'artists' && <AlbumViewButtons label="아티스트 보기 방식" value={displayPreferences.artistView} onChange={value => displayPreferences.setArtistView(value === 'list' ? 'list' : 'grid')} includeStack={false}/>}
           <button
             className="icon-button outlined"
@@ -790,7 +790,7 @@ export function App() {
         {(page === 'artist' || page === 'artist-albums') && artist && <ArtistInfo key={artist.id||artist.name} api={api} artist={artist} admin={status.admin&&!provider} open={openArtist} reload={reload}/>}
         {page === 'playlist-files' ? <PlaylistFiles key={`${status.user_id}:${playlist?.id||'import'}:${playlist?.version||0}`} api={api} userId={status.user_id} libraries={libraries} playlist={playlist} close={()=>back()} saved={p=>{navigate('playlist',p);setMessage('재생목록을 가져왔습니다.');void run(refresh);}}/>
         : page === 'discovery' ? <DiscoveryView api={api} userId={status?.user_id||''} playlists={playlists} playback={playback} seed={radioSeed} savedPlaylist={refresh}/>
-        : page === 'random-albums' ? <RandomMixView api={api} playback={playback} direct={!!provider}/>
+        : page === 'random-albums' ? <RandomMixView api={api} playback={playback} direct={!!provider} browse={browse} changed={setBrowse} reload={reload} ready={restoreScroll} smart={()=>navigate('smart')} open={(album,rule)=>navigate('album',null,{album,appliedRule:rule||null})}/>
         : page === 'folders' ? <React.Suspense fallback={<p role="status">폴더 화면을 불러오는 중…</p>}><FolderBrowser api={api} reload={reload} ready={restoreScroll} playback={playback} openTrack={showDetail} location={folderLocation} onNavigate={location=>navigate('folders',null,{folderLocation:location})} onSettings={()=>navigate('settings')}/></React.Suspense>
         : page === 'offline' ? provider?<PlayerOfflineView api={api} playback={playback}/>:<OfflineView/> : page === 'artists' ? <ArtistBrowser api={api} browse={browse} changed={setBrowse} ready={restoreScroll} open={openArtist} />
         : page === 'albums' || page === 'home' || page === 'artist-albums' ? <AlbumBrowser key={`${page}:${artist?.id || artist?.name}`} playback={playback} browse={browse} changed={setBrowse} ready={restoreScroll} api={api} reload={reload} artist={page === 'artist-albums' ? artist || undefined : undefined} smart={() => navigate('smart')} open={a => { navigate('album', null, {album: a}); }}

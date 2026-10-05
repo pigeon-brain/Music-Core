@@ -7,6 +7,7 @@ import {rulePredicate} from '../src/api/localRules';
 import type {Api} from '../src/playback/types';
 import type {PlaybackClient} from '../src/playback/usePlayback';
 import type {Rule, Track} from '../src/types';
+import type {Album} from '../src/AlbumBrowser';
 import '../src/style.css';
 
 const track = (id: string, album: string, title: string, disc: number, number: number): Track => ({
@@ -25,6 +26,9 @@ const copy = <T,>(value: T): T => structuredClone(value);
 
 function Fixture() {
   const [view, setView] = useState<'random' | 'discovery'>('random');
+  const [browse,setBrowse]=useState({query:'',sort:'random',offset:0,seed:'fixture-seed'});
+  const [opened,setOpened]=useState<{id:string;rule?:Rule|null}|null>(null);
+  const ready=useCallback(()=>{},[]);
   const [queue, setQueue] = useState(['previous']);
   const [shuffled, setShuffled] = useState(true);
   const [calls, setCalls] = useState<unknown[]>([]);
@@ -51,7 +55,20 @@ function Fixture() {
         selected: selected.length, requested: recipe.count, shortfall: Math.max(0, recipe.count - selected.length), warnings: [],
         sources: [{name: recipe.sources[0].name, selected: selected.length, requested: recipe.count, candidates: candidates.length}]};
     }
-    if (url.pathname === '/browse/albums') return {items: ['a', 'c', 'b'].slice(0, Number(url.searchParams.get('limit')) || 3).map(id => ({id, name: `앨범 ${id}`}))};
+    if (url.pathname === '/browse/albums') {
+      const albums:Album[]=['a','c','b'].map(id=>({id,title:`앨범 ${id}`,artists:[`아티스트 ${id}`],genres:[],year:2020,count:tracks.filter(t=>t.release_id===id).length,duration:600,cover_id:`${id}1`,disc_count:id==='a'?2:1,
+        discs:id==='a'?[{number:1,label:'CD 1',count:3,cover_id:'a1'},{number:2,label:'CD 2',count:1,cover_id:'a3'}]:undefined}));
+      const found=albums.filter(album=>!url.searchParams.get('query')||album.title.includes(url.searchParams.get('query')!));
+      const offset=Number(url.searchParams.get('offset'))||0,limit=Number(url.searchParams.get('limit'))||100;
+      return {items:found.slice(offset,offset+limit),total:found.length};
+    }
+    if(url.pathname.startsWith('/browse/collections/album/')){
+      const id=url.pathname.split('/').at(-1),rows=tracks.filter(t=>t.release_id===id).sort((a,b)=>Number(a.metadata.disc_number)-Number(b.metadata.disc_number)||Number(a.metadata.track_number)-Number(b.metadata.track_number));
+      const offset=Number(url.searchParams.get('offset'))||0,limit=Number(url.searchParams.get('limit'))||100;
+      return {id,name:`앨범 ${id}`,revision:`${id}-v1`,total:rows.length,unavailable_count:0,offset,items:copy(rows.slice(offset,offset+limit))};
+    }
+    if(url.pathname.endsWith('/preferences'))return {favorite:false,rating:0,version:1};
+    if(url.pathname.endsWith('/artwork-state'))return {hidden:false,version:1};
     if (url.pathname === '/catalog/query') {
       const rows = tracks.filter(t => (!payload.release_id || t.release_id === payload.release_id) && (!payload.asset_ids || payload.asset_ids.includes(t.id))
         && (!payload.query || String(t.metadata.title).includes(payload.query))).filter(rulePredicate(payload.rule));
@@ -63,13 +80,16 @@ function Fixture() {
     busy: false,
     state: {id: 'fixture-session', name: '검사 세션', version: 1, shuffled, queue_count: queue.length,
       current: {asset_id: queue[0] === 'previous' ? 'a1' : queue[0]}, auto_dj: {enabled: false}},
-    async replace(source: {asset_ids: string[]}) {
-      setCalls(values => [...values, copy({action: 'replace', source})]); setQueue([...source.asset_ids]);
+    async replace(source: {asset_ids?: string[];collection?:{id:string}}) {
+      const ids=source.asset_ids||tracks.filter(track=>track.release_id===source.collection?.id).sort((a,b)=>Number(a.metadata.disc_number)-Number(b.metadata.disc_number)||Number(a.metadata.track_number)-Number(b.metadata.track_number)).map(track=>track.id);
+      setCalls(values => [...values, copy({action: 'replace', source})]); setQueue([...ids]);
     },
-    async act(action: string, values: {shuffled?: boolean;source?: {asset_ids: string[]}}) {
+    async act(action: string, values: {shuffled?: boolean;source?: {asset_ids?: string[];collection?:{id:string}}}) {
       setCalls(calls => [...calls, copy({action, values})]);
       if (action === 'shuffle') setShuffled(!!values.shuffled);
-      if (action === 'append') setQueue(queue => [...queue, ...(values.source?.asset_ids || [])]);
+      const ids=values.source?.asset_ids||tracks.filter(track=>track.release_id===values.source?.collection?.id).sort((a,b)=>Number(a.metadata.disc_number)-Number(b.metadata.disc_number)||Number(a.metadata.track_number)-Number(b.metadata.track_number)).map(track=>track.id);
+      if (action === 'append') setQueue(queue => [...queue, ...ids]);
+      if (action === 'insert_next') setQueue(queue => [queue[0],...ids,...queue.slice(1)]);
     },
     async refresh() {},
   } as unknown as PlaybackClient;
@@ -78,11 +98,12 @@ function Fixture() {
       <button onClick={() => setView('random')}>랜덤 믹스 검사</button><button onClick={() => setView('discovery')}>발견 검사</button>
     </nav>
     <h1>{view === 'random' ? '랜덤 믹스' : '발견'}</h1>
-    {view === 'random' ? <RandomMixView api={api} playback={playback} direct={false}/>
+    {view === 'random' ? <RandomMixView api={api} playback={playback} direct={false} browse={browse} changed={setBrowse} reload={0} ready={ready} smart={()=>{}} open={(album,rule)=>setOpened({id:album.id,rule})}/>
       : <DiscoveryView api={api} playback={playback} userId="fixture-user" playlists={[]} seed={null} savedPlaylist={async () => {}}/>}
     <output hidden data-testid="queue">{JSON.stringify(queue)}</output>
     <output hidden data-testid="playback-calls">{JSON.stringify(calls)}</output>
     <output hidden data-testid="api-calls">{JSON.stringify(apiCalls)}</output>
+    <output hidden data-testid="opened-album">{JSON.stringify(opened)}</output>
     <output hidden data-testid="recipes" data-revision={revision}>{JSON.stringify(recipes.current)}</output>
   </main>;
 }

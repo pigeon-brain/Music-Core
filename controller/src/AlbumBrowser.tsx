@@ -23,11 +23,13 @@ export type Album = { id: string; title: string; artists: string[]; artist_refs?
 
 const noFilters:Record<string,string>={};
 type Browse={query:string;sort:string;offset:number;seed?:string;filters?:Record<string,string>};
-export default function AlbumBrowser({ api, playback, open, smart, reload, home, artist, browse, changed, ready, random=false,homeContent }: {
+export default function AlbumBrowser({ api, playback, open, smart, reload, home, artist, browse, changed, ready, random=false,homeContent,toolbarContent,beforeResults,onAlbums,previewApi }: {
   api: ReturnType<typeof createCoreApi>; playback: PlaybackClient; open: (album: Album) => void; smart: () => void; reload: number;
   home?: { tracks: number; playlists: number; albums: () => void; songs: () => void; lists: () => void };
   artist?: ArtistRef; browse: Browse; changed: (value: Browse) => void; ready: () => void;random?:boolean;
   homeContent?:ReactNode;
+  toolbarContent?:ReactNode; beforeResults?:ReactNode; onAlbums?:(albums:Album[],loading:boolean)=>void;
+  previewApi?:ReturnType<typeof createCoreApi>;
 }) {
   const displayPreferences = useDisplayPreferences();
   const gridZoom = useAlbumGridZoom(displayPreferences.view !== 'list');
@@ -70,12 +72,14 @@ export default function AlbumBrowser({ api, playback, open, smart, reload, home,
     return () => { abort.abort(); clearTimeout(timer); };
   }, [api, query, sort, offset, reload, artist, pageSize, random, browse.seed, filters,preferenceRevision]);
   useEffect(() => { if (!loading) ready(); }, [loading, result, ready]);
+  useEffect(()=>{onAlbums?.(result.items,loading);},[result,loading,onAlbums]);
   return <section className="album-browser">
     {home&&homeContent}
     {!home && <div className="browse-toolbar">
       <div className="search"><Search size={18} /><input aria-label="앨범 검색" placeholder="앨범, 아티스트, 장르 검색" value={query}
         onChange={e => { changed({...browse, query: e.target.value, offset: 0}); }} /></div>
-      {random&&<button onClick={()=>changed({...browse,sort:'random',seed:crypto.randomUUID(),offset:0})}><Shuffle size={16}/>다시 섞기</button>}
+      {toolbarContent}
+      {random&&!toolbarContent&&<button onClick={()=>changed({...browse,sort:'random',seed:crypto.randomUUID(),offset:0})}><Shuffle size={16}/>다시 섞기</button>}
       {!random&&<select aria-label="앨범 정렬" value={sortKey} onChange={e => { changed({...browse, sort: e.target.value, offset: 0}); }}>
         <option value="added">최근 추가순</option><option value="title">앨범 이름순</option><option value="artist">아티스트순</option>
         <option value="count">곡 수순</option><option value="play_count">들은 횟수순</option><option value="year">연도순</option><option value="duration">재생 시간순</option><option value="size_bytes">크기순</option><option value="rating">별점순</option><option value="favorite">좋아요순</option>
@@ -86,6 +90,7 @@ export default function AlbumBrowser({ api, playback, open, smart, reload, home,
       <span className="album-result-count" role="status">{loading ? '불러오는 중…' : `${result.total.toLocaleString()}개 앨범`}</span>
       <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={result.total} change={changePage} disabled={loading} label="앨범 위 페이지" />
     </div>}
+    {beforeResults}
     <div className={home ? `recent-albums${displayPreferences.view==='list'?' recent-albums-list':''}` : ''}>
     {home && <div className="section-caption"><h2>최근 추가한 앨범</h2>
       <button onClick={home.albums}>모두 보기 <ChevronRight size={15} /></button></div>}
@@ -119,6 +124,6 @@ export default function AlbumBrowser({ api, playback, open, smart, reload, home,
     </div>}
     {home &&<button className="smart-invitation" onClick={smart}><SlidersHorizontal size={23} /><span><strong>스마트 재생목록 만들기</strong><small>장르·연도·사용자 태그 등으로 조건 설정</small></span><ChevronRight size={19} /></button>}
     {menu&&<AlbumActions assetId={menu.album.cover_id} albumId={menu.album.id} playback={playback} label={menu.album.title} api={api} point={menu} close={closeMenu}/>}
-    {preview&&<AlbumTrackPreview key={preview.album.id} api={api} album={preview.album} playback={playback} anchor={preview.anchor} close={closePreview} open={open}/>}
+    {preview&&<AlbumTrackPreview key={preview.album.id} api={previewApi||api} album={preview.album} playback={playback} anchor={preview.anchor} close={closePreview} open={open}/>}
   </section>;
 }
