@@ -1149,6 +1149,29 @@
     "remaining standard API and data migration"
   ],
   "local_cleanup": {
-    "pending": true
-  }
+    "pending": false,
+    "source_publication_verified": true,
+    "verified_binary_hash_matched": true,
+    "windows_process_inventory_succeeded": true,
+    "windows_processes_checked": 411,
+    "running_wsl_checked": 0,
+    "exe_cwd_fd_maps_cmdline_references": 0,
+    "removed_bytes": 49280766.0,
+    "removed_mib": 47.0,
+    "files": [
+      {
+        "RelativePath": "output/go-source-registration-linux.test",
+        "Bytes": 49275753,
+        "SHA256": "577b61b113e393bd97466a97d99ce2202ba8bc333b9011d99e7c47684aa82ccc",
+        "Absent": true
+      },
+      {
+        "RelativePath": "output/run-source-registration-probe.py",
+        "Bytes": 5013,
+        "SHA256": "2edbb427a5bdb395cb2bb20c9834cbf0ef1479fdaddc1e903c5e2f5a1fbe6e07",
+        "Absent": true
+      }
+    ]
+  },
+  "published_source_commit": "4467403d77532f6f4fc4372251afa43b98882fb4"
 }
