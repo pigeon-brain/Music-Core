@@ -94,6 +94,18 @@ Lyrics currently come from embedded tags, matching local `.lrc` / `.txt` files, 
 
 ## Implementation references
 
+### Development-only local metadata probe
+
+`server-go/integration/taglib_probe` is an isolated synthetic comparison module,
+not a production server dependency. It uses `go.senan.xyz/taglib v0.11.1`, replaced
+by [deluan/go-taglib](https://github.com/deluan/go-taglib/tree/1975cb12f59d86048b8d07d04f9d6b4c80623c31)
+commit `1975cb12f59d86048b8d07d04f9d6b4c80623c31`, under LGPL-2.1, with embedded
+TagLib WASM. Source and license are obtained through the Go module cache; the
+probe executable is not included in releases. Wazero v1.12.0 is Apache-2.0 and
+golang.org/x/sys v0.46.0 is BSD-3-Clause. Production adoption or distribution
+requires its own license/source/rebuild packaging. See the module README and
+`docs/go-local-scan-boundary.ko.md` for the observed incompatibilities.
+
 ### Development-only lint tooling
 
 `controller/tools/oxlint/anti-slop/` includes three selected rules and one shared

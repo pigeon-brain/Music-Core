@@ -1,0 +1,3085 @@
+{
+  "cases": [
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.flac",
+      "format": "flac",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "flac"
+      ],
+      "raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
+      "sha256": "d7e51c92637043d377fa9dcde0ac3fdbec37361022cbcb28792b3ab2ca5547e4",
+      "size": 58437,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 802896,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "FLAC",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.flac",
+      "format": "flac",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "flac"
+      ],
+      "raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
+      "sha256": "ed9fc43371e277bdcf57b9e93ae55571ace5dbb4673fa652ab18c3d3d072f36f",
+      "size": 58437,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 802896,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "FLAC",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.mp3",
+      "format": "mp3",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "libmp3lame",
+        "-b:a",
+        "128k"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "07815942e529b180ab4504d058e8069a08a2995b35cd5e705708c8a43d0d6e2c",
+      "size": 10529,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.mp3",
+      "format": "mp3",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "libmp3lame",
+        "-b:a",
+        "128k"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "808e093ed54e09abb74cf4095fc9ed048c6abfc460f59b9b6d296e872a0ddcc4",
+      "size": 10529,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "utf8_freeform",
+        "invalid_binary",
+        "mixed_binary",
+        "track_disc_pairs"
+      ],
+      "filename": "synthetic-album/tagged.m4a",
+      "format": "m4a",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "alac"
+      ],
+      "raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
+      "sha256": "39fd29d35963ae14332aff7ca887555b24d42eb27d6f125299fdec7524301cce",
+      "size": 39335,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": null,
+        "channels": 2,
+        "codec": "M4A",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "utf8_freeform",
+        "invalid_binary",
+        "mixed_binary",
+        "track_disc_pairs",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.m4a",
+      "format": "m4a",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "alac"
+      ],
+      "raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
+      "sha256": "f9d133a8073d5b05b1c310c438c92e9e524ef770cf7d3c91b028ee82b4b1b435",
+      "size": 39335,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": null,
+        "channels": 2,
+        "codec": "M4A",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "utf8_freeform",
+        "invalid_binary",
+        "mixed_binary",
+        "track_disc_pairs"
+      ],
+      "filename": "synthetic-album/tagged.mp4",
+      "format": "mp4",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "aac",
+        "-b:a",
+        "96k"
+      ],
+      "raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
+      "sha256": "9d991b1358eccfd1479f7e428389c3a82e7864b7e6a7e65b59b486f547607d8b",
+      "size": 10690,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 111851,
+        "bpm": null,
+        "channels": 2,
+        "codec": "MP4",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.521,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "utf8_freeform",
+        "invalid_binary",
+        "mixed_binary",
+        "track_disc_pairs",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.mp4",
+      "format": "mp4",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "aac",
+        "-b:a",
+        "96k"
+      ],
+      "raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
+      "sha256": "b9ac844088739ab4cd69c6a9e4a9a6dfa1ef68f2a759adf3a8909944bfd81183",
+      "size": 10690,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 111851,
+        "bpm": null,
+        "channels": 2,
+        "codec": "MP4",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.521,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.ogg",
+      "format": "ogg",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "libvorbis",
+        "-q:a",
+        "4"
+      ],
+      "raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
+      "sha256": "a0efe786a9f5e8ecd8dcdf9ce6a29c52e6d7d9d7a44b5f336ee2e16b572f3faa",
+      "size": 19786,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OGG",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.ogg",
+      "format": "ogg",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "libvorbis",
+        "-q:a",
+        "4"
+      ],
+      "raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
+      "sha256": "fb0b93e4aa2125b1684b8e16484b168d90b412cce0d1517bdd582da484249057",
+      "size": 19786,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OGG",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.opus",
+      "format": "opus",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "libopus",
+        "-b:a",
+        "64k",
+        "-vbr",
+        "off"
+      ],
+      "raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
+      "sha256": "255f1d4bea43058b9f5c780ecc3cd48fe61f24ba65afabf60706e486d89f0d47",
+      "size": 6058,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 67408,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OPUS",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": null,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.opus",
+      "format": "opus",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "libopus",
+        "-b:a",
+        "64k",
+        "-vbr",
+        "off"
+      ],
+      "raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
+      "sha256": "a08a13d7be1cab7c4821e7b34b5e93e965860069814550b9dd546cce2430cdf9",
+      "size": 6058,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 67408,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OPUS",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": null,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.wav",
+      "format": "wav",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "pcm_s16le"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "bc34a26eb75a9aec0690311c84a5d8d2f61d6e8083eb3a8867ce3e1f61a09dc0",
+      "size": 97742,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "WAV",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.wav",
+      "format": "wav",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "pcm_s16le"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "ec7ebedef36cd9f1a7be7bfe66d5911980246c02bbe3d53e4274b3d415364414",
+      "size": 97742,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "WAV",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.aif",
+      "format": "aif",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "pcm_s16be",
+        "-f",
+        "aiff"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "9d395e9a1d95474d23835d1ede00e02a01d2d48fc5bbd636b6fdc6cfd036df0e",
+      "size": 97752,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.aif",
+      "format": "aif",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "pcm_s16be",
+        "-f",
+        "aiff"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "febef807c3cf91e64fbc878be7705cbd2c3e5516b8848bd6337114b2008e51c6",
+      "size": 97752,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.aiff",
+      "format": "aiff",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "pcm_s16be"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "9d395e9a1d95474d23835d1ede00e02a01d2d48fc5bbd636b6fdc6cfd036df0e",
+      "size": 97752,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIFF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.aiff",
+      "format": "aiff",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "pcm_s16be"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "febef807c3cf91e64fbc878be7705cbd2c3e5516b8848bd6337114b2008e51c6",
+      "size": 97752,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIFF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [],
+      "filename": null,
+      "format": "ape",
+      "name": "unavailable-ape",
+      "options": [
+        "-c:a",
+        "ape"
+      ],
+      "raw": null,
+      "reason": "FFmpeg encoder unavailable: ape",
+      "sha256": null,
+      "size": null,
+      "status": "unavailable",
+      "tags": null
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain"
+      ],
+      "filename": "synthetic-album/tagged.wv",
+      "format": "wv",
+      "name": "tagged",
+      "options": [
+        "-c:a",
+        "wavpack"
+      ],
+      "raw": {},
+      "sha256": "01a4589f41f253c83f86ac7a5d3933c5b62eaf60887423a8a28e9b8e03853369",
+      "size": 40060,
+      "status": "ok",
+      "tags": {
+        "album": "synthetic-album",
+        "album_artist": [],
+        "artist": [],
+        "bit_depth": 16,
+        "bitrate": null,
+        "bpm": null,
+        "channels": 2,
+        "codec": "WV",
+        "composer": [],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [],
+        "has_embedded_art": false,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "tagged",
+        "track_number": null,
+        "year": null
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "multiple_artist",
+        "multiple_artists",
+        "mbid",
+        "date",
+        "label",
+        "bpm",
+        "isrc",
+        "replaygain",
+        "embedded_cover_without_raw_payload"
+      ],
+      "filename": "synthetic-album/covered.wv",
+      "format": "wv",
+      "name": "covered",
+      "options": [
+        "-c:a",
+        "wavpack"
+      ],
+      "raw": {},
+      "sha256": "c72b9f8cb5bc4616bf7ce06f8a540c158151c4c49d628e9d3df02d6cf6c9419c",
+      "size": 40174,
+      "status": "ok",
+      "tags": {
+        "album": "synthetic-album",
+        "album_artist": [],
+        "artist": [],
+        "bit_depth": 16,
+        "bitrate": null,
+        "bpm": null,
+        "channels": 2,
+        "codec": "WV",
+        "composer": [],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [],
+        "has_embedded_art": false,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "covered",
+        "track_number": null,
+        "year": null
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "unicode_8192_character_limit",
+        "multiple_values"
+      ],
+      "filename": "synthetic-album/unicode-limit.mp3",
+      "format": "mp3",
+      "name": "unicode-limit",
+      "options": [],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:LONG_UNICODE": [
+          "가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵",
+          "short second value"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "c21860207aeb2574ab4e4e584ec914d61aebb8ca6c32fc23f4bf95d9dc75587c",
+      "size": 35778,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "unicode_8192_character_limit",
+        "multiple_values"
+      ],
+      "filename": "synthetic-album/unicode-limit.m4a",
+      "format": "m4a",
+      "name": "unicode-limit",
+      "options": [],
+      "raw": {
+        "----:com.apple.iTunes:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "----:com.apple.iTunes:ISRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "----:com.apple.iTunes:LABEL": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "----:com.apple.iTunes:LONG_UNICODE": [
+          "가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵",
+          "short second value"
+        ],
+        "----:com.apple.iTunes:MIXED_BINARY": [
+          "valid 한글"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "----:com.apple.iTunes:MUSICBRAINZ_TRACKID": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_ALBUM_GAIN": [
+          "-6.00 dB"
+        ],
+        "----:com.apple.iTunes:REPLAYGAIN_TRACK_GAIN": [
+          "-7.25 dB"
+        ],
+        "aART": [
+          "Album First",
+          "Album Second"
+        ],
+        "tmpo": [
+          "123"
+        ],
+        "©ART": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "©alb": [
+          "Synthetic Album"
+        ],
+        "©day": [
+          "1998-07-21"
+        ],
+        "©gen": [
+          "Rock",
+          "Jazz"
+        ],
+        "©nam": [
+          "Synthetic 곡 🎵"
+        ],
+        "©wrt": [
+          "Composer One",
+          "Composer Two"
+        ]
+      },
+      "sha256": "32fcf6d01a0a391a5e23dc16bc0dbd7bcf5e4387f4db92a4c5e35d5426db2ca4",
+      "size": 64648,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": null,
+        "channels": 2,
+        "codec": "M4A",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "unicode_8192_character_limit",
+        "multiple_values"
+      ],
+      "filename": "synthetic-album/unicode-limit.flac",
+      "format": "flac",
+      "name": "unicode-limit",
+      "options": [],
+      "raw": {
+        "album": [
+          "Synthetic Album"
+        ],
+        "albumartist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "artists": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "bpm": [
+          "123.5"
+        ],
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "date": [
+          "1998-07-21"
+        ],
+        "discnumber": [
+          "2/4"
+        ],
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "long_unicode": [
+          "가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵é가🎵",
+          "short second value"
+        ],
+        "musicbrainz_albumid": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "musicbrainz_trackid": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "replaygain_track_gain": [
+          "-7.25 dB"
+        ],
+        "title": [
+          "Synthetic 곡 🎵"
+        ],
+        "tracknumber": [
+          "3/12"
+        ]
+      },
+      "sha256": "6d729c5f872d9348b01fa9385d4451a48915a5a106e8c8ef91fd980e892b132f",
+      "size": 77288,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 802896,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "FLAC",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "unicode_8192_character_limit",
+        "multiple_values"
+      ],
+      "filename": "synthetic-album/unicode-limit.wv",
+      "format": "wv",
+      "name": "unicode-limit",
+      "options": [],
+      "raw": {},
+      "sha256": "cc0cdadfccce1b11c56dc06d30572bfe67a030e6bf2ee4a0ce9f882349380694",
+      "size": 65303,
+      "status": "ok",
+      "tags": {
+        "album": "synthetic-album",
+        "album_artist": [],
+        "artist": [],
+        "bit_depth": 16,
+        "bitrate": null,
+        "bpm": null,
+        "channels": 2,
+        "codec": "WV",
+        "composer": [],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [],
+        "has_embedded_art": false,
+        "isrc": [],
+        "label": [],
+        "musicbrainz_recording_id": [],
+        "musicbrainz_release_id": [],
+        "replaygain_album_gain": null,
+        "replaygain_track_gain": null,
+        "sample_rate": 48000,
+        "title": "unicode-limit",
+        "track_number": null,
+        "year": null
+      }
+    },
+    {
+      "error_class": null,
+      "features": [
+        "id3_date",
+        "multiple_values"
+      ],
+      "filename": "synthetic-album/id3-v23-date.mp3",
+      "format": "mp3",
+      "name": "id3-v23-date",
+      "options": [
+        "ID3v2.3",
+        "v23_sep=None"
+      ],
+      "raw": {
+        "TALB": [
+          "Synthetic Album"
+        ],
+        "TBPM": [
+          "123.5"
+        ],
+        "TCOM": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "TCON": [
+          "Rock",
+          "Jazz"
+        ],
+        "TDRC": [
+          "1998-07-21"
+        ],
+        "TIT2": [
+          "Synthetic 곡 🎵"
+        ],
+        "TPE1": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "TPE2": [
+          "Album First",
+          "Album Second"
+        ],
+        "TPOS": [
+          "2/4"
+        ],
+        "TPUB": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "TRCK": [
+          "3/12"
+        ],
+        "TSRC": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "TXXX:ARTISTS": [
+          "First 아티스트",
+          "Second 🎻",
+          "Third"
+        ],
+        "TXXX:MusicBrainz Album Id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "TXXX:MusicBrainz Track Id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "TXXX:replaygain_album_gain": [
+          "-6.00 dB"
+        ],
+        "TXXX:replaygain_track_gain": [
+          "-7.25 dB"
+        ]
+      },
+      "sha256": "140c5637843011a680d8363ae97da0aa5978e59498bdc7bbdbd815fe3cb5c429",
+      "size": 10529,
+      "status": "ok",
+      "tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      }
+    },
+    {
+      "error_class": "HeaderNotFoundError",
+      "features": [
+        "invalid_audio"
+      ],
+      "filename": "synthetic-album/invalid.mp3",
+      "format": "mp3",
+      "name": "invalid",
+      "options": [],
+      "raw": null,
+      "sha256": "c36f5a63e6fff66926187619e3bfcaf752067a37578c3782d0972137fa2ad909",
+      "size": 240,
+      "status": "error",
+      "tags": null
+    },
+    {
+      "error_class": "ValueError",
+      "features": [
+        "invalid_audio"
+      ],
+      "filename": "synthetic-album/empty.mp4",
+      "format": "mp4",
+      "name": "empty",
+      "options": [],
+      "raw": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "status": "error",
+      "tags": null
+    }
+  ],
+  "ffmpeg": "ffmpeg version 8.0.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+  "mutagen": "1.48.1",
+  "oracle": "core.scanner.extract",
+  "schema_version": 1,
+  "unicode_input_characters": 8403,
+  "units": {
+    "bit_depth": "bits per sample or null",
+    "bitrate": "bits per second or null",
+    "duration": "seconds rounded to 3 decimal places",
+    "sample_rate": "Hz or null"
+  }
+}

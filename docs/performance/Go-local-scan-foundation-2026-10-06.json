@@ -1,0 +1,34 @@
+{
+  "operating_database_touched": false,
+  "operating_media_read": false,
+  "operating_services_changed": false,
+  "binary_sha256": "4a0dabfc94f59581cb2aa1cbdd8c02237b7bb368d2574256e31a430aea97d2cc",
+  "temporary_processes_remaining": 0,
+  "temporary_stage_removed": true,
+  "date": "2026-10-06",
+  "scope": "Linux synthetic traversal/hash boundary, not active scan owner or performance evidence",
+  "go_version": "go1.27.1",
+  "runs": [
+    {
+      "actor": "musiccore",
+      "exit_code": 0,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "actor": "root",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "source_sha256": {
+    "server-go/scan_local_file.go": "9282aadefb18763a0304462f35c3cdee382977f98a0b49933204dd34fe914118",
+    "server-go/scan_local_file_test.go": "5eaf42234520c69e841281aceb47710a738c5e43160085d962ad0039d1e51e15",
+    "server-go/scan_local_path_linux.go": "2e22819fcdb886102a031ba134c4f110c6c8a49f62668689c95b24258a2a6d16",
+    "server-go/scan_local_path_linux_test.go": "ea927ef6d8aebfe9c552f150686637267dfc9337242705132145428a25b021db",
+    "server-go/scan_local_path_other.go": "5318068ce82e9036615b40ad38d0f7f0ce308e3ade0c158818b24eaede19fb3b"
+  }
+}
