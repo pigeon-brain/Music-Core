@@ -62,4 +62,4 @@ Linux 외 구현은 unsupported다. 로컬 작업 dispatch·변경 비교·이�
 
 위 값은 짧은 합성 음원의 관측이다. 변환 속도나 실제 라이브러리 정확도 측정으로 확대하지 않는다. 현재 Python의 누락도 그대로 재현했으며, 그 버그를 유지해야 한다는 뜻은 아니다. 수정할 metadata 필드는 수동 수정·기존 ID/상태를 보존하는 이식 계약과 함께 결정한다. 원문 값 보존·기술 정보·손상 입력·격리 작업자 자원 제한을 보완하기 전에는 운영으로 채택하지 않는다.
 
-[형식별 정제한 비교 JSON](performance/Go-local-metadata-parity-2026-10-06.json), [재현 절차](../server-go/integration/taglib_probe/README.md). 원본 합성 음원과 비교용 실행파일은 게시·사용 여부 확인 뒤 로컬에서 정리하고 manifest·비교 결과·재현 소스는 보존한다.
+[형식별 정제한 비교 JSON](performance/Go-local-metadata-parity-2026-10-06.json), [재현 절차](../server-go/integration/taglib_probe/README.md). 커밋 `918ae9c`의 GitHub 게시·원격 일치, Windows 실행 프로세스, WSL, Linux 테스트 실행파일과 합성 음원의 SHA를 확인한 뒤 로컬 산출물 31개 **58.00MiB**를 삭제했다. 합성 음원 디렉터리·Go 테스트/TagLib 실행파일·일회성 검증 스크립트가 대상이며 정리 스크립트도 사용 후 삭제했다. manifest·비교 원자료·측정 기록·재현 소스·개발 의존성은 보존했다. 현재 설치본 0.3.107의 표준 정리 검사에서도 추가 삭제 대상과 오류는 0이다. [정리 기록](performance/Go-local-scan-cleanup-2026-10-06.json).
