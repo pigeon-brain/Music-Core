@@ -33,6 +33,6 @@ Windows 명령 fixture/컴파일, Linux 교차 빌드와 `go vet`도 확인했�
 
 ## 남은 범위
 
-원격 오프라인 해시·전송 lease·atomic publish, 소스 등록/변경/스캔 API, 커버·가사와 제공자별 실제 호환·장기 전송, Linux 외 서버 어댑터 및 운영 owner 활성화는 남아 있다. 이번 단계는 변환 계약 검증이며 HTTP 속도·CPU·RSS·USS 재측정이나 전체 Go 전환 완료가 아니다.
+원격 오프라인 해시·전송 lease·atomic publish는 이후 [격리 Linux 검증](go-remote-offline.ko.md)을 완료했다. 오프라인 manifest·소스 등록/변경/스캔 API, 커버·가사와 제공자별 실제 호환·장기 전송, Linux 외 서버 어댑터 및 운영 owner 활성화는 남아 있다. 이번 단계는 변환 계약 검증이며 HTTP 속도·CPU·RSS·USS 재측정이나 전체 Go 전환 완료가 아니다.
 
 [정제한 실행 기록](performance/Go-remote-transcode-candidate-2026-10-06.json) · [원격 원본/자격 증명](go-remote-original.ko.md) · [전체 전환 상태](go-server-migration.ko.md).

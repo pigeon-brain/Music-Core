@@ -147,6 +147,10 @@ func originalETag(info os.FileInfo) string {
 }
 
 func serveOriginal(w http.ResponseWriter, r *http.Request, file *os.File) {
+	serveOriginalETag(w, r, file, "")
+}
+
+func serveOriginalETag(w http.ResponseWriter, r *http.Request, file *os.File, etag string) {
 	info, err := file.Stat()
 	if err != nil {
 		detail(w, 409, "원본 파일에 접근할 수 없습니다.")
@@ -154,7 +158,10 @@ func serveOriginal(w http.ResponseWriter, r *http.Request, file *os.File) {
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("ETag", originalETag(info))
+	if etag == "" {
+		etag = originalETag(info)
+	}
+	w.Header().Set("ETag", etag)
 	lastModified := info.ModTime().UTC().Format(http.TimeFormat)
 	w.Header().Set("Last-Modified", lastModified)
 	// Python's media MIME defaults, independent of the host's /etc/mime.types.
@@ -181,7 +188,7 @@ func serveOriginal(w http.ResponseWriter, r *http.Request, file *os.File) {
 		if status != 0 {
 			// Starlette returns a separate PlainTextResponse for invalid ranges,
 			// without the successful file response's validators/cache headers.
-			for _, name := range []string{"Cache-Control", "Referrer-Policy", "ETag", "Last-Modified"} {
+			for _, name := range []string{"Cache-Control", "Referrer-Policy", "ETag", "Last-Modified", "X-Content-SHA256", "X-Content-Type-Options"} {
 				w.Header().Del(name)
 			}
 			w.Header().Set("Content-Type", "text/plain; charset=utf-8")

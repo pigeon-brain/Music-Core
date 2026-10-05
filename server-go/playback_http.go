@@ -20,6 +20,7 @@ type playbackRuntime struct {
 	transcode *transcoder
 	autodj    *playbackAutoDJScheduler
 	remote    *remoteSourcesRuntime
+	offline   *offlineCache
 }
 
 // Startup only, before accepting requests. No proxy-pilot constructor calls
@@ -33,6 +34,7 @@ func (s *server) startPlaybackOwner(ctx context.Context, runtime *playbackRuntim
 	}
 	s.playback = runtime
 	runtime.remote = s.remote
+	runtime.offline = s.offline
 	if s.discovery != nil {
 		runtime.autodj = newPlaybackAutoDJScheduler(ctx, s.listPlaybackAutoDJCandidates, s.refillPlaybackAutoDJ)
 		runtime.autodj.start()
@@ -49,6 +51,11 @@ func (runtime *playbackRuntime) close() error {
 	var err error
 	if runtime.transcode != nil {
 		err = runtime.transcode.close()
+	}
+	if runtime.offline != nil {
+		if closeErr := runtime.offline.close(); err == nil {
+			err = closeErr
+		}
 	}
 	if runtime.remote != nil {
 		runtime.remote.close()
