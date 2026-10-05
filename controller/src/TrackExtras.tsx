@@ -29,7 +29,7 @@ export function TrackPreferences({ api, assetId, changed, showRating = true }: {
   return <div className="track-preferences">
     <div className="row"><button aria-label="좋아요" aria-pressed={value?.favorite ?? false} className={`icon-button ${value?.favorite ? 'selected-control' : ''}`}
       disabled={!value || busy} onClick={() => void save({ favorite: !value?.favorite })}><Heart size={20} fill={value?.favorite ? 'currentColor' : 'none'} /></button>
-      {showRating && <RatingStars value={value?.rating || 0} size={22} spacing={18} showScore disabled={!value||busy}
+      {showRating && <RatingStars value={value?.rating || 0} size={22} spacing={4} showScore disabled={!value||busy}
         change={score=>void save({rating:value?.rating===score?0:score})}/>}
     </div>
     {error && <p className="error small" role="alert">{error}</p>}

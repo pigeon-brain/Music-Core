@@ -38,6 +38,7 @@ type server struct {
 	mediaSecret []byte
 	upstream    *url.URL
 	proxy       *httputil.ReverseProxy
+	artists     artistCache
 }
 
 var errUnauthorized = errors.New("unauthorized")
@@ -157,6 +158,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.serveUserData(w, r) {
+		return
+	}
+	if s.serveArtists(w, r) {
 		return
 	}
 	if s.serveTracks(w, r) {

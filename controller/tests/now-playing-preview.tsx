@@ -50,7 +50,7 @@ window.fetch=async(input,init)=>{
  else if(path==='/playback/current'||path.startsWith('/playback/sessions/'))value=state;
  else if(path.endsWith('/artwork')){(window as any).artworkRequests=((window as any).artworkRequests||0)+1;return new Response(await (await original('/tests/player-cover.png')).blob(),{headers:{'Content-Type':'image/png'}});}
  else if(path.includes('lyrics')){(window as any).lyricsRequests=((window as any).lyricsRequests||0)+1;value=(window as any).lyricsError?null:(window as any).plainLyrics?{lines:[],text:Array.from({length:9},(_,i)=>`문단 ${i+1}\n두 번째 줄`).join('\n\n'),source:'sidecar',synced:false}:{lines:Array.from({length:12},(_,i)=>({time:i*10,text:`가사 ${i+1}`})),text:'가사',source:'sidecar',synced:true};if((window as any).lyricsError)return Response.json({detail:'가사를 읽을 수 없습니다.'},{status:500});}
- else if(path.includes('preferences'))value={favorite:false,rating:3,version:1,overrides:{}};
+ else if(path.includes('preferences')){value={favorite:false,rating:3,version:1,overrides:{},...body};if(init?.method==='PATCH')(window as any).lastPreferencePatch=body;}
  return Response.json(value);
 };
 const {App}=await import('../src/main');

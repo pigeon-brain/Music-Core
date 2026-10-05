@@ -42,11 +42,6 @@
 .cover-lightbox::backdrop{background:#25232ccc}
 .cover-lightbox .cover-lightbox-artwork{height:min(calc(100dvh - 100px),calc(100vw - 48px));width:min(calc(100dvh - 100px),calc(100vw - 48px));background:transparent}
 .cover-lightbox .artwork img{object-fit:contain}.cover-lightbox-close{position:absolute;right:20px;top:14px}
-.rating-star{position:relative;width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:#bbb6be}
-.rating-star>svg,.rating-fill{pointer-events:none}.rating-fill{position:absolute;top:11px;left:9px;height:22px;overflow:hidden;color:#8572ca}
-.rating-fill>svg{display:block;min-width:22px}
-.rating-star>button{position:absolute;top:0;bottom:0;width:50%;min-width:0;padding:0;border:0;background:transparent;border-radius:4px}
-.rating-star>button:first-of-type{left:0}.rating-star>button:last-of-type{right:0}.rating-star>button:focus-visible{outline:2px solid var(--accent)}
 .album-stage-cover>p{font-size:13px;color:#77717a;margin:18px 0 0;overflow-wrap:anywhere}
 .album-stage-info{min-width:0}.playing-song-info{min-width:0}
 .playing-song-info h2{font-family:inherit;font-size:clamp(24px,2.7vw,36px);letter-spacing:-.5px;line-height:1.3;margin:0 0 8px;overflow-wrap:anywhere}
@@ -121,7 +116,7 @@
  .playing-album-list{max-height:calc(100dvh - 310px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 }
 
-.layout-full .playing-controls{grid-template-columns:minmax(0,860px) minmax(240px,342px) auto;gap:24px}
+.layout-full .playing-controls{grid-template-columns:minmax(0,860px) minmax(240px,268px) auto;gap:24px}
 .playing-controls>.output-picker{position:relative;min-width:0}.playing-controls .output-popover{position:absolute;right:0;left:auto;bottom:calc(100% + 14px);width:min(370px,calc(100vw - 32px));max-height:calc(100dvh - 150px);z-index:2}
 @media(max-width:1000px){.playing-controls .output-picker>summary>span{display:none}.layout-full .playing-controls{gap:12px}}
 @media(max-width:760px){.layout-full .playing-controls{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.layout-full .playing-controls>.player-center{grid-column:1/-1;grid-row:1}.layout-full .playing-volume{width:min(100%,250px);justify-self:end;grid-column:1;grid-row:2}.layout-full .playing-controls>.output-picker{grid-column:2;grid-row:2}.playing-controls .output-picker>summary{padding:8px}.playing-controls .output-popover{max-height:calc(100dvh - 170px)}}

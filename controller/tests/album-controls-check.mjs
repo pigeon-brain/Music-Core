@@ -16,7 +16,7 @@ try {
     for (const group of [page.locator('.inline-preferences .rating-stars'),page.locator('.track-preferences .rating-stars')]) {
       await group.getByRole('button').first().waitFor();
       for (const starIndex of [0,2,4]) {
-        const star=group.locator('.rating-star').nth(starIndex),box=await star.boundingBox();
+        const star=group.locator('.rating-star').nth(starIndex),box=await star.locator('.rating-outline path').evaluate(node=>node.getBoundingClientRect().toJSON());
         for (const [fraction,expected] of [[.1,starIndex],[.21,starIndex+.5],[.5,starIndex+.5],[.79,starIndex+.5],[.9,starIndex+1]]) {
           await page.mouse.move(box.x+box.width*fraction,box.y+box.height/2);
           assert.match(await group.getAttribute('class'),/is-previewing/);
@@ -33,10 +33,14 @@ try {
           if(expected) {await page.mouse.click(box.x+box.width*fraction,box.y+box.height/2);await page.waitForFunction(selector=>document.querySelector(selector)?.getAttribute('aria-label')==='별점 0점',await group.evaluate(e=>e.closest('.inline-preferences')?'.inline-preferences .rating-stars':'.track-preferences .rating-stars'));}
         }
       }
+      const last=await group.locator('.rating-outline path').last().evaluate(node=>node.getBoundingClientRect().toJSON());
+      await page.mouse.click(last.right+2,last.y+last.height/2);
+      await page.waitForFunction(selector=>document.querySelector(selector)?.getAttribute('aria-label')==='별점 5점',await group.evaluate(e=>e.closest('.inline-preferences')?'.inline-preferences .rating-stars':'.track-preferences .rating-stars'));
       await page.mouse.move(width-10,10);
       await group.evaluate(e=>e.querySelector('button')?.blur());
       assert.doesNotMatch(await group.getAttribute('class'),/is-previewing/);
     }
+    if(process.env.RATING_ONLY){results.push({width,ratingZones:30});await page.close();continue;}
     await page.getByRole('button',{name:'곡 선택 열기',exact:true}).click();
     const panel=page.getByRole('dialog'),rows=panel.locator('.album-preview-tracks li');
     await rows.first().waitFor();
@@ -85,6 +89,6 @@ try {
     await page.close();
   }
   assert.deepEqual(errors,[]);
-  await writeFile('../output/album-controls-verified.json',JSON.stringify({results,pageErrors:errors},null,2));
+  await writeFile(`../output/${process.env.RATING_ONLY?'rating-controls':'album-controls'}-verified.json`,JSON.stringify({results,pageErrors:errors},null,2));
   console.log(JSON.stringify(results));
 } finally {await browser?.close();await server.close();}
