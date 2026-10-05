@@ -33,6 +33,6 @@
 
 전체 라이브러리 후보에서 필요한 필드는 아직 후보 수에 비례해 메모리에 보유한다. 필요한 필드만 읽도록 한 것을 RSS/USS 감소 측정으로 표현하지 않는다. 같은 조건의 추천 HTTP·CPU·RSS/USS 비교는 남아 있다.
 
-AutoDJ 자동 보충 SQL·버전/임대/continuation fence·스케줄러 연결은 다음 작업이다. 운영 전환·장기 검증·Windows/Linux/Android 통합 0.4.0 배포도 남아 있다.
+이후 AutoDJ 자동 보충 SQL·버전/임대/continuation fence·스케줄러도 연결하고 격리 검증했다. [보충·종료·권한 검사](go-autodj-refill.ko.md). 운영 전환·장기 검증·Windows/Linux/Android 통합 0.4.0 배포는 남아 있다.
 
 재현: `server-go`에서 `go test -run '^TestDiscovery' ./...`. 실제 PostgreSQL 검사는 `MUSIC_GO_DISCOVERY_TEST_DSN`을 지정하며 DB명은 `musiccore_go_probe_` 접두사여야 한다. fixture 생성기는 `integration/discovery_preview_fixture.py`와 `integration/discovery_rules_fixture.py`다.

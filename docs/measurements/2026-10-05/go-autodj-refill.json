@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-05",
+  "version": "0.3.107",
+  "status": "isolated_candidate",
+  "operating_server_replaced": false,
+  "production_data_changed": false,
+  "python_http_started": false,
+  "temporary_database_and_remote_stage_cleaned": true,
+  "verification": {
+    "windows_targeted_go_test": "passed",
+    "go_vet": "passed",
+    "linux_cross_build": "passed",
+    "linux_actual_postgres_refill": "passed",
+    "linux_actual_refill_cases": 33,
+    "scheduler_deterministic_cases": 9,
+    "scheduler_linux_actual_execution": "passed",
+    "existing_python_autodj_contract_fixtures": "passed",
+    "existing_configure_postgres": "passed",
+    "provider_io_releases_sole_pool_connection": "passed",
+    "stored_digest_owner_and_whole_queue_authorization": "passed",
+    "version_pause_clear_queue_lease_and_continuation_fences": "passed",
+    "same_version_output_reports_preserved": "passed",
+    "raw_seed_title_types_and_large_json_integers": "passed",
+    "concurrent_refill_commits": 1,
+    "concurrent_refill_discards": 1,
+    "committed_owner_sse_and_cross_owner_isolation": "passed",
+    "cancellation_leaves_storage_unchanged": "passed",
+    "owner_startup_recovery_and_optional_discovery_gate": "passed",
+    "owner_polling_and_close_wait_for_provider_cancellation": "passed"
+  },
+  "intentional_contract_changes": [
+    "post_provider_authentication_also_applies_to_empty_result",
+    "error_cas_preserves_latest_same_version_report_and_continuation"
+  ],
+  "not_connected": [
+    "operating_cli_playback_discovery_owner",
+    "remote_source_streaming",
+    "remaining_core_api_and_scan",
+    "desktop_embedded_core_and_packaging"
+  ],
+  "new_comparative_performance_measurement": false,
+  "race_detector_executed": false
+}

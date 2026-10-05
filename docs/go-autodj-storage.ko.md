@@ -1,6 +1,6 @@
 # Go AutoDJ 설정 저장·추천 계약
 
-2026-10-05. 제품 0.3.107의 미배포 Go 후보다. 운영 Python을 교체하지 않았으며 AutoDJ 자동 보충도 아직 연결하지 않았다.
+2026-10-05. 제품 0.3.107의 미배포 Go 후보다. 운영 Python은 교체하지 않았다. 아래 설정 저장 검증 이후 [자동 보충·스케줄러](go-autodj-refill.ko.md)도 격리 Go owner에 연결하고 검증했다.
 
 ## 연결한 것
 
@@ -46,8 +46,8 @@ Windows `go test ./...`, `go vet ./...` 및 Linux 교차 빌드와 실제 실행
 ## 다음 연결
 
 1. 소스 조합·최근 청취/음향 mapping·제공자 I/O 후 재인증·Go Preview HTTP 연결은 격리 검증을 마쳤다. 운영 CLI 활성화는 전체 소유자 전환과 함께 검증한다.
-2. AutoDJ refill의 최초 인증과 제공자 I/O 이후 재인증, 버전·lease·continuation fence, 원자 큐 추가를 연결한다.
-3. 두 작업자·공정한 dispatch·2초/30초 backoff·중복 작업 방지·종료 취소 스케줄러를 연결한다. 현재 저장 메서드는 scheduler/backoff를 호출하지 않는다.
+2. AutoDJ refill의 최초 인증과 제공자 I/O 이후 재인증, 버전·lease·continuation fence, 원자 큐 추가는 격리 검증했다.
+3. 두 작업자·공정한 dispatch·2초/30초 backoff·중복 작업 방지·종료 취소도 연결하고 격리 검증했다. 설정 저장 후 scheduler cooldown을 초기화한다. [최신 검증과 의도한 계약 차이](go-autodj-refill.ko.md).
 4. 같은 조건 HTTP·CPU·USS/RSS 비교와 운영 전환 검증을 진행한다. 원격 소스·스캔·표준 API·오프라인·패키징 등의 남은 전체 Go 범위도 계속한다.
 
 재현: `server-go`에서 `go test -run 'TestPlaybackAutoDJ|TestDiscovery' -v`. 실제 DB 검사는 AutoDJ는 `MUSIC_GO_PLAYBACK_TEST_DSN`, 후보 조회는 `MUSIC_GO_DISCOVERY_TEST_DSN`을 지정하고 DB명은 `musiccore_go_probe_` 접두사여야 한다. [정제한 기록](measurements/2026-10-05/go-autodj-storage.json) · [소스 검토](reference-review.ko.md#go-autodj-후보-선정-2026-10-05).

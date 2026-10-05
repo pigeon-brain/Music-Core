@@ -4,8 +4,8 @@
 
 ## 이번 연결
 
-- 기본/새 세션, 상태·압축 응답, 큐 명령, 출력 claim/report, quality/ticket, 다음 곡 prepare/transition, 음질 설정, 사용자별 SSE를 같은 Go runtime에 연결했다. 먼저 startup recovery를 실행하며, SSE·probe·변환 producer를 종료한 뒤 HTTP를 drain한다.
-- 소유자 HTTP 경계 안에서 잘못된 요청을 Python으로 보내지 않는다. 이후 AutoDJ 설정 PUT도 연결했으며 자동 보충은 아직 남았다. [AutoDJ 저장 검증](go-autodj-storage.ko.md). 명령 영수증/출력 generation과 전체 큐 권한은 기존 PostgreSQL 저장 서비스에서 확인한다. 응답과 이벤트를 만들 때 현재 인증·소유권·전체 큐 권한을 다시 확인한다.
+- 기본/새 세션, 상태·압축 응답, 큐 명령, 출력 claim/report, quality/ticket, 다음 곡 prepare/transition, 음질 설정, 사용자별 SSE를 같은 Go runtime에 연결했다. 먼저 startup recovery를 실행하며, 이후 연결한 AutoDJ를 취소/종료하고 SSE·probe·변환 producer를 종료한 뒤 HTTP를 drain한다.
+- 소유자 HTTP 경계 안에서 잘못된 요청을 Python으로 보내지 않는다. 이후 AutoDJ 설정 PUT과 [자동 보충·스케줄러](go-autodj-refill.ko.md)도 연결해 격리 검증했다. [AutoDJ 저장 검증](go-autodj-storage.ko.md). 명령 영수증/출력 generation과 전체 큐 권한은 기존 PostgreSQL 저장 서비스에서 확인한다. 응답과 이벤트를 만들 때 현재 인증·소유권·전체 큐 권한을 다시 확인한다.
 - 현재 곡 티켓은 검사한 원본·실제 정책과 서명된 session/generation/playback/revision을 묶는다. 마지막 프레임을 남기는 시작 위치, repeat/shuffle 후보, 같은 파일 중복 제거, 변환 시 원본 prefetch 제외를 유지한다. 품질 협상만으로 실제 출력 스트림을 바꾸지 않는다.
 - MP3/AAC/ALAC/Vorbis/Opus의 비트레이트는 확인한 파일 FD에서 읽는다. FFprobe 값을 그대로 채택하지 않고 기존 Mutagen 계약과 다른 헤더 계산을 구분한다. 캐시는 `(asset_id,content_hash)`별 FIFO 1,024개이며 같은 측정은 합치고 동시 작업은 2개로 제한한다.
 - 변환은 실제 FFmpeg를 실행한다. 열린 원본 FD, 프로토콜 제한, 메타데이터 제거, stderr 폐기, 작업/시간/출력/디스크 제한을 적용한다. 진행 중에는 길이를 추정하지 않고 chunk로 전송하고, 완료 캐시에만 Range/HEAD를 제공한다. 마지막 reader 취소와 서비스 종료는 producer를 중단한다.
@@ -34,7 +34,7 @@
 
 ## 남은 전환
 
-AutoDJ 추천 DB 조회/Preview·자동 보충 SQL·scheduler, 원격 소스의 스트림/feed/spool, 스캔/메타데이터/커버/가사/오프라인, 표준 API와 운영 인증·설정·readiness·패키징을 연결해야 한다. Linux 외 안전 파일 접근도 남아 있다. HTTP 입력 오류 중 일반 JSON의 위치·일부 UUID 설명·복수 추가 필드 순서는 Pydantic과 완전히 같다고 주장하지 않는다.
+AutoDJ 추천 DB 조회/Preview·자동 보충 SQL·scheduler는 이후 격리 검증을 마쳤다. 원격 소스의 스트림/feed/spool, 스캔/메타데이터/커버/가사/오프라인, 표준 API와 운영 인증·설정·readiness·패키징을 연결해야 한다. Linux 외 안전 파일 접근도 남아 있다. HTTP 입력 오류 중 일반 JSON의 위치·일부 UUID 설명·복수 추가 필드 순서는 Pydantic과 완전히 같다고 주장하지 않는다.
 
 전체 Go 실행·권한·복구와 같은 조건의 다른 서비스 성능 비교를 마친 뒤 운영 서버를 교체하고 **0.4.0 Windows·Linux·Android 릴리즈**를 묶는다. CastFi 기능 분석은 그 이후다.
 

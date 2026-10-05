@@ -111,6 +111,9 @@ func (s *server) executePlaybackAutoDJConfigure(ctx context.Context, authorizati
 	if err = tx.Commit(ctx); err != nil {
 		return playbackMutation{}, err
 	}
+	if s.playback != nil && s.playback.autodj != nil {
+		s.playback.autodj.reset(sessionID)
+	}
 	// The receipt keeps its applied version while replays return the live row.
 	result.Row, err = s.playbackRefresh(ctx, authorization, sessionID)
 	if err != nil {

@@ -13,11 +13,12 @@ import (
 )
 
 // This boundary is enabled only for the isolated owner integration harness.
-// The CLI pilot does not acquire it: AutoDJ/provider ownership is still pending.
+// The CLI pilot does not acquire it; operating owner activation is still pending.
 type playbackRuntime struct {
 	quality   playbackQualityRuntime
 	events    playbackEvents
 	transcode *transcoder
+	autodj    *playbackAutoDJScheduler
 }
 
 // Startup only, before accepting requests. No proxy-pilot constructor calls
@@ -30,10 +31,17 @@ func (s *server) startPlaybackOwner(ctx context.Context, runtime *playbackRuntim
 		return err
 	}
 	s.playback = runtime
+	if s.discovery != nil {
+		runtime.autodj = newPlaybackAutoDJScheduler(ctx, s.listPlaybackAutoDJCandidates, s.refillPlaybackAutoDJ)
+		runtime.autodj.start()
+	}
 	return nil
 }
 
 func (runtime *playbackRuntime) close() error {
+	if runtime.autodj != nil {
+		runtime.autodj.close()
+	}
 	runtime.events.close()
 	runtime.quality.bitrates.close()
 	if runtime.transcode != nil {

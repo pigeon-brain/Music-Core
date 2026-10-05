@@ -341,7 +341,7 @@ func playbackAutoDJDeficits(preview map[string]any) (string, error) {
 // Caller checks stopped, reauthorizes the fresh whole queue, then verifies all
 // added assets require_available before the guarded write. No allocation is
 // consumed until that write succeeds. Nil state is a stale result to discard.
-func playbackAutoDJRefillState(row map[string]any, plan *playbackAutoDJRefillPlan, preview map[string]any, seedTitle string, now time.Time, newID func() string) (map[string]any, error) {
+func playbackAutoDJRefillState(row map[string]any, plan *playbackAutoDJRefillPlan, preview map[string]any, seedTitle any, now time.Time, newID func() string) (map[string]any, error) {
 	items, ok := preview["items"].([]any)
 	if !ok {
 		return nil, errPlaybackSessionUnsupported
@@ -430,7 +430,7 @@ func playbackAutoDJRefillState(row map[string]any, plan *playbackAutoDJRefillPla
 	config["last_fill"] = playbackStamp(now)
 	config["last_seed"] = nil
 	if plan.Seed != nil {
-		config["last_seed"] = map[string]any{"asset_id": plan.Seed["asset_id"], "title": seedTitle}
+		config["last_seed"] = map[string]any{"asset_id": plan.Seed["asset_id"], "title": playbackClone(seedTitle)}
 	}
 	balance, _ := config["distribution"].(map[string]any)
 	since := balance["since"]
