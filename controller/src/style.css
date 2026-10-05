@@ -86,7 +86,7 @@
 .credit-editor input, .credit-editor select { width: 100%; min-width: 0; }
 
 /* Keep volume directly accessible; the third row is reserved on narrow screens. */
-.core-player{grid-template-columns:minmax(130px,1fr) minmax(220px,1.5fr) minmax(170px,214px) auto;gap:18px}
+.core-player{grid-template-columns:minmax(130px,.65fr) minmax(220px,2.4fr) minmax(260px,310px) auto;gap:18px}
 .player-volume-lyrics{display:flex;align-items:center;gap:8px;min-width:0}.player-volume-lyrics>.volume-control{flex:1}
 .volume-control{display:flex;align-items:center;gap:6px;min-width:0}
 .volume-control .icon-button{flex:none;padding:7px}
@@ -109,11 +109,11 @@
 }
 .volume-control>span{font-size:10px;color:var(--muted);min-width:32px;text-align:right}
 .volume-control:has(input:disabled){opacity:.5}
-@media(max-width:1000px) and (min-width:761px){.core-player{gap:10px}.core-player .output-picker>summary>span{display:none}}
+@media(max-width:1000px) and (min-width:761px){.core-player{grid-template-columns:minmax(130px,.65fr) minmax(220px,2.4fr) minmax(240px,270px) auto;gap:10px}.core-player .output-picker>summary>span{display:none}}
 @media(max-width:760px){
   :root{--player:174px}
   .core-player{grid-template-columns:minmax(0,1fr) 45px;grid-template-rows:44px 44px 34px;gap:6px 8px}
-  .core-player .player-volume-lyrics{grid-row:3;grid-column:1/-1;justify-self:end;width:min(100%,280px)}
+  .core-player .player-volume-lyrics{grid-row:3;grid-column:1/-1;justify-self:end;width:min(100%,320px)}
   .core-player .volume-control .icon-button{min-height:36px;min-width:36px}
 }
 
@@ -148,8 +148,10 @@
 .album-view-list .album-card strong,.album-view-list .album-card>span:not(.artwork){margin:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .album-view-list .album-card small{margin:0}
 @media(max-width:760px){
- :root{--player:calc(148px + env(safe-area-inset-bottom,0px))}
- .core-player{height:var(--player);grid-template-rows:40px 36px 36px;gap:4px 8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+ :root{--player:calc(174px + env(safe-area-inset-bottom,0px))}
+ .core-player{height:var(--player);grid-template-rows:40px 62px 36px;gap:4px 8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+ .core-player .player-center{flex-direction:column;gap:5px}
+ .core-player .session-position{width:100%;flex:none}
  .core-player .player-track>.artwork{width:36px;height:36px}
  .sidebar{padding:14px 16px;overflow:hidden}
  .sidebar-top .brand{font-size:16px}
