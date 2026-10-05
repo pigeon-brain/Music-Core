@@ -1,9 +1,10 @@
 import {useCallback, useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import type {CSSProperties, KeyboardEvent, MouseEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {ChevronLeft, ChevronRight, X} from 'lucide-react';
+import {ChevronLeft, ChevronRight} from 'lucide-react';
 import Artwork from './Artwork';
 import AlbumCard from './AlbumCard';
+import {AlbumPreviewHeading, AlbumPreviewOpen} from './AlbumPreviewChrome';
 import type {PlaybackClient} from './playback/usePlayback';
 import type {Album, AlbumDisc} from './AlbumBrowser';
 import type {createCoreApi} from './api/client';
@@ -70,12 +71,12 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
     function place() {
       if (!anchor || !panel.current) return;
       const box = anchor.getBoundingClientRect();
-      const width = Math.min(420, window.innerWidth - 24);
+      const width = Math.min(520, window.innerWidth - 24);
       const height = Math.min(panel.current.offsetHeight, window.innerHeight - 24);
       const below = box.bottom + 8;
       const top = below + height <= window.innerHeight - 12 ? below : Math.max(12, box.top - height - 8);
       setPosition({width, left: Math.max(12, Math.min(box.left, window.innerWidth - width - 12)), top,
-        maxHeight: window.innerHeight - 24});
+        maxHeight: Math.min(520, window.innerHeight - 24)});
     }
     place();
     const observer = new ResizeObserver(place);
@@ -141,17 +142,16 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
     return (Number.isInteger(number) && number > 0 ? number : 1) === shownDisc.number;
   }).slice(0, Math.min(pageSize, Math.max(0, shownDisc.count - shownPage * pageSize))) || [];
 
-  return createPortal(<div ref={panel} id={id} className="album-disc-popover" style={position} role="dialog" aria-label={`${album.title} 디스크`}>
-    <div className="album-disc-heading"><strong title={album.title}>{album.title}</strong>
-      <button className="icon-button" aria-label="디스크 미리보기 닫기" onClick={close}><X size={17}/></button></div>
+  const openAlbum = () => {close(); open(album);};
+  return createPortal(<div ref={panel} id={id} className="album-disc-popover album-preview-panel" style={position} role="dialog" aria-labelledby={`${id}-title`}>
+    <AlbumPreviewHeading album={album} id={`${id}-title`} coverId={shownDisc.cover_id || album.cover_id} close={close} open={openAlbum}/>
     <div className="album-disc-tabs" role="tablist" aria-label="디스크 선택">
       {discs.map((item, index) => <button ref={index === 0 ? firstTab : undefined} key={item.number} id={`${id}-disc-${item.number}`}
         type="button" role="tab" aria-selected={selected === item.number} aria-controls={`${id}-tracks`} tabIndex={selected === item.number ? 0 : -1}
         onClick={() => choose(item.number)} onKeyDown={event => moveTab(event, index)}>{item.label || `CD ${item.number}`}<small>{item.count}곡</small></button>)}
     </div>
     <div ref={body} className="album-disc-body" id={`${id}-tracks`} role="tabpanel" aria-labelledby={`${id}-disc-${snapshot?.number ?? selected}`} aria-busy={pending && !error} tabIndex={0}>
-      <div className="album-disc-summary"><Artwork assetId={shownDisc.cover_id || album.cover_id} label={`${album.title} ${shownDisc.label || `CD ${shownDisc.number}`} 커버`}/>
-        <span><strong>{shownDisc.label || `CD ${shownDisc.number}`}</strong><small>{shownDisc.count}곡</small></span></div>
+      <div className="album-disc-summary"><strong>{shownDisc.label || `CD ${shownDisc.number}`}</strong><small>{shownDisc.count}곡</small></div>
       <div className="album-disc-loading" role="status">{pending && !error ? `${disc.label || `CD ${disc.number}`} 곡을 불러오는 중…` : ''}</div>
       {error && <div className="album-disc-status error" role="alert"><p>{error}</p><button onClick={() => {pages.current.delete(offset); setRetry(value => value + 1);}}>다시 시도</button></div>}
       {snapshot && <>
@@ -168,6 +168,6 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
       <span>{page + 1} / {Math.ceil(disc.count / pageSize)}</span>
       <button aria-label="다음 곡 페이지" disabled={pending || (page + 1) * pageSize >= disc.count} onClick={() => setPage(value => value + 1)}><ChevronRight size={15}/></button>
     </div>
-    <div className="album-disc-footer"><button onClick={() => {close(); open(album);}}>앨범 열기</button></div>
+    <footer className="album-preview-footer"><AlbumPreviewOpen album={album} open={openAlbum}/></footer>
   </div>, document.body);
 }

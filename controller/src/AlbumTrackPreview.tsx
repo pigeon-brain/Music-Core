@@ -1,5 +1,5 @@
 import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
-import {CornerUpRight, ExternalLink, ListEnd, Play, RotateCcw, X} from 'lucide-react';
+import {CornerUpRight, ListEnd, Play, RotateCcw} from 'lucide-react';
 import type {Album} from './AlbumBrowser';
 import type {Api} from './playback/types';
 import type {PlaybackClient} from './playback/usePlayback';
@@ -8,7 +8,7 @@ import {queueTracks} from './albumQueueActions';
 import ListPagination from './ListPagination';
 import {useBackAction} from './useBackAction';
 import './albumTrackPreview.css';
-import Artwork from './Artwork';
+import {AlbumPreviewHeading, AlbumPreviewOpen} from './AlbumPreviewChrome';
 import HoldQueueButton from './HoldQueueButton';
 
 type Collection = {id:string; name:string; revision:string; total:number; unavailable_count:number; items:Track[]; offset:number};
@@ -37,9 +37,9 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
       const width = popup.offsetWidth, height = popup.offsetHeight;
       const left = box ? box.left : (innerWidth - width) / 2;
       const below = box ? box.bottom + 8 : (innerHeight - height) / 2;
-      const top = box && below + height > innerHeight - 8 && box.top - height - 8 >= 8 ? box.top - height - 8 : below;
-      popup.style.left = `${Math.max(8, Math.min(left, innerWidth - width - 8))}px`;
-      popup.style.top = `${Math.max(8, Math.min(top, innerHeight - height - 8))}px`;
+      const top = box && below + height > innerHeight - 12 && box.top - height - 8 >= 12 ? box.top - height - 8 : below;
+      popup.style.left = `${Math.max(12, Math.min(left, innerWidth - width - 12))}px`;
+      popup.style.top = `${Math.max(12, Math.min(top, innerHeight - height - 12))}px`;
     };
     fit();
     ref.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
@@ -104,13 +104,10 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
   }
   function changePage(next:number) {setSelected(new Set()); setPage({id:album.id, offset:next});}
 
-  return <div ref={ref} className="album-track-preview" role="dialog" aria-labelledby={titleId}
+  const openAlbum = open ? () => {close(); open(album);} : undefined;
+  return <div ref={ref} className="album-track-preview album-preview-panel" role="dialog" aria-labelledby={titleId}
     onClick={event=>event.stopPropagation()} onContextMenu={event=>{event.preventDefault(); event.stopPropagation();}}>
-    <header className="album-preview-heading">
-      <Artwork assetId={album.cover_id} label=""/>
-      <div><h2 id={titleId} title={album.title}>{album.title}</h2><p title={album.artists.join(' · ')}>{album.artists.join(' · ')}<span> · {album.count}곡</span></p></div>
-      <button type="button" className="album-preview-icon" aria-label="앨범 곡 목록 닫기" title="닫기" onClick={close}><X size={18}/></button>
-    </header>
+    <AlbumPreviewHeading album={album} id={titleId} close={close} open={openAlbum}/>
     <div className="album-preview-content" aria-busy={loading || busy}>
       {loading ? <p className="album-preview-status" role="status">곡 목록 불러오는 중…</p> : error ?
         <div className="album-preview-status"><p role="alert">{error}</p><button type="button" onClick={()=>setReload(value=>value+1)}><RotateCcw size={15}/>다시 시도</button></div> : ready && <>
@@ -142,8 +139,8 @@ export default function AlbumTrackPreview({api, album, playback, anchor, close, 
     {actionError && <p className="album-preview-status album-preview-error" role="alert">{actionError} 원하는 동작을 다시 누르세요.</p>}
     {notice && <p className="album-preview-status" role="status">{notice}</p>}
     {ready && collection.total > pageSize && <ListPagination offset={offset} total={collection.total} size={pageSize} change={changePage} disabled={disabled} label="앨범 곡 페이지"/>}
-    <footer>
-      {open && <button type="button" className="album-preview-open" title="앨범 열기" aria-label="앨범 열기" onClick={()=>{close(); open(album);}}><ExternalLink size={16}/></button>}
+    <footer className="album-preview-footer">
+      {openAlbum && <AlbumPreviewOpen album={album} open={openAlbum}/>}
       <div className="album-preview-toolbar" aria-label="선택한 곡 재생">
         <span>{chosen.length ? `${chosen.length}곡 선택` : '곡을 선택하세요'}</span>
         <HoldQueueButton disabled={disabled || !chosen.length} title="선택한 곡 Next" aria-label="선택한 곡 Next" action={shuffle=>void act(chosen, 'next', shuffle)}><CornerUpRight size={16}/>Next</HoldQueueButton>
