@@ -41,6 +41,6 @@ fixture는 합성 키/비밀번호/`.example.test` 주소만 사용한다. 실�
 
 ## 남은 범위
 
-원격 FFmpeg pipe·seek/spool·변환 producer 연결, 원격 오프라인 해시 검증·전송 lease·atomic publish, 소스 등록/변경/스캔 API, 커버·가사, 실제 제공자별 호환·장기 전송과 운영 owner 활성화는 남아 있다. 원격 변환 티켓을 원본으로 대체하지 않는다. 격리 owner는 해당 경로에 503을 반환하고 기본 pilot은 기존 Python adapter를 사용한다.
+원격 FFmpeg pipe·seek/spool·변환 producer 연결은 이후 [격리 Linux 검증](go-remote-transcode.ko.md)을 완료했다. 변환 서비스가 없는 owner는 503을 반환하며 변환 티켓을 원본으로 대체하지 않는다. 원격 오프라인 해시 검증·전송 lease·atomic publish, 소스 등록/변경/스캔 API, 커버·가사, 실제 제공자별 호환·장기 전송과 운영 owner 활성화는 남아 있다. 기본 pilot은 기존 Python adapter를 사용한다.
 
 관련 파일은 `remote_source.go`, `remote_media.go`, `media.go`, `playback_ticket.go`다. `MUSIC_GO_REMOTE_MEDIA_TEST_DSN`이 `musiccore_go_probe_` DB를 가리킬 때만 PostgreSQL 합성 검사를 실행한다. 설치본과 0.3.107 버전은 바꾸지 않았으며 0.4.0 운영 교체/통합 릴리즈는 아직 미완료다.

@@ -1,15 +1,19 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -62,6 +66,8 @@ UPDATE file_assets SET tags=tags || '{"codec":"FLAC","duration":2.5,"remote_orig
 	exec(`INSERT INTO api_tokens VALUES($1,'owner','["public"]',false)`, credentialID)
 	var calls atomic.Int32
 	var truncate atomic.Bool
+	var original atomic.Value
+	original.Store([]byte("ABCD"))
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		acquireCtx, release := context.WithTimeout(r.Context(), time.Second)
@@ -79,18 +85,19 @@ UPDATE file_assets SET tags=tags || '{"codec":"FLAC","duration":2.5,"remote_orig
 		}
 		w.Header().Set("Content-Type", "audio/flac")
 		w.Header().Set("Accept-Ranges", "bytes")
+		data := original.Load().([]byte)
 		if r.Header.Get("Range") == "bytes=1-2" {
 			w.Header().Set("Content-Length", "2")
-			w.Header().Set("Content-Range", "bytes 1-2/4")
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes 1-2/%d", len(data)))
 			w.WriteHeader(206)
 			_, _ = io.WriteString(w, "BC")
 			return
 		}
-		w.Header().Set("Content-Length", "4")
+		w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 		if truncate.Load() {
 			_, _ = io.WriteString(w, "AB")
 		} else {
-			_, _ = io.WriteString(w, "ABCD")
+			_, _ = w.Write(data)
 		}
 	}))
 	defer upstream.Close()
@@ -225,7 +232,7 @@ UPDATE file_assets SET tags=tags || '{"codec":"FLAC","duration":2.5,"remote_orig
 			t.Fatal("source error lost its native HTTP status")
 		}
 	})
-	t.Run("unmigrated-conversion-never-raw", func(t *testing.T) {
+	t.Run("missing-encoder-never-raw", func(t *testing.T) {
 		claims := mediaClaims{Asset: "a", Auth: credentialID, Expires: float64(time.Now().Unix() + 60), Stream: json.RawMessage(`{"profile":{"codec":"mp3"},"start":0}`)}
 		ticket, _ := s.encodeMediaTicket(claims)
 		before := calls.Load()
@@ -249,4 +256,53 @@ UPDATE file_assets SET tags=tags || '{"codec":"FLAC","duration":2.5,"remote_orig
 		}
 	})
 	request("GET", currentURL, "", 200)
+	if transcodeSupported && os.Getenv("MUSIC_GO_TRANSCODE_TEST_FFMPEG") != "" {
+		t.Run("native-remote-conversion-ticket", func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "synthetic.wav")
+			transcodeWriteWAV(t, path)
+			data, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal("synthetic WAV read failed")
+			}
+			original.Store(data)
+			exec(`UPDATE file_assets SET size=$1,tags=tags || '{"codec":"WAV","duration":2,"sample_rate":44100,"bit_depth":16,"channels":2}'::jsonb WHERE id='a'`, strconv.Itoa(len(data)))
+			exec(`INSERT INTO stream_preferences VALUES('owner',$1,1,'{"mode":"custom","custom_kbps":96}')`, row["output_id"])
+			encoder, err := newTranscoder(transcodeConfig{Directory: filepath.Join(t.TempDir(), "cache"), Binary: os.Getenv("MUSIC_GO_TRANSCODE_TEST_FFMPEG"), CacheBytes: 16 << 20})
+			if err != nil {
+				t.Fatal("synthetic native encoder init failed")
+			}
+			runtime.transcode = encoder
+			body["start"] = json.Number("0.125")
+			body["context"] = map[string]any{"profile_id": row["output_id"], "network": "unmetered", "route": "speaker"}
+			converted, err := s.playbackCurrentTicket(ctx, "Bearer "+token, session, body, &runtime.quality, true)
+			if err != nil {
+				t.Fatalf("native remote conversion ticket failed: %T", err)
+			}
+			stream := converted["stream"].(map[string]any)
+			profile, ok := stream["profile"].(map[string]any)
+			if !ok || profile["codec"] != "mp3" || playbackQualityNumber(stream["start"]) != .125 {
+				t.Fatal("native remote policy/offset mismatch")
+			}
+			path = converted["url"].(string)
+			before := calls.Load()
+			encoded, _ := request("GET", path, "", 200)
+			if len(encoded) < 100 || bytes.Equal(encoded, data) || calls.Load() != before+1 {
+				t.Fatal("native remote ticket served raw/empty or refetched input")
+			}
+			part, _ := request("GET", path, "bytes=0-15", 206)
+			if !bytes.Equal(part, encoded[:16]) {
+				t.Fatal("completed native remote Range changed bytes")
+			}
+			request("HEAD", path, "", 200)
+			if calls.Load() != before+1 || encoder.started != 1 {
+				t.Fatal("completed remote conversion fetched or encoded again")
+			}
+			exec(`UPDATE remote_sources SET enabled=false`)
+			request("GET", path, "", 409)
+			exec(`UPDATE remote_sources SET enabled=true`)
+			if calls.Load() != before+1 {
+				t.Fatal("cached conversion bypassed current source authorization")
+			}
+		})
+	}
 }

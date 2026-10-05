@@ -44,15 +44,18 @@ func (runtime *playbackRuntime) close() error {
 	if runtime.autodj != nil {
 		runtime.autodj.close()
 	}
+	// Stop FFmpeg and its feeder before waiting for active remote requests.
+	// A remote feeder can be blocked writing into the encoder's stdin pipe.
+	var err error
+	if runtime.transcode != nil {
+		err = runtime.transcode.close()
+	}
 	if runtime.remote != nil {
 		runtime.remote.close()
 	}
 	runtime.events.close()
 	runtime.quality.bitrates.close()
-	if runtime.transcode != nil {
-		return runtime.transcode.close()
-	}
-	return nil
+	return err
 }
 
 func (s *server) playbackActor(ctx context.Context, authorization string) (principal, error) {

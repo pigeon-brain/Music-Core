@@ -6,8 +6,8 @@ package main
 // utils/cache/file_caches.go/file_haunter.go. No source code was copied.
 // In contrast to its optional estimated length/trace stderr and request-bound
 // producer, this service never estimates lengths/logs stderr and cancels only
-// after the final shared reader leaves. Remote feed/materialize is a separate
-// provider boundary; this service accepts only an already checked local FD.
+// after the final shared reader leaves. Remote inputs use authenticated raw
+// feeds or bounded temporary checked FDs; credentials never enter FFmpeg argv.
 
 import (
 	"context"
@@ -178,11 +178,34 @@ func transcodeValidate(profile map[string]any, start float64) error {
 }
 
 func transcodeCommand(binary, source string, profile map[string]any, start float64) ([]string, error) {
+	return transcodeCommandInput(binary, source, "", profile, start, false)
+}
+
+func transcodeRemoteCommand(binary, source, codec string, profile map[string]any, start float64, piped bool) ([]string, error) {
+	format, err := (&remoteMedia{codec: codec}).demuxer()
+	if err != nil {
+		return nil, err
+	}
+	return transcodeCommandInput(binary, source, format, profile, start, piped)
+}
+
+func transcodeCommandInput(binary, source, format string, profile map[string]any, start float64, piped bool) ([]string, error) {
 	if err := transcodeValidate(profile, start); err != nil {
 		return nil, err
 	}
 	argument := func(key string) string { s, _ := transcodeArgument(profile[key]); return s }
-	args := []string{binary, "-nostdin", "-hide_banner", "-loglevel", "error", "-threads", "1", "-protocol_whitelist", "file,pipe", "-ss", transcodeFloat(start), "-i", source, "-map", "0:a:0", "-vn", "-sn", "-dn", "-map_metadata", "-1", "-threads", "1"}
+	args := []string{binary, "-nostdin", "-hide_banner", "-loglevel", "error", "-threads", "1", "-protocol_whitelist", "file,pipe"}
+	if piped {
+		// Unseekable input decodes/discards up to the signed output offset.
+		args = append(args, "-f", format, "-i", "pipe:0", "-ss", transcodeFloat(start))
+	} else {
+		args = append(args, "-ss", transcodeFloat(start))
+		if format != "" {
+			args = append(args, "-f", format)
+		}
+		args = append(args, "-i", source)
+	}
+	args = append(args, "-map", "0:a:0", "-vn", "-sn", "-dn", "-map_metadata", "-1", "-threads", "1")
 	if profile["codec"] == "mp3" {
 		args = append(args, "-c:a", "libmp3lame", "-b:a", argument("kbps")+"k", "-ar", argument("sample_rate"), "-ac", argument("channels"), "-write_xing", "0", "-id3v2_version", "0", "-f", "mp3")
 	} else {
@@ -247,6 +270,11 @@ func (t *transcoder) scan() error {
 			continue
 		}
 		if parts[2] == "source" {
+			candidate, err := transcodeOpen(t.directory, entry.Name(), os.O_RDONLY)
+			if err != nil {
+				continue
+			} // Preserve hostile special files and hard links.
+			candidate.Close()
 			if err := transcodeUnlink(t.directory, entry.Name()); err != nil {
 				return err
 			}
@@ -307,7 +335,20 @@ func (t *transcoder) trim(reserve int64) error {
 	return nil
 }
 
+type transcodeInput struct {
+	file   *os.File
+	remote *remoteMedia
+}
+
 func (t *transcoder) acquire(source *os.File, revision string, profile map[string]any, start float64) (*transcodeJob, error) {
+	return t.acquireInput(transcodeInput{file: source}, revision, profile, start)
+}
+
+func (t *transcoder) acquireRemote(source *remoteMedia, revision string, profile map[string]any, start float64) (*transcodeJob, error) {
+	return t.acquireInput(transcodeInput{remote: source}, revision, profile, start)
+}
+
+func (t *transcoder) acquireInput(input transcodeInput, revision string, profile map[string]any, start float64) (*transcodeJob, error) {
 	if !transcodeSupported {
 		return nil, &coreHTTPError{503, "이 플랫폼에서는 기본 음원 변환 서비스를 사용할 수 없습니다."}
 	}
@@ -378,44 +419,66 @@ func (t *transcoder) acquire(source *os.File, revision string, profile map[strin
 			return nil, transcodeCacheFailure()
 		}
 	}
-	if source == nil {
+	if input.file == nil && input.remote == nil {
 		return nil, transcodeEncoderFailure()
 	}
-	copy, err := transcodeSource(source)
-	if err != nil {
-		return nil, transcodeEncoderFailure()
-	}
-	before, err := copy.Stat()
-	if err != nil || !before.Mode().IsRegular() {
-		copy.Close()
-		return nil, transcodeEncoderFailure()
+	var before os.FileInfo
+	if input.file != nil {
+		input.file, err = transcodeSource(input.file)
+		if err != nil {
+			return nil, transcodeEncoderFailure()
+		}
+		before, err = input.file.Stat()
+		if err != nil || !before.Mode().IsRegular() {
+			input.file.Close()
+			return nil, transcodeEncoderFailure()
+		}
 	}
 	output, err := transcodeOpen(t.directory, key+".audio", os.O_CREATE|os.O_EXCL|os.O_RDWR)
 	if err != nil {
-		copy.Close()
+		if input.file != nil {
+			input.file.Close()
+		}
 		return nil, transcodeCacheFailure()
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 600*time.Second)
+	ctx, cancel := context.WithCancel(context.Background())
 	j := &transcodeJob{key: key, readers: 1, changed: make(chan struct{}), done: make(chan struct{}), cancel: cancel, file: output}
 	t.jobs[key] = j
 	args, err := transcodeCommand(binary, "/proc/self/fd/3", profile, start)
+	if input.remote != nil {
+		copy := *input.remote
+		input.remote = &copy
+		piped := copy.codec != "M4A" && copy.codec != "MP4" && copy.codec != "APE"
+		args, err = transcodeRemoteCommand(binary, "/proc/self/fd/3", copy.codec, profile, start, piped)
+		if err != nil {
+			err = transcodeEncoderFailure()
+		} // Python producer rejects unsupported input before encoding.
+	}
 	if err != nil {
 		cancel()
-		copy.Close()
+		if input.file != nil {
+			input.file.Close()
+		}
 		output.Close()
 		delete(t.jobs, key)
 		transcodeUnlink(t.directory, key+".audio")
 		return nil, err
 	}
 	t.wg.Add(1)
-	go t.produce(ctx, j, copy, before, args)
+	go t.produce(ctx, j, input, before, args)
 	return j, nil
 }
 
-func (t *transcoder) produce(ctx context.Context, j *transcodeJob, source *os.File, before os.FileInfo, args []string) {
+func (t *transcoder) produce(ctx context.Context, j *transcodeJob, input transcodeInput, before os.FileInfo, args []string) {
 	success := false
+	spooled := false
 	defer func() {
-		source.Close()
+		if input.file != nil {
+			input.file.Close()
+		}
+		if spooled {
+			_ = transcodeUnlink(t.directory, j.key+".source")
+		}
 		j.cancel()
 		t.mu.Lock()
 		j.complete = success
@@ -425,8 +488,23 @@ func (t *transcoder) produce(ctx context.Context, j *transcodeJob, source *os.Fi
 		t.mu.Unlock()
 		t.wg.Done()
 	}()
+	if input.remote != nil && (input.remote.codec == "M4A" || input.remote.codec == "MP4" || input.remote.codec == "APE") {
+		spoolCtx, stop := context.WithTimeout(ctx, 180*time.Second)
+		file, err := input.remote.materialize(spoolCtx, t.directory, j.key+".source", min(t.config.CacheBytes, 1<<30), t.free)
+		stop()
+		if err != nil {
+			return
+		}
+		input.file, input.remote, spooled = file, nil, true
+		before, err = file.Stat()
+		if err != nil || !before.Mode().IsRegular() {
+			return
+		}
+	}
+	ctx, stop := context.WithTimeout(ctx, 600*time.Second)
+	defer stop()
 	cmd := t.command(ctx, args[0], args[1:]...)
-	transcodeProcess(cmd, source)
+	transcodeProcess(cmd, input.file)
 	cmd.Stderr = io.Discard
 	cmd.WaitDelay = time.Second
 	stdout, err := cmd.StdoutPipe()
@@ -434,17 +512,45 @@ func (t *transcoder) produce(ctx context.Context, j *transcodeJob, source *os.Fi
 		return
 	}
 	defer stdout.Close()
+	var stdin io.WriteCloser
+	if input.remote != nil {
+		stdin, err = cmd.StdinPipe()
+		if err != nil {
+			return
+		}
+	}
 	if err := cmd.Start(); err != nil {
+		if stdin != nil {
+			stdin.Close()
+		}
 		return
 	}
 	t.mu.Lock()
 	t.started++
 	t.mu.Unlock()
 	waited := false
+	var feeder chan error
+	if input.remote != nil {
+		done := make(chan error, 1)
+		feeder = done
+		go func() {
+			err := input.remote.feed(ctx, stdin)
+			if err != nil {
+				stop()
+			}
+			done <- err
+		}()
+	}
 	defer func() {
+		stop()
+		if stdin != nil {
+			stdin.Close()
+		}
 		if !waited {
-			j.cancel()
 			_ = cmd.Wait()
+		}
+		if feeder != nil {
+			<-feeder
 		}
 	}()
 	buffer := make([]byte, 64<<10)
@@ -479,9 +585,17 @@ func (t *transcoder) produce(ctx context.Context, j *transcodeJob, source *os.Fi
 	if err != nil || ctx.Err() != nil {
 		return
 	}
-	after, err := source.Stat()
-	if err != nil || after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
-		return
+	if feeder != nil {
+		feedErr := <-feeder
+		feeder = nil
+		if feedErr != nil {
+			return
+		}
+	} else {
+		after, err := input.file.Stat()
+		if err != nil || after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
+			return
+		}
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -572,7 +686,15 @@ func (t *transcoder) close() error {
 }
 
 func (t *transcoder) serve(w http.ResponseWriter, r *http.Request, source *os.File, revision string, profile map[string]any, start float64) error {
-	j, err := t.acquire(source, revision, profile, start)
+	return t.serveInput(w, r, transcodeInput{file: source}, revision, profile, start)
+}
+
+func (t *transcoder) serveRemote(w http.ResponseWriter, r *http.Request, source *remoteMedia, revision string, profile map[string]any, start float64) error {
+	return t.serveInput(w, r, transcodeInput{remote: source}, revision, profile, start)
+}
+
+func (t *transcoder) serveInput(w http.ResponseWriter, r *http.Request, input transcodeInput, revision string, profile map[string]any, start float64) error {
+	j, err := t.acquireInput(input, revision, profile, start)
 	if err != nil {
 		var e *coreHTTPError
 		if errors.As(err, &e) && e.Status == 429 {

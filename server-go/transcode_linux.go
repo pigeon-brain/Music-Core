@@ -108,7 +108,9 @@ func transcodeSource(source *os.File) (*os.File, error) {
 }
 
 func transcodeProcess(cmd *exec.Cmd, source *os.File) {
-	cmd.ExtraFiles = []*os.File{source} // FFmpeg opens /proc/self/fd/3, never the original pathname.
+	if source != nil {
+		cmd.ExtraFiles = []*os.File{source} // FFmpeg opens /proc/self/fd/3, never the original pathname.
+	}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 }

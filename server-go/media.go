@@ -232,7 +232,7 @@ func (s *server) openMedia(r *http.Request, id, kind string) (*mediaInput, media
 	}
 	// Never silently serve raw bytes for a transformed/DSP ticket.
 	transformed := len(claims.Stream) > 0 && string(claims.Stream) != "null" && string(claims.Stream) != "{}"
-	if transformed && (s.playback == nil || s.playback.transcode == nil || a.Remote) {
+	if transformed && (s.playback == nil || s.playback.transcode == nil) {
 		return nil, claims, errMediaLegacy
 	}
 	if a.Remote {
@@ -362,7 +362,12 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) bool {
 			detail(w, 422, "변환 원본 버전이 올바르지 않습니다.")
 			return true
 		}
-		if err = s.playback.transcode.serve(w, r, input.file, revision, profile, position); err != nil {
+		if input.remote != nil {
+			err = s.playback.transcode.serveRemote(w, r, input.remote, revision, profile, position)
+		} else {
+			err = s.playback.transcode.serve(w, r, input.file, revision, profile, position)
+		}
+		if err != nil {
 			writeCoreFailure(w, r, err, "변환 전송을 처리할 수 없습니다.")
 		}
 	} else {
