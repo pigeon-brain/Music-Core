@@ -1,0 +1,593 @@
+{
+  "asset": "synthetic-初音<&>🎵",
+  "cases": [
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": true
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "favorite": true
+      },
+      "hash": "49bd923696237aa9c8b58a5d7f62def9f2245c6e69f76ab49833289da5d3b064"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": false
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "favorite": false
+      },
+      "hash": "f588e900a1175ab7ef169c24e905f247ce61e99c3097f96a5598c93a003617aa"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "favorite": null
+      },
+      "hash": "6d7f1c4e5b5cbfad80d2489af7d84ba0e2d8d76fb012a48cb20df30444817f68"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": "YES"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "favorite": true
+      },
+      "hash": "49bd923696237aa9c8b58a5d7f62def9f2245c6e69f76ab49833289da5d3b064"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": 0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "favorite": false
+      },
+      "hash": "f588e900a1175ab7ef169c24e905f247ce61e99c3097f96a5598c93a003617aa"
+    },
+    {
+      "input": {
+        "expected_version": 1,
+        "favorite": true
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": true
+      },
+      "hash": "12beec51e53b110d75f8d6d3a5fef9547d9eeff8126f687ad6da703e344c77b3"
+    },
+    {
+      "input": {
+        "expected_version": 1,
+        "favorite": false
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": false
+      },
+      "hash": "df734789ddf4253cf079fb1b3ba1ed960be5786fad0433877a0e1ae7b57cf67d"
+    },
+    {
+      "input": {
+        "expected_version": 1,
+        "favorite": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": null
+      },
+      "hash": "182e147bd5fc394bbf0c678ecead680a59bf19a6cf1a74a650ab062c067f32e8"
+    },
+    {
+      "input": {
+        "expected_version": 1,
+        "favorite": "YES"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": true
+      },
+      "hash": "12beec51e53b110d75f8d6d3a5fef9547d9eeff8126f687ad6da703e344c77b3"
+    },
+    {
+      "input": {
+        "expected_version": 1,
+        "favorite": 0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": false
+      },
+      "hash": "df734789ddf4253cf079fb1b3ba1ed960be5786fad0433877a0e1ae7b57cf67d"
+    },
+    {
+      "input": {
+        "expected_version": true,
+        "favorite": true
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": true
+      },
+      "hash": "12beec51e53b110d75f8d6d3a5fef9547d9eeff8126f687ad6da703e344c77b3"
+    },
+    {
+      "input": {
+        "expected_version": true,
+        "favorite": false
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": false
+      },
+      "hash": "df734789ddf4253cf079fb1b3ba1ed960be5786fad0433877a0e1ae7b57cf67d"
+    },
+    {
+      "input": {
+        "expected_version": true,
+        "favorite": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": null
+      },
+      "hash": "182e147bd5fc394bbf0c678ecead680a59bf19a6cf1a74a650ab062c067f32e8"
+    },
+    {
+      "input": {
+        "expected_version": true,
+        "favorite": "YES"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": true
+      },
+      "hash": "12beec51e53b110d75f8d6d3a5fef9547d9eeff8126f687ad6da703e344c77b3"
+    },
+    {
+      "input": {
+        "expected_version": true,
+        "favorite": 0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 1,
+        "favorite": false
+      },
+      "hash": "df734789ddf4253cf079fb1b3ba1ed960be5786fad0433877a0e1ae7b57cf67d"
+    },
+    {
+      "input": {
+        "expected_version": " 1_0 ",
+        "favorite": true
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 10,
+        "favorite": true
+      },
+      "hash": "524582966864f463838663802d90c7679eac9011a8ba84be3387ecba9ad41263"
+    },
+    {
+      "input": {
+        "expected_version": " 1_0 ",
+        "favorite": false
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 10,
+        "favorite": false
+      },
+      "hash": "849fdd82e31785631bd7647ba046449917739d931f7ddce8d7c86c2f2fcdf38c"
+    },
+    {
+      "input": {
+        "expected_version": " 1_0 ",
+        "favorite": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 10,
+        "favorite": null
+      },
+      "hash": "19f83a702a9469771d2ef63443fa3c29f682ff5129b37f82d89622e1e9f463a1"
+    },
+    {
+      "input": {
+        "expected_version": " 1_0 ",
+        "favorite": "YES"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 10,
+        "favorite": true
+      },
+      "hash": "524582966864f463838663802d90c7679eac9011a8ba84be3387ecba9ad41263"
+    },
+    {
+      "input": {
+        "expected_version": " 1_0 ",
+        "favorite": 0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 10,
+        "favorite": false
+      },
+      "hash": "849fdd82e31785631bd7647ba046449917739d931f7ddce8d7c86c2f2fcdf38c"
+    },
+    {
+      "input": {
+        "expected_version": "2.0",
+        "favorite": true
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": true
+      },
+      "hash": "3df793aa191fa1de827a416c1046530fa081858f5c1d790d16df260f61b39262"
+    },
+    {
+      "input": {
+        "expected_version": "2.0",
+        "favorite": false
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": false
+      },
+      "hash": "e5132ce237001ea6cc71c228f5213500ea6387e98f55bbb96c1fd3f26f4cf458"
+    },
+    {
+      "input": {
+        "expected_version": "2.0",
+        "favorite": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": null
+      },
+      "hash": "1faa1a269bed605eab77112bc98d34ca9c3e2ced9e5096e2ead137ebc63ca25e"
+    },
+    {
+      "input": {
+        "expected_version": "2.0",
+        "favorite": "YES"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": true
+      },
+      "hash": "3df793aa191fa1de827a416c1046530fa081858f5c1d790d16df260f61b39262"
+    },
+    {
+      "input": {
+        "expected_version": "2.0",
+        "favorite": 0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": false
+      },
+      "hash": "e5132ce237001ea6cc71c228f5213500ea6387e98f55bbb96c1fd3f26f4cf458"
+    },
+    {
+      "input": {
+        "expected_version": 2.0,
+        "favorite": true
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": true
+      },
+      "hash": "3df793aa191fa1de827a416c1046530fa081858f5c1d790d16df260f61b39262"
+    },
+    {
+      "input": {
+        "expected_version": 2.0,
+        "favorite": false
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": false
+      },
+      "hash": "e5132ce237001ea6cc71c228f5213500ea6387e98f55bbb96c1fd3f26f4cf458"
+    },
+    {
+      "input": {
+        "expected_version": 2.0,
+        "favorite": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": null
+      },
+      "hash": "1faa1a269bed605eab77112bc98d34ca9c3e2ced9e5096e2ead137ebc63ca25e"
+    },
+    {
+      "input": {
+        "expected_version": 2.0,
+        "favorite": "YES"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": true
+      },
+      "hash": "3df793aa191fa1de827a416c1046530fa081858f5c1d790d16df260f61b39262"
+    },
+    {
+      "input": {
+        "expected_version": 2.0,
+        "favorite": 0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "favorite": false
+      },
+      "hash": "e5132ce237001ea6cc71c228f5213500ea6387e98f55bbb96c1fd3f26f4cf458"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": 0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "rating": 0.0
+      },
+      "hash": "e3b9ec9ec40dc2f85be75fdfad1fbf20d7965b27c7a462464446826e2c7f9d57"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": -0.0
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "rating": -0.0
+      },
+      "hash": "ea6604ed56baa717669ff5cd60888371f080c3b89b18e31b948f4d59bea4528a"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": 0.5
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "rating": 0.5
+      },
+      "hash": "4c4a9ad50994a9e681209bc64debb103eed842eec350881fb7d36c08d086152c"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": 1
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "rating": 1.0
+      },
+      "hash": "f16fc6655e0ce6a9db9a0e03ed5eaf2cabf6563aa176ef93caad0c8996e4dd02"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": 1.5
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "rating": 1.5
+      },
+      "hash": "8836dd0f01fbd936498b97c448c29b7a976fececb4b3f9e5dca9865c632e4da3"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": 5
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "rating": 5.0
+      },
+      "hash": "bef70d93339e0ae910be12a7544d4d406ce81e45d7ff0e71ef9c15a1be00e313"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 0,
+        "rating": null
+      },
+      "hash": "bb3bebf143aa01579c76d3c0726e2af78cb399a254f03d33dca22a54ab2813bf"
+    },
+    {
+      "input": {
+        "expected_version": 2,
+        "rating": 4,
+        "operation_id": null
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "operation_id": null,
+        "rating": 4.0
+      },
+      "hash": "52d40aa9ea49bc03aa444f937418c2c615d4286e87891b8cc2fd61042b70ac48"
+    },
+    {
+      "input": {
+        "expected_version": 2,
+        "rating": 4,
+        "operation_id": "{12345678-1234-5678-ABCD-1234567890AB}"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "operation_id": "12345678-1234-5678-abcd-1234567890ab",
+        "rating": 4.0
+      },
+      "hash": "9ee65521cc1e93d80d30d2a96170eeb0696503ec3869a68b938c2fcb5fa79836"
+    },
+    {
+      "input": {
+        "expected_version": 2,
+        "rating": 4,
+        "operation_id": "urn:uuid:12345678-1234-5678-abcd-1234567890ab"
+      },
+      "valid": true,
+      "normalized": {
+        "expected_version": 2,
+        "operation_id": "12345678-1234-5678-abcd-1234567890ab",
+        "rating": 4.0
+      },
+      "hash": "9ee65521cc1e93d80d30d2a96170eeb0696503ec3869a68b938c2fcb5fa79836"
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": "1.5"
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": true
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": false
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": -1
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": 5.5
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": 0.25
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": []
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "rating": {}
+      },
+      "valid": false
+    },
+    {
+      "input": {},
+      "valid": false
+    },
+    {
+      "input": {
+        "favorite": true
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": -1,
+        "favorite": true
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": true,
+        "extra": 1
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": "maybe"
+      },
+      "valid": false
+    },
+    {
+      "input": {
+        "expected_version": 0,
+        "favorite": true,
+        "operation_id": "bad"
+      },
+      "valid": false
+    }
+  ]
+}

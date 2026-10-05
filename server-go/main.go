@@ -1,4 +1,4 @@
-// Go catalog pilot. PostgreSQL is retained; other routes use the Python backend
+// Go migration pilot. PostgreSQL is retained; other routes use the Python backend
 // during migration. This is not a replacement for the complete Core yet.
 package main
 
@@ -151,6 +151,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.serveMedia(w, r) {
+		return
+	}
+	if s.servePreferences(w, r) {
 		return
 	}
 	if s.serveTracks(w, r) {
