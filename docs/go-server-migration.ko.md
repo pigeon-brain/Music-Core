@@ -14,7 +14,7 @@
 - 공유 재생의 명령·영수증 저장과 음질 정책을 Go 내부 서비스로 구현했다. 실제 Python 입력953개·상태226개·음질346개와 격리 PostgreSQL의40개 동시 명령·원자 rollback을 검증했다. 세션 목록 외 HTTP 재생 API·출력 소유권·운영 교체는 아직 연결하지 않았다. [구현·검사·남은 경계](go-playback-storage.ko.md).
 - 소스·세션 응답·claim/report·청취 원자 저장·복구와 준비 승인/SSE 모듈을 추가했다. 출력 입력1,726개·소스97개·조회70개·출력 상태152개·준비 승인110개·SSE86단계와 격리 DB의20개 동시 보고를 확인했다. 실제 HTTP 출력 소유자 연결과 운영 교체·성능 측정은 남았다. 서버 전환 후 Windows·Linux·Android를 함께 배포한다. [검사와 다음 경계](go-playback-output.ko.md).
 - 세션 생성·음질 설정 CAS·Linux 원본의 prepare/transition 저장을 연결했다. Python 세션24개·음질47단계·전환60개/준비3개·AutoDJ187개를 비교했으며, 격리 DB의40개 생성·16개 음질 CAS·실제 전환/청취 저장·원본 변경과 영수증 실패 rollback을 검증했다. [검사와 당시 범위](go-playback-transitions.ko.md).
-- 이어서 세션·명령·claim/report·quality/ticket·prepare/transition·SSE를 Go HTTP owner에 연결했다. Python 재생 HTTP 없이 실제 Linux FFprobe·FFmpeg·MP3/FLAC 변환·완료 Range/HEAD·취소/종료와 임시 PostgreSQL 저장을 검증했다. 기본 CLI와 운영 소유자는 아직 전환하지 않았다. 이후 AutoDJ 설정 PUT·참조 권한·CAS/영수증 저장과 독립 추천 계약도 검증했다. 추천 소스 조합/Preview·자동 보충/스케줄러와 원격 소스가 다음 경계다. [AutoDJ 검증](go-autodj-storage.ko.md). [현재 검증·제한](go-playback-http.ko.md).
+- 이어서 세션·명령·claim/report·quality/ticket·prepare/transition·SSE를 Go HTTP owner에 연결했다. Python 재생 HTTP 없이 실제 Linux FFprobe·FFmpeg·MP3/FLAC 변환·완료 Range/HEAD·취소/종료와 임시 PostgreSQL 저장을 검증했다. 기본 CLI와 운영 소유자는 아직 전환하지 않았다. 이후 AutoDJ 설정 PUT·참조 권한·CAS/영수증 저장과 독립 추천 계약도 검증했다. 추천 소스 조합/Preview HTTP도 이후 격리 검증했다. 자동 보충/스케줄러와 원격 소스가 다음 경계다. [Go Preview](go-discovery-preview.ko.md). [AutoDJ 검증](go-autodj-storage.ko.md). [현재 검증·제한](go-playback-http.ko.md).
 - 신뢰된 로컬/Tailscale의 무토큰 접속은 기존 Python 진입점을 사용한다. Go의 앨범 직접 조회에는 유효한 Bearer 인증이 필요하다. 전달되는 표준 서버 API·미디어 티켓·공개 상태/정적 화면은 각 기존 인증 계약을 따른다.
 - PostgreSQL에 권한 범위별 앨범 요약과 정규화 검색 값을 저장한다. 요청마다 전체 앨범 객체를 Go 메모리에 유지하지 않는다. Go 생성기가 DB에 확정된 묶음/디스크/참여자 관계를 읽어 요약한다. 원본 태그를 다시 분리하거나 참여자 식별 정책을 새로 만들지 않는다.
 - 파생 테이블 두 개를 추가하는 Alembic 마이그레이션이며 원본 음악·태그·곡 ID·사용자 기록은 수정하지 않는다. 최대 8가지 권한 범위를 저장하고 라이브러리 revision이 달라지면 다시 만든다.
@@ -155,7 +155,7 @@ Go 수정 전 USS/RSS는 18.41/18.41MiB였다. 이번 수정은 메모리 감소
 |---|---|
 | 카탈로그·요약 생성 | 라이브러리 등록/스캔, 메타데이터 추출, 이동·누락·revision, 아티스트 수정/외부 정보 가져오기, 곡 수정과 독립 요청 검증. 앨범/디스크/참여자 요약 생성·곡 조회·아티스트 목록/로컬 상세·폴더 탐색은 Go 후보로 이식·격리 검증 완료 |
 | 미디어 전송 | Linux 원본 Range/HEAD·티켓, 헤더 비트레이트, 실제 FFmpeg 변환·작업/캐시·취소/종료·완료 Range/HEAD는 격리 후보에서 검증. 원격 스트림/feed/spool, 커버·가사, Linux 외 원본 접근, 운영 장기 전송은 남음 |
-| 재생 상태 | 세션 생성/상태·큐·명령 영수증/CAS, 출력 임대·보고·전환, quality/ticket·SSE·startup recovery의 Go HTTP owner를 격리 검증. AutoDJ 설정 PUT·참조 권한·CAS/영수증도 격리 검증. 추천 소스 조합/Preview·자동 보충 SQL·scheduler, 실제 Endpoint/Zone/DSP와 운영 소유자 교체는 남음 |
+| 재생 상태 | 세션 생성/상태·큐·명령 영수증/CAS, 출력 임대·보고·전환, quality/ticket·SSE·startup recovery의 Go HTTP owner를 격리 검증. AutoDJ 설정 PUT·참조 권한·CAS/영수증도 격리 검증. 추천 소스 조합/Preview HTTP도 격리 검증. 자동 보충 SQL·scheduler, 실제 Endpoint/Zone/DSP와 운영 소유자 교체는 남음 |
 | 사용자 데이터 | 곡·앨범 평가 GET/PATCH·곡 영수증·태그/검색 인덱스 저장·청취 중복 제거·오프라인 누적 체크포인트는 격리 후보에서 검증. 세부 입력 오류·일부 시각 입력·외부 기록 동기화는 남음 |
 | 목록·소스·추천 | 저장 필터·믹스 정의와 일반/스마트 목록 CRUD·항목 조회는 격리 Go 후보 검증 완료. 상세 입력 오류·목록 이관/동기화·오프라인 변경 영수증/M3U 출력, 추천 결과 생성·AutoDJ 자동 보충, OpenSubsonic 표준 API, 공급자 인증/동기화, 오프라인 준비/다운로드는 남음 |
 | 운영 구성 | 관리자 Bearer 토큰 발급/폐기는 격리 Go 후보 검증 완료. 특수/상세 입력 오류, 로컬/Tailscale 인증, 설정·정적 화면·주기 작업, DB 의존성 readiness, API/스트림별 timeout, 서비스·설치·업그레이드·백업/복구는 남음 |

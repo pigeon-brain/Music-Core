@@ -1,10 +1,15 @@
 # 변경 기록
 
+## 미배포 · Go 추천·믹스 Preview HTTP
+
+- 라이브러리·재생목록·음향 추천 소스, 원래 메타데이터 조건과 최근 청취/녹음 제외를 Go Preview에 연결했다. 선정곡만 상세 복원하고 제공자 요청 중 DB 연결을 반환한다. 응답 후 권한과 mapping을 다시 검사한다.
+- 실제 Linux PostgreSQL에서 Python의 74개 전체 응답/오류, 원래 규칙 6,138개 중 결과/오류 일치 6,133개와 명시적 미지원 5개, 실제 Go HTTP·권한 철회·제공자 실패·취소를 확인했다. 운영/CLI 교체·AutoDJ 자동 보충/스케줄러·새 성능 측정은 남아 있다. [검증과 제한](docs/go-discovery-preview.ko.md).
+
 ## 미배포 · Go AutoDJ 설정 저장·추천 계약
 
 - AutoDJ 설정 PUT을 격리 Go 재생 owner에 연결했다. 현재 큐 권한·믹스 참조·버전 CAS·영수증·원본 snapshot을 원자 저장하며 재전송에도 현재 권한을 확인한다.
 - 실제 Python configure28개·Preview 입력274개·후보 선정145개/배분358개와 격리 Linux PostgreSQL의 권한/rollback·동시 같은 명령8개/다른 명령8개를 검증했다. seed 셔플과 제한된 OpenSubsonic 음향 추천 어댑터도 비교했다.
-- DB 후보의 ID·artist 값만 조회하고 선정한 곡만 상세 복원하는 helper를 추가했다. 실제 Linux PostgreSQL에서 15개 전체 선정 응답·6개 규칙·20,001곡 추가 조회를 확인했다. Preview 소스 조합/HTTP·AutoDJ 자동 보충/스케줄러는 아직 연결 전이다. 운영 교체와 새 성능 측정도 하지 않았다. [검증과 다음 연결](docs/go-autodj-storage.ko.md).
+- DB 후보의 ID·artist 값만 조회하고 선정한 곡만 상세 복원하는 helper를 추가했다. 실제 Linux PostgreSQL에서 15개 전체 선정 응답·6개 규칙·20,001곡 추가 조회를 확인했다. 이후 Preview 소스 조합/HTTP를 연결했으며 AutoDJ 자동 보충/스케줄러는 아직 연결 전이다. 운영 교체와 새 성능 측정도 하지 않았다. [검증과 다음 연결](docs/go-autodj-storage.ko.md).
 
 ## 미배포 · Go 재생 HTTP·티켓·코덱·변환 연결
 

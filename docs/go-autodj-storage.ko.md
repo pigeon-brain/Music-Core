@@ -11,7 +11,7 @@ Go의 격리 재생 owner에 실제 Core 경로인 `PUT /api/playback/sessions/{
 - 활성화한 믹스는 원본 설정·버전의 snapshot을 보관한다. 끌 때도 snapshot은 남기고 다음 곡 대기 continuation만 제거한다. 아직 제공자에 연결되지 않거나 파일이 unavailable인 음향 기준 곡도 기존 참조 권한 계약대로 처리한다.
 - 관리자라도 다른 사용자의 재생목록이나 세션을 사용할 수 없다. 정상 관리자는 다른 라이브러리의 기준 곡에 접근할 수 있다.
 
-추천 입력·후보 선정·OpenSubsonic 음향 추천 어댑터는 독립 모듈로 구현했다. **아직 `/api/discovery/preview`의 소스 조합과 응답에는 연결하지 않았다. DB 후보 조회 단독 검증은 아래에 구분한다.**
+추천 입력·후보 선정·OpenSubsonic 음향 추천 어댑터는 독립 모듈로 구현했다. 이후 **격리된 Go `/api/discovery/preview`의 소스 조합·응답·HTTP까지 연결하고 실제 Linux에서 검증했다.** 아래는 앞선 DB helper 단독 검증이며, 원래 메타데이터 평가·최근 청취·외부 mapping·재인증을 포함한 최신 경계는 [Go Preview](go-discovery-preview.ko.md)에 구분한다.
 
 ## DB 후보 조회 단독 연결
 
@@ -21,7 +21,7 @@ Go의 격리 재생 owner에 실제 Core 경로인 `PUT /api/playback/sessions/{
 
 실제 Linux의 임시 PostgreSQL TEMP TABLE에서 권한·누락·중복·순서·녹음 제외·6개 규칙·artist override를 확인했다. 전체 상세 후보를 사용하는 기존 Go chooser와 가벼운 후보를 사용하는 chooser의 15개 전체 선정 응답이 같았고, 20,001곡을 추가한 라이브러리에서도 모두 조회했다. 관계 없는 64KiB 메타데이터는 후보에 포함되지 않았다. 이는 반환 데이터 범위 검사이며 RSS/USS 절감 측정은 아니다.
 
-이 helper 자체는 재생목록 소유권·sonic 기준 곡의 참조 권한을 확인하지 않는다. 호출자가 인증과 참조를 같은 트랜잭션에서 확인해야 한다. **Preview의 소스 조합·최근 청취 제외·음향 mapping·제공자 I/O 후 재인증·HTTP 연결은 아직 남았다.** 모든 실제 Discovery 필터를 Python과 비교한 단계도 아니다.
+이 helper 자체는 재생목록 소유권·sonic 기준 곡의 참조 권한을 확인하지 않는다. 호출자가 인증과 참조를 같은 트랜잭션에서 확인해야 한다. 최신 Preview는 정규화된 카탈로그 SQL 조건으로 원래 Discovery 조건을 대체하지 않고 별도의 필드별 조회·원래 값 평가를 사용한다. 소스 조합·최근 청취 제외·음향 mapping·제공자 I/O 후 재인증·HTTP를 연결하고 Python의 74개 전체 응답/오류를 검증했다.
 
 ## 검증
 
@@ -41,11 +41,11 @@ Windows `go test ./...`, `go vet ./...` 및 Linux 교차 빌드와 실제 실행
 
 추천 후보 선정은 문자열 seed의 기존 결과를 유지하도록 필요한 MT19937 동작을 독립 구현했다. 이 RNG는 추천 순서용이며 토큰·UUID·보안 난수에 사용하지 않는다. artist ID를 우선하고 없을 때 기존 NFKC/casefold 표기를 사용한다. 비표준 중첩 artist 값은 오류이며 전체 메타데이터 계약을 검증했다고 표현하지 않는다.
 
-입력 parser는 잘못된 입력의 원문을 보존한다. 상세 오류·고립 surrogate 처리까지 Python 없이 연결한 Preview HTTP는 아직 없다. 추천 어댑터는 서버 설정으로 만든 주소만 사용하며, 사용자 Preview 본문으로 접속 주소를 지정하지 않는다. 비표준 NaN/Infinity JSON 전체 응답은 Python과 동일한 복구를 보장하지 않는다.
+입력 parser는 잘못된 입력의 원문을 보존한다. 최신 Preview HTTP는 native 422로 거절하지만 상세 오류 위치·고립 surrogate 처리까지 완전 호환을 보장하지 않는다. 추천 어댑터는 서버 설정으로 만든 주소만 사용하며, 사용자 Preview 본문으로 접속 주소를 지정하지 않는다. 비표준 NaN/Infinity JSON 전체 응답은 Python과 동일한 복구를 보장하지 않는다.
 
 ## 다음 연결
 
-1. 검증한 DB 후보 조회·선택 후 상세 복원에 소스 조합과 최근 청취/음향 mapping을 연결한다.
+1. 소스 조합·최근 청취/음향 mapping·제공자 I/O 후 재인증·Go Preview HTTP 연결은 격리 검증을 마쳤다. 운영 CLI 활성화는 전체 소유자 전환과 함께 검증한다.
 2. AutoDJ refill의 최초 인증과 제공자 I/O 이후 재인증, 버전·lease·continuation fence, 원자 큐 추가를 연결한다.
 3. 두 작업자·공정한 dispatch·2초/30초 backoff·중복 작업 방지·종료 취소 스케줄러를 연결한다. 현재 저장 메서드는 scheduler/backoff를 호출하지 않는다.
 4. 같은 조건 HTTP·CPU·USS/RSS 비교와 운영 전환 검증을 진행한다. 원격 소스·스캔·표준 API·오프라인·패키징 등의 남은 전체 Go 범위도 계속한다.
