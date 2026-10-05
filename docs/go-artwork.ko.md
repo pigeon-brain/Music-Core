@@ -96,6 +96,28 @@ Linux **상위 10개·하위 포함 PASS 165개·skip 0개**. 실제 FFmpeg CLI�
 
 작업자 USS 약 32.1% 감소. 양쪽 종료 후 작업자 회수와 폐기 폴더 삭제를 확인했다. 서버 전체 USS/RSS·플레이어 목표 달성으로 해석하지 않는다. [시험 이름·소스/바이너리 SHA·원시 시간·메모리 범위](performance/Go-artwork-native-worker-2026-10-06.json). [공개 API 검토와 채택 이유](reference-review.ko.md#go-재사용-native-이미지-작업자--2026-10-06).
 
+## Native HTTP 통합 — 실제 TCP·PostgreSQL
+
+기존 응답 기록기 직접 호출을 실제 loopback TCP 요청으로 바꾸고 같은 fixture를 CLI/native 양쪽에서 실행했다. 전체 `ServeHTTP`를 호출하며 Python backend는 실행하지 않는다. 새 빈 폐기용 PostgreSQL의 TEMP 관계, 확인한 로컬 FD, 합성 OpenSubsonic 제공자를 사용한다. 운영 DB·음악을 읽거나 복사하지 않았다.
+
+Linux **상위 5개·하위 포함 PASS 22개·skip 0개**. 이 수치는 앞선 165/672개와 합산하지 않는다. 원본 바이트·no-store·미보관, 정상 썸네일/304의 현재 권한, 숨김·오프라인 HEAD, 사용자 지정 커버와 누락 mount, 원격 정상 캐시·비활성 소스 거절, 손상 이미지 수정 후 재시도, 응답 전 토큰 폐기를 CLI/native 모두 확인했다. JPEG 재시도 경계와 기존 HTTP 종료 검사도 포함한다. 별도 측정 함수의 네 ABBA 블록도 통과했다.
+
+### 같은 Go HTTP의 CLI→native 비교
+
+동일 PNG 1024×512→384×192. loopback keep-alive TCP·인증·SQL·FD/provider 읽기·응답 수신/복사를 포함한다. CLI-native-native-CLI 순서, 작업·블록별 예열 10회 후 구현별 40회. 캐시 없는 행은 SSD를 양쪽 모두 끄고 매 요청 전 RAM을 비운다. 캐시 비우기와 출력 형식/크기 검사는 타이머 밖이다. RAM hit·304에서도 실제 권한/원본 검사를 생략하지 않는다.
+
+| 실제 Go HTTP · 중앙값 / p95 | 이미지별 FFmpeg CLI | 재사용 native |
+|---|---:|---:|
+| 원본 PNG · no-store | 0.741 / 0.945ms | 0.723 / 0.865ms |
+| 로컬 384 · 썸네일 캐시 없음 | 58.951 / 68.262ms | **8.635 / 9.066ms** |
+| 로컬 384 · RAM hit | 0.902 / 1.136ms | 0.769 / 0.897ms |
+| 로컬 · 권한 확인 후 304 | 0.827 / 1.147ms | **0.883 / 1.161ms** |
+| 원격 384 · 썸네일 캐시 없음 | 62.581 / 71.496ms | **8.510 / 9.138ms** |
+
+캐시 없는 두 경로의 중앙값은 약 85~86% 줄었다. 304는 소폭 증가했으며 모든 경로가 빨라졌다고 표현하지 않는다. **Python HTTP·Navidrome과의 새 비교가 아니며** 앞선 Pillow 비교는 변환 단계만의 값이다. 전체 라이브러리 예열·운영 부하·서버 CPU/USS/RSS·플레이어 메모리는 이 검사로 증명하지 않는다.
+
+실행 후 native 하위 프로세스 0개, 임시 DB와 폴더 삭제를 확인했다. Windows는 관련 컴파일과 `go vet ./...`이며 실제 native 실행/DB 측정은 Linux다. [정제한 원시 시간·검사 이름·소스/바이너리 SHA](performance/Go-artwork-native-http-2026-10-06.json).
+
 ## 남은 범위
 
-native 작업자로 연결한 원본/썸네일 HTTP·전체 예열·서버 프로세스 트리 측정, 스캔/예열 owner·캐시 초기화, 커버 수정 PUT/숨김 쓰기, 상세 입력 오류·일반 HEAD/405, Linux 외 원본 FD, 운영 장기 사용·실제 제공자·전체 owner 활성화와 패키징이 남았다. API 객체의 artwork runtime은 실험 통합에서만 구성되며 일반 실행의 운영 교체는 보류한다. [전체 전환 상태](go-server-migration.ko.md).
+전체 라이브러리 예열·서버 프로세스 트리 측정, 스캔/예열 owner·캐시 초기화, 커버 수정 PUT/숨김 쓰기, 상세 입력 오류·일반 HEAD/405, Linux 외 원본 FD, 운영 장기 사용·실제 제공자·전체 owner 활성화와 패키징이 남았다. 숨김/지정 쓰기는 `core/artwork_actions.py`의 계정별 release·expected_version CAS·960 파생 이미지 저장 계약을 다음 이식 대상으로 확인했다. API 객체의 artwork runtime은 실험 통합에서만 구성되며 일반 실행의 운영 교체는 보류한다. [전체 전환 상태](go-server-migration.ko.md).

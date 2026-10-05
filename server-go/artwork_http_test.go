@@ -5,11 +5,13 @@ import (
 	"context"
 	"crypto/md5"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"image"
 	"image/color"
 	"image/png"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -42,6 +44,23 @@ func artworkHTTPRaster(t *testing.T) []byte {
 }
 
 func TestArtworkHTTPPostgres(t *testing.T) {
+	testArtworkHTTPPostgres(t, "", nil)
+}
+
+func TestArtworkNativeHTTPPostgres(t *testing.T) {
+	binary := os.Getenv("MUSIC_GO_ARTWORK_NATIVE_WORKER")
+	if binary == "" {
+		t.Skip("requires explicitly built native artwork worker")
+	}
+	testArtworkHTTPPostgres(t, binary, nil)
+}
+
+type artworkHTTPTestRequest func(method, path, etag string) *httptest.ResponseRecorder
+
+// Both renderers use the same real TCP routes, disposable PostgreSQL state,
+// checked local files and synthetic OpenSubsonic provider. A measurement
+// callback disables SSD caching without changing the request/auth boundaries.
+func testArtworkHTTPPostgres(t *testing.T, nativeBinary string, measure func(artworkHTTPTestRequest, *artworkRuntime, string, string, []byte)) {
 	dsn := os.Getenv("MUSIC_GO_REMOTE_MEDIA_TEST_DSN")
 	if dsn == "" || !transcodeSupported {
 		t.Skip("requires Linux disposable PostgreSQL")
@@ -89,6 +108,17 @@ func TestArtworkHTTPPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	raster := artworkHTTPRaster(t)
+	if measure != nil {
+		for _, example := range artworkRenderCases(t) {
+			if example.Name == "png_RGB_384" {
+				raster, err = base64.StdEncoding.DecodeString(example.Data)
+				if err != nil {
+					t.Fatal("synthetic HTTP measurement fixture")
+				}
+				break
+			}
+		}
+	}
 	if err := os.WriteFile(filepath.Join(root, "Front.PNG"), raster, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +175,15 @@ func TestArtworkHTTPPostgres(t *testing.T) {
 	s := newServer(pool, "synthetic-artwork-http-admin", backend)
 	s.remote = newRemoteSourcesRuntime()
 	defer s.remote.close()
-	s.artwork = newArtworkRuntime(filepath.Join(t.TempDir(), "go-webp-v1"), 16<<20, artworkResize)
+	cacheDirectory := filepath.Join(t.TempDir(), "go-webp-v1")
+	if measure != nil {
+		cacheDirectory = ""
+	}
+	if nativeBinary == "" {
+		s.artwork = newArtworkRuntime(cacheDirectory, 16<<20, artworkResize)
+	} else {
+		s.artwork = newNativeArtworkRuntime(cacheDirectory, 16<<20, nativeBinary)
+	}
 	defer s.artwork.close()
 	key := fernet.Key(sha256.Sum256(append([]byte("music-core:source-credentials:v1\x00"), s.mediaSecret...)))
 	plain, _ := json.Marshal([]string{"remote", password})
@@ -154,16 +192,38 @@ func TestArtworkHTTPPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	exec(`INSERT INTO remote_sources VALUES('remote','navidrome',$1,'viewer',$2,true,1)`, provider.URL, string(credential))
+	httpServer := httptest.NewServer(s)
+	defer httpServer.Close()
+	client := httpServer.Client()
+	client.Timeout = 10 * time.Second
 	request := func(method, path, etag string) *httptest.ResponseRecorder {
 		t.Helper()
-		r := httptest.NewRequest(method, path, nil)
+		r, err := http.NewRequestWithContext(ctx, method, httpServer.URL+path, nil)
+		if err != nil {
+			t.Fatal("synthetic artwork HTTP request")
+		}
 		r.Header.Set("Authorization", "Bearer "+token)
 		r.Header.Set("If-None-Match", etag)
-		w := httptest.NewRecorder()
-		if !s.serveArtwork(w, r) {
-			t.Fatalf("native artwork route declined %s", path)
+		response, err := client.Do(r)
+		if err != nil {
+			t.Fatalf("synthetic artwork TCP request: %T", err)
 		}
+		defer response.Body.Close()
+		body, err := io.ReadAll(io.LimitReader(response.Body, (8<<20)+1))
+		if err != nil || len(body) > 8<<20 {
+			t.Fatal("synthetic artwork response bounds")
+		}
+		w := httptest.NewRecorder()
+		for key, values := range response.Header {
+			w.Header()[key] = append([]string(nil), values...)
+		}
+		w.WriteHeader(response.StatusCode)
+		w.Write(body)
 		return w
+	}
+	if measure != nil {
+		measure(request, s.artwork, "/api/assets/"+local+"/artwork", "/api/assets/"+remote+"/artwork", raster)
+		return
 	}
 	t.Run("original_bytes_no_cache_and_conditional_ignored", func(t *testing.T) {
 		for i := 0; i < 2; i++ {
@@ -204,7 +264,7 @@ func TestArtworkHTTPPostgres(t *testing.T) {
 		exec(`DELETE FROM artwork_states`)
 	})
 	t.Run("custom_bypasses_missing_mount_only_normal", func(t *testing.T) {
-		thumb, _, err := artworkResize(ctx, raster, 384)
+		thumb, _, err := s.artwork.render(ctx, raster, 384)
 		if err != nil {
 			t.Fatal(err)
 		}

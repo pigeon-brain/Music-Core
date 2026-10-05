@@ -19,7 +19,19 @@
 | RSS | 62.61MiB | **61.44MiB** |
 | USS | 39.38MiB | **26.74MiB** |
 
-메모리는 같은 합성 160MP JPEG→960px·24회에서 측정한 작업자만의 값이다. 서버/플레이어 USS150MiB·RSS600MiB 목표 달성은 아니다. Linux 관련 165개 검사·작업자 종료/폐기 폴더 삭제를 확인했으며 운영 owner·HTTP/전체 예열·패키징은 남았다. [원인·검증·측정 범위](go-artwork.ko.md), [정제한 원시 자료](performance/Go-artwork-native-worker-2026-10-06.json).
+메모리는 같은 합성 160MP JPEG→960px·24회에서 측정한 작업자만의 값이다. 서버/플레이어 USS150MiB·RSS600MiB 목표 달성은 아니다. Linux 관련 165개 검사·작업자 종료/폐기 폴더 삭제를 확인했으며 운영 owner·전체 예열·패키징은 남았다. [원인·검증·측정 범위](go-artwork.ko.md), [정제한 원시 자료](performance/Go-artwork-native-worker-2026-10-06.json).
+
+이후 같은 Go HTTP의 실제 TCP·PostgreSQL에서 CLI/native 검사 22개를 통과했다. 같은 PNG 1024×512·384px, ABBA 각 구현 40회이며 **Python HTTP와의 비교가 아니다.**
+
+| Go HTTP · 중앙값 / p95 | 이미지별 CLI | 재사용 native |
+|---|---:|---:|
+| 원본 · no-store | 0.741 / 0.945ms | 0.723 / 0.865ms |
+| 로컬 썸네일 · 캐시 없음 | 58.951 / 68.262ms | **8.635 / 9.066ms** |
+| 로컬 썸네일 · RAM hit | 0.902 / 1.136ms | 0.769 / 0.897ms |
+| 권한 확인 후 304 | 0.827 / 1.147ms | **0.883 / 1.161ms** |
+| 원격 썸네일 · 캐시 없음 | 62.581 / 71.496ms | **8.510 / 9.138ms** |
+
+캐시 없는 두 경로는 약 85~86% 감소했지만 304는 소폭 증가했다. SSD를 양쪽 모두 끄고 캐시 없는 행의 RAM을 매 요청 전에 비웠다. 기존 권한/FD/provider 검사는 유지한다. 전체 예열·서버 메모리 측정은 남았다. [정제한 HTTP 원시 자료](performance/Go-artwork-native-http-2026-10-06.json).
 
 ## Go 서버 후보 · 2026-10-05
 

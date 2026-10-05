@@ -61,3 +61,17 @@ The 96MiB weighted admission budget and per-allocation bound are not exact
 RSS/USS ceilings. Encoder allocations remain in the helper and are reclaimed
 when it exits. The measurement and 48-image contract gates are documented in
 [the artwork report](../../docs/go-artwork.ko.md).
+
+With the built helper and a **disposable** PostgreSQL database whose name starts
+with `musiccore_go_probe_`, the shared real TCP contract can be run with:
+
+```sh
+MUSIC_GO_ARTWORK_NATIVE_WORKER=/absolute/path/artwork-worker \
+MUSIC_GO_REMOTE_MEDIA_TEST_DSN="$DISPOSABLE_DSN" \
+go test -run '^TestArtwork(NativeHTTPPostgres|HTTPPostgres)$' -v
+```
+
+`TestArtworkHTTPMeasurement` additionally requires an explicit writable
+`MUSIC_GO_ARTWORK_HTTP_MEASUREMENT` destination. It compares CLI/native Go HTTP
+over synthetic data and disables SSD hits; it does not benchmark Python HTTP,
+operating databases or whole-server memory. The caller owns database removal.
