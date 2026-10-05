@@ -27,6 +27,7 @@ This table lists the main components. It is not an exhaustive inventory of trans
 | Kotlin coroutines, OkHttp | Android asynchronous work and HTTP transport | Apache-2.0 | [Coroutines](https://github.com/Kotlin/kotlinx.coroutines), [OkHttp](https://github.com/square/okhttp) |
 | Python | Core runtime | PSF license and included third-party licenses | [Python license](https://docs.python.org/3/license.html) |
 | Go 1.27.1 | Experimental server runtime and standard library | BSD-3-Clause, plus bundled third-party notices | [Go source](https://go.dev/dl/), [included notices](server-go/licenses/Go-LICENSE.txt) |
+| fernet-go 20240119011108-303da6aec611 | Experimental Go server reads existing encrypted remote-source credentials | MIT | [fernet/fernet-go](https://github.com/fernet/fernet-go/tree/303da6aec611527ea06a4f2aeff243625e6ccba5), [included license](server-go/licenses/fernet-LICENSE.txt) |
 | pgx v5.11.0, pgpassfile v1.0.0, pgservicefile 20240606120523, puddle v2.2.2 | Experimental server PostgreSQL protocol and pool | MIT | [jackc/pgx](https://github.com/jackc/pgx), [included license texts](server-go/licenses/README.md) |
 | golang.org/x/text v0.42.0, x/sync v0.23.0 | Unicode normalization and pool synchronization | BSD-3-Clause with patent grant | [Go subrepositories](https://go.googlesource.com/), [included notices](server-go/licenses/README.md) |
 | PyInstaller | Frozen Core packaging | GPL with bootloader exception | [PyInstaller license](https://pyinstaller.org/en/stable/license.html) |

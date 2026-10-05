@@ -136,9 +136,18 @@ func (s *server) playbackCurrentTicket(ctx context.Context, authorization, sessi
 		return nil, err
 	}
 	if ticket {
-		// Local resolution checks the opened original before policy negotiation.
-		// Remote adapters are a separate, still unimplemented source boundary.
-		if err = playbackCheckOriginal(asset); err != nil {
+		// Remote resolution checks current registered-source credentials before
+		// policy negotiation; no provider network I/O occurs in this transaction.
+		if asset.Media.Remote {
+			_, err = s.readRemoteMedia(ctx, tx, asset.Media)
+		} else {
+			err = playbackCheckOriginal(asset)
+		}
+		if err != nil {
+			var media *mediaFailure
+			if errors.As(err, &media) {
+				return nil, &coreHTTPError{media.status, media.message}
+			}
 			return nil, err
 		}
 	}

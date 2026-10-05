@@ -187,7 +187,12 @@ func mediaRoute(r *http.Request) (id, kind string) {
 
 // Validate and open inside a short transaction; release the pool connection
 // before streaming. Each new Range request rechecks revocation and output lease.
-func (s *server) openMedia(r *http.Request, id, kind string) (*os.File, mediaClaims, error) {
+type mediaInput struct {
+	file   *os.File
+	remote *remoteMedia
+}
+
+func (s *server) openMedia(r *http.Request, id, kind string) (*mediaInput, mediaClaims, error) {
 	claims := mediaClaims{}
 	var err error
 	if kind == "ticket-stream" {
@@ -225,11 +230,29 @@ func (s *server) openMedia(r *http.Request, id, kind string) (*os.File, mediaCla
 	if err != nil {
 		return nil, claims, err
 	}
-	// Remote providers and transformed profiles retain their existing adapter
-	// until that migration is verified. Never silently serve raw for DSP tickets.
+	// Never silently serve raw bytes for a transformed/DSP ticket.
 	transformed := len(claims.Stream) > 0 && string(claims.Stream) != "null" && string(claims.Stream) != "{}"
-	if a.Remote || transformed && (s.playback == nil || s.playback.transcode == nil) {
+	if transformed && (s.playback == nil || s.playback.transcode == nil || a.Remote) {
 		return nil, claims, errMediaLegacy
+	}
+	if a.Remote {
+		source, err := s.readRemoteMedia(ctx, tx, a)
+		if err != nil {
+			return nil, claims, err
+		}
+		if len(claims.Revision) > 0 {
+			var revision string
+			if json.Unmarshal(claims.Revision, &revision) != nil || revision != source.revision {
+				return nil, claims, mediaError(409, "원본 버전이 바뀌었습니다. 스캔 후 곡을 다시 선택하세요.")
+			}
+		}
+		if kind == "issue" {
+			claims = mediaClaims{Asset: id, Auth: actor.Digest, Expires: float64(time.Now().Unix() + 21600)}
+		}
+		if err = tx.Commit(ctx); err != nil {
+			return nil, claims, err
+		}
+		return &mediaInput{remote: source}, claims, nil
 	}
 	if a.Status != "available" || a.LibraryStatus == "unavailable" || a.LibraryStatus == "not_scanned" {
 		return nil, claims, mediaError(409, "음악 파일 연결을 확인하세요.")
@@ -260,7 +283,7 @@ func (s *server) openMedia(r *http.Request, id, kind string) (*os.File, mediaCla
 		file.Close()
 		return nil, claims, err
 	}
-	return file, claims, nil
+	return &mediaInput{file: file}, claims, nil
 }
 
 var errMediaLegacy = errors.New("media adapter is not migrated")
@@ -277,7 +300,7 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) bool {
 		}
 		return false
 	} // Existing 422 validation.
-	file, claims, err := s.openMedia(r, id, kind)
+	input, claims, err := s.openMedia(r, id, kind)
 	if errors.Is(err, errMediaLegacy) {
 		if s.playback != nil {
 			detail(w, 503, "이 음악 소스의 Go 전송 연결을 준비 중입니다.")
@@ -295,7 +318,9 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) bool {
 		}
 		return true
 	}
-	defer file.Close()
+	if input.file != nil {
+		defer input.file.Close()
+	}
 	w.Header().Set("X-Music-Core-Media", "go-postgresql")
 	if kind == "issue" {
 		ticket, err := s.encodeMediaTicket(claims)
@@ -337,11 +362,24 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) bool {
 			detail(w, 422, "변환 원본 버전이 올바르지 않습니다.")
 			return true
 		}
-		if err = s.playback.transcode.serve(w, r, file, revision, profile, position); err != nil {
+		if err = s.playback.transcode.serve(w, r, input.file, revision, profile, position); err != nil {
 			writeCoreFailure(w, r, err, "변환 전송을 처리할 수 없습니다.")
 		}
 	} else {
-		serveOriginal(w, r, file)
+		if input.remote != nil {
+			if err := input.remote.serve(w, r); err != nil {
+				var failure *mediaFailure
+				if errors.As(err, &failure) {
+					detail(w, failure.status, failure.message)
+				} else {
+					// Headers may already be sent. Abort; do not append a JSON error
+					// to an audio body or mark a truncated stream as a complete one.
+					panic(http.ErrAbortHandler)
+				}
+			}
+		} else {
+			serveOriginal(w, r, input.file)
+		}
 	}
 	return true
 }

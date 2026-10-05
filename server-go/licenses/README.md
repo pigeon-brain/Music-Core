@@ -7,6 +7,7 @@ and Android installers do not include this server.
 | Component | Version | Included license |
 |---|---|---|
 | Go runtime and standard library | 1.27.1 | Go-LICENSE.txt; Go-PATENTS.txt |
+| github.com/fernet/fernet-go | v0.0.0-20240119011108-303da6aec611 | fernet-LICENSE.txt (MIT) |
 | github.com/jackc/pgx/v5 | v5.11.0 | pgx-LICENSE.txt |
 | github.com/jackc/pgpassfile | v1.0.0 | pgpassfile-LICENSE.txt |
 | github.com/jackc/pgservicefile | v0.0.0-20240606120523-5a60cdf6a761 | pgservicefile-LICENSE.txt |

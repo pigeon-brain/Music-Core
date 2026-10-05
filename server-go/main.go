@@ -36,6 +36,7 @@ type server struct {
 	pool        *pgxpool.Pool
 	adminDigest [32]byte
 	mediaSecret []byte
+	remote      *remoteSourcesRuntime
 	upstream    *url.URL
 	proxy       *httputil.ReverseProxy
 	artists     artistCache
