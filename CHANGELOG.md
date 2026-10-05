@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미배포 · Go 큐 명령·영수증 저장·음질 정책
+
+- occurrence ID·원래 셔플 순서·큐/transport/seek revision과 명령 재전송 계약을 Go 내부 서비스로 구현했다. 버전 guard와 영수증을 함께 저장하며 권한·가용성·곡 길이 오류와 DB 실패는 rollback한다.
+- 실제 Python 입력953개·명령 상태226개·음질 정책/runtime346개, 격리 PostgreSQL의40개 동시 명령·영수증 실패 rollback·CAS·사용자/profile 설정 격리를 확인했다. 세션 목록 외 HTTP 출력 API는 여전히 Python이며 운영 배포·새 성능 측정은 하지 않았다. [검사 범위와 남은 전환](docs/go-playback-storage.ko.md).
+
 ## 미배포 · Go 재생 세션 목록
 
 - 세션 ID/이름/버전 목록을 Go 후보로 이식했다. 계정 소유권·전체 큐 권한과 누락 ID 숨김을 유지하며 출력/큐/quality/recovery 상태는 수정하지 않는다. gzip 협상·임계값을 보존하고 압축기를 재사용한다.
@@ -26,7 +31,8 @@
 - 랜덤 믹스 진입 시 기존 앨범 목록이 바로 나오도록 복구했다. 검색 옆의 작은 곡/앨범 선택·다시 섞기·목록 재생·큐에 추가를 제공하며 설정을 먼저 작성할 필요가 없다. 검색·필터·페이지·디스크 스택·카드 메뉴를 재사용한다.
 - 상세설정을 기본으로 접고 제목 제외와 일반 조건을 선택 사항으로 바꿨다. 조건 사용 체크를 제거했다. 조건은 카드 재생·Next/Last 길게 누르기·곡 미리보기·앨범 열기에서도 전달하며 빈 결과로 큐를 비우지 않는다.
 - 1200/390px 브라우저 검사, Node 4건·TypeScript·선별 lint·production 빌드를 통과했다. Windows 0.3.107 설치·재연결·연결 파일 유지 확인 후 이전 설치본과 동일 배포 복사본을 정리했다. 브라우저 재생 검사는 fixture이며 실제 음원·Android 실기기 검증과 구분한다. [범위](docs/random-mix-browser-0.3.107.ko.md).
-- 운영 웹·Linux·Android 패키지·GitHub Release는 이번 Windows 수정으로 갱신하지 않았다. 운영/내장 Core는 Python이며 0.4.0은 Go 운영 교체 검증 후로 유지한다.
+- Android APK도 공통 Controller를 반영해 빌드하고 기존 서명 인증서·버전·기본 주소 비설정·업로드 해시를 확인한 뒤 [v0.3.107 릴리즈](https://github.com/kimwoo666/Music-Core/releases/tag/v0.3.107)에 게시했다. Android 실기기 설치/재생은 미검증이다. [배포 기록](docs/android-release-0.3.107.ko.md).
+- 운영 웹·Linux 패키지는 갱신하지 않았다. 운영/내장 Core는 Python이며 0.4.0은 Go 운영 교체 검증 후로 유지한다.
 
 ## 미배포 · Go 저장 필터·믹스 정의
 
