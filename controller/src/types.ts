@@ -7,6 +7,7 @@ export type Rule = {
 };
 export type Track = {
   id: string;
+  release_id?: string;
   provider_id?: string;
   library_id: string;
   path: string;

@@ -2,6 +2,7 @@ import type { Rule } from "./types";
 import { condition } from "./types";
 import { Plus, X } from "lucide-react";
 import {kindOf,operators} from "./ruleValidation";
+import "./RuleEditor.css";
 export const labels: Record<string, string> = {
   title: "곡 이름",
   artist: "아티스트",
@@ -136,7 +137,29 @@ export default function RuleEditor({
       </div>
     );
   }
-  const children = rule.children || [];
+  // NOT has exactly one child in the saved rule. Present NOT(ANY(...)) as
+  // a list of exclusions while retaining other saved nested groups as groups.
+  const excludedGroup = rule.kind === "not" && rule.children?.length === 1 && rule.children[0].kind === "any"
+    ? rule.children[0]
+    : undefined;
+  const children = excludedGroup?.children || rule.children || [];
+  const childDepth = depth + (excludedGroup ? 2 : 1);
+  function updateChildren(next: Rule[]) {
+    onChange({
+      ...rule,
+      children: rule.kind === "not" && (excludedGroup || next.length > 1)
+        ? [{ ...(excludedGroup || { kind: "any" }), children: next }]
+        : next,
+    });
+  }
+  function addCondition() {
+    const previous = children.at(-1);
+    const type = kindOf(previous?.field || "") || "text";
+    const next = rule.kind === "not" && previous?.kind === "condition"
+      ? { ...previous, value: type === "boolean" ? true : type === "number" || type === "date" ? 0 : "" }
+      : condition();
+    updateChildren([...children, next]);
+  }
   return (
     <fieldset className="rule-group">
       <legend>
@@ -146,26 +169,27 @@ export default function RuleEditor({
           onChange={(e) =>
             onChange({
               kind: e.target.value as Rule["kind"],
-              children:
-                e.target.value === "not" ? children.slice(0, 1) : children,
+              children: e.target.value === "not" && children.length > 1
+                ? [{ kind: "any", children }]
+                : children,
             })
           }
         >
-          <option value="all">모두 만족 · AND</option>
-          <option value="any">하나 이상 만족 · OR</option>
-          <option value="not">조건 뒤집기 · NOT</option>
+          <option value="all">모든 조건에 맞는 곡</option>
+          <option value="any">하나 이상 조건에 맞는 곡</option>
+          <option value="not">조건에 맞는 곡 제외</option>
         </select>
       </legend>
+      {rule.kind === "not" && (
+        <p className="rule-exclusion-help">아래 조건 중 하나라도 맞는 곡을 제외합니다.</p>
+      )}
       {children.map((child, i) => (
         <div className="rule-child" key={i}>
           <RuleEditor
             rule={child}
-            depth={depth + 1}
+            depth={childDepth}
             onChange={(next) =>
-              onChange({
-                ...rule,
-                children: children.map((v, j) => (i === j ? next : v)),
-              })
+              updateChildren(children.map((v, j) => (i === j ? next : v)))
             }
           />
           {children.length > 1 && (
@@ -173,10 +197,7 @@ export default function RuleEditor({
               className="icon-button"
               aria-label="조건 삭제"
               onClick={() =>
-                onChange({
-                  ...rule,
-                  children: children.filter((_, j) => i !== j),
-                })
+                updateChildren(children.filter((_, j) => i !== j))
               }
             >
               <X size={15} />
@@ -184,32 +205,23 @@ export default function RuleEditor({
           )}
         </div>
       ))}
-      {rule.kind !== "not" && (
-        <div className="rule-actions">
+      <div className="rule-actions">
+        <button onClick={addCondition}>
+          <Plus size={14} /> 조건
+        </button>
+        {depth < 6 && (
           <button
             onClick={() =>
-              onChange({ ...rule, children: [...children, condition()] })
+              updateChildren([
+                ...children,
+                { kind: "any", children: [condition()] },
+              ])
             }
           >
-            <Plus size={14} /> 조건
+            <Plus size={14} /> 그룹
           </button>
-          {depth < 6 && (
-            <button
-              onClick={() =>
-                onChange({
-                  ...rule,
-                  children: [
-                    ...children,
-                    { kind: "any", children: [condition()] },
-                  ],
-                })
-              }
-            >
-              <Plus size={14} /> 그룹
-            </button>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </fieldset>
   );
 }

@@ -56,6 +56,8 @@ import OfflineView, {SaveOffline} from './OfflineView';
 const PlayerOfflineView=deferredView(()=>import('./PlayerOfflineView'));
 import type {RadioSeed} from './DiscoveryView';
 const DiscoveryView=deferredView(()=>import('./DiscoveryView'));
+const RandomMixView=deferredView(()=>import('./RandomMixView'));
+import {ruleError} from './ruleValidation';
 import { TrackPreferences, TrackLyrics } from './TrackExtras';
 import InlinePreferences from './InlinePreferences';
 import type { Album } from './AlbumBrowser';
@@ -148,6 +150,12 @@ export function App() {
   const [sort, setSort] = useState("title");
   const [rule, setRule] = useState<Rule>(defaultRule);
   const [appliedRule, setAppliedRule] = useState<Rule | null>(null);
+  const smartRulePending=page==='smart'&&JSON.stringify(rule)!==JSON.stringify(appliedRule);
+  useEffect(()=>{
+    if(page!=='smart'||ruleError(rule)||!smartRulePending)return;
+    const timer=setTimeout(()=>{setItems([]);setAppliedRule(structuredClone(rule));setOffset(0);},350);
+    return()=>clearTimeout(timer);
+  },[page,rule,smartRulePending]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [playlist, setPlaylist] = useState<Playlist | null>(null);
   const [playlistUndo,setPlaylistUndo]=useState<{before:Playlist;after:Playlist}|null>(null);
@@ -508,7 +516,7 @@ export function App() {
     : null;
   const randomLabel = page === 'album' ? '앨범 랜덤 재생' : (page === 'artist' || page === 'artist-albums') ? '아티스트 랜덤 재생' : page === 'playlist' ? '재생목록 랜덤 재생' : '전체 곡 랜덤 재생';
   const title =
-    page === 'folders' ? '폴더' : page === 'favorites' ? '좋아요' : page === 'rated' ? '높은 별점 곡' : page === 'frequent' ? '즐겨 듣는 곡' : page === 'playlist-files' ? '재생목록 파일' : page === 'discovery' ? '믹스·라디오' : page === 'offline' ? '저장된 음악' : page === 'artists' ? '아티스트' : (page === 'artist' || page === 'artist-albums') ? artist?.name || '아티스트' : page === 'home' ? '홈' : page === 'random-albums' ? '랜덤 앨범' : page === 'albums' ? '앨범' : page === 'album' ? album?.title || '앨범' : page === 'playlists' ? '재생목록' : page === "library"
+    page === 'folders' ? '폴더' : page === 'favorites' ? '좋아요' : page === 'rated' ? '높은 별점 곡' : page === 'frequent' ? '즐겨 듣는 곡' : page === 'playlist-files' ? '재생목록 파일' : page === 'discovery' ? '믹스·라디오' : page === 'offline' ? '저장된 음악' : page === 'artists' ? '아티스트' : (page === 'artist' || page === 'artist-albums') ? artist?.name || '아티스트' : page === 'home' ? '홈' : page === 'random-albums' ? '랜덤 믹스' : page === 'albums' ? '앨범' : page === 'album' ? album?.title || '앨범' : page === 'playlists' ? '재생목록' : page === "library"
       ? "모든 곡"
       : page === "smart"
         ? "스마트 재생 목록"
@@ -524,7 +532,7 @@ export function App() {
       : null;
   const breadcrumbs: {label:string;page?:Page}[] = page==='home' ? [{label:'홈'}] : [
     {label:'홈',page:'home'},
-    ...(page==='album'||page==='random-albums'?[{label:'앨범',page:'albums' as Page}]:page==='artist'||page==='artist-albums'?[{label:'아티스트',page:'artists' as Page}]:page==='playlist'||page==='smart'?[{label:'재생목록',page:'playlists' as Page}]:[]),
+    ...(page==='album'?[{label:'앨범',page:'albums' as Page}]:page==='artist'||page==='artist-albums'?[{label:'아티스트',page:'artists' as Page}]:page==='playlist'||page==='smart'?[{label:'재생목록',page:'playlists' as Page}]:[]),
     {label:title},
   ];
   const libraryContent = status ? <>
@@ -665,7 +673,7 @@ export function App() {
           >
             <LibraryBig size={19} /> 모든 곡
           </button>
-          <button className={page==='random-albums'?'active':''} title="랜덤 앨범" onClick={()=>navigate('random-albums',null,{browse:{...emptyBrowse(),sort:'random',seed:crypto.randomUUID(),filters:page==='random-albums'?browse.filters:undefined}})}><Shuffle size={19}/>랜덤 앨범</button>
+          <button className={page==='random-albums'?'active':''} title="랜덤 믹스" onClick={()=>navigate('random-albums')}><Shuffle size={19}/>랜덤 믹스</button>
           <button className={page==='favorites'?'active':''} title="좋아요" onClick={()=>navigate('favorites')}><Heart size={19}/>좋아요</button>
           <button className={page === 'frequent' ? 'active' : ''} title="즐겨 듣는 곡" onClick={() => navigate('frequent')}><Headphones size={19}/>즐겨 듣는 곡</button>
           {!provider&&<button className={page === 'discovery' ? 'active' : ''} title="믹스·라디오" onClick={() => {navigate('discovery', null, {radioSeed: null});}}><SlidersHorizontal size={19}/>믹스·라디오</button>}
@@ -736,8 +744,8 @@ export function App() {
             {page === 'album' && <div className="row artist-links">{(album?.artist_refs || album?.artists.map((name): ArtistRef => ({name})) || []).map(value => <button key={value.id || value.name} onClick={() => openArtist(value)}>{value.name}</button>)}</div>}
             {page === 'album' && album && <AlbumPreferences key={album.id} api={api} albumId={album.id} label={album.title}/>}
           </div>
-          <div className={`heading-actions ${['albums','random-albums','home','artist-albums','artists'].includes(page) ? 'album-heading-actions' : ''}`}>
-          {['albums','random-albums','home','artist-albums'].includes(page) && <AlbumViewButtons value={displayPreferences.view} onChange={displayPreferences.setView}/>}
+          <div className={`heading-actions ${['albums','home','artist-albums','artists'].includes(page) ? 'album-heading-actions' : ''}`}>
+          {['albums','home','artist-albums'].includes(page) && <AlbumViewButtons value={displayPreferences.view} onChange={displayPreferences.setView}/>}
           {page === 'artists' && <AlbumViewButtons label="아티스트 보기 방식" value={displayPreferences.artistView} onChange={value => displayPreferences.setArtistView(value === 'list' ? 'list' : 'grid')} includeStack={false}/>}
           <button
             className="icon-button outlined"
@@ -746,7 +754,6 @@ export function App() {
             disabled={!!busy}
             onClick={() =>
               void run(async () => {
-                if(page==='random-albums')setBrowse(v=>({...v,seed:crypto.randomUUID(),offset:0}));
                 await refresh();
                 await playback.refresh();
                 setReload((v) => v + 1);
@@ -783,9 +790,10 @@ export function App() {
         {(page === 'artist' || page === 'artist-albums') && artist && <ArtistInfo key={artist.id||artist.name} api={api} artist={artist} admin={status.admin&&!provider} open={openArtist} reload={reload}/>}
         {page === 'playlist-files' ? <PlaylistFiles key={`${status.user_id}:${playlist?.id||'import'}:${playlist?.version||0}`} api={api} userId={status.user_id} libraries={libraries} playlist={playlist} close={()=>back()} saved={p=>{navigate('playlist',p);setMessage('재생목록을 가져왔습니다.');void run(refresh);}}/>
         : page === 'discovery' ? <DiscoveryView api={api} userId={status?.user_id||''} playlists={playlists} playback={playback} seed={radioSeed} savedPlaylist={refresh}/>
+        : page === 'random-albums' ? <RandomMixView api={api} playback={playback} direct={!!provider}/>
         : page === 'folders' ? <React.Suspense fallback={<p role="status">폴더 화면을 불러오는 중…</p>}><FolderBrowser api={api} reload={reload} ready={restoreScroll} playback={playback} openTrack={showDetail} location={folderLocation} onNavigate={location=>navigate('folders',null,{folderLocation:location})} onSettings={()=>navigate('settings')}/></React.Suspense>
         : page === 'offline' ? provider?<PlayerOfflineView api={api} playback={playback}/>:<OfflineView/> : page === 'artists' ? <ArtistBrowser api={api} browse={browse} changed={setBrowse} ready={restoreScroll} open={openArtist} />
-        : page === 'albums' || page === 'random-albums' || page === 'home' || page === 'artist-albums' ? <AlbumBrowser key={`${page}:${artist?.id || artist?.name}`} playback={playback} browse={browse} changed={setBrowse} ready={restoreScroll} api={api} reload={reload} random={page==='random-albums'} artist={page === 'artist-albums' ? artist || undefined : undefined} smart={() => navigate('smart')} open={a => { navigate('album', null, {album: a}); }}
+        : page === 'albums' || page === 'home' || page === 'artist-albums' ? <AlbumBrowser key={`${page}:${artist?.id || artist?.name}`} playback={playback} browse={browse} changed={setBrowse} ready={restoreScroll} api={api} reload={reload} artist={page === 'artist-albums' ? artist || undefined : undefined} smart={() => navigate('smart')} open={a => { navigate('album', null, {album: a}); }}
           homeContent={page==='home'?<HomeMixes api={api} playback={playback} direct={!!provider} reload={reload} openTrack={t=>void run(async()=>{await playback.replace({asset_ids:[t.id]});})} openAlbum={album=>navigate('album',null,{album})} editMix={()=>navigate('discovery')} browseTaste={taste=>{if(taste.endsWith('albums'))navigate('albums',null,{browse:{...emptyBrowse(),sort:'rating:desc',filters:albumTaste(taste)}});else navigate(taste==='favorite'?'favorites':'rated',null,{sort:'total_play_count'});}}/>:undefined} home={page === 'home' ? { tracks: status.file_count, playlists: playlists.length, albums: () => navigate('albums'), songs: () => navigate('library'), lists: () => navigate('playlists') } : undefined} />
         : page === 'playlists' ? <section>
           <div className="browse-toolbar"><button className="primary" onClick={() => navigate('smart')}><Plus size={17} />스마트 목록 만들기</button>
@@ -829,6 +837,7 @@ export function App() {
                   </label>
                 </div>
                 <RuleEditor rule={rule} onChange={setRule} />
+                <p className="small" role="status">{ruleError(rule)|| (smartRulePending?'조건 변경을 미리보기에 반영하는 중…':'현재 조건의 결과입니다. 조건을 바꾸면 자동으로 갱신합니다.')}</p>
                 <FilterPresets api={api} userId={status?.user_id||''} rule={rule} onChange={setRule}/>
                 <div className="row between">
                   <p className="small muted">
@@ -837,9 +846,9 @@ export function App() {
                   </p>
                   <div className="row">
                     <button
-                      disabled={!!busy}
+                      disabled={!!busy||!!ruleError(rule)}
                       onClick={() => {
-                        setAppliedRule(structuredClone(rule));
+                        setItems([]);setAppliedRule(structuredClone(rule));
                         setOffset(0);
                       }}
                     >
@@ -847,7 +856,7 @@ export function App() {
                     </button>
                     <button
                       className="primary"
-                      disabled={!!busy}
+                      disabled={!!busy||!!ruleError(rule)}
                       onClick={() => void saveSmart()}
                     >
                       목록 저장
@@ -1022,7 +1031,7 @@ export function App() {
               )}
               </div>
               <ListPagination size={pageSize} resize={n => {setPageSize(n); changeListPage(0);}} offset={visibleOffset} total={fullCollection ? items.length : total} change={changeListPage} disabled={!!busy || catalogLoading} />
-              <div className="table-scroll" inert={catalogLoading} aria-busy={catalogLoading}>
+              <div className="table-scroll" hidden={smartRulePending} inert={catalogLoading} aria-busy={catalogLoading}>
                 <table>
                   <thead>
                     <tr>
