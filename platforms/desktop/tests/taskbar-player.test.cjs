@@ -1,12 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {TaskbarPlayer}=require('../taskbar-player.cjs');
-function fixture({register=()=>true,configure=()=>0}={}){
+function fixture({register=()=>true,configure=()=>0,restore=()=>{}}={}){
   const window=new EventEmitter();window.webContents=new EventEmitter();window.events=[];window.destroyed=false;window.hooks=new Map();
   Object.assign(window,{isDestroyed:()=>window.destroyed,getNativeWindowHandle:()=>Buffer.alloc(8),
     setThumbarButtons:buttons=>{window.buttonCalls=(window.buttonCalls||0)+1;const accepted=register();if(accepted)window.buttons=buttons;return accepted;},setThumbnailToolTip:title=>{window.tooltip=title;},
     hookWindowMessage:(id,callback)=>window.hooks.set(id,callback)});
   window.webContents.send=(...values)=>window.events.push(values);
-  const calls=[];const adapter={configure:(...args)=>{calls.push(['configure',...args]);return configure();},invalidate:()=>{calls.push(['invalidate']);return 0;},bitmap:(...args)=>{calls.push(['bitmap',...args]);return 0;}};
+  const calls=[];const adapter={toolbarMessage:()=>0xc123,restoreToolbar:()=>{calls.push(['restoreToolbar']);restore();return 0;},configure:(...args)=>{calls.push(['configure',...args]);return configure();},invalidate:()=>{calls.push(['invalidate']);return 0;},bitmap:(...args)=>{calls.push(['bitmap',...args]);return 0;}};
   const player=new TaskbarPlayer(window,{createFromPath:p=>p},{platform:'win32',adapter});return{window,calls,player};
 }
 test('thumbnail controls dispatch existing transport commands and disable on busy/reset',()=>{
@@ -82,4 +82,28 @@ test('transport remains available without a DWM card and stale toggle callbacks 
   const installedToggle=window.buttons[1];ready=false;player.update({playing:false,enabled:true});
   installedToggle.click();assert.deepEqual(window.events.at(-1),['music-core-taskbar-command','play']);
   player.dispose();
+});
+test('window shell recreation resets a failed Add state before updating latest buttons',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  // Model Electron 44: failed Add still marks added=true. Update cannot repair
+  // the absent shell toolbar until its own registration is reset.
+  let surface=false,added=false;
+  const {window,player,calls}=fixture({register:()=>{const ok=surface&&!added;added=true;return ok;},restore:()=>{added=false;}});
+  assert.equal(player.buttonsAvailable,false);
+  surface=true;player.update({title:'Track',playing:false,enabled:true});
+  t.mock.timers.tick(100);assert.equal(player.buttonsAvailable,false);
+  window.hooks.get(0xc123)();window.hooks.get(0xc123)();
+  player.update({title:'Latest',playing:true,enabled:true});
+  t.mock.timers.tick(100);
+  assert.equal(calls.filter(c=>c[0]==='restoreToolbar').length,1);
+  assert.equal(player.buttonsAvailable,true);assert.equal(window.buttons.length,3);
+  assert.equal(window.buttons[1].tooltip,'일시정지');
+  window.buttons[1].click();assert.deepEqual(window.events.at(-1),['music-core-taskbar-command','pause']);
+  player.dispose();
+});
+test('closed window cancels pending shell recovery',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const {window,player,calls}=fixture();window.hooks.get(0xc123)();window.emit('closed');
+  t.mock.timers.runAll();assert.equal(calls.filter(c=>c[0]==='restoreToolbar').length,0);
+  assert.equal(player.shellTimer,null);
 });

@@ -9,10 +9,14 @@ function cleanState(value={}){
 class TaskbarPlayer {
   constructor(window,nativeImage,{platform=process.platform,adapter}={}){
     this.window=window;this.nativeImage=nativeImage;this.state=cleanState();this.sequence=0;this.latest=0;this.timer=null;this.active=false;
-    this.buttonTimer=null;this.buttonAttempt=0;this.buttonsAvailable=false;this.disposed=false;
+    this.buttonTimer=null;this.shellTimer=null;this.buttonAttempt=0;this.buttonsAvailable=false;this.disposed=false;
     if(platform!=='win32')return;
     try{this.adapter=adapter||require('./native/taskbar-preview.node');}catch{this.adapter=null;}
     this.icons=Object.fromEntries(['previous','play','pause','next'].map(name=>[name,nativeImage.createFromPath(path.join(__dirname,'taskbar-icons',name+'.png'))]));
+    if(this.adapter?.toolbarMessage&&this.adapter?.restoreToolbar){
+      const message=this.adapter.toolbarMessage();
+      if(message>=0xc000&&message<=0xffff)window.hookWindowMessage(message,()=>this.shellCreated());
+    }
     if(this.adapter){
       window.hookWindowMessage(THUMBNAIL,(_w,l)=>{
         const packed=l.readUInt32LE(0),width=packed>>>16,height=packed&0xffff;
@@ -44,8 +48,8 @@ class TaskbarPlayer {
     }));
     try{this.buttonsAvailable=this.window.setThumbarButtons(buttons)===true;}catch{this.buttonsAvailable=false;}
     // Electron reports a failed shell registration with false. Keep the latest
-    // state and retry briefly; successful registration is restored by Electron
-    // itself after Explorer restarts. There is no permanent polling timer.
+    // state and retry briefly. Shell surface recreation additionally needs the
+    // registration reset in shellCreated; Update alone cannot recover a failed Add.
     if(this.buttonsAvailable){clearTimeout(this.buttonTimer);this.buttonTimer=null;this.buttonAttempt=0;}
     else if(!this.buttonTimer&&this.buttonAttempt<BUTTON_RETRY_DELAYS.length){
       this.buttonTimer=setTimeout(()=>{this.buttonTimer=null;this.buttons();},BUTTON_RETRY_DELAYS[this.buttonAttempt++]);
@@ -55,6 +59,18 @@ class TaskbarPlayer {
   refreshButtons(){
     clearTimeout(this.buttonTimer);this.buttonTimer=null;this.buttonAttempt=0;
     return this.buttons();
+  }
+  shellCreated(){
+    if(this.disposed||this.window.isDestroyed())return;
+    clearTimeout(this.shellTimer);clearTimeout(this.buttonTimer);this.buttonTimer=null;
+    this.buttonsAvailable=false;
+    // Leave the Windows message handler before resetting Electron's cached
+    // registration. Coalesce shell messages and always use the latest state.
+    this.shellTimer=setTimeout(()=>{
+      this.shellTimer=null;if(this.disposed||this.window.isDestroyed())return;
+      try{this.adapter.restoreToolbar(this.window.getNativeWindowHandle());}catch{/* Normal registration still reports failure and retries. */}
+      this.refreshButtons();
+    },100);
   }
   update(value){
     const next=cleanState(value),changed=JSON.stringify(next)!==JSON.stringify(this.state);
@@ -109,6 +125,6 @@ class TaskbarPlayer {
     if(this.active&&!this.window.isDestroyed())this.adapter.configure(this.window.getNativeWindowHandle(),false);
     this.active=false;
   }
-  dispose(){clearTimeout(this.timer);clearTimeout(this.buttonTimer);this.timer=null;this.buttonTimer=null;this.active=false;this.latest=0;this.buttonsAvailable=false;this.disposed=true;}
+  dispose(){clearTimeout(this.timer);clearTimeout(this.buttonTimer);clearTimeout(this.shellTimer);this.timer=null;this.buttonTimer=null;this.shellTimer=null;this.active=false;this.latest=0;this.buttonsAvailable=false;this.disposed=true;}
 }
 module.exports={TaskbarPlayer,cleanState};

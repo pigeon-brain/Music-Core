@@ -45,6 +45,24 @@ static napi_value invalidate(napi_env env, napi_callback_info info) {
   if (!hwnd) return fail(env, "Invalid window");
   return result(env, DwmInvalidateIconicBitmaps(hwnd));
 }
+static napi_value toolbarMessage(napi_env env, napi_callback_info) {
+  // TaskbarCreated (Explorer restart) and TaskbarButtonCreated (this window's
+  // shell surface) are distinct messages. Electron only handles the former.
+  return result(env, static_cast<HRESULT>(RegisterWindowMessageW(L"TaskbarButtonCreated")));
+}
+static napi_value restoreToolbar(napi_env env, napi_callback_info info) {
+  size_t count = 1; napi_value args[1];
+  p_napi_get_cb_info(env, info, &count, args, nullptr, nullptr);
+  HWND hwnd = count == 1 ? handle(env, args[0]) : nullptr;
+  if (!hwnd) return fail(env, "Invalid window");
+  // Reset Electron's own toolbar registration and restore its stored buttons
+  // and callbacks. Target only our process's window, never broadcast to Explorer.
+  // Run after TaskbarButtonCreated dispatch; the JS caller defers this call.
+  UINT message = RegisterWindowMessageW(L"TaskbarCreated");
+  if (!message) return result(env, HRESULT_FROM_WIN32(GetLastError()));
+  SendMessageW(hwnd, message, 0, 0);
+  return result(env, S_OK);
+}
 static napi_value bitmap(napi_env env, napi_callback_info info) {
   size_t count = 5; napi_value args[5]; int32_t width = 0, height = 0; bool live = false;
   p_napi_get_cb_info(env, info, &count, args, nullptr, nullptr);
@@ -75,7 +93,8 @@ extern "C" __declspec(dllexport) napi_value napi_register_module_v1(napi_env env
 #define RESOLVE(name) p_##name = reinterpret_cast<decltype(p_##name)>(GetProcAddress(runtime, #name)); if (!p_##name) return nullptr;
   API_LIST(RESOLVE)
   struct Method {const char* name; napi_callback callback;};
-  for (const auto& method : {Method{"configure", configure}, Method{"invalidate", invalidate}, Method{"bitmap", bitmap}}) {
+  for (const auto& method : {Method{"configure", configure}, Method{"invalidate", invalidate}, Method{"bitmap", bitmap},
+                            Method{"toolbarMessage", toolbarMessage}, Method{"restoreToolbar", restoreToolbar}}) {
     napi_value function; p_napi_create_function(env, method.name, NAPI_AUTO_LENGTH, method.callback, nullptr, &function);
     p_napi_set_named_property(env, exports, method.name, function);
   }
