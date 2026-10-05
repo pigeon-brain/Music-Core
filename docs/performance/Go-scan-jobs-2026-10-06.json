@@ -1036,6 +1036,28 @@
     "desktop SQLite and OS packaging"
   ],
   "local_cleanup": {
-    "pending": true
-  }
+    "pending": false,
+    "source_publication_verified": true,
+    "windows_process_inventory_succeeded": true,
+    "windows_processes_checked": 388,
+    "running_wsl_checked": 0,
+    "exe_cwd_fd_maps_cmdline_references": 0,
+    "removed_bytes": 49093639.0,
+    "removed_mib": 46.82,
+    "files": [
+      {
+        "RelativePath": "output/go-scan-linux.test",
+        "Bytes": 49088620,
+        "SHA256": "6ac8e31a67480798de3283d60c171a2c8cc73c711d5299a0877469d045ea9cca",
+        "Absent": true
+      },
+      {
+        "RelativePath": "output/run-scan-probe.py",
+        "Bytes": 5019,
+        "SHA256": "9d2c2161a802bf522f717c72cebfea056af6f99134746b3e4b3a28998106d69a",
+        "Absent": true
+      }
+    ]
+  },
+  "published_source_commit": "923777d556c9691c8ac2c402f8b77613c9981a34"
 }

@@ -36,7 +36,9 @@
 
 ## 검증과 남은 작업
 
-Linux 신규 빈 임시 PostgreSQL·합성 TCP 제공자로 metadata/artist 저장, 실제 worker 완료, 작업 API/권한·동시 제출·복구·주기 예약, 소스 설정과 제출 경합, 마지막 페이지 실패·rollback·missing 복원·수동 override 보존을 확인했다. Windows는 순수 계약·임시 파일 경계와 컴파일/vet를 확인했다. [검사 수·바이너리 SHA·임시 자원 정리](performance/Go-scan-jobs-2026-10-06.json).
+Linux 신규 빈 임시 PostgreSQL·합성 TCP 제공자로 **980 PASS, 0 FAIL, 0 SKIP**이다. 상위 검사 35개와 하위 검사의 합이며 독립 HTTP 요청 수가 아니다. metadata/artist 저장, 실제 worker 완료, 작업 API/권한·동시 제출·복구·주기 예약, 소스 설정과 제출 경합, 마지막 페이지 실패·rollback·missing 복원·수동 override 보존을 확인했다. Windows는 순수 계약·임시 파일 경계와 컴파일/vet를 확인했다. [검사 수·바이너리 SHA·임시 자원 정리](performance/Go-scan-jobs-2026-10-06.json).
+
+소스 커밋 `923777d`의 비공개 GitHub 게시·원격 SHA를 확인했다. 임시 DB·서버 프로세스·서버 작업 폴더를 제거하고, Windows CIM 및 실행 중인 WSL 참조 확인 후 로컬 검사 실행파일과 일회용 전송 스크립트 **2개·46.82MiB**를 삭제했다. 현재 실행본·소스·의존성·정제한 검사 기록은 보존했다. 기존 구버전 정리 도구의 추가 삭제 대상/오류도 없다.
 
 이 검사는 전체 서버 HTTP/CPU/USS/RSS 개선 측정이 아니다. 디스크 staging과 SQL 큐는 구현한 자원 경계이며 개선율은 같은 조건 측정 후 기록한다. CGO 도구체인이 없어 race 검사는 실행하지 않았다.
 
