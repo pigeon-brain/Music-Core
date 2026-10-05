@@ -17,6 +17,7 @@
 - 이어서 세션·명령·claim/report·quality/ticket·prepare/transition·SSE를 Go HTTP owner에 연결했다. Python 재생 HTTP 없이 실제 Linux FFprobe·FFmpeg·MP3/FLAC 변환·완료 Range/HEAD·취소/종료와 임시 PostgreSQL 저장을 검증했다. 기본 CLI와 운영 소유자는 아직 전환하지 않았다. 이후 AutoDJ 설정 PUT·참조 권한·CAS/영수증 저장과 독립 추천 계약도 검증했다. 추천 소스 조합/Preview HTTP와 자동 보충/스케줄러도 격리 검증했다. 원격 소스와 나머지 서버 경계로 이어간다. [Go Preview](go-discovery-preview.ko.md). [AutoDJ 저장](go-autodj-storage.ko.md). [자동 보충·스케줄러](go-autodj-refill.ko.md). [현재 검증·제한](go-playback-http.ko.md).
 - 원격 오프라인 prepare·검증 SHA/크기 저장·캐시 다운로드와 Linux 로컬 content를 연결했다. 빈 임시 DB·합성 원본으로 실제 HTTP/FD, 권한/소스 변경·재다운로드·종료를 검증했다. [범위·차이·검증](go-remote-offline.ko.md). 이어서 정상 manifest 요청의 곡/일반·스마트 목록·중복 순서·선호·revision을 이식했다. Python 전체 응답 비교와 실제 Linux DB/HTTP의 중복·고유 5,000곡·권한·원본 변경을 확인했다. [manifest 검증](go-offline-manifest.ko.md).
 - 일반·오프라인 가사도 Go 후보에 연결했다. LRC/TXT 인코딩·파일명·현재 파일/원본 버전의 계약 차이, 선택한 내장 태그와 OpenSubsonic 응답·오프라인 JSON 바이트/해시를 실제 Python·Mutagen과 비교했다. 큰 커버를 가사 요청에서 읽지 않고 읽기/압축 해제에 상한을 적용했다. Linux 합성 HTTP/DB를 검증했으며 커버·상세 입력 검증과 운영 활성화는 남았다. [가사 검증](go-lyrics.ko.md).
+- 계정별 커버 identity·상태 조회/숨김 PATCH·지정 PUT/복원을 Go 후보에 연결했다. 업로드 변환은 DB 밖에서 제한된 native 작업자로 처리하고, 현재 권한·소스와 expected_version CAS·파생 이미지 저장을 원자적으로 검증했다. 실제 Python 경로 62개와 Linux TCP/DB·FD·가사 회귀를 포함해 454 PASS/0 skip이다. 상세 모델 오류·owner 활성화·패키징은 남는다. [검증과 경계](go-artwork.ko.md).
 - 신뢰된 로컬/Tailscale의 무토큰 접속은 기존 Python 진입점을 사용한다. Go의 앨범 직접 조회에는 유효한 Bearer 인증이 필요하다. 전달되는 표준 서버 API·미디어 티켓·공개 상태/정적 화면은 각 기존 인증 계약을 따른다.
 - PostgreSQL에 권한 범위별 앨범 요약과 정규화 검색 값을 저장한다. 요청마다 전체 앨범 객체를 Go 메모리에 유지하지 않는다. Go 생성기가 DB에 확정된 묶음/디스크/참여자 관계를 읽어 요약한다. 원본 태그를 다시 분리하거나 참여자 식별 정책을 새로 만들지 않는다.
 - 파생 테이블 두 개를 추가하는 Alembic 마이그레이션이며 원본 음악·태그·곡 ID·사용자 기록은 수정하지 않는다. 최대 8가지 권한 범위를 저장하고 라이브러리 revision이 달라지면 다시 만든다.
@@ -149,7 +150,7 @@ Go 수정 전 USS/RSS는 18.41/18.41MiB였다. 이번 수정은 메모리 감소
 
 ## 전체 전환에 남은 범위
 
-커버의 원본/썸네일/오프라인 Go 경로는 합성 Linux에서 권한·DB·파일·FFmpeg 계약을 검사했다. 원본은 캐시하지 않고 썸네일만 제한된 캐시를 사용한다. 최초 이미지별 FFmpeg CLI 시작 비용은 느렸지만 **재사용 native 작업자가 격리 검사 165개와 Pillow 대비 변환 중앙값 약 24~68% 감소를 확인했다.** 두 이미지 작업자의 USS 관측 최대값은 39.38→26.74MiB이며 서버 전체 측정은 아니다. 이어서 실제 TCP/빈 PostgreSQL의 CLI/native 검사 22개를 통과했고 캐시 없는 Go HTTP 중앙값은 로컬 58.951→8.635ms·원격 62.581→8.510ms다. 304는 소폭 증가했다. 전체 예열·커버 쓰기·스캔/예열·owner 활성화·플랫폼 어댑터/패키징은 남아 운영 적용을 보류한다. [기능 검증·현재 측정과 남은 범위](go-artwork.ko.md).
+커버의 원본/썸네일/오프라인 Go 경로는 합성 Linux에서 권한·DB·파일·FFmpeg 계약을 검사했다. 원본은 캐시하지 않고 썸네일만 제한된 캐시를 사용한다. 최초 이미지별 FFmpeg CLI 시작 비용은 느렸지만 **재사용 native 작업자가 격리 검사 165개와 Pillow 대비 변환 중앙값 약 24~68% 감소를 확인했다.** 두 이미지 작업자의 USS 관측 최대값은 39.38→26.74MiB이며 서버 전체 측정은 아니다. 이어서 실제 TCP/빈 PostgreSQL의 CLI/native 검사 22개를 통과했고 캐시 없는 Go HTTP 중앙값은 로컬 58.951→8.635ms·원격 62.581→8.510ms다. 304는 소폭 증가했다. 계정별 커버 상태·PUT/PATCH도 실제 TCP/PostgreSQL과 Python 계약으로 검증했다. 전체 예열·스캔/예열·owner 활성화·플랫폼 어댑터/패키징은 남아 운영 적용을 보류한다. [기능 검증·현재 측정과 남은 범위](go-artwork.ko.md).
 
 ### 일반·스마트 재생목록
 

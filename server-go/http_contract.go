@@ -38,6 +38,10 @@ func writeCoreFailure(w http.ResponseWriter, r *http.Request, err error, fallbac
 // A compatibility handler must receive every original byte, even after the
 // bounded parser rejects a body. Never trust forwarded identities on replay.
 func readCoreJSONBody(r *http.Request) ([]byte, bool) {
+	return readCoreJSONBodyLimit(r, 1<<20)
+}
+
+func readCoreJSONBodyLimit(r *http.Request, limit int64) ([]byte, bool) {
 	if content := r.Header.Get("Content-Type"); content != "" {
 		kind, _, err := mime.ParseMediaType(content)
 		if err != nil || (kind != "application/json" && !(strings.HasPrefix(kind, "application/") && strings.HasSuffix(kind, "+json"))) {
@@ -45,10 +49,10 @@ func readCoreJSONBody(r *http.Request) ([]byte, bool) {
 		}
 	}
 	original := r.Body
-	raw, err := io.ReadAll(io.LimitReader(original, (1<<20)+1))
+	raw, err := io.ReadAll(io.LimitReader(original, limit+1))
 	r.Body = struct {
 		io.Reader
 		io.Closer
 	}{io.MultiReader(bytes.NewReader(raw), original), original}
-	return raw, err == nil && len(raw) <= 1<<20
+	return raw, err == nil && int64(len(raw)) <= limit
 }

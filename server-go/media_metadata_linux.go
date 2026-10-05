@@ -71,6 +71,7 @@ func openMetadataSource(ctx context.Context, asset mediaAsset, offline bool) (*m
 	if err != nil || !info.IsDir() || checkOriginalRoot(asset.Root, canonical, asset.Identity, info) != nil {
 		return nil, unavailable
 	}
+	rootInfo := info
 	source.parent = source.directory
 	if len(parts) > 1 {
 		source.parent, err = openOriginalBeneath(source.directory, parts[:len(parts)-1])
@@ -98,7 +99,7 @@ func openMetadataSource(ctx context.Context, asset mediaAsset, offline bool) (*m
 			return nil, unavailable
 		}
 	}
-	if checkOriginalRoot(asset.Root, canonical, asset.Identity, info) != nil {
+	if checkOriginalRoot(asset.Root, canonical, asset.Identity, rootInfo) != nil {
 		return nil, unavailable
 	}
 	success = true

@@ -118,6 +118,20 @@ Linux **상위 5개·하위 포함 PASS 22개·skip 0개**. 이 수치는 앞선
 
 실행 후 native 하위 프로세스 0개, 임시 DB와 폴더 삭제를 확인했다. Windows는 관련 컴파일과 `go vet ./...`이며 실제 native 실행/DB 측정은 Linux다. [정제한 원시 시간·검사 이름·소스/바이너리 SHA](performance/Go-artwork-native-http-2026-10-06.json).
 
+## 커버 상태·변경 쓰기 — 실제 TCP·PostgreSQL
+
+Go 후보에 `GET album-identity`, `GET/PATCH artwork-state`, `PUT artwork-override`를 연결했다. 계정별 release 상태·숨김·사진 업로드/같은 폴더 선택/기본 복원을 기존 스키마에 저장한다. expected_version CAS와 지정 이미지 저장/삭제는 같은 트랜잭션이며 충돌이나 저장 실패 때 함께 rollback한다.
+
+큰 본문을 읽기 전에 인증하고 기존 커버 작업 슬롯 두 개를 공유한다. 업로드 JSON은 45MiB, 디코딩된 입력은 32MiB까지다. 기존 native 작업자에서 최대 960px WebP로 변환한 뒤 2MiB 이하 파생 이미지만 DB에 저장한다. 업로드 원본은 커버 RAM/SSD 캐시에 넣지 않는다. 본문·변환 작업의 45초 제한과 owner 종료 취소를 실제 막힌 TCP 업로드에서 확인했다. 이 상한은 프로세스 RSS/USS의 강제 상한이 아니다.
+
+변환 중 DB 연결을 보유하지 않는다. 저장 직전에 토큰·라이브러리 권한·release/소스·버전을 다시 검사하고 DB 대상과 권한 행을 잠근다. 선택한 사진은 변환 뒤 FD identity·크기·mtime·ctime과 부모 폴더 변경을 재검사한다. DB와 외부 파일시스템 전체를 하나의 원자 트랜잭션으로 묶었다는 뜻은 아니다. 음악 파일·원본 태그는 수정하지 않는다.
+
+같은 폴더의 정규 JPEG/PNG/WebP만 Python의 안정적인 casefold 순서에서 앞 128개로 고른다. 이름은 정확히 일치해야 하며 상위/하위 경로·symlink/FIFO·32MiB 초과를 거절한다. 폴더 전체 이름을 메모리에 보관하지 않는다. 공유 metadata helper에서 하위 앨범 폴더의 stat을 루트 stat으로 잘못 검사하던 버그도 수정했다.
+
+Linux **상위 22개·하위 포함 PASS 454개·skip 0개**. 실제 Python 입력 262개·base64 32개·실제 FastAPI 경로 62개의 응답과 저장 후 상태를 비교했다. 추가 TCP 검사는 계정/release 격리, 1MiB 초과 정상 업로드, 누락 mount·원격 소스, 두 동시 업로드 중 한 번만 CAS 성공, 변환 중 권한 취소/소스·사진 변경, 인코더 장애·DB 저장 실패 rollback, 막힌 업로드 종료를 포함한다. 영향받는 기존 커버와 가사 DB/FD 회귀도 포함하며 앞선 검사 수와 합산하지 않는다. 잘못된 모델 본문의 pilot 전달은 합성 599 backend로 원문 보존을 확인했고 유효 경로 62개에는 Python HTTP backend를 사용하지 않았다.
+
+Windows는 순수 입력·base64·응답 및 unsupported-platform 검사와 컴파일, Windows/Linux `go vet .`를 통과했다. 실제 native/DB 검증은 Linux다. 실행 후 하위 프로세스 0개·강제 종료 0개·임시 DB 0개·임시 폴더 삭제를 확인했다. [검사 이름·소스/바이너리 SHA와 정리 결과](performance/Go-artwork-actions-2026-10-06.json). 이 쓰기 검사는 새 응답 시간이나 서버 전체 메모리 개선 측정이 아니다.
+
 ## 남은 범위
 
-전체 라이브러리 예열·서버 프로세스 트리 측정, 스캔/예열 owner·캐시 초기화, 커버 수정 PUT/숨김 쓰기, 상세 입력 오류·일반 HEAD/405, Linux 외 원본 FD, 운영 장기 사용·실제 제공자·전체 owner 활성화와 패키징이 남았다. 숨김/지정 쓰기는 `core/artwork_actions.py`의 계정별 release·expected_version CAS·960 파생 이미지 저장 계약을 다음 이식 대상으로 확인했다. API 객체의 artwork runtime은 실험 통합에서만 구성되며 일반 실행의 운영 교체는 보류한다. [전체 전환 상태](go-server-migration.ko.md).
+전체 라이브러리 예열·서버 프로세스 트리 측정, 스캔/예열 owner·캐시 초기화, 상세 입력 오류·일반 HEAD/405, Linux 외 원본 FD, 운영 장기 사용·실제 제공자·전체 owner 활성화와 패키징이 남았다. 잘못된 모델·45MiB 초과/비정형 인코딩·PostgreSQL integer를 안전하게 증가시킬 수 없는 version은 원래 상세 응답을 보존하도록 pilot에 남긴다. 커버 PUT에는 구성된 artwork runtime이 필요하며 일반 실행의 운영 교체는 보류한다. [전체 전환 상태](go-server-migration.ko.md).
