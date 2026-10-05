@@ -30,10 +30,12 @@ import (
 type principal struct {
 	User      string
 	Libraries []string
+	Digest    string
 }
 type server struct {
 	pool        *pgxpool.Pool
 	adminDigest [32]byte
+	mediaSecret []byte
 	upstream    *url.URL
 	proxy       *httputil.ReverseProxy
 }
@@ -46,6 +48,7 @@ func (s *server) authenticate(ctx context.Context, tx pgx.Tx, header string) (pr
 		return actor, errUnauthorized
 	}
 	digest := sha256.Sum256([]byte(header[7:]))
+	actor.Digest = hex.EncodeToString(digest[:])
 	if subtle.ConstantTimeCompare(digest[:], s.adminDigest[:]) == 1 {
 		actor.User = "owner"
 		rows, err := tx.Query(ctx, `SELECT id FROM libraries ORDER BY id`)
@@ -89,7 +92,7 @@ func stripIdentityHeaders(h http.Header) {
 }
 
 func newServer(pool *pgxpool.Pool, token string, upstream *url.URL) *server {
-	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), upstream: upstream}
+	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), mediaSecret: []byte(token), upstream: upstream}
 	s.proxy = &httputil.ReverseProxy{Rewrite: func(p *httputil.ProxyRequest) {
 		p.SetURL(upstream)
 		// Preserve the client's Host for legacy CORS/URL behavior but always mark
@@ -145,6 +148,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/go/health" && r.Method == http.MethodGet {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, `{"status":"ok","mode":"catalog-pilot","database":"postgresql","full_core_migrated":false}`)
+		return
+	}
+	if s.serveMedia(w, r) {
 		return
 	}
 	if s.serveTracks(w, r) {

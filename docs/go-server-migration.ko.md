@@ -1,4 +1,4 @@
-# Go 서버 전환: 앨범·곡 조회 단계
+# Go 서버 전환: 앨범·곡 조회와 Linux 원본 전송 단계
 
 2026-10-05. Go 전환을 시작했으며 PostgreSQL은 유지한다. 운영 서버와 Windows 내장 Core는 아직 Python이다. `server-go`는 전체 Core를 대체하지 않는 검증용 구현이다.
 
@@ -6,7 +6,8 @@
 
 - Go가 `GET /api/browse/albums`의 인증·권한·필터·11가지 정렬·페이지 조회를 처리한다. `/go/health`는 `full_core_migrated: false`를 반환한다.
 - `POST /api/catalog/query`의 곡 조회도 Go 후보로 연결했다. 7종 정렬·검색·구조화 아티스트/발매·스마트 규칙·사용자 기록·가용성·개수/페이지 계약을 읽기 전용 PostgreSQL에서 처리한다. 선택한 페이지의 메타데이터만 복원하며 전체 곡 객체를 캐시하지 않는다. 아직 잘못된 요청의 상세 검증 응답·1MiB 초과 본문·순환 발매 연결은 기존 Python 경로를 사용한다.
-- 다른 API는 Python으로 전달한다. 전달된 `Forwarded`, `X-Forwarded-*`, Tailscale 신원 헤더를 제거해 로컬 소유자 권한으로 승격되지 않게 한다. 파일 스캔·스트리밍·재생 세션·목록·백업 등은 아직 이식하지 않았다.
+- Linux 원본 파일의 `POST /api/assets/{id}/playback-ticket`, `GET/HEAD /api/assets/{id}/stream`, `GET/HEAD /api/media/{id}?ticket=…`를 Go 후보로 연결했다. HMAC·만료·현재 토큰 권한·출력 임대/프리로드 조건과 루트 identity·크기·mtime을 확인한다. 검증한 파일 핸들로 Range/HEAD를 전송하며 DB 연결은 전송 전에 반환한다. 원격·변환 프로필·Linux 외 파일 접근·ticket 누락 검증은 아직 Python 경로다.
+- 다른 API는 Python으로 전달한다. 전달된 `Forwarded`, `X-Forwarded-*`, Tailscale 신원 헤더를 제거해 로컬 소유자 권한으로 승격되지 않게 한다. 파일 스캔·원격/변환 스트림·재생 세션 쓰기·목록·백업 등은 아직 이식하지 않았다.
 - 신뢰된 로컬/Tailscale의 무토큰 접속은 기존 Python 진입점을 사용한다. Go의 앨범 직접 조회에는 유효한 Bearer 인증이 필요하다. 전달되는 표준 서버 API·미디어 티켓·공개 상태/정적 화면은 각 기존 인증 계약을 따른다.
 - PostgreSQL에 권한 범위별 앨범 요약과 정규화 검색 값을 저장한다. 요청마다 전체 앨범 객체를 Go 메모리에 유지하지 않는다. Go 생성기가 DB에 확정된 묶음/디스크/참여자 관계를 읽어 요약한다. 원본 태그를 다시 분리하거나 참여자 식별 정책을 새로 만들지 않는다.
 - 파생 테이블 두 개를 추가하는 Alembic 마이그레이션이며 원본 음악·태그·곡 ID·사용자 기록은 수정하지 않는다. 최대 8가지 권한 범위를 저장하고 라이브러리 revision이 달라지면 다시 만든다.
@@ -118,14 +119,14 @@ Go 수정 전 USS/RSS는 18.41/18.41MiB였다. 이번 수정은 메모리 감소
 | 범위 | 현재 Python에 남은 작업 |
 |---|---|
 | 카탈로그·요약 생성 | 라이브러리 등록/스캔, 메타데이터 추출, 이동·누락·revision, 폴더·아티스트 조회/수정, 곡 수정과 독립 요청 검증. 앨범/디스크/참여자 요약 생성·곡 조회는 Go 후보로 이식·격리 검증 완료 |
-| 미디어 전송 | 원본 Range/HEAD, 재생 티켓, 원격 스트림, 트랜스코딩·작업·캐시, 커버·가사 |
+| 미디어 전송 | Linux 원본 Range/HEAD·티켓은 격리 후보에서 검증. 원격 스트림, 트랜스코딩·작업·캐시, 커버·가사, Linux 외 원본 접근, 일부 입력 검증·전송 중 권한 변경·장기/동시 전송·복구는 남음 |
 | 재생 상태 | 세션·큐·명령 중복 방지/CAS, Endpoint/Zone 출력 임대, 전환·프리로드, SSE, 재시작 복구 |
 | 사용자 데이터 | 별점·좋아요·태그 저장, 청취 기록·중복 제거·오프라인 누적 체크포인트, 외부 기록 병합 |
 | 목록·소스·추천 | 일반/스마트 목록·이관·동기화, 추천·AutoDJ, OpenSubsonic 표준 API, 공급자 인증/동기화, 오프라인 준비/다운로드 |
 | 운영 구성 | 토큰 발급/폐기, 로컬/Tailscale 인증, 설정·정적 화면·주기 작업, DB 의존성 readiness, API/스트림별 timeout, 서비스·설치·업그레이드·백업/복구 |
 | 데스크톱 내장 Core | 현재 SQLite/PyInstaller 경계. Go 후보는 PostgreSQL 전용이므로 SQLite 전략, 동적 포트/readiness, 허용 폴더, 프로세스 소유권과 Windows/Linux 패키징을 별도로 이식 |
 
-앨범 조회와 요약 생성은 Python 없는 첫 요청/revision 갱신을, 곡 조회는 Python 종료 후 페이지 응답을 격리 검증했다. 다음은 곡의 독립 요청 검증·폴더·아티스트 조회와 미디어 티켓/원본 스트림, 사용자 쓰기/세션/큐, 소스/목록/표준 API 순서로 계약을 옮긴다. 기존 OS 네이티브 오디오 엔진과 Core 없는 직접 소스 연결을 Go 서버 전환 때문에 다시 만들 필요는 없다.
+앨범 조회와 요약 생성은 Python 없는 첫 요청/revision 갱신을, 곡 조회와 Linux 원본 Range는 Python 종료 후 응답을 격리 검증했다. 다음은 폴더·아티스트·커버/가사·원격/변환 미디어, 사용자 쓰기/세션/큐, 소스/스캔/목록/표준 API와 내장 Core/패키징까지 계약을 옮긴다. 기존 OS 네이티브 오디오 엔진과 Core 없는 직접 소스 연결을 Go 서버 전환 때문에 다시 만들 필요는 없다.
 
 `/go/health`는 프로세스 응답 확인이며 DB/요약 생성의 준비 완료 검사가 아니다. 권한 범위 8개를 넘는 퇴출 경합, 재생 중 권한 철회, 장기 스트림/SSE와 장애 재연결도 검증해야 한다. 예열된 앨범 조회 성공만으로 전체 전환을 완료 처리하지 않는다.
 
@@ -134,6 +135,14 @@ PostgreSQL 생성기 fixture는 `MUSIC_GO_PROJECTION_TEST_DSN`의 DB명이 `musi
 곡 fixture는 같은 DB명 경계의 `MUSIC_GO_TRACKS_TEST_DSN`과 `go test -run TestTracksPostgres -v`를 사용한다. `GO_TRACKS_PROFILE_DIR`을 지정하면 실제 복사본의 실행 계획/CPU 프로파일을 해당 디렉터리에 저장한다. 이 원자료에는 개인 목록/조건이 포함될 수 있어 공개하지 않는다. `integration/tracks_probe.py`는 곡 계약 비교와 ABBA HTTP/애플리케이션 CPU·USS/RSS를 측정한다. 선택적인 `GO_TRACKS_BASELINE_BINARY`는 수정 전 Go와의 같은 DB 비교에 사용한다.
 
 ## 개발 실행과 복구
+
+### Linux 원본 전송 검증
+
+합성 원본을 격리 복사본의 시험 라이브러리에 등록하고 Python/Go HTTP 계약 64개·원본 SHA-256·티켓 상호 사용·권한 철회/폐기·현재/프리로드 출력 fence·임대 만료·Range/HEAD·경로/루트/원본 변경을 비교했다. 전송 취소 8회 후 정상 요청, Python 종료 후 Go 원본 Range를 확인했다. 기존 음악 파일은 읽거나 수정하지 않았다.
+
+같은 조건 ABBA 40회에서 256KiB Range 중앙값/p95는 Python **2.656/3.183ms**, Go **0.833/1.118ms**다. HEAD는 **1.910/2.476 → 0.750/0.947ms**, 티켓은 **2.009/3.080 → 0.733/0.901ms**다. 메모리·CPU 포함 범위와 미완료 사항은 [원본 후보 기록](performance/Go-original-stream-candidate-2026-10-05.md)에 있다. 외부 서비스의 이번 조건 비교·플레이어 목표·운영 교체 완료를 의미하지 않는다.
+
+`server-go/integration/media_response_fixture.py`는 Core venv에서 합성 파일만으로 실제 Starlette FileResponse 164개 GET/HEAD 응답·ETag 7개와 합성 Python 티켓을 생성한다. fixture의 Starlette 버전/소스 해시를 보존한다. `TestOriginalPythonResponseContract`, `TestOriginalPythonETag`, `TestMediaTicketPythonCompatibility`가 이를 소비한다. Linux `TestOpenOriginal*`은 readonly·링크·FIFO·루트 교체를 검사한다. `integration/media_probe.py`는 `musiccore_go_probe_` DB와 소유한 `/var/tmp/musiccore-go-probe-*` 작업 폴더에서만 실행되며 시작 조건을 코드에서 검사한다. 원격·변환 경로와 Linux 외 OS는 계속 기존 어댑터를 사용한다.
 
 Go 1.27.1. 기존 Python 환경 설정과 같은 `MUSIC_DATABASE_URL` 및 `MUSIC_CORE_TOKEN`을 사용한다. 먼저 **격리 PostgreSQL DB**를 준비하고 해당 DB에서 Python Alembic 마이그레이션과 Core를 실행한다. 실제 인증 값은 소스/명령 기록에 넣지 않는다.
 
