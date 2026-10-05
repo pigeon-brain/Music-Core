@@ -178,6 +178,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveFolders(w, r) {
 		return
 	}
+	if s.servePlaybackSessions(w, r) {
+		return
+	}
 	if s.serveTracks(w, r) {
 		return
 	}

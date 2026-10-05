@@ -151,7 +151,7 @@ Go 수정 전 USS/RSS는 18.41/18.41MiB였다. 이번 수정은 메모리 감소
 |---|---|
 | 카탈로그·요약 생성 | 라이브러리 등록/스캔, 메타데이터 추출, 이동·누락·revision, 아티스트 수정/외부 정보 가져오기, 곡 수정과 독립 요청 검증. 앨범/디스크/참여자 요약 생성·곡 조회·아티스트 목록/로컬 상세·폴더 탐색은 Go 후보로 이식·격리 검증 완료 |
 | 미디어 전송 | Linux 원본 Range/HEAD·티켓은 격리 후보에서 검증. 원격 스트림, 트랜스코딩·작업·캐시, 커버·가사, Linux 외 원본 접근, 일부 입력 검증·전송 중 권한 변경·장기/동시 전송·복구는 남음 |
-| 재생 상태 | 세션·큐·명령 중복 방지/CAS, Endpoint/Zone 출력 임대, 전환·프리로드, SSE, 재시작 복구 |
+| 재생 상태 | 소유권/전체 큐 권한을 보존하는 세션 목록은 격리 Go 후보에서 검증. 세션 생성/상태·큐·명령 중복 방지/CAS, Endpoint/Zone 출력 임대, 전환·프리로드, quality runtime·SSE·재시작 복구는 남음 |
 | 사용자 데이터 | 곡·앨범 평가 GET/PATCH·곡 영수증·태그/검색 인덱스 저장·청취 중복 제거·오프라인 누적 체크포인트는 격리 후보에서 검증. 세부 입력 오류·일부 시각 입력·외부 기록 동기화는 남음 |
 | 목록·소스·추천 | 저장 필터·믹스 정의와 일반/스마트 목록 CRUD·항목 조회는 격리 Go 후보 검증 완료. 상세 입력 오류·목록 이관/동기화·오프라인 변경 영수증/M3U 출력, 추천·AutoDJ, OpenSubsonic 표준 API, 공급자 인증/동기화, 오프라인 준비/다운로드는 남음 |
 | 운영 구성 | 관리자 Bearer 토큰 발급/폐기는 격리 Go 후보 검증 완료. 특수/상세 입력 오류, 로컬/Tailscale 인증, 설정·정적 화면·주기 작업, DB 의존성 readiness, API/스트림별 timeout, 서비스·설치·업그레이드·백업/복구는 남음 |
@@ -160,6 +160,18 @@ Go 수정 전 USS/RSS는 18.41/18.41MiB였다. 이번 수정은 메모리 감소
 앨범 조회와 요약 생성은 Python 없는 첫 요청/revision 갱신을, 곡 조회·아티스트 목록/로컬 상세·Linux 원본 Range·곡/앨범 평가 저장은 Python 종료 후 응답을 격리 검증했다. 다음은 아티스트 수정/외부 정보·커버/가사·원격/변환 미디어, 나머지 사용자 쓰기/세션/큐, 소스/스캔/목록/표준 API와 내장 Core/패키징까지 계약을 옮긴다. 기존 OS 네이티브 오디오 엔진과 Core 없는 직접 소스 연결을 Go 서버 전환 때문에 다시 만들 필요는 없다.
 
 `/go/health`는 프로세스 응답 확인이며 DB/요약 생성의 준비 완료 검사가 아니다. 권한 범위 8개를 넘는 퇴출 경합, 재생 중 권한 철회, 장기 스트림/SSE와 장애 재연결도 검증해야 한다. 예열된 앨범 조회 성공만으로 전체 전환을 완료 처리하지 않는다.
+
+### 공유 재생 이식 순서와 소유권
+
+세션 목록 조회를 Go 후보에서 검증했다. 실제 응답20건·gzip/identity6쌍·76개 세션의31개 저장 필드 불변24회와 Python 종료 후 권한 변경을 확인했다. 같은 조건50세션·큐100개 중앙값은 Python20.397ms·Go7.871ms이며 별도 Go 전후 SQL 비교는11.340→7.696ms다. 작은 목록은0.684→0.780ms로 소폭 늘었다. [전체 수치·압축·한계](performance/Go-playback-sessions-candidate-2026-10-05.md).
+
+실제 Python 구현과 공통 Controller를 다시 확인했다. 큐는 곡마다 occurrence entry ID를 가지며 세션 version·queue version·transport revision·seek revision이 서로 다르다. 축약 응답도 전체 큐의 권한을 먼저 확인한다. 관리자도 타 사용자 세션을 읽지 못한다. 명령의 정규화 해시·버전 CAS·영수증은 함께 저장하며 재전송은 원래 applied version과 현재 live 세션을 반환한다.
+
+출력 경로를 개별 URL만으로 전환하면 안 되는 이유가 있다. `QualityService.outputs`의 context/stream은 세션·세대별 Python 메모리에 있다. report와 ticket을 서로 다른 프로세스가 처리하면 정책 상태를 공유하지 않는다. Python 시작 recovery는 출력이 있는 세션의 임대를 폐기하므로 Go와 함께 실행하면 정상 재생도 중단할 수 있다. claim/report/ticket/prepare-next/transition·음질 runtime·SSE·재시작 복구의 소유자는 함께 전환한다.
+
+먼저 상태를 바꾸지 않는 목록을 이식하고, 세션 저장/조회·명령/CAS/영수증을 구현한다. 소스 해석은 직접 asset IDs, 일반/스마트 목록, catalog/query, revision이 있는 collection 순서로 옮긴다. 전체 출력을 넘길 때 15초 lease·90초 준비 승인·원본 revision·청취/영수증 원자 저장·AutoDJ와의 경합·재시작 후 새 출력 claim을 격리 DB에서 확인한다. 큐 명령 입력은 현재 20,000개를 허용하고 AutoDJ 보충의 별도 5,000 제한과 구분한다.
+
+기존 Go `pythonCompactJSON`은 ensure_ascii=True, 재생 `_hash`는 False다. 한글 이름을 포함한 명령·기본값/null 생략·UUID/float 정규화는 전용 Python fixture로 비교해야 한다. 재생 JSON의 2,048바이트 gzip 경계도 유지하며 SSE/음원은 버퍼링하거나 압축하지 않는다. [실제 참고 소스와 차이](reference-review.ko.md#go-공유-재생-계약-분석--2026-10-05).
 
 PostgreSQL 생성기 fixture는 `MUSIC_GO_PROJECTION_TEST_DSN`의 DB명이 `musiccore_go_probe_`로 시작할 때만 실행한다. TEMP TABLE 안에서 검사하고 rollback한다. `go test -run TestProjectionPostgres -v`로 실행한다.
 
