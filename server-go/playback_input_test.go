@@ -5,7 +5,7 @@ import (
 	_ "embed"
 	"encoding/base64"
 	"encoding/json"
-	"strconv"
+	"math/big"
 	"testing"
 )
 
@@ -92,7 +92,9 @@ func TestPlaybackPythonInputs(t *testing.T) {
 				t.Fatalf("normalized Python payload differs\nactual: %s\nexpected: %s (%v)", actualJSON, expectedJSON, err)
 			}
 			if item.Kind == "command" {
-				if command.Action != expected["action"] || command.CommandID != expected["command_id"] || string(expected["expected_version"].(json.Number)) != strconv.FormatInt(command.ExpectedVersion, 10) {
+				version, ok := new(big.Int).SetString(string(expected["expected_version"].(json.Number)), 10)
+				versionMatches := ok && (!version.IsInt64() && command.ExpectedVersion == -1 || version.IsInt64() && version.Int64() == command.ExpectedVersion)
+				if command.Action != expected["action"] || command.CommandID != expected["command_id"] || !versionMatches {
 					t.Fatal("command identity fields differ from normalized payload")
 				}
 				hash, err := playbackCommandHash(command)

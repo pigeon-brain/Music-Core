@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-05",
+  "scope": "isolated Go playback HTTP owner and Linux codec/transcode",
+  "version": "0.3.107",
+  "operating_go_replacement": false,
+  "native_stream_tests_passed": true,
+  "python_playback_http_started": false,
+  "production_unchanged": true,
+  "postgres_clone_removed": true,
+  "remote_stage_removed": true,
+  "fixtures": {
+    "http_input": 267,
+    "ticket_quality": 73,
+    "codec_headers": 20,
+    "transcode_commands_keys": 56,
+    "transcode_cached_http": 13
+  },
+  "mutagen": "1.48.1",
+  "ffmpeg": "7.1.5",
+  "actual_encoding": [
+    "MP3",
+    "FLAC 16bit",
+    "FLAC 24bit"
+  ],
+  "comparative_performance_measured": false
+}

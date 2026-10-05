@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미배포 · Go 재생 HTTP·티켓·코덱·변환 연결
+
+- 세션·큐 명령·출력 보고·품질/티켓·SSE를 같은 Go runtime으로 연결했다. Linux의 확인한 원본 FD로 FFprobe·실제 FFmpeg 변환, 제한된 캐시·공유 작업·취소·종료·완료 Range/HEAD를 구현했다. 큰 버전의 정확 비교와 빈 해시 캐시 격리도 보완했다.
+- Python 입력267개·ticket/quality73개·코덱20개·변환 명령56개/HTTP13개와 격리 PostgreSQL/실제 Linux의 Go 재생 HTTP·원본/변환 Range·SSE 종료·권한 철회를 검증했다. 운영/CLI 활성화, AutoDJ 추천·SQL·scheduler, 원격 전송·스캔·나머지 API와 0.4.0 패키징은 남아 있다. [검증과 남은 전환](docs/go-playback-http.ko.md).
+
 ## 미배포 · Go 세션 생성·음질 설정·다음 곡 전환
 
 - 기본 세션 경합 복구, owner/profile 음질 설정 CAS와 최신 응답, Linux 원본의 준비 승인·미디어 티켓·자연 전환·청취/영수증 원자 저장을 내부 서비스로 연결했다. AutoDJ 설정·refill·배분·오류 계약도 이식했다.

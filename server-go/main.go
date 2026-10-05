@@ -39,6 +39,7 @@ type server struct {
 	upstream    *url.URL
 	proxy       *httputil.ReverseProxy
 	artists     artistCache
+	playback    *playbackRuntime
 }
 
 var errUnauthorized = errors.New("unauthorized")
@@ -146,6 +147,9 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.servePlayback(w, r) {
+		return
+	}
 	if r.URL.Path == "/go/health" && r.Method == http.MethodGet {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, `{"status":"ok","mode":"catalog-pilot","database":"postgresql","full_core_migrated":false}`)
@@ -257,12 +261,21 @@ func (s *server) read(ctx context.Context, authorization string, q albumQuery) (
 }
 
 func serveUntilShutdown(ctx context.Context, httpServer *http.Server, listener net.Listener) error {
+	owner, _ := httpServer.Handler.(*server)
+	closePlayback := func() {
+		if owner != nil && owner.playback != nil {
+			_ = owner.playback.close()
+		}
+	}
+	defer closePlayback()
 	served := make(chan error, 1)
 	go func() { served <- httpServer.Serve(listener) }()
 	select {
 	case err := <-served:
 		return err
 	case <-ctx.Done():
+		// SSE and producers must exit before Shutdown waits for handlers.
+		closePlayback()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		// Shutdown closes the listener before it finishes draining active requests.

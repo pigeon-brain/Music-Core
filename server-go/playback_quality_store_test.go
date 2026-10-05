@@ -38,9 +38,10 @@ type playbackQualityDecisionFixture struct {
 		Tags        map[string]any
 	}
 	Context, Stream, Expected, Runtime, View map[string]any
-	RequiresProbe                            bool   `json:"requires_probe"`
-	ErrorStatus                              int    `json:"error_status"`
-	ErrorDetail                              string `json:"error_detail"`
+	RequiresProbe                            bool    `json:"requires_probe"`
+	ProbeBitrate                             float64 `json:"probe_bitrate"`
+	ErrorStatus                              int     `json:"error_status"`
+	ErrorDetail                              string  `json:"error_detail"`
 }
 type playbackQualityStoreGolden struct {
 	CRUD []struct {
@@ -133,22 +134,24 @@ func playbackQualityStoreDecisionSteps(t *testing.T, ctx context.Context, fixtur
 				runtime.remember(row["id"].(string), playbackInteger(row["output_generation"]), row["playback_id"].(string), nil, item.Stream, now)
 			}
 			asset := prepare(t, item)
+			if item.RequiresProbe {
+				_, err := runtime.bitrates.load(ctx, playbackBitrateKey{asset.ID, *item.Asset.ContentHash}, func(context.Context) (float64, error) { return item.ProbeBitrate, nil })
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
 			actual, err := decisionPlaybackQuality(ctx, tx, row, asset, item.Context, runtime, now)
 			if item.RequiresProbe {
 				probe++
-				if !errors.Is(err, errPlaybackQualityProbeRequired) {
-					t.Fatalf("unmeasured codec header must remain delegated, got %T", err)
-				}
+			}
+			native++
+			if item.ErrorStatus != 0 {
+				playbackQualityStoreAssertFailure(t, err, item.ErrorStatus, item.ErrorDetail)
 			} else {
-				native++
-				if item.ErrorStatus != 0 {
-					playbackQualityStoreAssertFailure(t, err, item.ErrorStatus, item.ErrorDetail)
-				} else {
-					if err != nil {
-						t.Fatal(err)
-					}
-					qualityEqual(t, actual, item.Expected)
+				if err != nil {
+					t.Fatal(err)
 				}
+				qualityEqual(t, actual, item.Expected)
 			}
 			remembered := runtime.runtime(row["id"].(string), playbackInteger(row["output_generation"]), row["playback_id"].(string), now)
 			qualityEqual(t, remembered, item.Runtime)
@@ -163,7 +166,7 @@ func playbackQualityStoreDecisionSteps(t *testing.T, ctx context.Context, fixtur
 			qualityEqual(t, view, item.View)
 		})
 	}
-	t.Logf("actual Python quality service: %d native decisions, %d explicitly delegated header probes, %d runtime/views", native, probe, len(fixture.Decisions.Steps))
+	t.Logf("actual Python quality service: %d native decisions, %d codec cache decisions, %d runtime/views", native, probe, len(fixture.Decisions.Steps))
 }
 
 func TestPlaybackQualityStorePythonDecisions(t *testing.T) {

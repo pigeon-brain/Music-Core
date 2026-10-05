@@ -45,8 +45,6 @@ def add(name, body=None, *, kind='command', raw=None, repeat_assets=0):
             # converts values inside an arbitrary catalog_query to null.
             json.dumps(decoded, allow_nan=False)
             json.dumps(normalized, ensure_ascii=False, allow_nan=False).encode('utf-8')
-            if kind == 'command' and model.expected_version > 2**63-1:
-                delegated = True
         except (UnicodeError, ValueError, OverflowError):
             delegated = True
         if not delegated:

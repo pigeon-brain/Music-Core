@@ -233,7 +233,7 @@ func playbackAdvance(state map[string]any, previous, ended bool, now time.Time, 
 // the caller's transaction before this action engine. added already has distinct
 // occurrence IDs and source provenance, including random availability filtering.
 func applyPlaybackCommand(row map[string]any, payload map[string]any, added []map[string]any, now time.Time, newID func() string, shuffle func([]map[string]any)) (map[string]any, error) {
-	if playbackInteger(payload["expected_version"]) != playbackInteger(row["version"]) {
+	if !playbackIntegerEqual(payload["expected_version"], row["version"]) {
 		return nil, &coreHTTPError{409, "다른 Controller가 세션을 변경했습니다. 최신 큐를 확인하세요."}
 	}
 	state := playbackClone(row).(map[string]any)

@@ -1,0 +1,5671 @@
+{
+  "bodies": [
+    {
+      "kind": "new",
+      "name": "valid default",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":\"세션 🎵\"}",
+      "status": 201,
+      "response": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵",
+        "known_version": null,
+        "known_queue_version": null
+      },
+      "normalized": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵"
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "unknown",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":\"세션 🎵\",\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "missing id",
+      "raw": "{\"name\":\"세션 🎵\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "name": "세션 🎵"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "null id",
+      "raw": "{\"id\":null,\"name\":\"세션 🎵\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "missing name",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "name"
+            ],
+            "msg": "Field required",
+            "input": {
+              "id": "abcdef01-2345-4678-9abc-0123456789ab"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "null name",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "name"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "valid default",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"pause\"}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 1,
+          "action": "pause",
+          "source": null,
+          "entry_id": null,
+          "before_entry_id": null,
+          "position": null,
+          "start_index": null,
+          "start_asset_id": null,
+          "repeat_mode": null,
+          "shuffled": null,
+          "play_when_ready": null,
+          "random_start": null
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 1,
+        "action": "pause",
+        "source": null,
+        "entry_id": null,
+        "before_entry_id": null,
+        "position": null,
+        "start_index": null,
+        "start_asset_id": null,
+        "repeat_mode": null,
+        "shuffled": null,
+        "play_when_ready": null,
+        "random_start": null
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "action"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "unknown",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"pause\",\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "missing command_id",
+      "raw": "{\"expected_version\":1,\"action\":\"pause\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "expected_version": 1,
+              "action": "pause"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "null command_id",
+      "raw": "{\"command_id\":null,\"expected_version\":1,\"action\":\"pause\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "missing expected_version",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"action\":\"pause\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "action": "pause"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "null expected_version",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":null,\"action\":\"pause\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "missing action",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "action"
+            ],
+            "msg": "Field required",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "null action",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "action"
+            ],
+            "msg": "Input should be 'replace', 'append', 'insert_next', 'move', 'remove', 'clear', 'select', 'play', 'pause', 'stop', 'next', 'previous', 'seek', 'release_output', 'repeat' or 'shuffle'",
+            "input": null,
+            "ctx": {
+              "expected": "'replace', 'append', 'insert_next', 'move', 'remove', 'clear', 'select', 'play', 'pause', 'stop', 'next', 'previous', 'seek', 'release_output', 'repeat' or 'shuffle'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "valid default",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \"}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 1,
+          "client_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "label": "출력",
+          "takeover": false
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 1,
+        "client_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "label": "출력",
+        "takeover": false
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "client_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "label"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "unknown",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \",\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "missing command_id",
+      "raw": "{\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "expected_version": 1,
+              "client_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "label": " 출력 "
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "null command_id",
+      "raw": "{\"command_id\":null,\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "missing expected_version",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "client_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "label": " 출력 "
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "null expected_version",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":null,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "missing client_id",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"label\":\" 출력 \"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "client_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "label": " 출력 "
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "null client_id",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":null,\"label\":\" 출력 \"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "client_id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "missing label",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "label"
+            ],
+            "msg": "Field required",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "client_id": "abcdef01-2345-4678-9abc-0123456789ab"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "null label",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "label"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "valid default",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 200,
+      "response": {
+        "body": {
+          "generation": 1,
+          "lease_token": "synthetic-lease-token-32-characters",
+          "context": null,
+          "sequence": 1,
+          "transport_revision": 1,
+          "entry_id": null,
+          "state": "playing",
+          "position": 0.0,
+          "error": null
+        },
+        "accepted": false
+      },
+      "normalized": {
+        "generation": 1,
+        "lease_token": "synthetic-lease-token-32-characters",
+        "context": null,
+        "sequence": 1,
+        "transport_revision": 1,
+        "entry_id": null,
+        "state": "playing",
+        "position": 0.0,
+        "error": null
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "sequence"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "transport_revision"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "state"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "unknown",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "missing generation",
+      "raw": "{\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {
+              "lease_token": "synthetic-lease-token-32-characters",
+              "sequence": 1,
+              "transport_revision": 1,
+              "state": "playing",
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "null generation",
+      "raw": "{\"generation\":null,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "missing lease_token",
+      "raw": "{\"generation\":1,\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "sequence": 1,
+              "transport_revision": 1,
+              "state": "playing",
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "null lease_token",
+      "raw": "{\"generation\":1,\"lease_token\":null,\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "missing sequence",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"transport_revision\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "sequence"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "transport_revision": 1,
+              "state": "playing",
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "null sequence",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":null,\"transport_revision\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "sequence"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "missing transport_revision",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "transport_revision"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "sequence": 1,
+              "state": "playing",
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "null transport_revision",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":null,\"state\":\"playing\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "transport_revision"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "missing state",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "state"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "sequence": 1,
+              "transport_revision": 1,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "null state",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":null,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "state"
+            ],
+            "msg": "Input should be 'loading', 'playing', 'paused', 'stopped', 'ended', 'blocked' or 'error'",
+            "input": null,
+            "ctx": {
+              "expected": "'loading', 'playing', 'paused', 'stopped', 'ended', 'blocked' or 'error'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "missing position",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "sequence": 1,
+              "transport_revision": 1,
+              "state": "playing"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "null position",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be a valid number",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "valid default",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"expected_version\":1}",
+      "status": 200,
+      "response": {
+        "body": {
+          "generation": 1,
+          "lease_token": "synthetic-lease-token-32-characters",
+          "expected_version": 1
+        }
+      },
+      "normalized": {
+        "generation": 1,
+        "lease_token": "synthetic-lease-token-32-characters",
+        "expected_version": 1
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "unknown",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"expected_version\":1,\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "missing generation",
+      "raw": "{\"lease_token\":\"synthetic-lease-token-32-characters\",\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {
+              "lease_token": "synthetic-lease-token-32-characters",
+              "expected_version": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "null generation",
+      "raw": "{\"generation\":null,\"lease_token\":\"synthetic-lease-token-32-characters\",\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "missing lease_token",
+      "raw": "{\"generation\":1,\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "expected_version": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "null lease_token",
+      "raw": "{\"generation\":1,\"lease_token\":null,\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "missing expected_version",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "null expected_version",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"expected_version\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "valid default",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\"}",
+      "status": 409,
+      "response": {
+        "detail": "현재 재생할 곡이 없습니다."
+      },
+      "normalized": {
+        "generation": 1,
+        "lease_token": "synthetic-lease-token-32-characters",
+        "context": null,
+        "start": 0.0
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "unknown",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "missing generation",
+      "raw": "{\"lease_token\":\"synthetic-lease-token-32-characters\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {
+              "lease_token": "synthetic-lease-token-32-characters"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "null generation",
+      "raw": "{\"generation\":null,\"lease_token\":\"synthetic-lease-token-32-characters\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "missing lease_token",
+      "raw": "{\"generation\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "null lease_token",
+      "raw": "{\"generation\":1,\"lease_token\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "valid default",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 1,
+          "generation": 1,
+          "lease_token": "synthetic-lease-token-32-characters",
+          "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "sequence": 1,
+          "previous_position": 0.0,
+          "position": 0.0
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 1,
+        "generation": 1,
+        "lease_token": "synthetic-lease-token-32-characters",
+        "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "sequence": 1,
+        "previous_position": 0.0,
+        "position": 0.0
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "prepared_token"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "sequence"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "previous_position"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "unknown",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0,\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing generation",
+      "raw": "{\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Field required",
+            "input": {
+              "lease_token": "synthetic-lease-token-32-characters",
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "sequence": 1,
+              "previous_position": 0,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null generation",
+      "raw": "{\"generation\":null,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "generation"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing lease_token",
+      "raw": "{\"generation\":1,\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "sequence": 1,
+              "previous_position": 0,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null lease_token",
+      "raw": "{\"generation\":1,\"lease_token\":null,\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing command_id",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "expected_version": 1,
+              "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "sequence": 1,
+              "previous_position": 0,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null command_id",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":null,\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing expected_version",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "sequence": 1,
+              "previous_position": 0,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null expected_version",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":null,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing prepared_token",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "prepared_token"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "sequence": 1,
+              "previous_position": 0,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null prepared_token",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":null,\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "prepared_token"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing sequence",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "sequence"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "previous_position": 0,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null sequence",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":null,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "sequence"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing previous_position",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "previous_position"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "sequence": 1,
+              "position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null previous_position",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":null,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "previous_position"
+            ],
+            "msg": "Input should be a valid number",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "missing position",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Field required",
+            "input": {
+              "generation": 1,
+              "lease_token": "synthetic-lease-token-32-characters",
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "prepared_token": "synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "sequence": 1,
+              "previous_position": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "null position",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be a valid number",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "valid default",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 1,
+          "enabled": true,
+          "recipe_id": null,
+          "target": 20,
+          "low_water": 5,
+          "sonic_seed_mode": "fixed"
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 1,
+        "enabled": true,
+        "recipe_id": null,
+        "target": 20,
+        "low_water": 5,
+        "sonic_seed_mode": "fixed"
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "enabled"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "unknown",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "missing command_id",
+      "raw": "{\"expected_version\":1,\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "expected_version": 1,
+              "enabled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "null command_id",
+      "raw": "{\"command_id\":null,\"expected_version\":1,\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "missing expected_version",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "enabled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "null expected_version",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":null,\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "missing enabled",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "enabled"
+            ],
+            "msg": "Field required",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "null enabled",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_type",
+            "loc": [
+              "body",
+              "enabled"
+            ],
+            "msg": "Input should be a valid boolean",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "valid default",
+      "raw": "{\"expected_version\":0,\"preferences\":{}}",
+      "status": 200,
+      "response": {
+        "profile_id": "abcdef01-2345-4678-9abc-0123456789ab"
+      },
+      "normalized": {
+        "expected_version": 0,
+        "preferences": {
+          "mode": "auto",
+          "network_mode": "auto",
+          "metered_kbps": 192,
+          "unmetered_kbps": 0,
+          "bluetooth_kbps": 256,
+          "custom_kbps": 320
+        }
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body ",
+      "raw": "",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body null",
+      "raw": "null",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body"
+            ],
+            "msg": "Field required",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body []",
+      "raw": "[]",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body 123",
+      "raw": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body \"text\"",
+      "raw": "\"text\"",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "text"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body {",
+      "raw": "{",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body {\"field\":",
+      "raw": "{\"field\":",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              9
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "body {}",
+      "raw": "{}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "preferences"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "unknown",
+      "raw": "{\"expected_version\":0,\"preferences\":{},\"unknown\":3}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unknown"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "missing expected_version",
+      "raw": "{\"preferences\":{}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Field required",
+            "input": {
+              "preferences": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "null expected_version",
+      "raw": "{\"expected_version\":null,\"preferences\":{}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "missing preferences",
+      "raw": "{\"expected_version\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "preferences"
+            ],
+            "msg": "Field required",
+            "input": {
+              "expected_version": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "preferences_save",
+      "name": "null preferences",
+      "raw": "{\"expected_version\":0,\"preferences\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body",
+              "preferences"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "id 123",
+      "raw": "{\"id\":123,\"name\":\"세션 🎵\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "id bad",
+      "raw": "{\"id\":\"bad\",\"name\":\"세션 🎵\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "body",
+              "id"
+            ],
+            "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+            "input": "bad",
+            "ctx": {
+              "error": "invalid length: expected length 32 for simple format, found 3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "id {abcdef01-2345-4678-9abc-01234",
+      "raw": "{\"id\":\"{abcdef01-2345-4678-9abc-0123456789ab}\",\"name\":\"세션 🎵\"}",
+      "status": 201,
+      "response": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵",
+        "known_version": null,
+        "known_queue_version": null
+      },
+      "normalized": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵"
+      }
+    },
+    {
+      "kind": "new",
+      "name": "id abcdef01234546789abc0123456789",
+      "raw": "{\"id\":\"abcdef01234546789abc0123456789ab\",\"name\":\"세션 🎵\"}",
+      "status": 201,
+      "response": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵",
+        "known_version": null,
+        "known_queue_version": null
+      },
+      "normalized": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵"
+      }
+    },
+    {
+      "kind": "new",
+      "name": "id urn:uuid:abcdef01-2345-4678-9a",
+      "raw": "{\"id\":\"urn:uuid:abcdef01-2345-4678-9abc-0123456789ab\",\"name\":\"세션 🎵\"}",
+      "status": 201,
+      "response": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵",
+        "known_version": null,
+        "known_queue_version": null
+      },
+      "normalized": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "세션 🎵"
+      }
+    },
+    {
+      "kind": "new",
+      "name": "name 123",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":123}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "name"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "name True",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "name"
+            ],
+            "msg": "Input should be a valid string",
+            "input": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "name ",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":\"\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "name"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "name xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "body",
+              "name"
+            ],
+            "msg": "String should have at most 200 characters",
+            "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "ctx": {
+              "max_length": 200
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "new",
+      "name": "name   ",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":\"  \"}",
+      "status": 400,
+      "response": {
+        "detail": "세션 이름을 입력하세요."
+      },
+      "normalized": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "  "
+      }
+    },
+    {
+      "kind": "new",
+      "name": "name 🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵",
+      "raw": "{\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"name\":\"🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵\"}",
+      "status": 201,
+      "response": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵",
+        "known_version": null,
+        "known_queue_version": null
+      },
+      "normalized": {
+        "id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "name": "🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵"
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "expected_version 0",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":0,\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": 0,
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "expected_version -1",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":-1,\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": -1,
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "expected_version 1.2",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1.2,\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_from_float",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer, got a number with a fractional part",
+            "input": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "expected_version bad",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":\"bad\",\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "expected_version []",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":[],\"enabled\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "expected_version 9007199254740993",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":\"9007199254740993\",\"enabled\":true}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 9007199254740993,
+          "enabled": true,
+          "recipe_id": null,
+          "target": 20,
+          "low_water": 5,
+          "sonic_seed_mode": "fixed"
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 9007199254740993,
+        "enabled": true,
+        "recipe_id": null,
+        "target": 20,
+        "low_water": 5,
+        "sonic_seed_mode": "fixed"
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "expected_version 18446744073709551615",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":\"18446744073709551615\",\"enabled\":true}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 18446744073709551615,
+          "enabled": true,
+          "recipe_id": null,
+          "target": 20,
+          "low_water": 5,
+          "sonic_seed_mode": "fixed"
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 18446744073709551615,
+        "enabled": true,
+        "recipe_id": null,
+        "target": 20,
+        "low_water": 5,
+        "sonic_seed_mode": "fixed"
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "enabled 2",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":2}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_parsing",
+            "loc": [
+              "body",
+              "enabled"
+            ],
+            "msg": "Input should be a valid boolean, unable to interpret input",
+            "input": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "enabled bad",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":\"bad\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_parsing",
+            "loc": [
+              "body",
+              "enabled"
+            ],
+            "msg": "Input should be a valid boolean, unable to interpret input",
+            "input": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "enabled []",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":[]}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_type",
+            "loc": [
+              "body",
+              "enabled"
+            ],
+            "msg": "Input should be a valid boolean",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "enabled yes",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":\"yes\"}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 1,
+          "enabled": true,
+          "recipe_id": null,
+          "target": 20,
+          "low_water": 5,
+          "sonic_seed_mode": "fixed"
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 1,
+        "enabled": true,
+        "recipe_id": null,
+        "target": 20,
+        "low_water": 5,
+        "sonic_seed_mode": "fixed"
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "target 1",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"target\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "target"
+            ],
+            "msg": "Input should be greater than or equal to 2",
+            "input": 1,
+            "ctx": {
+              "ge": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "target 101",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"target\":101}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "target"
+            ],
+            "msg": "Input should be less than or equal to 100",
+            "input": 101,
+            "ctx": {
+              "le": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "target 4",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"target\":\"4\"}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 1,
+          "enabled": true,
+          "recipe_id": null,
+          "target": 4,
+          "low_water": 5,
+          "sonic_seed_mode": "fixed"
+        }
+      },
+      "normalized": {
+        "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+        "expected_version": 1,
+        "enabled": true,
+        "recipe_id": null,
+        "target": 4,
+        "low_water": 5,
+        "sonic_seed_mode": "fixed"
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "target 2.5",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"target\":2.5}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_from_float",
+            "loc": [
+              "body",
+              "target"
+            ],
+            "msg": "Input should be a valid integer, got a number with a fractional part",
+            "input": 2.5
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "low_water -1",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"low_water\":-1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "low_water"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "low_water 31",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"low_water\":31}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "low_water"
+            ],
+            "msg": "Input should be less than or equal to 30",
+            "input": 31,
+            "ctx": {
+              "le": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "sonic_seed_mode bad",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"sonic_seed_mode\":\"bad\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "sonic_seed_mode"
+            ],
+            "msg": "Input should be 'fixed', 'current' or 'queue_tail'",
+            "input": "bad",
+            "ctx": {
+              "expected": "'fixed', 'current' or 'queue_tail'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "sonic_seed_mode None",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"sonic_seed_mode\":null}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "sonic_seed_mode"
+            ],
+            "msg": "Input should be 'fixed', 'current' or 'queue_tail'",
+            "input": null,
+            "ctx": {
+              "expected": "'fixed', 'current' or 'queue_tail'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "recipe_id 123",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"recipe_id\":123}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "recipe_id"
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "recipe_id bad",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"enabled\":true,\"recipe_id\":\"bad\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "body",
+              "recipe_id"
+            ],
+            "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+            "input": "bad",
+            "ctx": {
+              "error": "invalid length: expected length 32 for simple format, found 3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "label 123",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":123}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "label"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "label ",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\"\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "label"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "label xxxxxxxxxxxxxxxxxxxx",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "body",
+              "label"
+            ],
+            "msg": "String should have at most 100 characters",
+            "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "ctx": {
+              "max_length": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "label   ",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\"  \"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, 출력 장치 이름을 입력하세요.",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "client_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "label": "  "
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "takeover bad",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \",\"takeover\":\"bad\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_parsing",
+            "loc": [
+              "body",
+              "takeover"
+            ],
+            "msg": "Input should be a valid boolean, unable to interpret input",
+            "input": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "claim",
+      "name": "takeover 2",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"client_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"label\":\" 출력 \",\"takeover\":2}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_parsing",
+            "loc": [
+              "body",
+              "takeover"
+            ],
+            "msg": "Input should be a valid boolean, unable to interpret input",
+            "input": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "position -1",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":-1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "position 86401",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":86401}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be less than or equal to 86400",
+            "input": 86401,
+            "ctx": {
+              "le": 86400.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "position bad",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":\"bad\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "float_parsing",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be a valid number, unable to parse string as a number",
+            "input": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "position []",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":[]}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be a valid number",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "position 0.5",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0.5}",
+      "status": 200,
+      "response": {
+        "body": {
+          "generation": 1,
+          "lease_token": "synthetic-lease-token-32-characters",
+          "context": null,
+          "sequence": 1,
+          "transport_revision": 1,
+          "entry_id": null,
+          "state": "playing",
+          "position": 0.5,
+          "error": null
+        },
+        "accepted": false
+      },
+      "normalized": {
+        "generation": 1,
+        "lease_token": "synthetic-lease-token-32-characters",
+        "context": null,
+        "sequence": 1,
+        "transport_revision": 1,
+        "entry_id": null,
+        "state": "playing",
+        "position": 0.5,
+        "error": null
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "position 16",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":16}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be less than or equal to 15",
+            "input": 16,
+            "ctx": {
+              "le": 15.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "position bad",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"synthetic-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"sequence\":1,\"previous_position\":0,\"position\":\"bad\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "float_parsing",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be a valid number, unable to parse string as a number",
+            "input": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "start -1",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"start\":-1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "start"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "ticket",
+      "name": "start 86401",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"start\":86401}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "start"
+            ],
+            "msg": "Input should be less than or equal to 86400",
+            "input": 86401,
+            "ctx": {
+              "le": 86400.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "state bad",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"bad\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "state"
+            ],
+            "msg": "Input should be 'loading', 'playing', 'paused', 'stopped', 'ended', 'blocked' or 'error'",
+            "input": "bad",
+            "ctx": {
+              "expected": "'loading', 'playing', 'paused', 'stopped', 'ended', 'blocked' or 'error'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "state 123",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":123,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "state"
+            ],
+            "msg": "Input should be 'loading', 'playing', 'paused', 'stopped', 'ended', 'blocked' or 'error'",
+            "input": 123,
+            "ctx": {
+              "expected": "'loading', 'playing', 'paused', 'stopped', 'ended', 'blocked' or 'error'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "lease_token x",
+      "raw": "{\"generation\":1,\"lease_token\":\"x\",\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "String should have at least 32 characters",
+            "input": "x",
+            "ctx": {
+              "min_length": 32
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepare",
+      "name": "lease_token 123",
+      "raw": "{\"generation\":1,\"lease_token\":123,\"expected_version\":1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "lease_token"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "prepared_token x",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":\"x\",\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "prepared_token"
+            ],
+            "msg": "String should have at least 64 characters",
+            "input": "x",
+            "ctx": {
+              "min_length": 64
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "transition",
+      "name": "prepared_token 123",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"prepared_token\":123,\"sequence\":1,\"previous_position\":0,\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "prepared_token"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context {}",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":{}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "context",
+              "profile_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context {'profile_id': 'abcdef01-2345-4678-9abc-",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":{\"profile_id\":\"abcdef01-2345-4678-9abc-0123456789ab\"}}",
+      "status": 200,
+      "response": {
+        "body": {
+          "generation": 1,
+          "lease_token": "synthetic-lease-token-32-characters",
+          "context": {
+            "profile_id": "abcdef01-2345-4678-9abc-0123456789ab",
+            "network": "unknown",
+            "network_status": null,
+            "route": "unknown",
+            "device_name": "",
+            "route_verified": false,
+            "max_sample_rate": null,
+            "pcm_sample_rate": null,
+            "pcm_encoding": null,
+            "max_stream_kbps": null,
+            "platform": null,
+            "route_status": null,
+            "os_sample_rate": null,
+            "os_encoding": null,
+            "os_channels": null,
+            "os_format_source": null,
+            "mix_sample_rate": null,
+            "mix_encoding": null,
+            "bluetooth_codec": null,
+            "bluetooth_sample_rate": null,
+            "bluetooth_bit_depth": null,
+            "bluetooth_status": null
+          },
+          "sequence": 1,
+          "transport_revision": 1,
+          "entry_id": null,
+          "state": "playing",
+          "position": 0.0,
+          "error": null
+        },
+        "accepted": false
+      },
+      "normalized": {
+        "generation": 1,
+        "lease_token": "synthetic-lease-token-32-characters",
+        "context": {
+          "profile_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "network": "unknown",
+          "network_status": null,
+          "route": "unknown",
+          "device_name": "",
+          "route_verified": false,
+          "max_sample_rate": null,
+          "pcm_sample_rate": null,
+          "pcm_encoding": null,
+          "max_stream_kbps": null,
+          "platform": null,
+          "route_status": null,
+          "os_sample_rate": null,
+          "os_encoding": null,
+          "os_channels": null,
+          "os_format_source": null,
+          "mix_sample_rate": null,
+          "mix_encoding": null,
+          "bluetooth_codec": null,
+          "bluetooth_sample_rate": null,
+          "bluetooth_bit_depth": null,
+          "bluetooth_status": null
+        },
+        "sequence": 1,
+        "transport_revision": 1,
+        "entry_id": null,
+        "state": "playing",
+        "position": 0.0,
+        "error": null
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context {'profile_id': 'bad'}",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":{\"profile_id\":\"bad\"}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "body",
+              "context",
+              "profile_id"
+            ],
+            "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+            "input": "bad",
+            "ctx": {
+              "error": "invalid length: expected length 32 for simple format, found 3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context {'profile_id': 'abcdef01-2345-4678-9abc-",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":{\"profile_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"extra\":true}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "context",
+              "extra"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context {'profile_id': 'abcdef01-2345-4678-9abc-",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":{\"profile_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"network\":\"bad\",\"max_sample_rate\":7999}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "context",
+              "network"
+            ],
+            "msg": "Input should be 'metered', 'unmetered' or 'unknown'",
+            "input": "bad",
+            "ctx": {
+              "expected": "'metered', 'unmetered' or 'unknown'"
+            }
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "context",
+              "max_sample_rate"
+            ],
+            "msg": "Input should be greater than or equal to 8000",
+            "input": 7999,
+            "ctx": {
+              "ge": 8000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context {'profile_id': 'abcdef01-2345-4678-9abc-",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":{\"profile_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"device_name\":123}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "context",
+              "device_name"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context {'profile_id': 'abcdef01-2345-4678-9abc-",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":{\"profile_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"route_verified\":2}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_parsing",
+            "loc": [
+              "body",
+              "context",
+              "route_verified"
+            ],
+            "msg": "Input should be a valid boolean, unable to interpret input",
+            "input": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "report",
+      "name": "context []",
+      "raw": "{\"generation\":1,\"lease_token\":\"synthetic-lease-token-32-characters\",\"sequence\":1,\"transport_revision\":1,\"state\":\"playing\",\"position\":0,\"context\":[]}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body",
+              "context"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'bad'}",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"bad\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "action"
+            ],
+            "msg": "Input should be 'replace', 'append', 'insert_next', 'move', 'remove', 'clear', 'select', 'play', 'pause', 'stop', 'next', 'previous', 'seek', 'release_output', 'repeat' or 'shuffle'",
+            "input": "bad",
+            "ctx": {
+              "expected": "'replace', 'append', 'insert_next', 'move', 'remove', 'clear', 'select', 'play', 'pause', 'stop', 'next', 'previous', 'seek', 'release_output', 'repeat' or 'shuffle'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'seek'}",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"seek\"}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, 재생 명령의 항목이 올바르지 않습니다.",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "action": "seek"
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'position': 0}",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"pause\",\"position\":0}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, 재생 명령의 항목이 올바르지 않습니다.",
+            "input": {
+              "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+              "expected_version": 1,
+              "action": "pause",
+              "position": 0
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'seek', 'position': -1}",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"seek\",\"position\":-1}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "position"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'replace', 'source': {}}",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"replace\",\"source\":{}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "source"
+            ],
+            "msg": "Value error, 곡 목록 또는 저장된 재생목록 하나를 선택하세요.",
+            "input": {},
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'replace', 'source': {'asset_ids': []}}",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"replace\",\"source\":{\"asset_ids\":[]}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "too_short",
+            "loc": [
+              "body",
+              "source",
+              "asset_ids"
+            ],
+            "msg": "List should have at least 1 item after validation, not 0",
+            "input": [],
+            "ctx": {
+              "field_type": "List",
+              "min_length": 1,
+              "actual_length": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'replace', 'source': {'asset_ids': ['bad', 3]}}",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"replace\",\"source\":{\"asset_ids\":[\"bad\",3]}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "body",
+              "source",
+              "asset_ids",
+              0
+            ],
+            "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+            "input": "bad",
+            "ctx": {
+              "error": "invalid length: expected length 32 for simple format, found 3"
+            }
+          },
+          {
+            "type": "uuid_type",
+            "loc": [
+              "body",
+              "source",
+              "asset_ids",
+              1
+            ],
+            "msg": "UUID input should be a string, bytes or UUID object",
+            "input": 3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'replace', 'source': {'asset_ids': ['abcdef01-234",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"replace\",\"source\":{\"asset_ids\":[\"abcdef01-2345-4678-9abc-0123456789ab\"],\"playlist_id\":\"abcdef01-2345-4678-9abc-0123456789ab\"}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "source"
+            ],
+            "msg": "Value error, 곡 목록 또는 저장된 재생목록 하나를 선택하세요.",
+            "input": {
+              "asset_ids": [
+                "abcdef01-2345-4678-9abc-0123456789ab"
+              ],
+              "playlist_id": "abcdef01-2345-4678-9abc-0123456789ab"
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'replace', 'source': {'catalog': {'kind': 'artist",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"replace\",\"source\":{\"catalog\":{\"kind\":\"artist\"}}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "source",
+              "catalog"
+            ],
+            "msg": "Value error, 재생 범위와 앨범/아티스트가 일치해야 합니다.",
+            "input": {
+              "kind": "artist"
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "command",
+      "name": "command policy {'action': 'replace', 'source': {'collection': {'kind': 'alb",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":1,\"action\":\"replace\",\"source\":{\"collection\":{\"kind\":\"album\",\"id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_revision\":\"bad\"}}}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_pattern_mismatch",
+            "loc": [
+              "body",
+              "source",
+              "collection",
+              "expected_revision"
+            ],
+            "msg": "String should match pattern '^[0-9a-f]{64}$'",
+            "input": "bad",
+            "ctx": {
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "autodj",
+      "name": "multiple errors",
+      "raw": "{\"command_id\":\"bad\",\"expected_version\":0,\"enabled\":[],\"target\":101,\"extra\":true}",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "body",
+              "command_id"
+            ],
+            "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+            "input": "bad",
+            "ctx": {
+              "error": "invalid length: expected length 32 for simple format, found 3"
+            }
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "expected_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": 0,
+            "ctx": {
+              "ge": 1
+            }
+          },
+          {
+            "type": "bool_type",
+            "loc": [
+              "body",
+              "enabled"
+            ],
+            "msg": "Input should be a valid boolean",
+            "input": []
+          },
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "target"
+            ],
+            "msg": "Input should be less than or equal to 100",
+            "input": 101,
+            "ctx": {
+              "le": 100
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "extra"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          }
+        ]
+      }
+    }
+  ],
+  "queries": [
+    {
+      "key": "known_version",
+      "values": [],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "1"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 1,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        ""
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "known_version"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "0"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "known_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": "0",
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "-1"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "known_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": "-1",
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "bad"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "known_version"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "1.2"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "known_version"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "1.2"
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "1.0"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 1,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "1_0"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 10,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        " +2 "
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 2,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "2147483648"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 2147483648,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "9223372036854775808"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 9223372036854775808,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "18446744073709551615"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 18446744073709551615,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "0",
+        "2"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": 2,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_version",
+      "values": [
+        "2",
+        "0"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "known_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": "0",
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": null
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "1"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 1
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        ""
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "known_queue_version"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "0"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "known_queue_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": "0",
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "-1"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "known_queue_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": "-1",
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "bad"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "known_queue_version"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "1.2"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "known_queue_version"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "1.2"
+          }
+        ]
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "1.0"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 1
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "1_0"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 10
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        " +2 "
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 2
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "2147483648"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 2147483648
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "9223372036854775808"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 9223372036854775808
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "18446744073709551615"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 18446744073709551615
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "0",
+        "2"
+      ],
+      "status": 200,
+      "response": {
+        "id": "session",
+        "name": null,
+        "known_version": null,
+        "known_queue_version": 2
+      }
+    },
+    {
+      "key": "known_queue_version",
+      "values": [
+        "2",
+        "0"
+      ],
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "known_queue_version"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": "0",
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "value": "abcdef01-2345-4678-9abc-0123456789ab",
+      "status": 200,
+      "response": {
+        "profile_id": "abcdef01-2345-4678-9abc-0123456789ab"
+      }
+    },
+    {
+      "value": "ABCDEF01-2345-4678-9ABC-0123456789AB",
+      "status": 200,
+      "response": {
+        "profile_id": "abcdef01-2345-4678-9abc-0123456789ab"
+      }
+    },
+    {
+      "value": "abcdef01234546789abc0123456789ab",
+      "status": 200,
+      "response": {
+        "profile_id": "abcdef01-2345-4678-9abc-0123456789ab"
+      }
+    },
+    {
+      "value": "{abcdef01-2345-4678-9abc-0123456789ab}",
+      "status": 200,
+      "response": {
+        "profile_id": "abcdef01-2345-4678-9abc-0123456789ab"
+      }
+    },
+    {
+      "value": "urn:uuid:abcdef01-2345-4678-9abc-0123456789ab",
+      "status": 200,
+      "response": {
+        "profile_id": "abcdef01-2345-4678-9abc-0123456789ab"
+      }
+    },
+    {
+      "value": "bad",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "path",
+              "profile_id"
+            ],
+            "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+            "input": "bad",
+            "ctx": {
+              "error": "invalid length: expected length 32 for simple format, found 3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "value": "123",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "path",
+              "profile_id"
+            ],
+            "msg": "Input should be a valid UUID, invalid length: expected length 32 for simple format, found 3",
+            "input": "123",
+            "ctx": {
+              "error": "invalid length: expected length 32 for simple format, found 3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "value": "urn:UUID:abcdef01-2345-4678-9abc-0123456789ab",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "uuid_parsing",
+            "loc": [
+              "path",
+              "profile_id"
+            ],
+            "msg": "Input should be a valid UUID, invalid character: found `u` at 1",
+            "input": "urn:UUID:abcdef01-2345-4678-9abc-0123456789ab",
+            "ctx": {
+              "error": "invalid character: found `u` at 1"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "compatibility": [
+    {
+      "name": "command version exceeds Go int64",
+      "kind": "command",
+      "raw": "{\"command_id\":\"abcdef01-2345-4678-9abc-0123456789ab\",\"expected_version\":\"9223372036854775808\",\"action\":\"pause\"}",
+      "status": 200,
+      "response": {
+        "body": {
+          "command_id": "abcdef01-2345-4678-9abc-0123456789ab",
+          "expected_version": 9223372036854775808,
+          "action": "pause",
+          "source": null,
+          "entry_id": null,
+          "before_entry_id": null,
+          "position": null,
+          "start_index": null,
+          "start_asset_id": null,
+          "repeat_mode": null,
+          "shuffled": null,
+          "play_when_ready": null,
+          "random_start": null
+        }
+      },
+      "native_status": 200
+    }
+  ]
+}

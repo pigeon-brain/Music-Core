@@ -76,7 +76,7 @@ func (s *server) decodeMediaTicket(ticket, assetID string, now float64) (mediaCl
 func readMediaAsset(ctx context.Context, tx pgx.Tx, id string) (mediaAsset, error) {
 	a := mediaAsset{ID: id}
 	err := tx.QueryRow(ctx, `SELECT a.library_id,a.relative_path,a.size,a.mtime_ns,
-	 COALESCE(remote.revision,a.content_hash),a.status,l.root,l.root_identity,l.status,
+	 COALESCE(remote.revision,a.content_hash,''),a.status,l.root,l.root_identity,l.status,
 	 remote.asset_id IS NOT NULL FROM file_assets a JOIN libraries l ON l.id=a.library_id
 	 LEFT JOIN remote_assets remote ON remote.asset_id=a.id WHERE a.id=$1`, id).
 		Scan(&a.Library, &a.Relative, &a.Size, &a.Mtime, &a.Revision, &a.Status, &a.Root, &a.Identity, &a.LibraryStatus, &a.Remote)
@@ -227,7 +227,8 @@ func (s *server) openMedia(r *http.Request, id, kind string) (*os.File, mediaCla
 	}
 	// Remote providers and transformed profiles retain their existing adapter
 	// until that migration is verified. Never silently serve raw for DSP tickets.
-	if a.Remote || (len(claims.Stream) > 0 && string(claims.Stream) != "null" && string(claims.Stream) != "{}") {
+	transformed := len(claims.Stream) > 0 && string(claims.Stream) != "null" && string(claims.Stream) != "{}"
+	if a.Remote || transformed && (s.playback == nil || s.playback.transcode == nil) {
 		return nil, claims, errMediaLegacy
 	}
 	if a.Status != "available" || a.LibraryStatus == "unavailable" || a.LibraryStatus == "not_scanned" {
@@ -270,10 +271,18 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 	if kind == "ticket-stream" && !r.URL.Query().Has("ticket") {
+		if s.playback != nil {
+			detail(w, 422, "재생 티켓을 입력하세요.")
+			return true
+		}
 		return false
 	} // Existing 422 validation.
 	file, claims, err := s.openMedia(r, id, kind)
 	if errors.Is(err, errMediaLegacy) {
+		if s.playback != nil {
+			detail(w, 503, "이 음악 소스의 Go 전송 연결을 준비 중입니다.")
+			return true
+		}
 		s.proxy.ServeHTTP(w, r)
 		return true
 	}
@@ -297,6 +306,40 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) bool {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		json.NewEncoder(w).Encode(map[string]any{"url": "/api/media/" + id + "?ticket=" + ticket, "expires_in": 21600, "transport": "browser-original", "dsp": false})
+	} else if len(claims.Stream) > 0 && string(claims.Stream) != "null" && string(claims.Stream) != "{}" {
+		var stream map[string]any
+		if tracksDecode(claims.Stream, &stream) != nil || len(stream) != 2 {
+			detail(w, 422, "변환 전송 설정이 올바르지 않습니다.")
+			return true
+		}
+		profile, ok := stream["profile"].(map[string]any)
+		start, number := stream["start"].(json.Number)
+		if !ok || !number {
+			detail(w, 422, "변환 전송 설정이 올바르지 않습니다.")
+			return true
+		}
+		position, err := start.Float64()
+		if err != nil {
+			detail(w, 422, "변환 전송 위치가 올바르지 않습니다.")
+			return true
+		}
+		var revision string
+		if len(claims.Revision) == 0 || string(claims.Revision) == `""` {
+			// A legacy unhashed source must not share another file's None cache
+			// key. Encode afresh until scanning supplies its stable content hash.
+			identity, identityErr := documentID()
+			if identityErr != nil {
+				detail(w, 503, "변환 원본 버전을 만들 수 없습니다.")
+				return true
+			}
+			revision = "unhashed:" + identity
+		} else if json.Unmarshal(claims.Revision, &revision) != nil {
+			detail(w, 422, "변환 원본 버전이 올바르지 않습니다.")
+			return true
+		}
+		if err = s.playback.transcode.serve(w, r, file, revision, profile, position); err != nil {
+			writeCoreFailure(w, r, err, "변환 전송을 처리할 수 없습니다.")
+		}
 	} else {
 		serveOriginal(w, r, file)
 	}

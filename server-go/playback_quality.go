@@ -16,8 +16,9 @@ import (
 // This runtime must belong to the process that owns reports and output tickets.
 // It is not durable session state and does not renew an output lease.
 type playbackQualityRuntime struct {
-	mu      sync.Mutex
-	outputs map[playbackQualityKey]playbackQualityOutput
+	mu       sync.Mutex
+	outputs  map[playbackQualityKey]playbackQualityOutput
+	bitrates playbackBitrateCache
 }
 type playbackQualityKey struct {
 	session    string

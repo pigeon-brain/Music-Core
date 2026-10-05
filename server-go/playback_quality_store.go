@@ -10,8 +10,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-var errPlaybackQualityProbeRequired = errors.New("playback quality requires codec header bitrate")
-
 func playbackPreferencesConflict() error {
 	return &coreHTTPError{409, "전송 설정이 변경됐습니다. 다시 불러오세요."}
 }
@@ -167,14 +165,15 @@ func decisionPlaybackQuality(ctx context.Context, tx pgx.Tx, row map[string]any,
 		return nil, err
 	}
 	codec, _ := asset.Metadata["codec"].(string)
+	bitrate := float64(0)
 	if contentHash != nil && *contentHash != "" && !tracksTruth(asset.Metadata["bitrate"]) {
 		switch strings.ToUpper(codec) {
 		case "MP3", "M4A", "MP4", "OGG", "OPUS":
-			// Cover bytes can dominate file size. Until the source owner supplies
-			// a measured header bitrate, a size estimate would change Python's
-			// decision and must not silently select lossy conversion.
-			return nil, errPlaybackQualityProbeRequired
+			bitrate, err = runtime.bitrates.bitrate(ctx, tx, asset.ID, *contentHash)
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
-	return playbackQualityDecision(playbackQualityAsset{Tags: asset.Metadata, Size: size}, preferences, contextValue, 0)
+	return playbackQualityDecision(playbackQualityAsset{Tags: asset.Metadata, Size: size}, preferences, contextValue, bitrate)
 }

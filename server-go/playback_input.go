@@ -294,10 +294,13 @@ func parsePlaybackCommand(raw []byte) (playbackCommand, error) {
 			var number *big.Int
 			number, err = playlistInteger(value)
 			if err == nil {
-				if !number.IsInt64() || number.Sign() < 1 {
+				if number.Sign() < 1 {
 					err = errors.New("unsupported playback version")
 				} else {
-					input.ExpectedVersion = number.Int64()
+					input.ExpectedVersion = -1 // Valid positive overflow cannot match a DB version.
+					if number.IsInt64() {
+						input.ExpectedVersion = number.Int64()
+					}
 					value = json.Number(number.String())
 				}
 			}
@@ -347,7 +350,7 @@ func parsePlaybackCommand(raw []byte) (playbackCommand, error) {
 		}
 		payload[key] = value
 	}
-	if input.CommandID == "" || input.ExpectedVersion < 1 {
+	if input.CommandID == "" || input.ExpectedVersion == 0 {
 		return input, errors.New("missing playback command identity")
 	}
 	var permitted, required []string

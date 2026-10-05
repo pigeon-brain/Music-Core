@@ -195,4 +195,5 @@ func testPlaybackStreamStorage(t *testing.T, s *server, ctx context.Context, aut
 		t.Fatal("transition receipt failure did not roll back state")
 	}
 	t.Log("PostgreSQL stream: native prepare/transition, original size/mtime fence, repeat-one preparation, exact replay, large generation rejection, listening event and receipt rollback verified")
+	testPlaybackHTTPStorage(t, s, ctx, authorization, sessionID, assetID, tokenID, path, read, identity)
 }

@@ -13,9 +13,10 @@ import (
 // The complete output owner supplies one runtime for ticket negotiation,
 // reports and prepared transitions. These methods are not pilot proxy routes.
 type playbackStreamAsset struct {
-	Asset playbackAsset
-	Media mediaAsset
-	Hash  string
+	Asset      playbackAsset
+	Media      mediaAsset
+	Hash       string
+	HashIsNull bool
 }
 
 func readPlaybackStreamAsset(ctx context.Context, tx pgx.Tx, actor principal, administrator bool, entry map[string]any) (playbackStreamAsset, error) {
@@ -30,7 +31,12 @@ func readPlaybackStreamAsset(ctx context.Context, tx pgx.Tx, actor principal, ad
 	if err != nil {
 		return result, err
 	}
-	err = tx.QueryRow(ctx, `SELECT COALESCE(content_hash,'') FROM file_assets WHERE id=$1`, id).Scan(&result.Hash)
+	var hash *string
+	err = tx.QueryRow(ctx, `SELECT content_hash FROM file_assets WHERE id=$1`, id).Scan(&hash)
+	result.HashIsNull = hash == nil
+	if hash != nil {
+		result.Hash = *hash
+	}
 	return result, err
 }
 

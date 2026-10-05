@@ -385,7 +385,7 @@ func (s *server) executePlaybackCommand(ctx context.Context, authorization, sess
 		}
 		return playbackMutation{row, saved, true}, nil
 	}
-	if playbackInteger(payload["expected_version"]) != playbackInteger(row["version"]) {
+	if !playbackIntegerEqual(payload["expected_version"], row["version"]) {
 		return result, &coreHTTPError{409, "다른 Controller가 세션을 변경했습니다. 최신 큐를 확인하세요."}
 	}
 	now := time.Now()

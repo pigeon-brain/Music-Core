@@ -115,6 +115,10 @@ func (s *server) servePlaybackSessions(w http.ResponseWriter, r *http.Request) b
 // Match PlaybackCompression's 2048-byte threshold and fast gzip level. Only
 // finite playback JSON reaches this writer; media and SSE stay unbuffered.
 func writePlaybackJSON(w http.ResponseWriter, r *http.Request, value any) {
+	writePlaybackJSONStatus(w, r, http.StatusOK, value)
+}
+
+func writePlaybackJSONStatus(w http.ResponseWriter, r *http.Request, status int, value any) {
 	var raw bytes.Buffer
 	encoder := json.NewEncoder(&raw)
 	encoder.SetEscapeHTML(false)
@@ -138,5 +142,6 @@ func writePlaybackJSON(w http.ResponseWriter, r *http.Request, value any) {
 		w.Header().Set("Content-Encoding", "gzip")
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	w.WriteHeader(status)
 	_, _ = w.Write(body)
 }
