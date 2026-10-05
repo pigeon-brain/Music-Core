@@ -34,10 +34,16 @@
     "python_artist_key_cases": 82,
     "python_random_seeds": 11,
     "python_provider_cases": 15,
-    "provider_cancellation_redirect_size_limit": "passed"
+    "provider_cancellation_redirect_size_limit": "passed",
+    "linux_candidate_projection_postgres": "passed",
+    "compact_vs_full_selected_responses": 15,
+    "candidate_projection_rules": 6,
+    "additional_catalog_candidates_without_queue_cap": 20001,
+    "unrelated_metadata_excluded_bytes": 65536
   },
   "not_connected": [
-    "discovery_database_candidate_generation",
+    "discovery_preview_source_composition",
+    "discovery_history_and_provider_mapping",
     "discovery_preview_http",
     "autodj_refill_storage",
     "autodj_scheduler"

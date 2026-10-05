@@ -11,7 +11,17 @@ Go의 격리 재생 owner에 실제 Core 경로인 `PUT /api/playback/sessions/{
 - 활성화한 믹스는 원본 설정·버전의 snapshot을 보관한다. 끌 때도 snapshot은 남기고 다음 곡 대기 continuation만 제거한다. 아직 제공자에 연결되지 않거나 파일이 unavailable인 음향 기준 곡도 기존 참조 권한 계약대로 처리한다.
 - 관리자라도 다른 사용자의 재생목록이나 세션을 사용할 수 없다. 정상 관리자는 다른 라이브러리의 기준 곡에 접근할 수 있다.
 
-추천 입력·후보 선정·OpenSubsonic 음향 추천 어댑터는 독립 모듈로 구현했다. **아직 `/api/discovery/preview`의 DB 후보 생성과 응답에는 연결하지 않았다.**
+추천 입력·후보 선정·OpenSubsonic 음향 추천 어댑터는 독립 모듈로 구현했다. **아직 `/api/discovery/preview`의 소스 조합과 응답에는 연결하지 않았다. DB 후보 조회 단독 검증은 아래에 구분한다.**
+
+## DB 후보 조회 단독 연결
+
+이어서 권한 범위·가용성·중복 제외·카탈로그 규칙을 기존 SQL planner로 적용하는 후보 조회를 구현했다. 후보에는 곡/녹음/앨범 ID와 다양성 판단에 필요한 artist/artist_ids만 읽는다. 구조화된 artist와 사용자 값의 key 존재 여부를 유지하므로 명시한 null을 원본 태그로 되돌리지 않는다. 아티스트 간격이 없으면 두 artist 값도 읽지 않는다.
+
+전체 라이브러리는 기존 제목/ID 순서를, 재생목록·음향 ID 부분집합은 첫 등장 순서를 유지한다. 빈 부분집합은 전체 라이브러리로 바뀌지 않는다. 임의의 후보 개수 제한은 추가하지 않았다. 선정된 곡만 같은 DB snapshot에서 기존 상세 응답으로 복원한다.
+
+실제 Linux의 임시 PostgreSQL TEMP TABLE에서 권한·누락·중복·순서·녹음 제외·6개 규칙·artist override를 확인했다. 전체 상세 후보를 사용하는 기존 Go chooser와 가벼운 후보를 사용하는 chooser의 15개 전체 선정 응답이 같았고, 20,001곡을 추가한 라이브러리에서도 모두 조회했다. 관계 없는 64KiB 메타데이터는 후보에 포함되지 않았다. 이는 반환 데이터 범위 검사이며 RSS/USS 절감 측정은 아니다.
+
+이 helper 자체는 재생목록 소유권·sonic 기준 곡의 참조 권한을 확인하지 않는다. 호출자가 인증과 참조를 같은 트랜잭션에서 확인해야 한다. **Preview의 소스 조합·최근 청취 제외·음향 mapping·제공자 I/O 후 재인증·HTTP 연결은 아직 남았다.** 모든 실제 Discovery 필터를 Python과 비교한 단계도 아니다.
 
 ## 검증
 
@@ -35,9 +45,9 @@ Windows `go test ./...`, `go vet ./...` 및 Linux 교차 빌드와 실제 실행
 
 ## 다음 연결
 
-1. DB에서 권한·규칙에 맞는 후보와 최근 청취/음향 mapping을 조회하고 선정한 곡의 응답을 복원한다.
+1. 검증한 DB 후보 조회·선택 후 상세 복원에 소스 조합과 최근 청취/음향 mapping을 연결한다.
 2. AutoDJ refill의 최초 인증과 제공자 I/O 이후 재인증, 버전·lease·continuation fence, 원자 큐 추가를 연결한다.
 3. 두 작업자·공정한 dispatch·2초/30초 backoff·중복 작업 방지·종료 취소 스케줄러를 연결한다. 현재 저장 메서드는 scheduler/backoff를 호출하지 않는다.
 4. 같은 조건 HTTP·CPU·USS/RSS 비교와 운영 전환 검증을 진행한다. 원격 소스·스캔·표준 API·오프라인·패키징 등의 남은 전체 Go 범위도 계속한다.
 
-재현: `server-go`에서 `go test -run 'TestPlaybackAutoDJ|TestDiscovery' -v`. 실제 DB 검사는 `MUSIC_GO_PLAYBACK_TEST_DSN`을 지정하고 DB명은 `musiccore_go_probe_` 접두사여야 한다. [정제한 기록](measurements/2026-10-05/go-autodj-storage.json) · [소스 검토](reference-review.ko.md#go-autodj-후보-선정-2026-10-05).
+재현: `server-go`에서 `go test -run 'TestPlaybackAutoDJ|TestDiscovery' -v`. 실제 DB 검사는 AutoDJ는 `MUSIC_GO_PLAYBACK_TEST_DSN`, 후보 조회는 `MUSIC_GO_DISCOVERY_TEST_DSN`을 지정하고 DB명은 `musiccore_go_probe_` 접두사여야 한다. [정제한 기록](measurements/2026-10-05/go-autodj-storage.json) · [소스 검토](reference-review.ko.md#go-autodj-후보-선정-2026-10-05).
