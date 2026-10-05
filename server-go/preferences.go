@@ -11,18 +11,11 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-type preferenceError struct {
-	Status  int
-	Message string
-}
-
-func (e *preferenceError) Error() string { return e.Message }
-
 func preferenceMissing(album bool) error {
 	if album {
-		return &preferenceError{404, "앨범을 찾을 수 없습니다."}
+		return &coreHTTPError{404, "앨범을 찾을 수 없습니다."}
 	}
-	return &preferenceError{404, "곡을 찾을 수 없습니다."}
+	return &coreHTTPError{404, "곡을 찾을 수 없습니다."}
 }
 
 func preferenceConflict(album, concurrent bool) error {
@@ -36,19 +29,12 @@ func preferenceConflict(album, concurrent bool) error {
 			message = "다른 화면에서 앨범 평가가 변경됐습니다."
 		}
 	}
-	return &preferenceError{409, message}
+	return &coreHTTPError{409, message}
 }
 
 func preferenceTarget(ctx context.Context, tx pgx.Tx, actor principal, id string, album bool) (string, error) {
 	if !album {
-		var recording string
-		err := tx.QueryRow(ctx, `SELECT rt.recording_id FROM file_assets f
- JOIN release_tracks rt ON rt.id=f.release_track_id
- WHERE f.id=$1 AND f.library_id=ANY($2::varchar[])`, id, actor.Libraries).Scan(&recording)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return "", preferenceMissing(false)
-		}
-		return recording, err
+		return accessibleRecording(ctx, tx, actor, id)
 	}
 	seen := map[string]bool{}
 	for {
@@ -182,7 +168,7 @@ func preferenceReceipt(ctx context.Context, tx pgx.Tx, user string, input prefer
 		return nil, err
 	}
 	if hash != digest {
-		return nil, &preferenceError{409, "같은 오프라인 변경 ID의 내용이 다릅니다."}
+		return nil, &coreHTTPError{409, "같은 오프라인 변경 ID의 내용이 다릅니다."}
 	}
 	return result, nil
 }

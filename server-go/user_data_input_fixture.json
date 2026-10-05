@@ -1,0 +1,1231 @@
+[
+  {
+    "kind": "tags",
+    "input": {
+      "values": {},
+      "expected_version": "2.0"
+    },
+    "valid": true,
+    "normalized": {
+      "values": {},
+      "expected_version": 2
+    },
+    "texts": {}
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "mood": [
+          " Calm ",
+          "Straße",
+          "ＦＦＩ",
+          "İ",
+          "Σς",
+          "初音ミク",
+          "한글"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": true,
+    "normalized": {
+      "values": {
+        "mood": [
+          " Calm ",
+          "Straße",
+          "ＦＦＩ",
+          "İ",
+          "Σς",
+          "初音ミク",
+          "한글"
+        ]
+      },
+      "expected_version": 2
+    },
+    "texts": {
+      "mood": [
+        " calm ",
+        "strasse",
+        "ffi",
+        "i̇",
+        "σσ",
+        "初音ミク",
+        "한글"
+      ]
+    }
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "empty": []
+      },
+      "expected_version": "2.0"
+    },
+    "valid": true,
+    "normalized": {
+      "values": {
+        "empty": []
+      },
+      "expected_version": 2
+    },
+    "texts": {}
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "Ⅻ_연주-1": [
+          "Ⅻ",
+          "🎵"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": true,
+    "normalized": {
+      "values": {
+        "Ⅻ_연주-1": [
+          "Ⅻ",
+          "🎵"
+        ]
+      },
+      "expected_version": 2
+    },
+    "texts": {
+      "Ⅻ_연주-1": [
+        "xii",
+        "🎵"
+      ]
+    }
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": true,
+    "normalized": {
+      "values": {
+        "a": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      },
+      "expected_version": 2
+    },
+    "texts": {
+      "a": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ]
+    }
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": [
+          "\u001c"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": [
+          " "
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": [
+          2
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": null
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": "x"
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a.b": [
+          "x"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": [
+          "x"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "é": [
+          "x"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "a": [
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {
+        "0": [
+          "v"
+        ],
+        "1": [
+          "v"
+        ],
+        "2": [
+          "v"
+        ],
+        "3": [
+          "v"
+        ],
+        "4": [
+          "v"
+        ],
+        "5": [
+          "v"
+        ],
+        "6": [
+          "v"
+        ],
+        "7": [
+          "v"
+        ],
+        "8": [
+          "v"
+        ],
+        "9": [
+          "v"
+        ],
+        "10": [
+          "v"
+        ],
+        "11": [
+          "v"
+        ],
+        "12": [
+          "v"
+        ],
+        "13": [
+          "v"
+        ],
+        "14": [
+          "v"
+        ],
+        "15": [
+          "v"
+        ],
+        "16": [
+          "v"
+        ],
+        "17": [
+          "v"
+        ],
+        "18": [
+          "v"
+        ],
+        "19": [
+          "v"
+        ],
+        "20": [
+          "v"
+        ],
+        "21": [
+          "v"
+        ],
+        "22": [
+          "v"
+        ],
+        "23": [
+          "v"
+        ],
+        "24": [
+          "v"
+        ],
+        "25": [
+          "v"
+        ],
+        "26": [
+          "v"
+        ],
+        "27": [
+          "v"
+        ],
+        "28": [
+          "v"
+        ],
+        "29": [
+          "v"
+        ],
+        "30": [
+          "v"
+        ],
+        "31": [
+          "v"
+        ],
+        "32": [
+          "v"
+        ],
+        "33": [
+          "v"
+        ],
+        "34": [
+          "v"
+        ],
+        "35": [
+          "v"
+        ],
+        "36": [
+          "v"
+        ],
+        "37": [
+          "v"
+        ],
+        "38": [
+          "v"
+        ],
+        "39": [
+          "v"
+        ],
+        "40": [
+          "v"
+        ],
+        "41": [
+          "v"
+        ],
+        "42": [
+          "v"
+        ],
+        "43": [
+          "v"
+        ],
+        "44": [
+          "v"
+        ],
+        "45": [
+          "v"
+        ],
+        "46": [
+          "v"
+        ],
+        "47": [
+          "v"
+        ],
+        "48": [
+          "v"
+        ],
+        "49": [
+          "v"
+        ],
+        "50": [
+          "v"
+        ]
+      },
+      "expected_version": "2.0"
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {},
+      "expected_version": false
+    },
+    "valid": true,
+    "normalized": {
+      "values": {},
+      "expected_version": 0
+    },
+    "texts": {}
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {},
+      "expected_version": 0
+    },
+    "valid": true,
+    "normalized": {
+      "values": {},
+      "expected_version": 0
+    },
+    "texts": {}
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {},
+      "expected_version": 7
+    },
+    "valid": true,
+    "normalized": {
+      "values": {},
+      "expected_version": 7
+    },
+    "texts": {}
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {},
+      "expected_version": -1
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {},
+      "expected_version": 1.5
+    },
+    "valid": false
+  },
+  {
+    "kind": "tags",
+    "input": {
+      "values": {},
+      "expected_version": null
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 30.0
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05Z",
+      "listened_seconds": 30
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05+00:00",
+      "listened_seconds": 30.0
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-02T19:04:05-05:00",
+      "listened_seconds": 30
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05+00:00",
+      "listened_seconds": 30.0
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.000001Z",
+      "listened_seconds": 30
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.000001+00:00",
+      "listened_seconds": 30.0
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-01-01",
+      "listened_seconds": 30
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05",
+      "listened_seconds": 30
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "9999-01-01T00:00:00Z",
+      "listened_seconds": 30
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": true
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 1.0
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": false
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": " 3.5 "
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 3.5
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 0.125
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 0.125
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 86400
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 86400.0
+    },
+    "texts": null
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 86401
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 0
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": -1
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": "NaN"
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": null
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "bad",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "core-browser-endpoint",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30,
+      "extra": true
+    },
+    "valid": false
+  },
+  {
+    "kind": "history",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 30.0,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05Z",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05+00:00",
+      "listened_seconds": 30.0,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-02T19:04:05-05:00",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05+00:00",
+      "listened_seconds": 30.0,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.000001Z",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.000001+00:00",
+      "listened_seconds": 30.0,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-01-01",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "9999-01-01T00:00:00Z",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": true,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 1.0,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": false,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": " 3.5 ",
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 3.5,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 0.125,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 0.125,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 86400,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 86400.0,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 86401,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 0,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": -1,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": "NaN",
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": null,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "bad",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user",
+      "extra": true
+    },
+    "valid": false
+  },
+  {
+    "kind": "offline",
+    "input": {
+      "event_id": "{12345678-1234-5678-ABCD-1234567890AB}",
+      "asset_id": "synthetic",
+      "session_id": "test",
+      "played_at": "2020-02-03T09:04:05.123456789+09:00",
+      "listened_seconds": 30,
+      "user_id": "synthetic-user"
+    },
+    "valid": true,
+    "normalized": {
+      "event_id": "12345678-1234-5678-abcd-1234567890ab",
+      "asset_id": "synthetic",
+      "source": "android-offline-v2",
+      "session_id": "test",
+      "played_at": "2020-02-03T00:04:05.123456+00:00",
+      "listened_seconds": 30.0,
+      "user_id": "synthetic-user"
+    },
+    "texts": null
+  }
+]
