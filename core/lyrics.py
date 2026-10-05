@@ -68,7 +68,9 @@ def _read(filename, size, modified, sidecar, side_size, side_modified):
                     lines.sort(key=lambda line: line['time'])
                     if lines:
                         return {'source': 'embedded', 'synced': True, 'lines': lines, 'text': '\n'.join(line['text'] for line in lines)[:MAX_TEXT]}
-            for key, value in tags.items():
+            # Vorbis keys() is a set: multiple lyric keys otherwise depend on
+            # the process hash seed. Choose deterministically without rewriting tags.
+            for key, value in sorted(tags.items(), key=lambda item: str(item[0]).casefold()):
                 if str(key).upper().startswith('USLT') or str(key).casefold() in {'lyrics', 'unsyncedlyrics', '©lyr', 'syncedlyrics'}:
                     value = getattr(value, 'text', value)
                     text = '\n'.join(str(v) for v in value) if isinstance(value, (list, tuple)) else str(value)

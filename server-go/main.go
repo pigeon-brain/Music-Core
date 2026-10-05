@@ -150,6 +150,9 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.serveLyrics(w, r) {
+		return
+	}
 	if s.serveOffline(w, r) {
 		return
 	}

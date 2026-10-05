@@ -15,7 +15,8 @@
 - 소스·세션 응답·claim/report·청취 원자 저장·복구와 준비 승인/SSE 모듈을 추가했다. 출력 입력1,726개·소스97개·조회70개·출력 상태152개·준비 승인110개·SSE86단계와 격리 DB의20개 동시 보고를 확인했다. 실제 HTTP 출력 소유자 연결과 운영 교체·성능 측정은 남았다. 서버 전환 후 Windows·Linux·Android를 함께 배포한다. [검사와 다음 경계](go-playback-output.ko.md).
 - 세션 생성·음질 설정 CAS·Linux 원본의 prepare/transition 저장을 연결했다. Python 세션24개·음질47단계·전환60개/준비3개·AutoDJ187개를 비교했으며, 격리 DB의40개 생성·16개 음질 CAS·실제 전환/청취 저장·원본 변경과 영수증 실패 rollback을 검증했다. [검사와 당시 범위](go-playback-transitions.ko.md).
 - 이어서 세션·명령·claim/report·quality/ticket·prepare/transition·SSE를 Go HTTP owner에 연결했다. Python 재생 HTTP 없이 실제 Linux FFprobe·FFmpeg·MP3/FLAC 변환·완료 Range/HEAD·취소/종료와 임시 PostgreSQL 저장을 검증했다. 기본 CLI와 운영 소유자는 아직 전환하지 않았다. 이후 AutoDJ 설정 PUT·참조 권한·CAS/영수증 저장과 독립 추천 계약도 검증했다. 추천 소스 조합/Preview HTTP와 자동 보충/스케줄러도 격리 검증했다. 원격 소스와 나머지 서버 경계로 이어간다. [Go Preview](go-discovery-preview.ko.md). [AutoDJ 저장](go-autodj-storage.ko.md). [자동 보충·스케줄러](go-autodj-refill.ko.md). [현재 검증·제한](go-playback-http.ko.md).
-- 원격 오프라인 prepare·검증 SHA/크기 저장·캐시 다운로드와 Linux 로컬 content를 연결했다. 빈 임시 DB·합성 원본으로 실제 HTTP/FD, 권한/소스 변경·재다운로드·종료를 검증했다. [범위·차이·검증](go-remote-offline.ko.md). 이어서 정상 manifest 요청의 곡/일반·스마트 목록·중복 순서·선호·revision을 이식했다. Python 전체 응답 비교와 실제 Linux DB/HTTP의 중복·고유 5,000곡·권한·원본 변경을 확인했다. 커버/가사·상세 입력 검증과 운영 활성화는 남았다. [manifest 검증](go-offline-manifest.ko.md).
+- 원격 오프라인 prepare·검증 SHA/크기 저장·캐시 다운로드와 Linux 로컬 content를 연결했다. 빈 임시 DB·합성 원본으로 실제 HTTP/FD, 권한/소스 변경·재다운로드·종료를 검증했다. [범위·차이·검증](go-remote-offline.ko.md). 이어서 정상 manifest 요청의 곡/일반·스마트 목록·중복 순서·선호·revision을 이식했다. Python 전체 응답 비교와 실제 Linux DB/HTTP의 중복·고유 5,000곡·권한·원본 변경을 확인했다. [manifest 검증](go-offline-manifest.ko.md).
+- 일반·오프라인 가사도 Go 후보에 연결했다. LRC/TXT 인코딩·파일명·현재 파일/원본 버전의 계약 차이, 선택한 내장 태그와 OpenSubsonic 응답·오프라인 JSON 바이트/해시를 실제 Python·Mutagen과 비교했다. 큰 커버를 가사 요청에서 읽지 않고 읽기/압축 해제에 상한을 적용했다. Linux 합성 HTTP/DB를 검증했으며 커버·상세 입력 검증과 운영 활성화는 남았다. [가사 검증](go-lyrics.ko.md).
 - 신뢰된 로컬/Tailscale의 무토큰 접속은 기존 Python 진입점을 사용한다. Go의 앨범 직접 조회에는 유효한 Bearer 인증이 필요하다. 전달되는 표준 서버 API·미디어 티켓·공개 상태/정적 화면은 각 기존 인증 계약을 따른다.
 - PostgreSQL에 권한 범위별 앨범 요약과 정규화 검색 값을 저장한다. 요청마다 전체 앨범 객체를 Go 메모리에 유지하지 않는다. Go 생성기가 DB에 확정된 묶음/디스크/참여자 관계를 읽어 요약한다. 원본 태그를 다시 분리하거나 참여자 식별 정책을 새로 만들지 않는다.
 - 파생 테이블 두 개를 추가하는 Alembic 마이그레이션이며 원본 음악·태그·곡 ID·사용자 기록은 수정하지 않는다. 최대 8가지 권한 범위를 저장하고 라이브러리 revision이 달라지면 다시 만든다.
@@ -155,14 +156,14 @@ Go 수정 전 USS/RSS는 18.41/18.41MiB였다. 이번 수정은 메모리 감소
 | 범위 | 현재 Python에 남은 작업 |
 |---|---|
 | 카탈로그·요약 생성 | 라이브러리 등록/스캔, 메타데이터 추출, 이동·누락·revision, 아티스트 수정/외부 정보 가져오기, 곡 수정과 독립 요청 검증. 앨범/디스크/참여자 요약 생성·곡 조회·아티스트 목록/로컬 상세·폴더 탐색은 Go 후보로 이식·격리 검증 완료 |
-| 미디어 전송 | Linux 원본 Range/HEAD·티켓, 헤더 비트레이트, 실제 FFmpeg 변환·작업/캐시·취소/종료·완료 Range/HEAD는 격리 후보에서 검증. 등록 원격 소스 자격 증명·원본 스트림/티켓과 FFmpeg pipe/spool·실제 변환 티켓도 격리 검증. 원격 오프라인 prepare·SHA 검증/캐시 다운로드, Linux 로컬 content와 정상 manifest도 격리 검증. 커버·가사, Linux 외 원본 접근, 운영 장기 전송은 남음 |
+| 미디어 전송 | Linux 원본 Range/HEAD·티켓, 헤더 비트레이트, 실제 FFmpeg 변환·작업/캐시·취소/종료·완료 Range/HEAD는 격리 후보에서 검증. 등록 원격 소스 자격 증명·원본 스트림/티켓과 FFmpeg pipe/spool·실제 변환 티켓도 격리 검증. 원격 오프라인 prepare·SHA 검증/캐시 다운로드, Linux 로컬 content·정상 manifest·일반/오프라인 가사도 격리 검증. 커버, Linux 외 원본 접근, 운영 장기 전송은 남음 |
 | 재생 상태 | 세션 생성/상태·큐·명령 영수증/CAS, 출력 임대·보고·전환, quality/ticket·SSE·startup recovery의 Go HTTP owner를 격리 검증. AutoDJ 설정·추천 Preview·보충 SQL·scheduler와 실제 owner 시작/종료도 격리 검증. 실제 Endpoint/Zone/DSP와 운영 소유자 교체는 남음 |
 | 사용자 데이터 | 곡·앨범 평가 GET/PATCH·곡 영수증·태그/검색 인덱스 저장·청취 중복 제거·오프라인 누적 체크포인트는 격리 후보에서 검증. 세부 입력 오류·일부 시각 입력·외부 기록 동기화는 남음 |
 | 목록·소스·추천 | 저장 필터·믹스 정의와 일반/스마트 목록 CRUD·항목 조회·정상 offline manifest, 추천 소스 조합/Preview·AutoDJ 보충은 격리 Go 후보 검증 완료. 상세 입력 오류·목록 이관/동기화·오프라인 변경 영수증/M3U 출력, OpenSubsonic 표준 API, 공급자 등록/동기화·부가 파일은 남음 |
 | 운영 구성 | 관리자 Bearer 토큰 발급/폐기는 격리 Go 후보 검증 완료. 특수/상세 입력 오류, 로컬/Tailscale 인증, 설정·정적 화면·주기 작업, DB 의존성 readiness, API/스트림별 timeout, 서비스·설치·업그레이드·백업/복구는 남음 |
 | 데스크톱 내장 Core | 현재 SQLite/PyInstaller 경계. Go 후보는 PostgreSQL 전용이므로 SQLite 전략, 동적 포트/readiness, 허용 폴더, 프로세스 소유권과 Windows/Linux 패키징을 별도로 이식 |
 
-앨범 조회와 요약 생성은 Python 없는 첫 요청/revision 갱신을, 곡 조회·아티스트 목록/로컬 상세·Linux 원본 Range·곡/앨범 평가 저장은 Python 종료 후 응답을 격리 검증했다. 재생 HTTP·로컬 변환·추천/AutoDJ도 별도 Go owner에서 검증했다. [원격 소스 자격 증명·원본 전송](go-remote-original.ko.md)은 빈 임시 DB와 합성 제공자로 PostgreSQL/HTTP를 검증했다. [원격 변환](go-remote-transcode.ko.md)도 실제 FFmpeg·합성 제공자/DB에서 검증했다. [오프라인 준비/다운로드](go-remote-offline.ko.md)와 [정상 manifest](go-offline-manifest.ko.md)도 합성 HTTP/DB와 Linux FD에서 검증했다. 다음은 소스 등록/스캔, 아티스트 수정/외부 정보·커버/가사, 나머지 사용자 쓰기, 이관/표준 API와 내장 Core/패키징까지 계약을 옮긴다. 기존 OS 네이티브 오디오 엔진과 Core 없는 직접 소스 연결을 Go 서버 전환 때문에 다시 만들 필요는 없다.
+앨범 조회와 요약 생성은 Python 없는 첫 요청/revision 갱신을, 곡 조회·아티스트 목록/로컬 상세·Linux 원본 Range·곡/앨범 평가 저장은 Python 종료 후 응답을 격리 검증했다. 재생 HTTP·로컬 변환·추천/AutoDJ도 별도 Go owner에서 검증했다. [원격 소스 자격 증명·원본 전송](go-remote-original.ko.md)은 빈 임시 DB와 합성 제공자로 PostgreSQL/HTTP를 검증했다. [원격 변환](go-remote-transcode.ko.md)도 실제 FFmpeg·합성 제공자/DB에서 검증했다. [오프라인 준비/다운로드](go-remote-offline.ko.md)·[정상 manifest](go-offline-manifest.ko.md)·[일반/오프라인 가사](go-lyrics.ko.md)도 합성 HTTP/DB와 Linux FD에서 검증했다. 다음은 소스 등록/스캔, 아티스트 수정/외부 정보·커버, 나머지 사용자 쓰기, 이관/표준 API와 내장 Core/패키징까지 계약을 옮긴다. 기존 OS 네이티브 오디오 엔진과 Core 없는 직접 소스 연결을 Go 서버 전환 때문에 다시 만들 필요는 없다.
 
 `/go/health`는 프로세스 응답 확인이며 DB/요약 생성의 준비 완료 검사가 아니다. 권한 범위 8개를 넘는 퇴출 경합, 재생 중 권한 철회, 장기 스트림/SSE와 장애 재연결도 검증해야 한다. 예열된 앨범 조회 성공만으로 전체 전환을 완료 처리하지 않는다.
 
