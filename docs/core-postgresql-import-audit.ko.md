@@ -71,6 +71,14 @@ Linux export는 symlink를 동일 바이트 파일로 펼쳐 cross-host 패키�
 
 두 snapshot·work/spec·Linux 중복 dist·진단 실행 파일·앱·임시 프로필은 정리했다. 최종 export·라이선스·hash/build/function/ELF/cleanup 보고서와 필요한 이전 Linux Python/venv는 보존한다. 전체 플레이어의 패키징·설치·재생 통합과 메모리 측정은 이 native 검사의 범위에 포함하지 않는다.
 
+### 이후 구버전 실행파일 정리: 2026-10-06
+
+위 보존 목록은 0.3.90 검사 당시의 상태다. 현재 설치본 0.3.107의 검증이 끝난 뒤 남아 있던 `.local/linux-core-90/export`를 정리했다. 이 export는 이후 화면 파일만 0.3.91로 갱신되었으므로 0.3.90 manifest로 삭제를 판단하지 않았다. `native-core-reuse-91.json`의 실제 파일 252개 목록·크기·SHA-256, `linux-package-91.json`의 패키징 검사와 현재 GitHub `v0.3.91` Linux 배포 SHA-256을 대조한 뒤 삭제했다.
+
+삭제 용량은 실행파일 트리 **131,117,638bytes**와 종료된 lint 검사의 임시 파일 **596bytes**, 합계 **125.04MiB**다. Windows 프로세스와 WSL의 실행파일·작업 디렉터리·파일 핸들·메모리 매핑에서 사용 중이지 않음을 확인했다. 현재 Windows 설치 실행파일 SHA-256은 정리 전후 동일하다. 로컬 결과는 `output/local-obsolete-exports-cleanup-2026-10-06.json`에 보존한다.
+
+구버전 소스·실행파일의 보관용 복사본은 GitHub에 배포와 해시 검증이 끝난 뒤 로컬에서 제거한다. 폴더 이름 대신 마지막 실제 빌드·배포 manifest로 확인한다. 현재 실행본, 교체 검증이 끝나지 않은 후보, 사용자 설정·DB·음악 원본, 측정·검증 기록과 필요한 개발 의존성은 보존한다. `.local/linux-core-89/python`과 venv는 Linux 패키징 검사에서 사용하는 빌드 도구이고, 현재 Python Core도 Go 교체 전까지 필요한 실행 경로다.
+
 ## 고정 upstream 실제 소스
 
 SQLAlchemy 2.0.54의 고정 commit `bb8a90153888a5ca55576044dcdbcb20cd795afc`에서 [TypeDecorator 확장점](https://github.com/sqlalchemy/sqlalchemy/blob/bb8a90153888a5ca55576044dcdbcb20cd795afc/lib/sqlalchemy/sql/type_api.py), [JSON coercion](https://github.com/sqlalchemy/sqlalchemy/blob/bb8a90153888a5ca55576044dcdbcb20cd795afc/lib/sqlalchemy/sql/sqltypes.py), [PostgreSQL eager import](https://github.com/sqlalchemy/sqlalchemy/blob/bb8a90153888a5ca55576044dcdbcb20cd795afc/lib/sqlalchemy/dialects/postgresql/__init__.py), [JSONB 구현](https://github.com/sqlalchemy/sqlalchemy/blob/bb8a90153888a5ca55576044dcdbcb20cd795afc/lib/sqlalchemy/dialects/postgresql/json.py)을 읽고 설치 파일과 LF 정규화 후 바이트가 일치함을 확인했다. JSON coercion을 단순 위임하면 JSONB bind를 잃는 차이를 후보에서 보완했다.
