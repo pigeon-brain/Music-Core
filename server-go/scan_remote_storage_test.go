@@ -49,8 +49,8 @@ func TestScanRemotePostgres(t *testing.T) {
 	}
 	exec(`CREATE SCHEMA ` + schema)
 	defer pool.Exec(context.Background(), `DROP SCHEMA `+schema+` CASCADE`)
-	exec(`CREATE TABLE libraries(id varchar(36) PRIMARY KEY,name text NOT NULL,status text NOT NULL,last_scan text,scan_report json NOT NULL,catalog_revision integer NOT NULL);
-CREATE TABLE remote_sources(library_id varchar(36) PRIMARY KEY REFERENCES libraries(id),kind text NOT NULL,url text NOT NULL,username text NOT NULL,credential text NOT NULL,enabled boolean NOT NULL,generation integer NOT NULL);
+	exec(`CREATE TABLE libraries(id varchar(36) PRIMARY KEY,name text NOT NULL,status text NOT NULL,last_scan text,scan_report json NOT NULL,catalog_revision integer NOT NULL,root text NOT NULL UNIQUE,root_identity text NOT NULL);
+CREATE TABLE remote_sources(library_id varchar(36) PRIMARY KEY REFERENCES libraries(id),kind text NOT NULL,url text NOT NULL,username text NOT NULL,credential text NOT NULL,enabled boolean NOT NULL,generation integer NOT NULL,UNIQUE(url,username));
 CREATE TABLE releases(id varchar(36) PRIMARY KEY,library_id varchar(36) NOT NULL REFERENCES libraries(id),grouping_key varchar(64) NOT NULL,title text NOT NULL,UNIQUE(library_id,grouping_key));
 CREATE TABLE recordings(id varchar(36) PRIMARY KEY);
 CREATE TABLE release_tracks(id varchar(36) PRIMARY KEY,release_id varchar(36) NOT NULL REFERENCES releases(id),recording_id varchar(36) NOT NULL REFERENCES recordings(id));
@@ -63,7 +63,7 @@ CREATE TABLE catalog_index(asset_id varchar(36) PRIMARY KEY REFERENCES file_asse
 CREATE TABLE playback_sessions(id text PRIMARY KEY,version integer NOT NULL,queue_version integer NOT NULL);
 CREATE TABLE scan_jobs(id text PRIMARY KEY,library_id text NOT NULL,status text NOT NULL,created_at text NOT NULL,finished_at text,progress json NOT NULL,error text);
 CREATE TABLE core_user_state(recording_id varchar(36) PRIMARY KEY REFERENCES recordings(id),rating integer NOT NULL);
-INSERT INTO libraries VALUES('remote','Synthetic remote','complete',NULL,'{}',1),('other','Other library','complete',NULL,'{}',1);
+INSERT INTO libraries VALUES('remote','Synthetic remote','complete',NULL,'{}',1,'navidrome:remote','remote'),('other','Other library','complete',NULL,'{}',1,'synthetic:other','other');
 INSERT INTO playback_sessions VALUES('session',1,1);`)
 	backend, _ := url.Parse("http://127.0.0.1:1")
 	s := newServer(pool, "synthetic-scan-admin", backend)
@@ -88,7 +88,9 @@ INSERT INTO playback_sessions VALUES('session',1,1);`)
 			t.Error("provider form")
 		}
 		digest := md5.Sum([]byte(password + r.Form.Get("s")))
-		if r.Method != "POST" || r.URL.Path != "/rest/search3.view" || r.URL.RawQuery != "" || r.Form.Get("u") != "synthetic-user" || r.Form.Get("t") != hex.EncodeToString(digest[:]) || r.Form.Get("p") != "" || r.Form.Get("songCount") != "500" || r.Form.Get("albumCount") != "0" || r.Form.Get("artistCount") != "0" {
+		ping := r.URL.Path == "/rest/ping.view"
+		probe := r.Form.Get("songCount") == "1"
+		if r.Method != "POST" || !ping && r.URL.Path != "/rest/search3.view" || r.URL.RawQuery != "" || r.Form.Get("u") != "synthetic-user" && r.Form.Get("u") != "synthetic-new-user" || r.Form.Get("t") != hex.EncodeToString(digest[:]) || r.Form.Get("p") != "" || !ping && (r.Form.Get("songCount") != "500" && !probe || r.Form.Get("albumCount") != "0" || r.Form.Get("artistCount") != "0") {
 			t.Error("scanner provider contract")
 		}
 		acquireCtx, cancel := context.WithTimeout(r.Context(), time.Second)
@@ -99,6 +101,10 @@ INSERT INTO playback_sessions VALUES('session',1,1);`)
 		} else {
 			conn.Release()
 		}
+		if ping {
+			w.Write([]byte(`{"subsonic-response":{"status":"ok"}}`))
+			return
+		}
 		offset, _ := strconv.Atoi(r.Form.Get("songOffset"))
 		mu.Lock()
 		offsets = append(offsets, offset)
@@ -106,6 +112,9 @@ INSERT INTO playback_sessions VALUES('session',1,1);`)
 		currentHook := hook
 		data := append([]map[string]any(nil), songs...)
 		mu.Unlock()
+		if probe && len(data) > 1 {
+			data = data[:1]
+		}
 		if currentHook != nil {
 			currentHook()
 		}
@@ -337,6 +346,35 @@ INSERT INTO playback_sessions VALUES('session',1,1);`)
 		_, err := s.scanRemoteLibrary(ctx, "remote", "", nil)
 		if err == nil || len(offsets) != 0 || snapshot() != before {
 			t.Fatal("disabled source reached provider/writer")
+		}
+	})
+	t.Run("registration-to-real-worker", func(t *testing.T) {
+		owner, err := newScanJobsRuntime(ctx, s, 0, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer owner.close()
+		s.scans = owner
+		defer func() { s.scans = nil }()
+		resetRequests("ok")
+		result, err := s.registerSourceRegistry(ctx, "Bearer synthetic-scan-admin", sourceRegistryInput{Name: "  Registered Source  ", URL: provider.URL + "/", Username: " synthetic-new-user ", Password: password, HasPassword: true, AllowHTTP: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		id := result["id"].(string)
+		job := result["job"].(scanJobData)
+		if job.Library != id || job.Status != "queued" {
+			t.Fatal("registration did not persist queued job")
+		}
+		owner.start()
+		finished := scanJobsWaitTerminal(t, ctx, s, job.ID)
+		if finished.Status != "complete" || finished.Progress["added"] != float64(3) {
+			t.Fatalf("registered source first scan: %+v", finished)
+		}
+		var count int
+		var root, name string
+		if err := pool.QueryRow(ctx, `SELECT l.name,l.root,count(a.id) FROM libraries l JOIN file_assets a ON a.library_id=l.id WHERE l.id=$1 GROUP BY l.name,l.root`, id).Scan(&name, &root, &count); err != nil || name != "Registered Source" || root != "navidrome:"+id || count != 3 {
+			t.Fatal("registered source catalog/root missing")
 		}
 	})
 	if pool.Stat().AcquiredConns() != 0 {

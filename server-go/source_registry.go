@@ -7,6 +7,7 @@ import (
 	"errors"
 	"math"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -180,6 +181,116 @@ func (s *server) updateSourceRegistry(parent context.Context, authorization, id 
 	return map[string]any{"id": id, "enabled": input.Enabled}, nil
 }
 
+func (s *server) registerSourceRegistry(parent context.Context, authorization string, input sourceRegistryInput) (map[string]any, error) {
+	if s.remote == nil || s.scans == nil {
+		return nil, errMediaLegacy
+	}
+	ctx, cancel := context.WithTimeout(parent, 45*time.Second)
+	defer cancel()
+	stopOwner := context.AfterFunc(s.scans.ctx, cancel)
+	defer stopOwner()
+	if s.scans.ctx.Err() != nil {
+		return nil, s.scans.ctx.Err()
+	}
+	// Authenticate before normalization/probes, matching the existing route.
+	read, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, err
+	}
+	defer read.Rollback(ctx)
+	if _, err = s.authenticateAdmin(ctx, read, authorization); err != nil {
+		return nil, err
+	}
+	base, err := sourceRegistryURL(input.URL)
+	if errors.Is(err, errSourceRegistryURLUnsupported) {
+		return nil, errMediaLegacy
+	}
+	if err != nil {
+		return nil, &coreHTTPError{400, "서버 주소에는 http(s) 주소와 설치 경로만 입력하세요. 계정·쿼리는 넣지 마세요."}
+	}
+	if strings.HasPrefix(base, "http:") && !input.AllowHTTP {
+		return nil, &coreHTTPError{400, "HTTP 연결을 사용하려면 암호화되지 않은 연결 허용을 선택하세요."}
+	}
+	name, username := documentStrip(input.Name), documentStrip(input.Username)
+	if name == "" || username == "" {
+		return nil, &coreHTTPError{400, "저장소 이름과 계정을 입력하세요."}
+	}
+	duplicate := func(tx pgx.Tx) (bool, error) {
+		var found bool
+		err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM remote_sources WHERE url=$1 AND username=$2)`, base, username).Scan(&found)
+		return found, err
+	}
+	found, err := duplicate(read)
+	if err != nil {
+		return nil, err
+	}
+	if found {
+		return nil, sourceRegistryDuplicate()
+	}
+	if err = read.Commit(ctx); err != nil {
+		return nil, err
+	}
+	id, err := documentID()
+	if err != nil {
+		return nil, err
+	}
+	credential, err := sealSourceRegistryPassword(s.mediaSecret, id, input.Password)
+	if err != nil {
+		return nil, err
+	}
+	// Neither probe holds a DB lease; both must succeed before creating rows.
+	if _, err = sourceRegistryCall(ctx, s.remote, base, username, input.Password, "ping", nil); err != nil {
+		return nil, err
+	}
+	if _, err = sourceRegistryCall(ctx, s.remote, base, username, input.Password, "search3", url.Values{"query": {""}, "songCount": {"1"}, "albumCount": {"0"}, "artistCount": {"0"}}); err != nil {
+		return nil, err
+	}
+	writeCtx, stop := context.WithTimeout(ctx, 10*time.Second)
+	defer stop()
+	write, err := s.pool.BeginTx(writeCtx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
+	if err != nil {
+		return nil, err
+	}
+	defer write.Rollback(writeCtx)
+	if _, err = s.authenticateAdmin(writeCtx, write, authorization); err != nil {
+		return nil, err
+	}
+	var exists bool
+	if err = write.QueryRow(writeCtx, `SELECT EXISTS(SELECT 1 FROM remote_sources WHERE url=$1 AND username=$2)`, base, username).Scan(&exists); err != nil {
+		return nil, err
+	}
+	if exists {
+		return nil, sourceRegistryDuplicate()
+	}
+	if _, err = write.Exec(writeCtx, `INSERT INTO libraries(id,name,root,root_identity,status,last_scan,scan_report,catalog_revision) VALUES($1::text,$2,$3,$1::text,'not_scanned',NULL,'{}',1)`, id, name, "navidrome:"+id); err != nil {
+		return nil, documentWriteError(err)
+	}
+	// The unique source key also fences two requests which finish probes together.
+	inserted, err := write.Exec(writeCtx, `INSERT INTO remote_sources(library_id,kind,url,username,credential,enabled,generation) VALUES($1,'navidrome',$2,$3,$4,true,1) ON CONFLICT(url,username) DO NOTHING`, id, base, username, credential)
+	if err != nil {
+		return nil, documentWriteError(err)
+	}
+	if inserted.RowsAffected() != 1 {
+		return nil, sourceRegistryDuplicate()
+	}
+	job, err := insertQueuedScanJob(writeCtx, write, id)
+	if err != nil {
+		return nil, documentWriteError(err)
+	}
+	if s.scans.ctx.Err() != nil {
+		return nil, s.scans.ctx.Err()
+	}
+	if err = write.Commit(writeCtx); err != nil {
+		return nil, documentWriteError(err)
+	}
+	s.scans.notify()
+	return map[string]any{"id": id, "job": job}, nil
+}
+
+func sourceRegistryDuplicate() error {
+	return &coreHTTPError{409, "같은 서버와 계정이 이미 등록됐습니다."}
+}
+
 func (s *server) serveSourceRegistry(w http.ResponseWriter, r *http.Request) bool {
 	if r.URL.Path == "/api/sources" && r.Method == http.MethodGet {
 		values, err := s.listSourceRegistry(r.Context(), r.Header.Get("Authorization"))
@@ -191,23 +302,44 @@ func (s *server) serveSourceRegistry(w http.ResponseWriter, r *http.Request) boo
 		return true
 	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
-	if len(parts) != 3 || parts[0] != "api" || parts[1] != "sources" || parts[2] == "" || r.Method != http.MethodPut {
+	register := r.Method == http.MethodPost && len(parts) == 3 && parts[2] == "navidrome"
+	if len(parts) != 3 || parts[0] != "api" || parts[1] != "sources" || parts[2] == "" || r.Method != http.MethodPut && !register {
 		return false
 	}
 	// Normal CLI still uses the pilot until the independent owner is configured.
-	if s.remote == nil {
+	if s.remote == nil || register && s.scans == nil {
 		return false
 	}
 	raw, ok := readCoreJSONBody(r)
 	if !ok {
 		return false
 	}
-	input, err := parseSourceRegistryInput(raw, true)
+	input, err := parseSourceRegistryInput(raw, !register)
 	if err != nil {
+		// FastAPI dependencies authenticate a parsed JSON body before model
+		// validation. Syntax errors still precede dependency evaluation.
+		if register && json.Valid(raw) && documentJSONUnicode(raw) {
+			ctx, stop := context.WithTimeout(r.Context(), 10*time.Second)
+			defer stop()
+			tx, authErr := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+			if authErr == nil {
+				defer tx.Rollback(ctx)
+				_, authErr = s.authenticateAdmin(ctx, tx, r.Header.Get("Authorization"))
+			}
+			if authErr != nil {
+				writeCoreFailure(w, r, authErr, "음악 저장소 설정을 저장하지 못했습니다.")
+				return true
+			}
+		}
 		detail(w, 422, "저장소 설정 항목과 입력 형식을 확인하세요.")
 		return true
 	}
-	value, err := s.updateSourceRegistry(r.Context(), r.Header.Get("Authorization"), parts[2], input)
+	var value map[string]any
+	if register {
+		value, err = s.registerSourceRegistry(r.Context(), r.Header.Get("Authorization"), input)
+	} else {
+		value, err = s.updateSourceRegistry(r.Context(), r.Header.Get("Authorization"), parts[2], input)
+	}
 	if errors.Is(err, errMediaLegacy) {
 		return false
 	}
@@ -219,7 +351,13 @@ func (s *server) serveSourceRegistry(w http.ResponseWriter, r *http.Request) boo
 			writeCoreFailure(w, r, err, "음악 저장소 설정을 저장하지 못했습니다.")
 		}
 	} else {
-		writeSourceRegistryJSON(w, r, value)
+		if register {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			writePlaybackJSONStatus(w, r, http.StatusCreated, value)
+		} else {
+			writeSourceRegistryJSON(w, r, value)
+		}
 	}
 	return true
 }

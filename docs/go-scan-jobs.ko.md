@@ -44,4 +44,4 @@ Linux 신규 빈 임시 PostgreSQL·합성 TCP 제공자로 **980 PASS, 0 FAIL, 
 
 일반 CLI는 여전히 Python pilot이며 Go 스캔 runtime을 활성화하지 않는다. Python 작업자에는 이 Go advisory lock이 없으므로 **같은 DB에서 두 스캔 소유자를 동시에 운영하면 안 된다**. 실제 교체 시 기존 소유자를 종료하고 전체 시작/종료를 검증해야 한다.
 
-남은 범위는 소스 등록, 로컬 파일 스캔·변경 감지·재조정, artwork warmer와 스캔 설정 API, 기존 동기 `/scan`, 표준 API/나머지 쓰기·운영 설정·내장 SQLite Core·OS 패키징과 실제 운영 교체다. 운영 교체 검증 후 0.4.0으로 올리며 전체 목표는 계속 active다.
+[소스 등록과 첫 queued 작업의 원자 저장](go-sources.ko.md)도 이후 격리 검증했다. 남은 범위는 로컬 파일 스캔·변경 감지·재조정, artwork warmer와 스캔 설정 API, 기존 동기 `/scan`, 표준 API/나머지 쓰기·운영 설정·내장 SQLite Core·OS 패키징과 실제 운영 교체다. 운영 교체 검증 후 0.4.0으로 올리며 전체 목표는 계속 active다.

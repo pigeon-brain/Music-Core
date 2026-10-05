@@ -1,0 +1,1927 @@
+{
+  "source": [
+    "core/remote_sources.py",
+    "core/providers.py",
+    "core/jobs.py",
+    "core/models.py"
+  ],
+  "evidence": {
+    "source": "core/api.py",
+    "functions": [
+      "bad_value",
+      "conflict",
+      "session",
+      "auth",
+      "admin"
+    ],
+    "function_lines": {
+      "bad_value": 246,
+      "conflict": 250,
+      "session": 253,
+      "auth": 257,
+      "admin": 276
+    }
+  },
+  "library_id": "11111111-2222-4333-8444-555555555555",
+  "secret": "synthetic-registration-core-secret",
+  "password": "synthetic-password-密碼🔒",
+  "username": "synthetic-account",
+  "url": "https://source.invalid/music",
+  "stamp": "2026-10-06T00:00:00+00:00",
+  "cases": [
+    {
+      "name": "trim and canonicalize HTTPS",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 201,
+      "json": {
+        "id": "11111111-2222-4333-8444-555555555555",
+        "job": {
+          "id": "22222222-3333-4444-8555-666666666666",
+          "library_id": "11111111-2222-4333-8444-555555555555",
+          "status": "queued",
+          "created_at": "2026-10-06T00:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [
+          {
+            "id": "22222222-3333-4444-8555-666666666666",
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "status": "queued",
+            "created_at": "2026-10-06T00:00:00+00:00",
+            "finished_at": null,
+            "progress": {},
+            "error": null
+          }
+        ],
+        "pending": 1
+      },
+      "submit_observed": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [],
+        "pending": 0
+      }
+    },
+    {
+      "name": "HTTP explicitly allowed",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": "http://SOURCE.invalid:80/music/",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒",
+        "allow_http": true
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 201,
+      "json": {
+        "id": "11111111-2222-4333-8444-555555555555",
+        "job": {
+          "id": "22222222-3333-4444-8555-666666666666",
+          "library_id": "11111111-2222-4333-8444-555555555555",
+          "status": "queued",
+          "created_at": "2026-10-06T00:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "http://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "http://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "http://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [
+          {
+            "id": "22222222-3333-4444-8555-666666666666",
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "status": "queued",
+            "created_at": "2026-10-06T00:00:00+00:00",
+            "finished_at": null,
+            "progress": {},
+            "error": null
+          }
+        ],
+        "pending": 1
+      },
+      "submit_observed": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "http://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [],
+        "pending": 0
+      }
+    },
+    {
+      "name": "HTTP without allowance",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": "http://source.invalid/music",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "HTTP 연결을 사용하려면 암호화되지 않은 연결 허용을 선택하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "canonical duplicate skips provider",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": true,
+      "submit_failure": false,
+      "status": 409,
+      "json": {
+        "detail": "같은 서버와 계정이 이미 등록됐습니다."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Existing synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "blank name",
+      "body": {
+        "name": " \t　 ",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "저장소 이름과 계정을 입력하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "blank username",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": " \t　 ",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "저장소 이름과 계정을 입력하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "empty name validation",
+      "body": {
+        "name": "",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 422,
+      "json": {
+        "detail": "저장소 설정 항목과 입력 형식을 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "empty username validation",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 422,
+      "json": {
+        "detail": "저장소 설정 항목과 입력 형식을 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "empty password",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": ""
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "비밀번호 길이를 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "oversized password",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "비밀번호 길이를 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "maximum Unicode password",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密密"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 201,
+      "json": {
+        "id": "11111111-2222-4333-8444-555555555555",
+        "job": {
+          "id": "22222222-3333-4444-8555-666666666666",
+          "library_id": "11111111-2222-4333-8444-555555555555",
+          "status": "queued",
+          "created_at": "2026-10-06T00:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "d2e444bd2cab5dda1785d0271b9d8a31",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "d2e444bd2cab5dda1785d0271b9d8a31",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [
+          {
+            "id": "22222222-3333-4444-8555-666666666666",
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "status": "queued",
+            "created_at": "2026-10-06T00:00:00+00:00",
+            "finished_at": null,
+            "progress": {},
+            "error": null
+          }
+        ],
+        "pending": 1
+      },
+      "submit_observed": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [],
+        "pending": 0
+      }
+    },
+    {
+      "name": "missing name secret safe 422",
+      "body": {
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 422,
+      "json": {
+        "detail": "저장소 설정 항목과 입력 형식을 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "missing password secret safe 422",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 422,
+      "json": {
+        "detail": "저장소 설정 항목과 입력 형식을 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "unknown field secret safe 422",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒",
+        "private_detail": "synthetic-private-input-detail"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 422,
+      "json": {
+        "detail": "저장소 설정 항목과 입력 형식을 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "wrong password type secret safe 422",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": [
+          "synthetic-private-input-detail"
+        ]
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 422,
+      "json": {
+        "detail": "저장소 설정 항목과 입력 형식을 확인하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "invalid URL credentials",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": "https://synthetic:password@source.invalid/music",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "서버 주소에는 http(s) 주소와 설치 경로만 입력하세요. 계정·쿼리는 넣지 마세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "invalid URL query",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": "https://source.invalid/music?synthetic=private",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "서버 주소에는 http(s) 주소와 설치 경로만 입력하세요. 계정·쿼리는 넣지 마세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "missing auth",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "missing",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 401,
+      "json": {
+        "detail": "Core 접속 토큰을 입력하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "missing auth precedes body validation",
+      "body": {
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "missing",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 401,
+      "json": {
+        "detail": "Core 접속 토큰을 입력하세요."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "bad authorization format",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "bad-format",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 401,
+      "json": {
+        "detail": "인증 형식이 올바르지 않습니다."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "invalid token",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "invalid",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 401,
+      "json": {
+        "detail": "토큰이 유효하지 않거나 폐기됐습니다."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "reader forbidden",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "reader",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 403,
+      "json": {
+        "detail": "관리자 권한이 필요합니다."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "reader forbidden precedes body validation",
+      "body": {
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "reader",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 403,
+      "json": {
+        "detail": "관리자 권한이 필요합니다."
+      },
+      "error_class": null,
+      "provider_calls": [],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "ping denied",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "denied",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome API 오류 (40)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "search denied",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "search-denied",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome API 오류 (40)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "ping HTTP failure",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "http-error",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 연결 실패 (HTTPStatusError)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "search HTTP failure",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "search-http-error",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 연결 실패 (HTTPStatusError)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "provider redirect rejected",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "redirect",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 연결 실패 (HTTPStatusError)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "provider read timeout",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "timeout",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 연결 실패 (ReadTimeout)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "ping invalid JSON",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "invalid-json",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 연결 실패 (JSONDecodeError)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "search invalid JSON",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "search-invalid-json",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 연결 실패 (JSONDecodeError)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "missing provider root",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "missing-root",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 연결 실패 (KeyError)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "null provider root",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "root-null",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 응답 형식이 올바르지 않습니다."
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "list provider root",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "root-list",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome 응답 형식이 올바르지 않습니다."
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "missing provider status",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "missing-status",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 400,
+      "json": {
+        "detail": "Navidrome API 오류 (unknown)"
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "malformed provider error exposes Python class",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "error-list",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 500,
+      "json": null,
+      "error_class": "AttributeError",
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [],
+        "sources": [],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": null
+    },
+    {
+      "name": "search body shape is not inspected",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "search-malformed-search-result",
+      "duplicate": false,
+      "submit_failure": false,
+      "status": 201,
+      "json": {
+        "id": "11111111-2222-4333-8444-555555555555",
+        "job": {
+          "id": "22222222-3333-4444-8555-666666666666",
+          "library_id": "11111111-2222-4333-8444-555555555555",
+          "status": "queued",
+          "created_at": "2026-10-06T00:00:00+00:00",
+          "finished_at": null,
+          "progress": {},
+          "error": null
+        }
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [
+          {
+            "id": "22222222-3333-4444-8555-666666666666",
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "status": "queued",
+            "created_at": "2026-10-06T00:00:00+00:00",
+            "finished_at": null,
+            "progress": {},
+            "error": null
+          }
+        ],
+        "pending": 1
+      },
+      "submit_observed": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [],
+        "pending": 0
+      }
+    },
+    {
+      "name": "job insert failure leaves committed source",
+      "body": {
+        "name": "  Synthetic library　",
+        "url": " HTTPS://SOURCE.invalid:443/music/// ",
+        "username": "  synthetic-account\t",
+        "password": "synthetic-password-密碼🔒"
+      },
+      "actor": "admin",
+      "provider": "ok",
+      "duplicate": false,
+      "submit_failure": true,
+      "status": 409,
+      "json": {
+        "detail": "이미 등록됐거나 다른 요청과 충돌했습니다. 새로고침하세요."
+      },
+      "error_class": null,
+      "provider_calls": [
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/ping.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://source.invalid/music/rest/search3.view",
+          "content_type": "application/x-www-form-urlencoded",
+          "form": {
+            "u": "synthetic-account",
+            "t": "ea691ea46c31033d7381d703990f3f83",
+            "s": "0123456789abcdef01234567",
+            "v": "1.16.1",
+            "c": "MusicCore",
+            "f": "json",
+            "query": "",
+            "songCount": "1",
+            "albumCount": "0",
+            "artistCount": "0"
+          },
+          "token_valid": true,
+          "db": {
+            "libraries": [],
+            "sources": [],
+            "jobs": [],
+            "pending": 0
+          }
+        }
+      ],
+      "after": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [],
+        "pending": 0
+      },
+      "submit_observed": {
+        "libraries": [
+          {
+            "id": "11111111-2222-4333-8444-555555555555",
+            "name": "Synthetic library",
+            "root": "navidrome:11111111-2222-4333-8444-555555555555",
+            "root_identity": "11111111-2222-4333-8444-555555555555",
+            "status": "not_scanned",
+            "last_scan": null,
+            "scan_report": {},
+            "catalog_revision": 1
+          }
+        ],
+        "sources": [
+          {
+            "library_id": "11111111-2222-4333-8444-555555555555",
+            "kind": "navidrome",
+            "url": "https://source.invalid/music",
+            "username": "synthetic-account",
+            "enabled": true,
+            "generation": 1,
+            "credential_valid": true
+          }
+        ],
+        "jobs": [],
+        "pending": 0
+      }
+    }
+  ],
+  "observed_differences": [
+    "Python commits library and source before ScanJobs.submit; failed job insert leaves both rows and no job.",
+    "Registration checks search3 envelope status only, not searchResult3 contents.",
+    "Malformed failed-envelope error list raises AttributeError; no handled HTTP detail.",
+    "Registration gives each probe its own 15-second deadline and supplies no cancellation callback."
+  ]
+}

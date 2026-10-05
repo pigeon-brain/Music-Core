@@ -178,11 +178,7 @@ func (r *scanJobsRuntime) submit(parent context.Context, auth, library string, a
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return scanJobData{}, err
 	}
-	jobID, err := documentID()
-	if err != nil {
-		return scanJobData{}, err
-	}
-	job, err := scanJobRow(tx.QueryRow(ctx, `INSERT INTO scan_jobs(id,library_id,status,created_at,progress) VALUES($1,$2,'queued',$3,'{}') RETURNING `+scanJobColumns, jobID, library, playbackStamp(time.Now())))
+	job, err := insertQueuedScanJob(ctx, tx, library)
 	if err != nil {
 		return scanJobData{}, err
 	}
@@ -194,6 +190,15 @@ func (r *scanJobsRuntime) submit(parent context.Context, auth, library string, a
 	}
 	r.notify()
 	return job, nil
+}
+
+// Source registration uses the same durable job shape inside its own commit.
+func insertQueuedScanJob(ctx context.Context, tx pgx.Tx, library string) (scanJobData, error) {
+	jobID, err := documentID()
+	if err != nil {
+		return scanJobData{}, err
+	}
+	return scanJobRow(tx.QueryRow(ctx, `INSERT INTO scan_jobs(id,library_id,status,created_at,progress) VALUES($1,$2,'queued',$3,'{}') RETURNING `+scanJobColumns, jobID, library, playbackStamp(time.Now())))
 }
 
 func (r *scanJobsRuntime) claim() (scanJobData, error) {
@@ -466,10 +471,11 @@ func (s *server) serveScanJobs(w http.ResponseWriter, r *http.Request) bool {
 	} else {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
+		status := http.StatusOK
 		if r.Method == "POST" {
-			w.WriteHeader(202)
+			status = http.StatusAccepted
 		}
-		writePlaybackJSON(w, r, value)
+		writePlaybackJSONStatus(w, r, status, value)
 	}
 	return true
 }
