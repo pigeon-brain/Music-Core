@@ -526,5 +526,20 @@
     "scan/warmup owner",
     "normal CLI artwork runtime activation",
     "production lifecycle/performance and OS packaging"
-  ]
+  ],
+  "local_cleanup": {
+    "github_main_verified_before_cleanup": true,
+    "source_commit": "66f1afa86a0fdc8a9e4fa54b56df91e1851f8e5c",
+    "windows_process_check": true,
+    "wsl_matching_processes": 0,
+    "installed_exe_unchanged": true,
+    "current_native_worker_unchanged": true,
+    "removed_bytes": 95191950,
+    "removed_test_binaries": [
+      "artwork-choice-linux.test",
+      "go-artwork-actions-linux.test"
+    ],
+    "temporary_probe_and_cleanup_scripts_removed": true,
+    "obsolete_release_cleanup_dry_run": "confirmed 0.3.107; zero remaining candidates"
+  }
 }
