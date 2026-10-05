@@ -80,6 +80,9 @@ def candidates(current):
             if package.exists() and version(json.loads(package.read_text('utf-8'))['version']) < current:
                 yield path
     for path in (ROOT / 'output').iterdir():
+        match = re.fullmatch(r'github-release-(\d+\.\d+\.\d+)', path.name)
+        if match and path.is_dir() and version(match[1]) <= current and published_download(path, match[1]):
+            yield path
         match = re.fullmatch(r'release-(\d+\.\d+\.\d+)', path.name)
         if match and version(match[1]) < current:
             yield path
@@ -94,7 +97,38 @@ def candidates(current):
         elif path.is_file() and path.name.endswith(('.tar.gz', '.zip')):
             yield path
         elif path.is_file() and path.suffix == '.db' and path.name.startswith(('dev-before-', 'schema-', 'artist-', 'migration', 'playback-migration-')):
-            yield path
+                yield path
+
+
+def published_download(path, release):
+    report_path = ROOT / f'output/github-release-{release}-verified.json'
+    if not report_path.is_file():
+        return False
+    report = json.loads(report_path.read_text('utf-8'))
+    if report.get('url') != f'https://github.com/kimwoo666/Music-Core/releases/tag/v{release}':
+        return False
+    if report.get('draft') or not (report.get('assets') or report.get('assetsVerified')):
+        return False
+    rows = report.get('assets', [])
+    assets = {asset['name']: asset for asset in rows if isinstance(asset, dict) and isinstance(asset.get('name'), str)} if isinstance(rows, list) else {}
+    files = list(path.iterdir())
+    for file in files:
+        checked(file)
+        if not file.is_file():
+            return False
+        # Old reports did not retain asset digests. Only their small, known
+        # publishing metadata is reproducible; never remove an unchecked binary.
+        if file.name in assets:
+            asset = assets[file.name]
+            digest = asset.get('sha256')
+            if not digest:
+                return False
+            with file.open('rb') as source:
+                if hashlib.file_digest(source, 'sha256').hexdigest() != digest:
+                    return False
+        elif file.name not in {'manifest.json', 'SHA256SUMS', 'SHA256SUMS.txt', 'notes.ko.md', 'release-notes.md'} or file.stat().st_size > 1 << 20:
+            return False
+    return True
 
 
 def identical_release(path):
