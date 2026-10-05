@@ -30,7 +30,7 @@ type playbackMutation struct {
 
 // A resolver shares the authorized command transaction. Remote provider I/O
 // must not be placed here; catalog/playlist/collection sources are stored data.
-type playbackSourceResolver func(context.Context, pgx.Tx, principal, map[string]any, time.Time) ([]string, map[string]any, error)
+type playbackSourceResolver func(context.Context, pgx.Tx, principal, bool, map[string]any, time.Time) ([]string, map[string]any, error)
 
 var playbackIntegerColumns = map[string]bool{
 	"queue_version": true, "version": true, "transport_revision": true, "seek_revision": true,
@@ -272,52 +272,80 @@ func playbackCommitCommand(ctx context.Context, tx pgx.Tx, row, state map[string
 		queueVersion++
 	}
 	state["queue_version"], state["version"], state["updated_at"] = queueVersion, version+1, playbackStamp(now)
-	keys := []string{}
-	for key, value := range state {
-		if !playbackJSONEqual(value, row[key]) {
-			if !playbackMutableColumns[key] {
-				return nil, errors.New("immutable playback column")
-			}
-			keys = append(keys, key)
-		}
-	}
-	sort.Strings(keys)
-	args := []any{row["id"], version}
-	assignments := []string{}
-	for _, key := range keys {
-		value := state[key]
-		if playbackJSONColumns[key] {
-			raw, err := json.Marshal(value)
-			if err != nil {
-				return nil, err
-			}
-			value = json.RawMessage(raw)
-		} else if value != nil && playbackIntegerColumns[key] {
-			value = playbackInteger(value)
-		} else if value != nil && playbackFloatColumns[key] {
-			number, ok := playbackNumber(value)
-			if !ok {
-				return nil, errPlaybackSessionUnsupported
-			}
-			value = number
-		}
-		args = append(args, value)
-		assignments = append(assignments, fmt.Sprintf(`"%s"=$%d`, key, len(args)))
-	}
-	changed, err := tx.Exec(ctx, `UPDATE playback_sessions SET `+strings.Join(assignments, ",")+` WHERE id=$1 AND version=$2`, args...)
-	if err != nil {
+	if err := playbackWriteState(ctx, tx, row, state, false); err != nil {
 		return nil, err
 	}
-	if changed.RowsAffected() != 1 {
-		return nil, &coreHTTPError{409, "다른 Controller가 세션을 변경했습니다. 최신 큐를 확인하세요."}
-	}
 	receipt := map[string]any{"command_id": commandID, "action": action, "applied_version": version + 1}
+	if action == "claim_output" {
+		receipt["output_generation"] = state["output_generation"]
+	}
 	raw, err := json.Marshal(receipt)
 	if err != nil {
 		return nil, err
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO playback_command_receipts(session_id,command_id,request_hash,result,created_at) VALUES($1,$2,$3,$4,$5)`, row["id"], commandID, digest, json.RawMessage(raw), playbackStamp(now))
 	return receipt, err
+}
+
+// Reports also fence the output generation and sequence; their normal updates
+// deliberately leave the command version unchanged. Callers keep any listen
+// event or receipt insert in this same transaction.
+func playbackWriteState(ctx context.Context, tx pgx.Tx, row, state map[string]any, outputFence bool) error {
+	keys := []string{}
+	for key, value := range state {
+		if !playbackJSONEqual(value, row[key]) {
+			if !playbackMutableColumns[key] {
+				return errors.New("immutable playback column")
+			}
+			keys = append(keys, key)
+		}
+	}
+	sort.Strings(keys)
+	args := []any{row["id"], playbackInteger(row["version"])}
+	assignments := []string{}
+	for _, key := range keys {
+		value := state[key]
+		if playbackJSONColumns[key] {
+			raw, err := json.Marshal(value)
+			if err != nil {
+				return err
+			}
+			value = json.RawMessage(raw)
+		} else if value != nil && playbackIntegerColumns[key] {
+			number, err := playbackCounter(value)
+			if err != nil || !number.IsInt64() {
+				return errPlaybackSessionUnsupported
+			}
+			value = number.Int64()
+		} else if value != nil && playbackFloatColumns[key] {
+			number, ok := playbackNumber(value)
+			if !ok {
+				return errPlaybackSessionUnsupported
+			}
+			value = number
+		}
+		args = append(args, value)
+		assignments = append(assignments, fmt.Sprintf(`"%s"=$%d`, key, len(args)))
+	}
+	if len(assignments) == 0 {
+		return errors.New("empty playback state update")
+	}
+	guard := ` WHERE id=$1 AND version=$2`
+	if outputFence {
+		args = append(args, playbackInteger(row["output_generation"]), playbackInteger(row["report_sequence"]))
+		guard += fmt.Sprintf(` AND output_generation=$%d AND report_sequence=$%d`, len(args)-1, len(args))
+	}
+	changed, err := tx.Exec(ctx, `UPDATE playback_sessions SET `+strings.Join(assignments, ",")+guard, args...)
+	if err != nil {
+		return err
+	}
+	if changed.RowsAffected() != 1 {
+		if outputFence {
+			return &coreHTTPError{409, "세션이 변경됐습니다. 최신 상태를 다시 확인하세요."}
+		}
+		return &coreHTTPError{409, "다른 Controller가 세션을 변경했습니다. 최신 큐를 확인하세요."}
+	}
+	return nil
 }
 
 // Internal service boundary for the full output-owner migration. It is not
@@ -369,7 +397,7 @@ func (s *server) executePlaybackCommand(ctx context.Context, authorization, sess
 		if !ok || resolve == nil {
 			return result, errors.New("missing playback source resolver")
 		}
-		ids, origin, err := resolve(ctx, tx, actor, source, now)
+		ids, origin, err := resolve(ctx, tx, actor, administrator, source, now)
 		if err != nil {
 			return result, err
 		}

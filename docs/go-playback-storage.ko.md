@@ -30,7 +30,7 @@ PostgreSQL 검사에는 별도 Python backend를 시작하지 않았다. Go 함�
 
 ## 남은 출력 전환
 
-소스 해석·세션 생성/조회 응답·claim/report·ticket·준비 전환·청취 원자 저장·SSE·복구·AutoDJ를 실제 API로 연결하고 Python과 혼합 writer 검사를 해야 한다. 음질 설정 CRUD·Context 입력 검증·codec header bitrate 측정·변환 전송도 남았다. `playbackLoadAssets`는 현재 명령 preflight에 필요한 raw tags만 읽으며 조회 응답의 구조화 아티스트 값은 별도로 복원해야 한다.
+이후 소스 해석·조회 응답·claim/report·청취 원자 저장·복구와 준비 승인/SSE 모듈을 추가했다. Context 입력과 조회 응답의 구조화 아티스트 값도 구현했다. [후속 검증과 남은 범위](go-playback-output.ko.md)를 따른다. 세션 생성/조회·명령·ticket·준비 전환·SSE·복구·AutoDJ를 실제 API로 연결하고 Python과 혼합 writer 검사를 해야 한다. 음질 설정 CRUD·codec header bitrate 측정·변환 전송도 남았다.
 
 출력 runtime과 recovery의 소유자를 함께 넘긴 뒤 Python 없는 재생·권한 변경·재연결·재시작·준비 승인 만료·원본 변경을 검증한다. 전체 Go 대체와 배포 검증을 통과한 뒤 0.4.0으로 변경한다. 이번 단계는 HTTP·CPU·USS/RSS 비교를 새로 측정하지 않았으며 성능 개선율이나 플레이어 목표 달성을 주장하지 않는다.
 

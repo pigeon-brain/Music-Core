@@ -65,6 +65,7 @@ func TestPlaybackStoragePostgres(t *testing.T) {
 		cleanup, done := context.WithTimeout(context.Background(), 10*time.Second)
 		defer done()
 		_, _ = pool.Exec(cleanup, `DELETE FROM playback_sessions WHERE owner_id=$1`, owner)
+		_, _ = pool.Exec(cleanup, `DELETE FROM listen_events WHERE user_id=$1`, owner)
 		_, _ = pool.Exec(cleanup, `DELETE FROM api_tokens WHERE id=$1`, tokenID)
 		_, _ = pool.Exec(cleanup, `DELETE FROM stream_preferences WHERE owner_id=$1`, owner)
 		_, _ = pool.Exec(cleanup, `DELETE FROM file_assets WHERE id=$1`, assetID)
@@ -86,7 +87,7 @@ func TestPlaybackStoragePostgres(t *testing.T) {
 	}
 	upstream, _ := url.Parse("http://127.0.0.1:1") // No fallback process is started or called.
 	s := newServer(pool, "synthetic-configured-admin", upstream)
-	resolver := func(_ context.Context, _ pgx.Tx, _ principal, source map[string]any, now time.Time) ([]string, map[string]any, error) {
+	resolver := func(_ context.Context, _ pgx.Tx, _ principal, _ bool, source map[string]any, now time.Time) ([]string, map[string]any, error) {
 		items, _ := source["asset_ids"].([]any)
 		ids := make([]string, len(items))
 		for i, item := range items {
@@ -287,6 +288,7 @@ func TestPlaybackStoragePostgres(t *testing.T) {
 	}
 	concurrent(true)
 	concurrent(false)
+	testPlaybackOutputStorage(t, s, ctx, "Bearer "+token, sessionID, assetID, owner, read, identity)
 
 	// Saved settings are scoped by user + profile, never by device alone.
 	profile := identity()

@@ -1,0 +1,95 @@
+{
+  "date": "2026-10-05",
+  "kind": "internal_playback_output_and_source_contracts",
+  "deployed": false,
+  "http_output_owner_native": false,
+  "python_backend_started_for_postgres": false,
+  "product_version": "0.3.107",
+  "go_version": "1.27.1",
+  "python_version": "3.13.11",
+  "pydantic_version": "2.13.5",
+  "python_source_sha256": {
+    "core/playback.py": "0616c32a8f8336290f3a1f47cddf2a5e29d2e461d93f16a83d60d71bf1f22871",
+    "core/prepared.py": "81878fb175fd489b516d80c0092d88d85ec0e35f9d8c1a29b143bd6a1241c165",
+    "core/playback_events.py": "8ab7be18dc80e983953d851b098e50a55475db53dd95ad7721515e7583dc61a6",
+    "core/collections.py": "3ed882123f2a8328608bb71b4519d6814faf33e0e56a6c139cf08aed28188bad",
+    "core/queue_catalog.py": "4c5059821a38c269e9e1c14225b1123817584220c644d8448bab20cc5578295b",
+    "core/stream_quality.py": "4bd55bad7717eb9f7a43925401809e9bcab19a16f1647bb0f73ad739cc5c7da0",
+    "core/artists.py": "ace3a23b94f96f3445416740f374cd27cafc4e4e4941ec60ab1291c19bce6f76",
+    "core/models.py": "d1edcc36bfd27a2b95e01ed962865e7034354e4488dfb6784bcb429d1bb91d74"
+  },
+  "fixture_sha256": {
+    "playback_output_input_fixture.json": "5ac9cd3b3ace922178ff201c850ad3b1861af8d30144a563eccec9c4dca2881f",
+    "playback_sources_fixture.json": "83cdbc52e93e811b4fbb957f4aa6179dc71bc366f111e5e608e59ccdb1967b4d",
+    "playback_view_fixture.json": "68e47416d1ee9cc5b6a780d60c87d2c6a152c57636d3f243032166689c1ea434",
+    "playback_output_fixture.json": "bc520cfd1bce627988cdddad3677786cdb77a8783b422fd7318f500383597f1c",
+    "playback_prepared_fixture.json": "9aa3f864e72bd715c46cd4abca49e6b3732833ac23e191c24637ca3ee7734861",
+    "playback_events_fixture.json": "2192c99a8cfc974d59c4bdda20b0c1798d885415ce466bc74ad9827eda561dcc"
+  },
+  "output_inputs": {
+    "cases": 1726,
+    "native_valid": 757,
+    "delegated_valid": 40,
+    "rejected": 929,
+    "receipt_hashes": 219
+  },
+  "sources": {
+    "cases": 97,
+    "album_number_coercions": 26,
+    "max_queue": 20000,
+    "max_collection_album": 5000
+  },
+  "view": {
+    "cases": 70,
+    "errors": 9
+  },
+  "output_states": {
+    "cases": 152,
+    "valid": 131,
+    "errors": 21,
+    "listen_events": 13
+  },
+  "prepared": {
+    "plan": 46,
+    "matches": 36,
+    "tokens": 28,
+    "python_type_errors_rejected": 4,
+    "go_tokens_verified_by_actual_python": 4
+  },
+  "sse": {
+    "scenarios": 17,
+    "steps": 86,
+    "publications": 1142,
+    "retained_fingerprints": 1024,
+    "pending_events_per_subscriber": 1,
+    "race_detector_run": false
+  },
+  "postgres": {
+    "playback_storage_postgres": true,
+    "playback_sources_postgres": true,
+    "playback_output_postgres": true,
+    "linux_playback_contracts": true,
+    "production_health_ok": true,
+    "same_sequence_concurrency": {
+      "requests": 20,
+      "accepted": 1,
+      "repeated": 19
+    },
+    "claim_replay_and_expiry": true,
+    "listen_insert_failure_rolls_back_session": true,
+    "generation_and_sequence_guard": true,
+    "ended_advance": true,
+    "recovery_function": true,
+    "process_restart_and_http_owner_verified": false
+  },
+  "windows_go_test_and_vet": true,
+  "performance_measured": false,
+  "operating_python_replaced": false,
+  "remaining": [
+    "native HTTP owner/session creation/quality/ticket/transition/SSE/AutoDJ",
+    "codec-header bitrate and conversion",
+    "other source/scan/offline/recovery/packaging migration",
+    "same-condition HTTP CPU USS RSS and operating replacement",
+    "combined Windows Linux Android release"
+  ]
+}
