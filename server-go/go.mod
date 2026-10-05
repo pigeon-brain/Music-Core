@@ -5,6 +5,7 @@ go 1.27.1
 require (
 	github.com/fernet/fernet-go v0.0.0-20240119011108-303da6aec611
 	github.com/jackc/pgx/v5 v5.11.0
+	golang.org/x/image v0.46.0
 	golang.org/x/text v0.42.0
 )
 

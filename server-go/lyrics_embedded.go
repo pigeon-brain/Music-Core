@@ -30,6 +30,9 @@ type lyricsEmbeddedReader struct {
 	size       int64
 	readBytes  int64
 	operations int
+	// Zero keeps the original lyric budgets; artwork opts into its own limits.
+	valueLimit int64
+	byteLimit  int64
 }
 
 func (r *lyricsEmbeddedReader) read(offset, size int64) ([]byte, error) {
@@ -39,7 +42,14 @@ func (r *lyricsEmbeddedReader) read(offset, size int64) ([]byte, error) {
 	if size < 0 || offset < 0 || offset > r.size || size > r.size-offset {
 		return nil, errLyricsEmbeddedMalformed
 	}
-	if size > lyricsEmbeddedValueLimit || r.readBytes+size > lyricsEmbeddedReadLimit || r.operations >= 65536 {
+	valueLimit, byteLimit := r.valueLimit, r.byteLimit
+	if valueLimit == 0 {
+		valueLimit = lyricsEmbeddedValueLimit
+	}
+	if byteLimit == 0 {
+		byteLimit = lyricsEmbeddedReadLimit
+	}
+	if size > valueLimit || r.readBytes+size > byteLimit || r.operations >= 65536 {
 		return nil, errLyricsEmbeddedBudget
 	}
 	r.readBytes += size
@@ -422,6 +432,10 @@ func (r *lyricsEmbeddedReader) id3Frames(pos, end int64, version, tagFlags byte,
 }
 
 func lyricsID3Payload(b []byte, version, tagFlags byte, flags uint16) ([]byte, error) {
+	return lyricsID3PayloadLimit(b, version, tagFlags, flags, lyricsEmbeddedValueLimit)
+}
+
+func lyricsID3PayloadLimit(b []byte, version, tagFlags byte, flags uint16, limit int64) ([]byte, error) {
 	compressed := version == 3 && flags&128 != 0 || version == 4 && flags&8 != 0
 	if version == 3 && flags&64 != 0 || version == 4 && flags&4 != 0 {
 		return nil, errMediaLegacy
@@ -444,8 +458,8 @@ func lyricsID3Payload(b []byte, version, tagFlags byte, flags uint16) ([]byte, e
 				return nil, errLyricsEmbeddedMalformed
 			}
 			defer z.Close()
-			out, err := io.ReadAll(io.LimitReader(z, lyricsEmbeddedValueLimit+1))
-			if len(out) > lyricsEmbeddedValueLimit {
+			out, err := io.ReadAll(io.LimitReader(z, limit+1))
+			if int64(len(out)) > limit {
 				return nil, errLyricsEmbeddedBudget
 			}
 			if err != nil {
@@ -734,12 +748,28 @@ func (p *lyricsEmbeddedPacket) ReadAt(out []byte, offset int64) (int, error) {
 	start := sort.Search(len(p.extents), func(i int) bool {
 		return p.extents[i].virtual+p.extents[i].size > offset
 	})
-	for _, e := range p.extents[start:] {
+	blockLimit := int64(1 << 20)
+	if p.source.valueLimit > 0 {
+		blockLimit = min(blockLimit, p.source.valueLimit)
+	}
+	for start < len(p.extents) {
+		e := p.extents[start]
 		if offset < e.virtual {
 			return total, io.ErrUnexpectedEOF
 		}
-		n := min(int64(len(out)-total), e.size-(offset-e.virtual))
-		b, err := p.source.read(e.offset+offset-e.virtual, n)
+		physical := e.offset + offset - e.virtual
+		remaining := min(int64(len(out)-total), blockLimit)
+		n := min(remaining, e.size-(offset-e.virtual))
+		// Consecutive laces in one Ogg page are a single physical extent.
+		// Coalesce them without crossing page headers or either read budget.
+		for next := start + 1; next < len(p.extents) && n < remaining; next++ {
+			candidate := p.extents[next]
+			if candidate.virtual != offset+n || candidate.offset != physical+n {
+				break
+			}
+			n += min(candidate.size, remaining-n)
+		}
+		b, err := p.source.read(physical, n)
 		if err != nil {
 			return total, err
 		}
@@ -749,11 +779,22 @@ func (p *lyricsEmbeddedPacket) ReadAt(out []byte, offset int64) (int, error) {
 		if total == len(out) {
 			return total, nil
 		}
+		for start < len(p.extents) && offset >= p.extents[start].virtual+p.extents[start].size {
+			start++
+		}
 	}
 	return total, io.EOF
 }
 
 func (r *lyricsEmbeddedReader) ogg(tags *lyricsEmbeddedTags) error {
+	packet, start, framing, err := r.oggCommentPacket()
+	if err != nil {
+		return err
+	}
+	return packet.vorbis(start, packet.size, framing, tags)
+}
+
+func (r *lyricsEmbeddedReader) oggCommentPacket() (*lyricsEmbeddedReader, int64, bool, error) {
 	pos, packetSize := int64(0), int64(0)
 	packetIndex := 0
 	codec := ""
@@ -762,39 +803,39 @@ func (r *lyricsEmbeddedReader) ogg(tags *lyricsEmbeddedTags) error {
 	for pos+27 <= r.size {
 		h, err := r.read(pos, 27)
 		if err != nil {
-			return err
+			return nil, 0, false, err
 		}
 		if string(h[:4]) != "OggS" || h[4] != 0 {
-			return errLyricsEmbeddedMalformed
+			return nil, 0, false, errLyricsEmbeddedMalformed
 		}
 		if pos == 0 {
 			serial = binary.LittleEndian.Uint32(h[14:18])
 		}
 		if binary.LittleEndian.Uint32(h[14:18]) != serial {
-			return errMediaLegacy
+			return nil, 0, false, errMediaLegacy
 		}
 		laces, err := r.read(pos+27, int64(h[26]))
 		if err != nil {
-			return err
+			return nil, 0, false, err
 		}
 		pos += 27 + int64(h[26])
 		for _, n := range laces {
 			if int64(n) > r.size-pos {
-				return errLyricsEmbeddedMalformed
+				return nil, 0, false, errLyricsEmbeddedMalformed
 			}
 			packet.extents = append(packet.extents, lyricsEmbeddedExtent{virtual: packetSize, offset: pos, size: int64(n)})
 			packetSize += int64(n)
 			pos += int64(n)
 			if len(packet.extents) > 65536 {
-				return errLyricsEmbeddedBudget
+				return nil, 0, false, errLyricsEmbeddedBudget
 			}
 			if n == 255 {
 				continue
 			}
-			pr := &lyricsEmbeddedReader{ctx: r.ctx, r: packet, size: packetSize}
+			pr := &lyricsEmbeddedReader{ctx: r.ctx, r: packet, size: packetSize, valueLimit: r.valueLimit, byteLimit: r.byteLimit}
 			signature, err := pr.read(0, min(packetSize, 8))
 			if err != nil {
-				return err
+				return nil, 0, false, err
 			}
 			if packetIndex == 0 {
 				if bytes.HasPrefix(signature, []byte("\x01vorbis")) {
@@ -802,23 +843,23 @@ func (r *lyricsEmbeddedReader) ogg(tags *lyricsEmbeddedTags) error {
 				} else if string(signature) == "OpusHead" {
 					codec = "opus"
 				} else {
-					return errMediaLegacy
+					return nil, 0, false, errMediaLegacy
 				}
 			} else if packetIndex == 1 {
 				if codec == "vorbis" && bytes.HasPrefix(signature, []byte("\x03vorbis")) {
-					return pr.vorbis(7, packetSize, true, tags)
+					return pr, 7, true, nil
 				}
 				if codec == "opus" && string(signature) == "OpusTags" {
-					return pr.vorbis(8, packetSize, false, tags)
+					return pr, 8, false, nil
 				}
-				return errLyricsEmbeddedMalformed
+				return nil, 0, false, errLyricsEmbeddedMalformed
 			}
 			packetIndex++
 			packetSize = 0
 			packet = &lyricsEmbeddedPacket{source: r}
 		}
 	}
-	return errLyricsEmbeddedMalformed
+	return nil, 0, false, errLyricsEmbeddedMalformed
 }
 
 func (r *lyricsEmbeddedReader) mp4(pos, end int64, depth int, parent string, tags *lyricsEmbeddedTags) error {

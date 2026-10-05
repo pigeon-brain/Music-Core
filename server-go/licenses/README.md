@@ -13,6 +13,7 @@ and Android installers do not include this server.
 | github.com/jackc/pgservicefile | v0.0.0-20240606120523-5a60cdf6a761 | pgservicefile-LICENSE.txt |
 | github.com/jackc/puddle/v2 | v2.2.2 | puddle-LICENSE.txt |
 | golang.org/x/text | v0.42.0 | text-LICENSE.txt; text-PATENTS.txt |
+| golang.org/x/image | v0.46.0 | image-LICENSE.txt; image-PATENTS.txt |
 | golang.org/x/sync | v0.23.0 | sync-LICENSE.txt; sync-PATENTS.txt |
 
 Original dependency files are copied without changes. Exact module checksums

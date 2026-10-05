@@ -80,8 +80,17 @@ def candidates(current):
             if package.exists() and version(json.loads(package.read_text('utf-8'))['version']) < current:
                 yield path
     for path in (ROOT / 'output').iterdir():
+        # Earlier cleanups removed the checked binaries but left their tiny
+        # reproducible publishing metadata/empty staging folders behind.
+        if path.name == 'github-release' and release_metadata_only(path):
+            manifest = path / 'manifest.json'
+            if manifest.is_file() and version(json.loads(manifest.read_text('utf-8'))['version']) < current:
+                yield path
         match = re.fullmatch(r'github-release-(\d+\.\d+\.\d+)', path.name)
-        if match and path.is_dir() and version(match[1]) <= current and published_download(path, match[1]):
+        if match and path.is_dir() and version(match[1]) <= current and (published_download(path, match[1]) or release_metadata_only(path)):
+            yield path
+        match = re.fullmatch(r'linux-release-(\d+\.\d+\.\d+)', path.name)
+        if match and path.is_dir() and version(match[1]) < current and not any(path.iterdir()):
             yield path
         match = re.fullmatch(r'release-(\d+\.\d+\.\d+)', path.name)
         if match and version(match[1]) < current:
@@ -98,6 +107,14 @@ def candidates(current):
             yield path
         elif path.is_file() and path.suffix == '.db' and path.name.startswith(('dev-before-', 'schema-', 'artist-', 'migration', 'playback-migration-')):
                 yield path
+
+
+def release_metadata_only(path):
+    if not path.is_dir() or path.is_symlink():
+        return False
+    return all(file.is_file() and not file.is_symlink()
+               and file.name in {'manifest.json', 'SHA256SUMS', 'SHA256SUMS.txt'}
+               and file.stat().st_size <= 1 << 20 for file in path.iterdir())
 
 
 def published_download(path, release):

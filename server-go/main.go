@@ -38,6 +38,7 @@ type server struct {
 	mediaSecret []byte
 	remote      *remoteSourcesRuntime
 	offline     *offlineCache
+	artwork     *artworkRuntime
 	upstream    *url.URL
 	proxy       *httputil.ReverseProxy
 	artists     artistCache
@@ -150,6 +151,9 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.serveArtwork(w, r) {
+		return
+	}
 	if s.serveLyrics(w, r) {
 		return
 	}
@@ -275,6 +279,9 @@ func (s *server) read(ctx context.Context, authorization string, q albumQuery) (
 func serveUntilShutdown(ctx context.Context, httpServer *http.Server, listener net.Listener) error {
 	owner, _ := httpServer.Handler.(*server)
 	closePlayback := func() {
+		if owner != nil && owner.artwork != nil {
+			owner.artwork.close()
+		}
 		if owner != nil && owner.playback != nil {
 			_ = owner.playback.close()
 		}
