@@ -219,6 +219,9 @@ func offlineFailure(w http.ResponseWriter, r *http.Request, err error) {
 }
 
 func (s *server) serveOffline(w http.ResponseWriter, r *http.Request) bool {
+	if s.serveOfflineManifest(w, r) {
+		return true
+	}
 	if s.offline == nil {
 		return false // Pilot keeps the existing owner until explicit activation.
 	}
