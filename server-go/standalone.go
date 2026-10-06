@@ -32,6 +32,7 @@ type standaloneSettings struct {
 	navidromeURL, navidromeUser, navidromePassword string
 	navidromeMusicRoot                             string
 	sourcePlaylistInterval                         time.Duration
+	trusted                                        *trustedAccess
 }
 
 func loadStandaloneSettings() (standaloneSettings, error) {
@@ -117,6 +118,9 @@ func loadStandaloneSettings() (standaloneSettings, error) {
 	}
 	c.navidromeURL, c.navidromeUser, c.navidromePassword = env("NAVIDROME_URL", ""), env("NAVIDROME_USER", ""), env("NAVIDROME_PASSWORD", "")
 	c.navidromeMusicRoot = env("NAVIDROME_MUSIC_ROOT", "")
+	if c.trusted, err = loadTrustedAccess(env("MUSIC_TRUSTED_ACCESS_FILE", "")); err != nil {
+		return c, err
+	}
 	return c, nil
 }
 
@@ -197,6 +201,7 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 	}
 	ctx, cancel := context.WithCancel(parent)
 	s := newServer(pool, token, nil)
+	s.trusted = config.trusted
 	s.lifecycle = &standaloneLifecycle{ctx: ctx, cancel: cancel, config: config, controller: newStandaloneController(config.controllerDirectory)}
 	defer func() {
 		if err != nil {
@@ -368,8 +373,9 @@ func (s *server) serveStandaloneHealth(w http.ResponseWriter, r *http.Request) b
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status": state, "mode": "standalone-migration", "database": "postgresql",
 		"full_core_migrated": false, "python_fallback": false, "authentication": "bearer",
-		"background_owners": []string{"scan_jobs", "playback", "source_playlist_sync", "artwork_precache"},
-		"remaining_owners":  []string{"trusted_access", "database_migrations"},
+		"background_owners":         []string{"scan_jobs", "playback", "source_playlist_sync", "artwork_precache"},
+		"remaining_owners":          []string{"database_migrations"},
+		"trusted_access_configured": s.trusted != nil,
 	})
 	return true
 }

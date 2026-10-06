@@ -1,0 +1,897 @@
+{
+  "settings": {
+    "local_origins": [
+      "http://127.0.0.1:8780",
+      "http://localhost:8780"
+    ],
+    "tailscale_origins": [
+      "https://tail-example.ts.net:8443"
+    ],
+    "tailscale_user_ids": [
+      "42"
+    ],
+    "tailscale_node_ids": [
+      "n-approved-tagged"
+    ],
+    "tailscale_cli": "synthetic-cli-unused"
+  },
+  "cases": [
+    {
+      "name": "local approved",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "local"
+    },
+    {
+      "name": "local mapped IPv6",
+      "peer": "::ffff:127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "local"
+    },
+    {
+      "name": "local IPv6 transport",
+      "peer": "::1",
+      "method": "GET",
+      "headers": {
+        "Host": "localhost:8780"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "local"
+    },
+    {
+      "name": "remote direct",
+      "peer": "192.0.2.10",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "tailnet direct",
+      "peer": "100.90.80.70",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "DNS rebind",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "evil.invalid"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "wrong browser origin",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "Origin": "https://evil.invalid"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "status": 403
+    },
+    {
+      "name": "cross site",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "Sec-Fetch-Site": "cross-site"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "status": 403
+    },
+    {
+      "name": "missing write marker",
+      "peer": "127.0.0.1",
+      "method": "POST",
+      "headers": {
+        "Host": "127.0.0.1:8780"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "status": 403
+    },
+    {
+      "name": "local approved write",
+      "peer": "127.0.0.1",
+      "method": "POST",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Music-Core-Request": "controller",
+        "Origin": "http://127.0.0.1:8780/"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "local"
+    },
+    {
+      "name": "fake forwarded local",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "127.0.0.1"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "fake display login",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "Tailscale-User-Login": "synthetic-invalid"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "verified Serve",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "tailscale"
+    },
+    {
+      "name": "verified Serve write",
+      "peer": "127.0.0.1",
+      "method": "POST",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller",
+        "Origin": "https://tail-example.ts.net:8443"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "tailscale"
+    },
+    {
+      "name": "Serve wrong browser origin",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller",
+        "Origin": "https://evil.invalid"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "status": 403
+    },
+    {
+      "name": "Serve missing write marker",
+      "peer": "127.0.0.1",
+      "method": "POST",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "status": 403
+    },
+    {
+      "name": "Funnel marker",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller",
+        "Tailscale-Funnel-Request": "?1"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "Funnel empty marker",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller",
+        "Tailscale-Funnel-Request": ""
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "Serve unconfigured origin",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example-2.ts.net",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "Serve chained address",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70, 100.90.80.71",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "Serve outside tailnet",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "192.0.2.10",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "Serve unknown identity",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": null,
+      "mode": ""
+    },
+    {
+      "name": "other user",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 99,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 99
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "profile mismatch",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 99
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "expired node",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z",
+          "Expired": true
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "wrong addresses",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.80.70.60/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "expired key",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2000-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "invalid key",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "invalid"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "zero key",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "0001-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "tailscale"
+    },
+    {
+      "name": "missing ID",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": null,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "unenrolled tagged",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z",
+          "Tags": [
+            "tag:server"
+          ]
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "enrolled tagged",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-approved-tagged",
+          "User": 42,
+          "Addresses": [
+            "100.90.80.70/32"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z",
+          "Tags": [
+            "tag:server"
+          ]
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "tailscale"
+    },
+    {
+      "name": "malformed address",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "100.90.80.70",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "invalid"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": ""
+    },
+    {
+      "name": "verified tail IPv6",
+      "peer": "127.0.0.1",
+      "method": "GET",
+      "headers": {
+        "Host": "127.0.0.1:8780",
+        "X-Forwarded-For": "fd7a:115c:a1e0::42",
+        "X-Forwarded-Host": "tail-example.ts.net:8443",
+        "X-Forwarded-Proto": "https",
+        "X-Music-Core-Request": "controller"
+      },
+      "identity": {
+        "Node": {
+          "ID": 7,
+          "StableID": "n-owner-device",
+          "User": 42,
+          "Addresses": [
+            "fd7a:115c:a1e0::42/128"
+          ],
+          "KeyExpiry": "2999-01-01T00:00:00Z"
+        },
+        "UserProfile": {
+          "ID": 42
+        }
+      },
+      "mode": "tailscale"
+    }
+  ]
+}

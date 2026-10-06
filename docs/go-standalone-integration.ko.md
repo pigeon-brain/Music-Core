@@ -367,3 +367,43 @@ transaction으로 색인·관계·카탈로그·라이브러리 revision·재생
 `go vet` 통과; JS/TS 변경은 없다. 현재 운영은 Python 0.3.107이다.
 legacy Navidrome 연동, trusted access, 기존 DB 점진 upgrade·백업 복구,
 OS 패키징·라이선스·동일 조건 성능·장기 안정성·운영 환경  운영 교체를 완료해야 한다.
+
+## 명시 로컬·Tailscale Serve 접근 — 2026-10-07
+
+Go 독립 서버도 기존 `MUSIC_TRUSTED_ACCESS_FILE`의 `local_origins`,
+`tailscale_origins`, `tailscale_user_ids`, `tailscale_node_ids`, `tailscale_cli`
+구조를 읽는다. 설정이 없으면 Bearer 인증을 유지한다. 자동 인증은 직접 TCP
+peer가 loopback이고 명시한 origin과 일치할 때만 가능하다. DNS rebind Host,
+다른 Origin·cross-site, 쓰기의 `X-Music-Core-Request: controller` 누락은 거부한다.
+명시 토큰은 로컬에서도 그대로 검사하고 관리자에게 승격하지 않는다.
+`/api/status`는 실제 `local`·`tailscale`·`token` 모드를 표시한다. 클라이언트에
+서버 토큰이나 cookie를 발급하지 않고 기존 request의 자격을 수정하지 않는다.
+
+같은 호스트 Serve의 forwarding에는 명시 origin과 단일 실제 Tailscale 주소가
+필요하다. identity 표시 헤더 자체는 관리자 근거로 사용하지 않는다. 로컬
+`tailscale whois --json` 결과의 Node ID·주소·KeyExpiry·Expired, 등록 사용자와
+UserProfile 일치 또는 명시 등록 tagged StableID를 확인한다. 자기 호스트는
+`status --json`의 Running 상태·Self IP/사용자를 확인한다. Funnel marker는
+비어 있어도 거부하고, 직접 LAN/Tailscale peer나 chained forwarding은 자동
+접근을 얻지 못한다. 기존 Python proxy pilot에는 이 자동 owner를 적용하지 않는다.
+표준 OpenSubsonic의 별도 API key 계약도 유지한다.
+
+조회 cache는 5초·최대 256주소다. CLI는 고정 read-only whois/status argv만
+사용하고 출력 256KiB·3초·동시 2개를 제한한다. Linux에서 취소하면 자체 CLI
+process group의 자식도 종료한다. 설정은 UTF-8/BOM JSON 64KiB 이내이며 잘못된
+origin·값은 startup 실패로 처리한다. 기존 Python의 invalid-origin 무시와
+무제한 CLI stdout보다 강화한 경계다. 실제 로그인·Serve/Funnel·권한·네트워크
+설정을 생성하거나 변경하는 기능은 넣지 않았다.
+
+실제 원본 Python `TrustedAccess.mode` **34개** 합성 결정을 대조했다. Go의
+실제 PG/HTTP에서는 자동 owner·scoped token 유지·invalid token·CSRF·현재 DB
+범위를 확인했다. self/cache, 만료/등록/주소 불일치, 중복 Origin, 256주소 상한,
+proxy로 owner를 보내지 않는 것과 자체 가짜 CLI 실행/자식 취소를 검증했다.
+관련 `go test -race`, `go build`, `go vet` 통과했다.
+
+실제 독립 Go CLI **35개** 통합 확인에서는 임시 설정을 로드하고 자동 로컬
+GET/Controller POST·출처/쓰기 marker·위조 forwarding·프로세스 재시작 뒤 설정
+유지를 확인했다. Tailscale 자체 조회는 합성 fixture이며 **실제 운영 환경  Serve와
+관리자 설정의 호환성은 아직 확인하지 않았다**. 운영 관리 작업의 기존 호스트
+연결이 현재 불가하여 그 검증과 운영 교체/롤백 준비가 남는다. 현재 Python
+0.3.107 운영을 바꾸거나 0.4.0 완료로 표시하지 않았다.

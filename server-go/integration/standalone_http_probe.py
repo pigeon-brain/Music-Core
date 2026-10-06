@@ -43,11 +43,14 @@ with socket.socket() as sock:
     sock.bind(('127.0.0.1', 0))
     port = sock.getsockname()[1]
 base = f'http://127.0.0.1:{port}'
+trusted_file = run / 'trusted-access.json'
+trusted_file.write_text(json.dumps({'local_origins':[base]}))
 env = dict(os.environ,
     MUSIC_DATABASE_URL=args.database_url,
     MUSIC_CORE_TOKEN=token,
     MUSIC_ALLOWED_ROOTS=json.dumps([str(music)]),
     MUSIC_CONTROLLER_DIR=str(args.controller_dir),
+    MUSIC_TRUSTED_ACCESS_FILE=str(trusted_file),
     MUSIC_TRANSCODE_CACHE_DIR=str(run / 'transcodes'),
     MUSIC_ARTWORK_CACHE_DIR=str(run / 'artwork'),
     MUSIC_SCAN_ON_STARTUP='false', MUSIC_SCAN_INTERVAL_SECONDS='0',
@@ -182,6 +185,15 @@ try:
     check('real CLI standalone readiness without Python')
     assert request('/')[0] == 200
     check('built Controller HTML served')
+    no_token = {'Authorization':''}
+    status, local_status = request('/api/status',headers=no_token)
+    assert status==200 and local_status['auth_mode']=='local' and local_status['admin'] is True
+    assert request('/api/status',headers={**no_token,'Origin':'https://evil.invalid'},expected_status=403)[0]==403
+    assert request('/api/status',headers={**no_token,'Host':'evil.invalid'},expected_status=401)[0]==401
+    assert request('/api/status',headers={**no_token,'X-Forwarded-For':'100.90.80.70','Tailscale-User-Login':'synthetic-invalid'},expected_status=401)[0]==401
+    assert request('/api/catalog/query','POST',{},headers=no_token,expected_status=403)[0]==403
+    assert request('/api/catalog/query','POST',{},headers={**no_token,'X-Music-Core-Request':'controller'})[0]==200
+    check('native CLI configured local auth origin write marker and spoof rejection')
     status, library = request('/api/libraries', 'POST', {'name':'Synthetic VM integration', 'path':str(music)})
     assert status == 201, library
     results['library_id'] = library['id']
@@ -486,6 +498,7 @@ try:
     assert request('/api/imports/'+remote_import['id'])[1]['status']=='applied'
     assert len(request('/api/imports/status')[1]['items'])>=2
     assert request(credit_path)[1] == saved_credits
+    assert request('/api/status',headers={'Authorization':''})[1]['auth_mode']=='local'
     check('CLI shutdown and restart retains local and remote state')
     if args.hold_ui_seconds:
         print('Synthetic Controller available:', base, flush=True)

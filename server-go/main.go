@@ -49,6 +49,7 @@ type server struct {
 	scans          *scanJobsRuntime
 	metadata       *scanLocalMetadataRuntime
 	lifecycle      *standaloneLifecycle
+	trusted        *trustedAccess
 }
 
 var errUnauthorized = errors.New("unauthorized")
@@ -159,6 +160,11 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	var accepted bool
+	r, accepted = s.withTrustedAccess(w, r)
+	if !accepted {
+		return
+	}
 	s.artworkForeground(r.URL.Path)
 	if s.serveSubsonic(w, r) {
 		return
