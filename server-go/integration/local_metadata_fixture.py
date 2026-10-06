@@ -17,6 +17,8 @@ import shutil
 import struct
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 import wave
 import zlib
 
@@ -29,6 +31,45 @@ from mutagen.apev2 import APEBinaryValue, APETextValue
 from mutagen.flac import Picture
 from mutagen.mp4 import AtomDataType, MP4Cover, MP4FreeForm
 from core.scanner import extract, text_values
+
+
+def corrected_normalized(path, audio, raw, has_art):
+    """Real Core extractor over recovered Mutagen arrays; never calls Go."""
+    exposed = dict(raw)
+    aliases = {
+        'MUSICBRAINZ_TRACKID': 'musicbrainz_trackid', 'MusicBrainz Track Id': 'musicbrainz_trackid',
+        'MUSICBRAINZ_ALBUMID': 'musicbrainz_albumid', 'MusicBrainz Album Id': 'musicbrainz_albumid',
+        'ISRC': 'isrc', 'REPLAYGAIN_TRACK_GAIN': 'replaygain_track_gain',
+        'REPLAYGAIN_ALBUM_GAIN': 'replaygain_album_gain',
+    }
+    for key, canonical in aliases.items():
+        values = raw.get('----:com.apple.iTunes:' + key)
+        if values is not None and canonical not in exposed:
+            exposed[canonical] = values
+    info = SimpleNamespace(length=audio.info.length, **{
+        key: getattr(audio.info, key, None)
+        for key in ('sample_rate', 'bits_per_sample', 'channels', 'bitrate')})
+    if path.suffix.lower() == '.opus':
+        info.sample_rate = 48000
+    if path.suffix.lower() == '.wv':
+        # Actual compressed blocks exclude text/image tags. Duration is from
+        # Mutagen, rather than TagLib's rounded native bitrate.
+        total = 0
+        with path.open('rb') as source:
+            while True:
+                header = source.read(32)
+                if len(header) != 32 or header[:4] != b'wvpk':
+                    break
+                size = struct.unpack_from('<I', header, 4)[0] + 8
+                if size < 32:
+                    raise ValueError('invalid synthetic WavPack block')
+                total += size
+                source.seek(size - 32, 1)
+        info.bitrate = int(total * 8 / info.length) if info.length else 0
+    with patch('core.scanner.mutagen.File', return_value=SimpleNamespace(info=info, tags=exposed, pictures=[])):
+        tags, _ = extract(path)
+    tags['has_embedded_art'] = has_art
+    return tags
 
 
 FORMATS = [
@@ -166,6 +207,7 @@ def record(path, format, options, features):
                 str(key).lower() == 'metadata_block_picture' or
                 (isinstance(value, APEBinaryValue) and str(key).lower().startswith('cover art ('))
                 for key, value in (audio.tags or {}).items()))
+        row['corrected_tags'] = corrected_normalized(path, audio, corrected, row['corrected_has_embedded_art'])
     except Exception as error:
         row['status'], row['error_class'] = 'error', type(error).__name__
     return row

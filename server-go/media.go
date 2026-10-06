@@ -306,7 +306,7 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) bool {
 			detail(w, 503, "이 음악 소스의 Go 전송 연결을 준비 중입니다.")
 			return true
 		}
-		s.proxy.ServeHTTP(w, r)
+			s.serveFallback(w, r)
 		return true
 	}
 	if err != nil {

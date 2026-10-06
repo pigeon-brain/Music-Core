@@ -210,6 +210,21 @@ func (s *server) writePreference(ctx context.Context, auth, id string, album boo
 	if err != nil {
 		return nil, err
 	}
+	if album {
+		// Local album reconciliation holds this library FOR UPDATE through its
+		// redirect/state publication. Lock before resolving the requested release
+		// so a waiting writer sees the newly committed canonical target. Redirect
+		// source releases are retained and stay in the same library.
+		var library string
+		err = tx.QueryRow(ctx, `SELECT l.id FROM libraries l JOIN releases r ON r.library_id=l.id
+ WHERE r.id=$1 AND l.id=ANY($2::varchar[]) FOR SHARE OF l`, id, actor.Libraries).Scan(&library)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, preferenceMissing(true)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
 	target, err := preferenceTarget(ctx, tx, actor, id, album)
 	if err != nil {
 		return nil, err

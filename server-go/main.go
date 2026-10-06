@@ -45,6 +45,8 @@ type server struct {
 	playback    *playbackRuntime
 	discovery   *discoveryRuntime
 	scans       *scanJobsRuntime
+	metadata    *scanLocalMetadataRuntime
+	lifecycle   *standaloneLifecycle
 }
 
 var errUnauthorized = errors.New("unauthorized")
@@ -100,6 +102,9 @@ func stripIdentityHeaders(h http.Header) {
 
 func newServer(pool *pgxpool.Pool, token string, upstream *url.URL) *server {
 	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), mediaSecret: []byte(token), upstream: upstream}
+	if upstream == nil {
+		return s
+	}
 	s.proxy = &httputil.ReverseProxy{Rewrite: func(p *httputil.ProxyRequest) {
 		p.SetURL(upstream)
 		// Preserve the client's Host for legacy CORS/URL behavior but always mark
@@ -152,6 +157,12 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.serveStandaloneAdmin(w, r) || s.serveStandaloneController(w, r) {
+		return
+	}
+	if s.serveStandaloneHealth(w, r) {
+		return
+	}
 	if s.serveScanJobs(w, r) {
 		return
 	}
@@ -215,7 +226,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path != "/api/browse/albums" || r.Method != http.MethodGet {
-		s.proxy.ServeHTTP(w, r)
+		s.serveFallback(w, r)
 		return
 	}
 	values, parseErr := url.ParseQuery(r.URL.RawQuery)
@@ -224,7 +235,11 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		err = parseErr
 	}
 	if err != nil {
-		s.proxy.ServeHTTP(w, r)
+		if s.upstream == nil {
+			detail(w, 422, "앨범 조회 조건이 올바르지 않습니다.")
+		} else {
+			s.serveFallback(w, r)
+		}
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
@@ -252,14 +267,14 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					detail(w, 401, "토큰이 유효하지 않거나 폐기됐습니다.")
 					return
 				}
-				s.proxy.ServeHTTP(w, r)
+				s.serveFallback(w, r)
 				return
 			}
 		}
 	}
 	// Catalog changed again, or an obsolete-scope eviction raced publication.
 	// Return the original authorized endpoint rather than stale summaries.
-	s.proxy.ServeHTTP(w, r)
+	s.serveFallback(w, r)
 }
 
 func (s *server) read(ctx context.Context, authorization string, q albumQuery) (json.RawMessage, bool, bool, error) {
@@ -288,15 +303,15 @@ func (s *server) read(ctx context.Context, authorization string, q albumQuery) (
 
 func serveUntilShutdown(ctx context.Context, httpServer *http.Server, listener net.Listener) error {
 	owner, _ := httpServer.Handler.(*server)
-	closePlayback := func() {
-		if owner != nil && owner.artwork != nil {
-			owner.artwork.close()
-		}
-		if owner != nil && owner.playback != nil {
-			_ = owner.playback.close()
+	closeOwners := func() {
+		if owner != nil {
+			owner.closeRuntime()
 		}
 	}
-	defer closePlayback()
+	defer closeOwners()
+	if owner != nil && owner.lifecycle != nil {
+		ctx = owner.lifecycle.ctx
+	}
 	served := make(chan error, 1)
 	go func() { served <- httpServer.Serve(listener) }()
 	select {
@@ -304,7 +319,7 @@ func serveUntilShutdown(ctx context.Context, httpServer *http.Server, listener n
 		return err
 	case <-ctx.Done():
 		// SSE and producers must exit before Shutdown waits for handlers.
-		closePlayback()
+		closeOwners()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		// Shutdown closes the listener before it finishes draining active requests.
@@ -313,52 +328,89 @@ func serveUntilShutdown(ctx context.Context, httpServer *http.Server, listener n
 	}
 }
 
-func main() {
-	listen := flag.String("listen", "127.0.0.1:8781", "pilot HTTP address")
-	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL")
+func runMain() error {
+	listen := flag.String("listen", "127.0.0.1:8781", "HTTP address")
+	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL (pilot only)")
+	standalone := flag.Bool("standalone", false, "start the Go migration owner without Python fallback (Linux)")
 	flag.Parse()
 	token := os.Getenv("MUSIC_CORE_TOKEN")
 	if len(token) < 24 {
-		log.Fatal("MUSIC_CORE_TOKEN must be configured (24+ characters)")
+		return errors.New("MUSIC_CORE_TOKEN must be configured (24+ characters)")
 	}
 	dsn := strings.Replace(os.Getenv("MUSIC_DATABASE_URL"), "postgresql+psycopg://", "postgresql://", 1)
 	if !strings.HasPrefix(dsn, "postgresql://") && !strings.HasPrefix(dsn, "postgres://") {
-		log.Fatal("This pilot requires PostgreSQL MUSIC_DATABASE_URL")
+		return errors.New("Go Core requires PostgreSQL MUSIC_DATABASE_URL")
 	}
-	u, err := url.Parse(*backend)
-	if err != nil || u.Scheme != "http" || (u.Hostname() != "127.0.0.1" && u.Hostname() != "localhost" && u.Hostname() != "::1") || u.User != nil || u.RawQuery != "" || (u.Path != "" && u.Path != "/") {
-		log.Fatal("backend must be a loopback HTTP origin")
+	var upstream *url.URL
+	var err error
+	var settings standaloneSettings
+	if *standalone {
+		if settings, err = loadStandaloneSettings(); err != nil {
+			return err
+		}
+	} else {
+		upstream, err = url.Parse(*backend)
+		if err != nil || upstream.Scheme != "http" || (upstream.Hostname() != "127.0.0.1" && upstream.Hostname() != "localhost" && upstream.Hostname() != "::1") || upstream.User != nil || upstream.RawQuery != "" || upstream.Fragment != "" || (upstream.Path != "" && upstream.Path != "/") {
+			return errors.New("backend must be a loopback HTTP origin")
+		}
 	}
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
-		log.Fatal("Invalid PostgreSQL configuration")
+		return errors.New("Invalid PostgreSQL configuration")
 	}
-	cfg.MaxConns = 4
-	cfg.MinConns = 0
+	cfg.MaxConns, cfg.MinConns = 4, 0
 	cfg.MaxConnIdleTime = 30 * time.Second
 	cfg.ConnConfig.RuntimeParams["application_name"] = "music-core-go-catalog"
-	// Scope/artist/rating selectivity changes per request. A generic prepared
-	// plan can turn the authorized recording aggregate into nested-loop probes
-	// for thousands of albums. Keep parameters bound but plan for their values.
+	if *standalone {
+		cfg.ConnConfig.RuntimeParams["application_name"] = "music-core-go-standalone"
+	}
+	// Preserve value-specific catalog plans with parameters bound.
 	cfg.ConnConfig.RuntimeParams["plan_cache_mode"] = "force_custom_plan"
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
-		log.Fatal("PostgreSQL connection failed")
+		return errors.New("PostgreSQL connection failed")
 	}
 	defer pool.Close()
-	if err = pool.Ping(ctx); err != nil {
-		log.Fatal("PostgreSQL is unavailable")
+	startup, cancel := context.WithTimeout(ctx, 10*time.Second)
+	err = pool.Ping(startup)
+	cancel()
+	if err != nil {
+		return errors.New("PostgreSQL is unavailable")
 	}
-	app := newServer(pool, token, u)
+	app := newServer(pool, token, upstream)
+	if *standalone {
+		if app, err = newStandaloneServer(ctx, pool, token, settings); err != nil {
+			return err
+		}
+	}
+	defer app.closeRuntime()
 	httpServer := &http.Server{Addr: *listen, Handler: app, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
 	listener, err := net.Listen("tcp", httpServer.Addr)
 	if err != nil {
-		log.Fatal("HTTP listener failed")
+		return errors.New("HTTP listener failed")
 	}
-	log.Print("Go catalog pilot started; complete Core still uses Python")
+	if *standalone {
+		log.Print("Go standalone migration owner started; Python fallback disabled; full Core migration incomplete")
+	} else {
+		log.Print("Go catalog pilot started; complete Core still uses Python")
+	}
 	if err = serveUntilShutdown(ctx, httpServer, listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		log.Fatal("HTTP server failed")
+		return errors.New("HTTP server failed")
+	}
+	if *standalone && ctx.Err() == nil && app.lifecycle.ctx.Err() != nil {
+		return errors.New("Go standalone database ownership was lost")
+	}
+	return nil
+}
+
+func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--metadata-worker" {
+		os.Exit(runScanMetadataWorker())
+	}
+	if err := runMain(); err != nil {
+		log.Print(err)
+		os.Exit(1)
 	}
 }

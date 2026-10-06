@@ -64,6 +64,54 @@
           "3/12"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 802896,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "FLAC",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -259,6 +307,54 @@
         "tracknumber": [
           "3/12"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 802896,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "FLAC",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -456,6 +552,54 @@
         "TXXX:replaygain_track_gain": [
           "-7.25 dB"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -655,6 +799,54 @@
           "-7.25 dB"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -851,6 +1043,51 @@
           "Composer Two"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": null,
+        "channels": 2,
+        "codec": "M4A",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1033,6 +1270,51 @@
           "Composer One",
           "Composer Two"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": null,
+        "channels": 2,
+        "codec": "M4A",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -1218,6 +1500,51 @@
           "Composer Two"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 111851,
+        "bpm": null,
+        "channels": 2,
+        "codec": "MP4",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.521,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -1402,6 +1729,51 @@
           "Composer One",
           "Composer Two"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 111851,
+        "bpm": null,
+        "channels": 2,
+        "codec": "MP4",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.521,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -1591,6 +1963,54 @@
         "tracknumber": [
           "3/12"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OGG",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -1789,6 +2209,54 @@
         "tracknumber": [
           "3/12"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OGG",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -1989,6 +2457,54 @@
           "3/12"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 67408,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OPUS",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2188,6 +2704,54 @@
         "tracknumber": [
           "3/12"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 67408,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "OPUS",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -2390,6 +2954,54 @@
           "-7.25 dB"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "WAV",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2585,6 +3197,54 @@
         "TXXX:replaygain_track_gain": [
           "-7.25 dB"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "WAV",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -2783,6 +3443,54 @@
           "-7.25 dB"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -2980,6 +3688,54 @@
         "TXXX:replaygain_track_gain": [
           "-7.25 dB"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -3180,6 +3936,54 @@
           "-7.25 dB"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIFF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -3375,6 +4179,54 @@
         "TXXX:replaygain_track_gain": [
           "-7.25 dB"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "AIFF",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -3590,6 +4442,54 @@
           "3/12"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 629152,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "WV",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "multiple_artist",
@@ -3701,6 +4601,54 @@
         "tracknumber": [
           "3/12"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 629152,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "WV",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": true,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -3818,6 +4766,54 @@
         "TXXX:replaygain_track_gain": [
           "-7.25 dB"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -4011,6 +5007,51 @@
           "Composer Two"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 1536000,
+        "bpm": null,
+        "channels": 2,
+        "codec": "M4A",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": null,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": null,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "unicode_8192_character_limit",
@@ -4191,6 +5232,54 @@
         "tracknumber": [
           "3/12"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 802896,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "FLAC",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [
@@ -4387,6 +5476,54 @@
           "3/12"
         ]
       },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": 16,
+        "bitrate": 629152,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "WV",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.5,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
+      },
       "error_class": null,
       "features": [
         "unicode_8192_character_limit",
@@ -4489,6 +5626,54 @@
         "TXXX:replaygain_track_gain": [
           "-7.25 dB"
         ]
+      },
+      "corrected_tags": {
+        "album": "Synthetic Album",
+        "album_artist": [
+          "Album First",
+          "Album Second"
+        ],
+        "artist": [
+          "First 아티스트",
+          "Second 🎻"
+        ],
+        "bit_depth": null,
+        "bitrate": 128000,
+        "bpm": 123.5,
+        "channels": 2,
+        "codec": "MP3",
+        "composer": [
+          "Composer One",
+          "Composer Two"
+        ],
+        "disc_number": 2,
+        "duration": 0.528,
+        "genre": [
+          "Rock",
+          "Jazz"
+        ],
+        "has_embedded_art": false,
+        "isrc": [
+          "USAAA2600001",
+          "USAAA2600002"
+        ],
+        "label": [
+          "Synthetic Label",
+          "Second Label"
+        ],
+        "musicbrainz_recording_id": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222"
+        ],
+        "musicbrainz_release_id": [
+          "33333333-3333-4333-8333-333333333333"
+        ],
+        "replaygain_album_gain": "-6.00 dB",
+        "replaygain_track_gain": "-7.25 dB",
+        "sample_rate": 48000,
+        "title": "Synthetic 곡 🎵",
+        "track_number": 3,
+        "year": 1998
       },
       "error_class": null,
       "features": [

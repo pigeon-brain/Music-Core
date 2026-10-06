@@ -72,7 +72,7 @@ func newScanJobsRuntime(parent context.Context, s *server, interval time.Duratio
 		return nil, scanValueError("스캔 간격이 올바르지 않습니다.")
 	}
 	ctx, cancel := context.WithCancel(parent)
-	r := &scanJobsRuntime{s: s, ctx: ctx, cancel: cancel, wake: make(chan struct{}, 1), interval: interval, startup: startup, started: time.Now().UTC(), execute: s.scanRemoteLibrary}
+	r := &scanJobsRuntime{s: s, ctx: ctx, cancel: cancel, wake: make(chan struct{}, 1), interval: interval, startup: startup, started: time.Now().UTC(), execute: s.scanLibrary}
 	connectCtx, stop := context.WithTimeout(ctx, 10*time.Second)
 	defer stop()
 	guard, err := pgx.ConnectConfig(connectCtx, s.pool.Config().ConnConfig.Copy())
@@ -91,8 +91,8 @@ func newScanJobsRuntime(parent context.Context, s *server, interval time.Duratio
 		}
 		return nil, err
 	}
-	// Only the remote scope is claimed until the local scanner is ported.
-	_, err = s.pool.Exec(connectCtx, `UPDATE scan_jobs SET status='interrupted',finished_at=$1,error='서버가 다시 시작됐습니다. 스캔을 다시 실행하세요.' WHERE status IN ('queued','running') AND library_id IN (SELECT library_id FROM remote_sources WHERE kind='navidrome')`, playbackStamp(time.Now()))
+	// Local scope is claimed only with the verified Linux metadata owner.
+	_, err = s.pool.Exec(connectCtx, `UPDATE scan_jobs j SET status='interrupted',finished_at=$1,error='서버가 다시 시작됐습니다. 스캔을 다시 실행하세요.' WHERE j.status IN ('queued','running') AND (EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=j.library_id AND s.kind='navidrome') OR ($2::boolean AND NOT EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=j.library_id)))`, playbackStamp(time.Now()), s.localScanEnabled())
 	if err != nil {
 		guard.Close(context.Background())
 		cancel()
@@ -165,7 +165,7 @@ func (r *scanJobsRuntime) submit(parent context.Context, auth, library string, a
 		return scanJobData{}, err
 	}
 	var supported bool
-	if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM remote_sources WHERE library_id=$1 AND kind='navidrome')`, library).Scan(&supported); err != nil {
+	if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM remote_sources WHERE library_id=$1 AND kind='navidrome') OR ($2::boolean AND NOT EXISTS(SELECT 1 FROM remote_sources WHERE library_id=$1))`, library, r.s.localScanEnabled()).Scan(&supported); err != nil {
 		return scanJobData{}, err
 	}
 	if !supported {
@@ -204,7 +204,7 @@ func insertQueuedScanJob(ctx context.Context, tx pgx.Tx, library string) (scanJo
 func (r *scanJobsRuntime) claim() (scanJobData, error) {
 	ctx, stop := context.WithTimeout(r.ctx, 10*time.Second)
 	defer stop()
-	return scanJobRow(r.s.pool.QueryRow(ctx, `UPDATE scan_jobs SET status='running' WHERE id=(SELECT id FROM scan_jobs WHERE status='queued' AND library_id IN(SELECT library_id FROM remote_sources WHERE kind='navidrome') ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING `+scanJobColumns))
+	return scanJobRow(r.s.pool.QueryRow(ctx, `UPDATE scan_jobs SET status='running' WHERE id=(SELECT j.id FROM scan_jobs j WHERE j.status='queued' AND (EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=j.library_id AND s.kind='navidrome') OR ($1::boolean AND NOT EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=j.library_id))) ORDER BY j.created_at,j.id LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING `+scanJobColumns, r.s.localScanEnabled()))
 }
 
 func (r *scanJobsRuntime) progress(ctx context.Context, id string, value map[string]any) error {
@@ -268,7 +268,9 @@ func (r *scanJobsRuntime) work() {
 		}
 		job, err := r.claim()
 		if err == nil {
-			ctx, stop := context.WithTimeout(r.ctx, 600*time.Second)
+			// Remote reads impose their own 600-second timeout. A local walk may
+			// legitimately take longer; shutdown and durable job fences cancel it.
+			ctx, stop := context.WithCancel(r.ctx)
 			report, scanErr := r.execute(ctx, job.Library, job.ID, func(value map[string]any) error { return r.progress(ctx, job.ID, value) })
 			stop()
 			r.finish(job, report, scanErr)
@@ -298,7 +300,7 @@ func (r *scanJobsRuntime) setScheduleError(err error) {
 }
 
 func (r *scanJobsRuntime) remoteLibraries(ctx context.Context) ([]string, error) {
-	rows, err := r.s.pool.Query(ctx, `SELECT library_id FROM remote_sources WHERE kind='navidrome' ORDER BY library_id`)
+	rows, err := r.s.pool.Query(ctx, `SELECT l.id FROM libraries l WHERE EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=l.id AND s.kind='navidrome') OR ($1::boolean AND NOT EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=l.id)) ORDER BY l.id`, r.s.localScanEnabled())
 	if err != nil {
 		return nil, err
 	}
@@ -322,7 +324,7 @@ func (r *scanJobsRuntime) enqueueDue(parent context.Context, timestamp time.Time
 	ctx, stop := context.WithTimeout(parent, 10*time.Second)
 	defer stop()
 	// Compare instants, not lexical timestamps with different UTC offsets.
-	rows, err := r.s.pool.Query(ctx, `SELECT l.id,l.last_scan,(SELECT coalesce(j.finished_at,j.created_at) FROM scan_jobs j WHERE j.library_id=l.id ORDER BY coalesce(j.finished_at,j.created_at)::timestamptz DESC LIMIT 1) FROM libraries l JOIN remote_sources s ON s.library_id=l.id WHERE s.kind='navidrome' AND NOT EXISTS(SELECT 1 FROM scan_jobs j WHERE j.library_id=l.id AND j.status IN('queued','running')) ORDER BY l.id`)
+	rows, err := r.s.pool.Query(ctx, `SELECT l.id,l.last_scan,(SELECT coalesce(j.finished_at,j.created_at) FROM scan_jobs j WHERE j.library_id=l.id ORDER BY coalesce(j.finished_at,j.created_at)::timestamptz DESC LIMIT 1) FROM libraries l WHERE (EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=l.id AND s.kind='navidrome') OR ($1::boolean AND NOT EXISTS(SELECT 1 FROM remote_sources s WHERE s.library_id=l.id))) AND NOT EXISTS(SELECT 1 FROM scan_jobs j WHERE j.library_id=l.id AND j.status IN('queued','running')) ORDER BY l.id`, r.s.localScanEnabled())
 	if err != nil {
 		return nil, scanScheduleError(err)
 	}
