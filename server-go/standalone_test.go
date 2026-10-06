@@ -95,7 +95,7 @@ func TestStandaloneNoPythonBoundary(t *testing.T) {
 		status int
 	}{
 		{"/api/not-yet-migrated", http.StatusNotImplemented},
-		{"/rest/not-yet-migrated.view", http.StatusNotImplemented},
+		{"/rest/not-yet-migrated.view", http.StatusOK},
 		{"/not-a-route", http.StatusNotFound},
 		{"/health", http.StatusServiceUnavailable},
 	} {

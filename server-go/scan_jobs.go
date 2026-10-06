@@ -274,6 +274,9 @@ func (r *scanJobsRuntime) work() {
 			report, scanErr := r.execute(ctx, job.Library, job.ID, func(value map[string]any) error { return r.progress(ctx, job.ID, value) })
 			stop()
 			r.finish(job, report, scanErr)
+			if scanErr == nil && r.s.warmer != nil && (report["status"] == "complete" || report["status"] == "partial") && (tracksTruth(report["added"]) || tracksTruth(report["updated"]) || tracksTruth(report["moved"])) {
+				r.s.warmer.submit(job.Library)
+			}
 			continue
 		}
 		if !errors.Is(err, pgx.ErrNoRows) && r.ctx.Err() == nil {

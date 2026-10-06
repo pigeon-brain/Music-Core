@@ -39,6 +39,7 @@ type server struct {
 	remote      *remoteSourcesRuntime
 	offline     *offlineCache
 	artwork     *artworkRuntime
+	warmer      *artworkWarmer
 	upstream    *url.URL
 	proxy       *httputil.ReverseProxy
 	artists     artistCache
@@ -157,6 +158,7 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.artworkForeground(r.URL.Path)
 	if s.serveSubsonic(w, r) {
 		return
 	}
@@ -223,6 +225,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.servePlaylistFiles(w, r) {
+		return
+	}
+	if s.serveStateImports(w, r) {
 		return
 	}
 	if s.servePlaylists(w, r) {

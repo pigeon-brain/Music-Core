@@ -233,20 +233,9 @@ func m3uTruncate(value string, limit int) string {
 	}
 	return value
 }
-func parseM3UText(in m3uDocument) (string, string, []any, error) {
-	invalid := m3uInvalid("파일을 해석할 수 없습니다. 인코딩을 선택하거나 M3U8로 다시 저장하세요.")
-	// Go's base64 decoder ignores line breaks; Python validate=True rejects them.
-	if strings.ContainsAny(in.Content, "\r\n") {
-		return "", "", nil, invalid
-	}
-	raw, e := base64.StdEncoding.DecodeString(in.Content)
-	if e != nil {
-		return "", "", nil, invalid
-	}
-	if len(raw) > m3uMaxBytes {
-		return "", "", nil, &coreHTTPError{413, "M3U 파일은 2MiB까지 지원합니다."}
-	}
-	encoding := in.Encoding
+func decodeDocumentText(raw []byte, requested string) (string, string, error) {
+	invalid := errors.New("invalid document encoding")
+	encoding := requested
 	if encoding == "auto" {
 		encoding = "utf-8-sig"
 		if bytes.HasPrefix(raw, []byte{255, 254}) || bytes.HasPrefix(raw, []byte{254, 255}) {
@@ -260,12 +249,12 @@ func parseM3UText(in m3uDocument) (string, string, []any, error) {
 	case "utf-8-sig":
 		raw = bytes.TrimPrefix(raw, []byte{239, 187, 191})
 		if !utf8.Valid(raw) {
-			return "", "", nil, invalid
+			return "", "", invalid
 		}
 		text = string(raw)
 	case "utf-16":
-		if len(raw)%2 != 0 {
-			return "", "", nil, invalid
+		if len(raw) < 2 || len(raw)%2 != 0 || !(bytes.HasPrefix(raw, []byte{255, 254}) || bytes.HasPrefix(raw, []byte{254, 255})) {
+			return "", "", invalid
 		}
 		little := raw[0] == 255
 		units := make([]uint16, (len(raw)-2)/2)
@@ -279,12 +268,12 @@ func parseM3UText(in m3uDocument) (string, string, []any, error) {
 		for i := 0; i < len(units); i++ {
 			u := units[i]
 			if u >= 0xdc00 && u <= 0xdfff {
-				return "", "", nil, invalid
+				return "", "", invalid
 			}
 			if u >= 0xd800 && u <= 0xdbff {
 				i++
 				if i >= len(units) || units[i] < 0xdc00 || units[i] > 0xdfff {
-					return "", "", nil, invalid
+					return "", "", invalid
 				}
 			}
 		}
@@ -292,7 +281,7 @@ func parseM3UText(in m3uDocument) (string, string, []any, error) {
 	case "cp949":
 		decoded, e := korean.EUCKR.NewDecoder().Bytes(raw)
 		if e != nil || bytes.Contains(decoded, []byte("�")) {
-			return "", "", nil, invalid
+			return "", "", invalid
 		}
 		text = string(decoded)
 	case "shift_jis":
@@ -303,26 +292,45 @@ func parseM3UText(in m3uDocument) (string, string, []any, error) {
 				continue
 			}
 			if !(b >= 0x81 && b <= 0x9f || b >= 0xe0 && b <= 0xea) || i+1 >= len(raw) {
-				return "", "", nil, invalid
+				return "", "", invalid
 			}
 			i++
 			b2 := raw[i]
 			if !(b2 >= 0x40 && b2 <= 0x7e || b2 >= 0x80 && b2 <= 0xfc) || b == 0xea && b2 > 0xa4 {
-				return "", "", nil, invalid
+				return "", "", invalid
 			}
 		}
 		decoded, e := japanese.ShiftJIS.NewDecoder().Bytes(raw)
 		if e != nil || bytes.Contains(decoded, []byte("�")) {
-			return "", "", nil, invalid
+			return "", "", invalid
 		}
 		text = strings.NewReplacer("～", "〜", "∥", "‖", "－", "−", "￠", "¢", "￡", "£", "￢", "¬").Replace(string(decoded))
 	case "cp1252":
 		decoded, e := charmap.Windows1252.NewDecoder().Bytes(raw)
 		if e != nil || bytes.Contains(decoded, []byte("�")) {
-			return "", "", nil, invalid
+			return "", "", invalid
 		}
 		text = string(decoded)
 	default:
+		return "", "", invalid
+	}
+	return text, encoding, nil
+}
+func parseM3UText(in m3uDocument) (string, string, []any, error) {
+	invalid := m3uInvalid("파일을 해석할 수 없습니다. 인코딩을 선택하거나 M3U8로 다시 저장하세요.")
+	// Go's base64 decoder ignores line breaks; Python validate=True rejects them.
+	if strings.ContainsAny(in.Content, "\r\n") {
+		return "", "", nil, invalid
+	}
+	raw, e := base64.StdEncoding.DecodeString(in.Content)
+	if e != nil {
+		return "", "", nil, invalid
+	}
+	if len(raw) > m3uMaxBytes {
+		return "", "", nil, &coreHTTPError{413, "M3U 파일은 2MiB까지 지원합니다."}
+	}
+	text, encoding, e := decodeDocumentText(raw, in.Encoding)
+	if e != nil {
 		return "", "", nil, invalid
 	}
 	if strings.ContainsRune(text, 0) {

@@ -774,6 +774,10 @@ func (s *server) serveSubsonic(w http.ResponseWriter, r *http.Request) bool {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
 	defer cancel()
+	if s.pool == nil {
+		subsonicEnvelope(w, reply, nil, errors.New("database unavailable"))
+		return true
+	}
 	tx, e := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead})
 	if e != nil {
 		subsonicEnvelope(w, reply, nil, e)

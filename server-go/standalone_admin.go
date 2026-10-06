@@ -79,8 +79,11 @@ func (s *server) standaloneScanSettings() map[string]any {
 		}
 		s.scans.mu.Unlock()
 	}
-	return map[string]any{"interval_seconds": int64(c.scanInterval / time.Second), "scan_on_startup": c.scanStartup, "worker_count": 1, "schedule_error": scheduleError,
-		"artwork_precache": map[string]any{"enabled": false, "configured": c.artworkPrecache, "implemented": false, "active": false, "pending_libraries": 0, "completed": 0, "failed": 0, "workers": 0}}
+	warmer := map[string]any{"enabled": false, "configured": c.artworkPrecache, "implemented": true, "active": false, "pending_libraries": 0, "completed": 0, "failed": 0, "workers": 0}
+	if s.warmer != nil {
+		warmer = s.warmer.status()
+	}
+	return map[string]any{"interval_seconds": int64(c.scanInterval / time.Second), "scan_on_startup": c.scanStartup, "worker_count": 1, "schedule_error": scheduleError, "artwork_precache": warmer}
 }
 
 type standaloneLibraryInput struct{ Name, Path string }

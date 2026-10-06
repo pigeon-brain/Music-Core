@@ -1,0 +1,1425 @@
+{
+  "library": "00000000-0000-4000-8000-000000000101",
+  "assets": [
+    {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "path": "Album/Synthetic.flac",
+      "status": "available",
+      "hash": "synthetic-102"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000103",
+      "path": "Album/Strasse.flac",
+      "status": "available",
+      "hash": "synthetic-103"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000104",
+      "path": "Café/é.flac",
+      "status": "available",
+      "hash": "synthetic-104"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000105",
+      "path": "Missing.flac",
+      "status": "missing",
+      "hash": "synthetic-105"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000106",
+      "path": "A/Same.flac",
+      "status": "available",
+      "hash": "synthetic-106"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000107",
+      "path": "B/Same.flac",
+      "status": "available",
+      "hash": "synthetic-107"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000108",
+      "path": "Dupe/Name.flac",
+      "status": "available",
+      "hash": "synthetic-108"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000109",
+      "path": "DUPE/name.flac",
+      "status": "available",
+      "hash": "synthetic-109"
+    }
+  ],
+  "documents": [
+    {
+      "name": "CSV aliases fractional rating and timezone",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "TG9jYXRpb24sTG92ZSxSYXRpbmcsUGxheSBDb3VudCxMYXN0IFBsYXllZCxOYW1lCkFsYnVtL1N5bnRoZXRpYy5mbGFjLHRydWUsMi41LDcsMDIvMDEvMjAwMCAxMjozMCztlanshLEg8J+OtQpNaXNzaW5nLmZsYWMsZmFsc2UsMCwwLCxNaXNzaW5n"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "합성 🎵",
+            "values": {
+              "favorite": true,
+              "rating": 2.5,
+              "imported_play_count": 7,
+              "imported_last_played": "2000-01-02T03:30:00+00:00"
+            },
+            "errors": []
+          },
+          {
+            "row": 2,
+            "path": "Missing.flac",
+            "title": "Missing",
+            "values": {
+              "favorite": false,
+              "rating": 0.0,
+              "imported_play_count": 0
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "count",
+          "favorite",
+          "last",
+          "rating"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV semicolon 100 scale",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "7YyM7J28IOqyveuhnDvsoovslYTsmpQ767OE7KCQO+yerOyDnSDtmp/siJg77LWc6re8IOyerOyDnQpBbGJ1bS9TeW50aGV0aWMuZmxhYzvimaU7NzA7MjE0NzQ4MzY0NzsyMDAwLTAxLTAxVDAwOjAwOjAwWg==",
+        "rating_scale": 100,
+        "date_format": "ymd"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "",
+            "values": {
+              "favorite": true,
+              "rating": 3.5,
+              "imported_play_count": 2147483647,
+              "imported_last_played": "2000-01-01T00:00:00+00:00"
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "count",
+          "favorite",
+          "last",
+          "rating"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV tab cp949 folder filename",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "Rm9sZGVyCUZpbGVuYW1lCUxvdmUJUmF0aW5nCr7ZufwJsKGzqrTZLmZsYWMJv7kJMy41",
+        "encoding": "cp949"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "앨범/가나다.flac",
+            "title": "",
+            "values": {
+              "favorite": true,
+              "rating": 3.5
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "favorite",
+          "rating"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV shift jis",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxMb3ZlCoNKg2kvk/qWe4zqLmZsYWMsbG92ZWQ=",
+        "encoding": "shift_jis"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "カナ/日本語.flac",
+            "title": "",
+            "values": {
+              "favorite": true
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "favorite"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV utf16",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "//5QAGEAdABoACwAUgBhAHQAaQBuAGcACgBBAGwAYgB1AG0ALwBTAHkAbgB0AGgAZQB0AGkAYwAuAGYAbABhAGMALAA1AA=="
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "",
+            "values": {
+              "rating": 5.0
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "rating"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV utf16 explicit",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "//5QAGEAdABoACwAUgBhAHQAaQBuAGcACgBBAGwAYgB1AG0ALwBTAHkAbgB0AGgAZQB0AGkAYwAuAGYAbABhAGMALAA1AA==",
+        "encoding": "utf-16"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "",
+            "values": {
+              "rating": 5.0
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "rating"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV quoted path",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxMb3ZlLFRpdGxlCiJBbGJ1bS9hLGIuZmxhYyIsbm8sIuWQiOaIkCwgdGl0bGUi"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/a,b.flac",
+            "title": "合成, title",
+            "values": {
+              "favorite": false
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "favorite"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV invalid state retains errors",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxMb3ZlLFJhdGluZyxQbGF5IENvdW50LExhc3QgUGxheWVkCmEuZmxhYyx3YXQsNiwxLjUsaW52YWxpZApiLmZsYWMsMCxuYW4sLTEsOTk5OS0xMi0zMVQwMDowMDowMFo="
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "a.flac",
+            "title": "",
+            "values": {},
+            "errors": [
+              "좋아요 형식 오류",
+              "별점 형식 오류",
+              "재생 횟수 형식 오류",
+              "최근 재생 시각 형식 오류"
+            ]
+          },
+          {
+            "row": 2,
+            "path": "b.flac",
+            "title": "",
+            "values": {
+              "favorite": false
+            },
+            "errors": [
+              "별점 형식 오류",
+              "재생 횟수 형식 오류",
+              "최근 재생 시각 형식 오류"
+            ]
+          }
+        ],
+        "fields": [
+          "count",
+          "favorite",
+          "last",
+          "rating"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV short row null love",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxMb3ZlLFJhdGluZwphLmZsYWM=",
+        "delimiter": "comma"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "a.flac",
+            "title": "",
+            "values": {
+              "rating": 0.0
+            },
+            "errors": [
+              "좋아요 형식 오류"
+            ]
+          }
+        ],
+        "fields": [
+          "favorite",
+          "rating"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "CSV duplicate aliases",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxMb3ZlLExvdmVkCmEuZmxhYywxLDA="
+      },
+      "status": 422
+    },
+    {
+      "name": "CSV extra fields",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxSYXRpbmcKYS5mbGFjLDUsZXh0cmE="
+      },
+      "status": 422
+    },
+    {
+      "name": "CSV no state",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxUaXRsZQphLmZsYWMsVGl0bGU="
+      },
+      "status": 422
+    },
+    {
+      "name": "CSV no rows",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "UGF0aCxMb3ZlCg=="
+      },
+      "status": 422
+    },
+    {
+      "name": "CSV BOM",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "77u/UGF0aCxMb3ZlCmEuZmxhYyx0cnVl"
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "a.flac",
+            "title": "",
+            "values": {
+              "favorite": true
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "favorite"
+        ],
+        "kind": "CSV"
+      }
+    },
+    {
+      "name": "UTF16 no BOM explicit",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "AGEAYg==",
+        "encoding": "utf-16"
+      },
+      "status": 422
+    },
+    {
+      "name": "invalid unicode",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "/2FiYw=="
+      },
+      "status": 422
+    },
+    {
+      "name": "null mbl rejected",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "YQBi"
+      },
+      "status": 422
+    },
+    {
+      "name": "XML ordered tracks and UTC datetime",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+VHJhY2tzPC9rZXk+Cgk8ZGljdD4KCQk8a2V5PjE3PC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+TG9jYXRpb248L2tleT4KCQkJPHN0cmluZz5maWxlOi8vL0M6L011c2ljL0FsYnVtL1N5bnRoZXRpYy5mbGFjPC9zdHJpbmc+CgkJCTxrZXk+TmFtZTwva2V5PgoJCQk8c3RyaW5nPuWQiOaIkDwvc3RyaW5nPgoJCQk8a2V5PlJhdGluZzwva2V5PgoJCQk8aW50ZWdlcj43MDwvaW50ZWdlcj4KCQkJPGtleT5QbGF5IENvdW50PC9rZXk+CgkJCTxpbnRlZ2VyPjk8L2ludGVnZXI+CgkJCTxrZXk+UGxheSBEYXRlIFVUQzwva2V5PgoJCQk8ZGF0ZT4yMDAwLTAxLTAyVDAzOjA0OjA1WjwvZGF0ZT4KCQk8L2RpY3Q+CgkJPGtleT4yPC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+TG9jYXRpb248L2tleT4KCQkJPHN0cmluZz5NaXNzaW5nLmZsYWM8L3N0cmluZz4KCQkJPGtleT5SYXRpbmc8L2tleT4KCQkJPGludGVnZXI+NTA8L2ludGVnZXI+CgkJPC9kaWN0PgoJCTxrZXk+MTwva2V5PgoJCTxkaWN0PgoJCQk8a2V5PkxvY2F0aW9uPC9rZXk+CgkJCTxzdHJpbmc+QWxidW0vU3RyYXNzZS5mbGFjPC9zdHJpbmc+CgkJCTxrZXk+UmF0aW5nPC9rZXk+CgkJCTxpbnRlZ2VyPjA8L2ludGVnZXI+CgkJPC9kaWN0PgoJPC9kaWN0Pgo8L2RpY3Q+CjwvcGxpc3Q+Cg=="
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "file:///C:/Music/Album/Synthetic.flac",
+            "title": "合成",
+            "values": {
+              "rating": 3.5,
+              "imported_play_count": 9,
+              "imported_last_played": "2000-01-02T03:04:05+00:00"
+            },
+            "errors": []
+          },
+          {
+            "row": 2,
+            "path": "Missing.flac",
+            "title": "",
+            "values": {
+              "rating": 2.5
+            },
+            "errors": []
+          },
+          {
+            "row": 3,
+            "path": "Album/Strasse.flac",
+            "title": "",
+            "values": {
+              "rating": 0.0
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "count",
+          "last",
+          "rating"
+        ],
+        "kind": "XML"
+      }
+    },
+    {
+      "name": "XML UTF16 declaration",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "//48AD8AeABtAGwAIAB2AGUAcgBzAGkAbwBuAD0AIgAxAC4AMAAiACAAZQBuAGMAbwBkAGkAbgBnAD0AIgBVAFQARgAtADEANgAiAD8APgAKADwAIQBEAE8AQwBUAFkAUABFACAAcABsAGkAcwB0ACAAUABVAEIATABJAEMAIAAiAC0ALwAvAEEAcABwAGwAZQAvAC8ARABUAEQAIABQAEwASQBTAFQAIAAxAC4AMAAvAC8ARQBOACIAIAAiAGgAdAB0AHAAOgAvAC8AdwB3AHcALgBhAHAAcABsAGUALgBjAG8AbQAvAEQAVABEAHMALwBQAHIAbwBwAGUAcgB0AHkATABpAHMAdAAtADEALgAwAC4AZAB0AGQAIgA+AAoAPABwAGwAaQBzAHQAIAB2AGUAcgBzAGkAbwBuAD0AIgAxAC4AMAAiAD4ACgA8AGQAaQBjAHQAPgAKAAkAPABrAGUAeQA+AFQAcgBhAGMAawBzADwALwBrAGUAeQA+AAoACQA8AGQAaQBjAHQAPgAKAAkACQA8AGsAZQB5AD4AMQA3ADwALwBrAGUAeQA+AAoACQAJADwAZABpAGMAdAA+AAoACQAJAAkAPABrAGUAeQA+AEwAbwBjAGEAdABpAG8AbgA8AC8AawBlAHkAPgAKAAkACQAJADwAcwB0AHIAaQBuAGcAPgBmAGkAbABlADoALwAvAC8AQwA6AC8ATQB1AHMAaQBjAC8AQQBsAGIAdQBtAC8AUwB5AG4AdABoAGUAdABpAGMALgBmAGwAYQBjADwALwBzAHQAcgBpAG4AZwA+AAoACQAJAAkAPABrAGUAeQA+AE4AYQBtAGUAPAAvAGsAZQB5AD4ACgAJAAkACQA8AHMAdAByAGkAbgBnAD4ACFQQYjwALwBzAHQAcgBpAG4AZwA+AAoACQAJAAkAPABrAGUAeQA+AFIAYQB0AGkAbgBnADwALwBrAGUAeQA+AAoACQAJAAkAPABpAG4AdABlAGcAZQByAD4ANwAwADwALwBpAG4AdABlAGcAZQByAD4ACgAJAAkACQA8AGsAZQB5AD4AUABsAGEAeQAgAEMAbwB1AG4AdAA8AC8AawBlAHkAPgAKAAkACQAJADwAaQBuAHQAZQBnAGUAcgA+ADkAPAAvAGkAbgB0AGUAZwBlAHIAPgAKAAkACQAJADwAawBlAHkAPgBQAGwAYQB5ACAARABhAHQAZQAgAFUAVABDADwALwBrAGUAeQA+AAoACQAJAAkAPABkAGEAdABlAD4AMgAwADAAMAAtADAAMQAtADAAMgBUADAAMwA6ADAANAA6ADAANQBaADwALwBkAGEAdABlAD4ACgAJAAkAPAAvAGQAaQBjAHQAPgAKAAkACQA8AGsAZQB5AD4AMgA8AC8AawBlAHkAPgAKAAkACQA8AGQAaQBjAHQAPgAKAAkACQAJADwAawBlAHkAPgBMAG8AYwBhAHQAaQBvAG4APAAvAGsAZQB5AD4ACgAJAAkACQA8AHMAdAByAGkAbgBnAD4ATQBpAHMAcwBpAG4AZwAuAGYAbABhAGMAPAAvAHMAdAByAGkAbgBnAD4ACgAJAAkACQA8AGsAZQB5AD4AUgBhAHQAaQBuAGcAPAAvAGsAZQB5AD4ACgAJAAkACQA8AGkAbgB0AGUAZwBlAHIAPgA1ADAAPAAvAGkAbgB0AGUAZwBlAHIAPgAKAAkACQA8AC8AZABpAGMAdAA+AAoACQAJADwAawBlAHkAPgAxADwALwBrAGUAeQA+AAoACQAJADwAZABpAGMAdAA+AAoACQAJAAkAPABrAGUAeQA+AEwAbwBjAGEAdABpAG8AbgA8AC8AawBlAHkAPgAKAAkACQAJADwAcwB0AHIAaQBuAGcAPgBBAGwAYgB1AG0ALwBTAHQAcgBhAHMAcwBlAC4AZgBsAGEAYwA8AC8AcwB0AHIAaQBuAGcAPgAKAAkACQAJADwAawBlAHkAPgBSAGEAdABpAG4AZwA8AC8AawBlAHkAPgAKAAkACQAJADwAaQBuAHQAZQBnAGUAcgA+ADAAPAAvAGkAbgB0AGUAZwBlAHIAPgAKAAkACQA8AC8AZABpAGMAdAA+AAoACQA8AC8AZABpAGMAdAA+AAoAPAAvAGQAaQBjAHQAPgAKADwALwBwAGwAaQBzAHQAPgAKAA=="
+      },
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "file:///C:/Music/Album/Synthetic.flac",
+            "title": "合成",
+            "values": {
+              "rating": 3.5,
+              "imported_play_count": 9,
+              "imported_last_played": "2000-01-02T03:04:05+00:00"
+            },
+            "errors": []
+          },
+          {
+            "row": 2,
+            "path": "Missing.flac",
+            "title": "",
+            "values": {
+              "rating": 2.5
+            },
+            "errors": []
+          },
+          {
+            "row": 3,
+            "path": "Album/Strasse.flac",
+            "title": "",
+            "values": {
+              "rating": 0.0
+            },
+            "errors": []
+          }
+        ],
+        "fields": [
+          "count",
+          "last",
+          "rating"
+        ],
+        "kind": "XML"
+      }
+    },
+    {
+      "name": "XML trailing extra root",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+VHJhY2tzPC9rZXk+Cgk8ZGljdD4KCQk8a2V5PjE3PC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+TG9jYXRpb248L2tleT4KCQkJPHN0cmluZz5maWxlOi8vL0M6L011c2ljL0FsYnVtL1N5bnRoZXRpYy5mbGFjPC9zdHJpbmc+CgkJCTxrZXk+TmFtZTwva2V5PgoJCQk8c3RyaW5nPuWQiOaIkDwvc3RyaW5nPgoJCQk8a2V5PlJhdGluZzwva2V5PgoJCQk8aW50ZWdlcj43MDwvaW50ZWdlcj4KCQkJPGtleT5QbGF5IENvdW50PC9rZXk+CgkJCTxpbnRlZ2VyPjk8L2ludGVnZXI+CgkJCTxrZXk+UGxheSBEYXRlIFVUQzwva2V5PgoJCQk8ZGF0ZT4yMDAwLTAxLTAyVDAzOjA0OjA1WjwvZGF0ZT4KCQk8L2RpY3Q+CgkJPGtleT4yPC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+TG9jYXRpb248L2tleT4KCQkJPHN0cmluZz5NaXNzaW5nLmZsYWM8L3N0cmluZz4KCQkJPGtleT5SYXRpbmc8L2tleT4KCQkJPGludGVnZXI+NTA8L2ludGVnZXI+CgkJPC9kaWN0PgoJCTxrZXk+MTwva2V5PgoJCTxkaWN0PgoJCQk8a2V5PkxvY2F0aW9uPC9rZXk+CgkJCTxzdHJpbmc+QWxidW0vU3RyYXNzZS5mbGFjPC9zdHJpbmc+CgkJCTxrZXk+UmF0aW5nPC9rZXk+CgkJCTxpbnRlZ2VyPjA8L2ludGVnZXI+CgkJPC9kaWN0PgoJPC9kaWN0Pgo8L2RpY3Q+CjwvcGxpc3Q+CjxwbGlzdD48ZGljdC8+PC9wbGlzdD4="
+      },
+      "status": 422
+    },
+    {
+      "name": "XML external entity never opened",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "PCFET0NUWVBFIHBsaXN0IFs8IUVOVElUWSB4IFNZU1RFTSAiZmlsZTovLy9ub3Qtb3BlbmVkIj5dPjxwbGlzdD48ZGljdD48a2V5PlRyYWNrczwva2V5PjxkaWN0Lz48L2RpY3Q+PC9wbGlzdD4="
+      },
+      "status": 422
+    },
+    {
+      "name": "XML missing Tracks",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "PHBsaXN0PjxkaWN0PjxrZXk+T3RoZXI8L2tleT48c3RyaW5nPm5vdGhpbmc8L3N0cmluZz48L2RpY3Q+PC9wbGlzdD4="
+      },
+      "status": 422
+    },
+    {
+      "name": "XML wrong track object",
+      "input": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "content_base64": "PHBsaXN0PjxkaWN0PjxrZXk+VHJhY2tzPC9rZXk+PGRpY3Q+PGtleT4xPC9rZXk+PHN0cmluZz53cm9uZzwvc3RyaW5nPjwvZGljdD48L2RpY3Q+PC9wbGlzdD4="
+      },
+      "status": 422
+    }
+  ],
+  "matches": [
+    {
+      "name": "relative Unicode casefold availability duplicates",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 2,
+            "path": "ALBUM/Straße.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 3,
+            "path": "Café/é.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 4,
+            "path": "Missing.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 5,
+            "path": "absent",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 6,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 7,
+            "path": "dupe/name.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          }
+        ],
+        "match_mode": "path",
+        "auto_match": false
+      },
+      "library_status": "complete",
+      "denied": false,
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "duplicate",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "Album/Synthetic.flac",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          },
+          {
+            "row": 2,
+            "path": "ALBUM/Straße.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000103",
+            "asset_path": "Album/Strasse.flac",
+            "asset_hash": "synthetic-103",
+            "previous": {}
+          },
+          {
+            "row": 3,
+            "path": "Café/é.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000104",
+            "asset_path": "Café/é.flac",
+            "asset_hash": "synthetic-104",
+            "previous": {}
+          },
+          {
+            "row": 4,
+            "path": "Missing.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "unavailable",
+            "asset_id": "00000000-0000-4000-8000-000000000105",
+            "asset_path": "Missing.flac",
+            "asset_hash": "synthetic-105",
+            "previous": {}
+          },
+          {
+            "row": 5,
+            "path": "absent",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "unmatched",
+            "asset_id": null
+          },
+          {
+            "row": 6,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "duplicate",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "Album/Synthetic.flac",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          },
+          {
+            "row": 7,
+            "path": "dupe/name.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "ambiguous",
+            "asset_id": null
+          }
+        ],
+        "summary": {
+          "duplicate": 2,
+          "matched": 2,
+          "unavailable": 1,
+          "unmatched": 1,
+          "ambiguous": 1,
+          "total": 7,
+          "skipped": 5,
+          "favorites": 2,
+          "rated": 2,
+          "played_tracks": 2
+        },
+        "revision": "19fded62d60e86d861698c24b20b7a1f39f972ec0d06e3b243ddab2afe605b88"
+      }
+    },
+    {
+      "name": "absolute windows root and segment guards",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "C:/Music",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "C:/Music/Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 2,
+            "path": "c:/music/Album/Strasse.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 3,
+            "path": "C:/Music-other/Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 4,
+            "path": "../escape",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 5,
+            "path": "https://invalid.example/song",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          }
+        ],
+        "match_mode": "path",
+        "auto_match": false
+      },
+      "library_status": "complete",
+      "denied": false,
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "C:/Music/Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "Album/Synthetic.flac",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          },
+          {
+            "row": 2,
+            "path": "c:/music/Album/Strasse.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000103",
+            "asset_path": "Album/Strasse.flac",
+            "asset_hash": "synthetic-103",
+            "previous": {}
+          },
+          {
+            "row": 3,
+            "path": "C:/Music-other/Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "unmapped_root",
+            "asset_id": null
+          },
+          {
+            "row": 4,
+            "path": "../escape",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [
+              "올바르지 않은 파일 경로"
+            ],
+            "status": "invalid",
+            "asset_id": null
+          },
+          {
+            "row": 5,
+            "path": "https://invalid.example/song",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [
+              "올바르지 않은 파일 경로"
+            ],
+            "status": "invalid",
+            "asset_id": null
+          }
+        ],
+        "summary": {
+          "matched": 2,
+          "unmapped_root": 1,
+          "invalid": 2,
+          "total": 5,
+          "skipped": 3,
+          "favorites": 2,
+          "rated": 2,
+          "played_tracks": 2
+        },
+        "revision": "f9db25357d893c3ddeab7069db2d304a7a2c0cb4e1380c445767ecf5ee4fdaf1"
+      }
+    },
+    {
+      "name": "auto suffix matching",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "D:/Other/Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 2,
+            "path": "Same.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 3,
+            "path": "top/A/Same.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          },
+          {
+            "row": 4,
+            "path": "dupe/name.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          }
+        ],
+        "match_mode": "path",
+        "auto_match": true
+      },
+      "library_status": "complete",
+      "denied": false,
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "D:/Other/Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "Album/Synthetic.flac",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          },
+          {
+            "row": 2,
+            "path": "Same.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "unmatched",
+            "asset_id": null
+          },
+          {
+            "row": 3,
+            "path": "top/A/Same.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000106",
+            "asset_path": "A/Same.flac",
+            "asset_hash": "synthetic-106",
+            "previous": {}
+          },
+          {
+            "row": 4,
+            "path": "dupe/name.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "ambiguous",
+            "asset_id": null
+          }
+        ],
+        "summary": {
+          "matched": 2,
+          "unmatched": 1,
+          "ambiguous": 1,
+          "total": 4,
+          "skipped": 2,
+          "favorites": 2,
+          "rated": 2,
+          "played_tracks": 2
+        },
+        "revision": "be47dbea66b3deac4978eae94b41f71085356b23543fe7a1d722e899e0f34cf4"
+      }
+    },
+    {
+      "name": "provider ID mapping first",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "mapped-song",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "mapped-song"
+          },
+          {
+            "row": 2,
+            "path": "unknown",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "unknown"
+          }
+        ],
+        "match_mode": "provider_id",
+        "auto_match": false
+      },
+      "library_status": "complete",
+      "denied": false,
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "mapped-song",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "mapped-song",
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "Album/Synthetic.flac",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          },
+          {
+            "row": 2,
+            "path": "unknown",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "unknown",
+            "status": "unmatched",
+            "asset_id": null
+          }
+        ],
+        "summary": {
+          "matched": 1,
+          "unmatched": 1,
+          "total": 2,
+          "skipped": 1,
+          "favorites": 1,
+          "rated": 1,
+          "played_tracks": 1
+        },
+        "revision": "fad950381b96025518481ccb36d7f42858db8d68e886d697ed9e2791f9e22240"
+      }
+    },
+    {
+      "name": "remote IDs without paths",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "external-00000000-0000-4000-8000-000000000102",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "external-00000000-0000-4000-8000-000000000102"
+          },
+          {
+            "row": 2,
+            "path": "external-00000000-0000-4000-8000-000000000105",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "external-00000000-0000-4000-8000-000000000105"
+          },
+          {
+            "row": 3,
+            "path": "unknown",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "unknown"
+          }
+        ],
+        "match_mode": "external_id",
+        "auto_match": false
+      },
+      "library_status": "complete",
+      "denied": false,
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "external-00000000-0000-4000-8000-000000000102",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "external-00000000-0000-4000-8000-000000000102",
+            "status": "matched",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "external-00000000-0000-4000-8000-000000000102",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          },
+          {
+            "row": 2,
+            "path": "external-00000000-0000-4000-8000-000000000105",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "external-00000000-0000-4000-8000-000000000105",
+            "status": "unavailable",
+            "asset_id": "00000000-0000-4000-8000-000000000105",
+            "asset_path": "external-00000000-0000-4000-8000-000000000105",
+            "asset_hash": "synthetic-105",
+            "previous": {}
+          },
+          {
+            "row": 3,
+            "path": "unknown",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "external_id": "unknown",
+            "status": "unmatched",
+            "asset_id": null
+          }
+        ],
+        "summary": {
+          "matched": 1,
+          "unavailable": 1,
+          "unmatched": 1,
+          "total": 3,
+          "skipped": 2,
+          "favorites": 1,
+          "rated": 1,
+          "played_tracks": 1
+        },
+        "revision": "a49504279be566ed1bdac95f4d933f798b67edacad2d8c2dd7eeaa426c87ccba"
+      }
+    },
+    {
+      "name": "library unavailable",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          }
+        ],
+        "match_mode": "path",
+        "auto_match": false
+      },
+      "library_status": "unavailable",
+      "denied": false,
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "unavailable",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "Album/Synthetic.flac",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          }
+        ],
+        "summary": {
+          "unavailable": 1,
+          "total": 1,
+          "matched": 0,
+          "skipped": 1,
+          "favorites": 0,
+          "rated": 0,
+          "played_tracks": 0
+        },
+        "revision": "6789e052e693b80a3805e0bbde0e950d08d24c342dd17f869a3ff00af8625938"
+      }
+    },
+    {
+      "name": "library not scanned",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          }
+        ],
+        "match_mode": "path",
+        "auto_match": false
+      },
+      "library_status": "not_scanned",
+      "denied": false,
+      "expected": {
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": [],
+            "status": "unavailable",
+            "asset_id": "00000000-0000-4000-8000-000000000102",
+            "asset_path": "Album/Synthetic.flac",
+            "asset_hash": "synthetic-102",
+            "previous": {
+              "favorite": true,
+              "rating": 2.5,
+              "navidrome_play_count": 8
+            }
+          }
+        ],
+        "summary": {
+          "unavailable": 1,
+          "total": 1,
+          "matched": 0,
+          "skipped": 1,
+          "favorites": 0,
+          "rated": 0,
+          "played_tracks": 0
+        },
+        "revision": "6789e052e693b80a3805e0bbde0e950d08d24c342dd17f869a3ff00af8625938"
+      }
+    },
+    {
+      "name": "relative source root rejected",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "music",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          }
+        ],
+        "match_mode": "path",
+        "auto_match": false
+      },
+      "library_status": "complete",
+      "denied": false,
+      "status": 422
+    },
+    {
+      "name": "denied library",
+      "snapshot": {
+        "library_id": "00000000-0000-4000-8000-000000000101",
+        "source_root": "",
+        "instance": "synthetic-state-import",
+        "rows": [
+          {
+            "row": 1,
+            "path": "Album/Synthetic.flac",
+            "title": "Synthetic",
+            "values": {
+              "rating": 2.5,
+              "favorite": true,
+              "imported_play_count": 7
+            },
+            "errors": []
+          }
+        ],
+        "match_mode": "path",
+        "auto_match": false
+      },
+      "library_status": "complete",
+      "denied": true,
+      "status": 403
+    }
+  ]
+}

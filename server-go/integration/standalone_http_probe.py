@@ -51,7 +51,7 @@ env = dict(os.environ,
     MUSIC_TRANSCODE_CACHE_DIR=str(run / 'transcodes'),
     MUSIC_ARTWORK_CACHE_DIR=str(run / 'artwork'),
     MUSIC_SCAN_ON_STARTUP='false', MUSIC_SCAN_INTERVAL_SECONDS='0',
-    MUSIC_ARTWORK_PRECACHE='false')
+    MUSIC_ARTWORK_PRECACHE='true')
 log = (run / 'server.log').open('w')
 results = {'run_directory': str(run), 'checks': []}
 def request(path, method='GET', value=None, headers=None, expected_status=None):
@@ -411,6 +411,32 @@ try:
     raw_query=urllib.parse.urlencode({'apiKey':token,'id':remote_asset,'format':'raw'})
     assert request('/rest/stream.view?'+raw_query,headers={'Range':'bytes=0-31'}) == (206,original.read_bytes()[:32])
     check('native CLI standard local and remote original Range stream')
+    exported_state = 'Path,Love,Rating,Play Count,Last Played\nrenamed.flac,true,3.5,7,2000-01-02T00:00:00Z'
+    _, local_import = request('/api/imports/musicbee/preview','POST',{
+        'library_id':library['id'],'content_base64':base64.b64encode(exported_state.encode()).decode()})
+    assert local_import['summary']['matched']==1
+    apply_local = {'revision':local_import['revision']}
+    _, local_import_result = request('/api/imports/'+local_import['id']+'/apply','POST',apply_local)
+    assert local_import_result['applied']==1 and local_import_result['source_writes']==0
+    assert request('/api/imports/'+local_import['id']+'/apply','POST',apply_local)[1]==local_import_result
+    check('native CLI MusicBee preview union and immutable apply receipt')
+    _, remote_import = request('/api/imports/navidrome/preview','POST',{'library_id':remote_id,'configured':True})
+    assert remote_import['summary']['matched']==1
+    _, remote_import_result = request('/api/imports/'+remote_import['id']+'/apply','POST',{'revision':remote_import['revision']})
+    assert remote_import_result['applied']==1 and remote_import_result['source_writes']==0
+    receipt_rows = request('/api/imports/status')[1]['items']
+    assert any(row['library_id']==library['id'] and row['service']=='musicbee' for row in receipt_rows)
+    assert any(row['library_id']==remote_id and row['service']=='navidrome' for row in receipt_rows)
+    check('native CLI remote ID state import and independent completion receipts')
+    for _ in range(120):
+        warmer = request('/api/scan-settings')[1]['artwork_precache']
+        assert warmer['enabled'] is True and warmer['implemented'] is True and warmer['workers']==2
+        if not warmer['active'] and warmer['pending_libraries']==0 and warmer['completed']>=1:
+            break
+        time.sleep(.05)
+    else:
+        raise AssertionError('committed album precache did not finish')
+    check('native CLI committed local cover precache owner reaches idle')
     p.terminate()
     p.wait(timeout=10)
     p = start()
@@ -428,6 +454,9 @@ try:
     restored_standard_queue=standard('getPlayQueue')['playQueue']
     assert [row['id'] for row in restored_standard_queue['entry']]==[asset_id,remote_asset,asset_id]
     assert restored_standard_queue['position']==41250
+    assert request('/api/imports/'+local_import['id']+'/apply','POST',apply_local)[1]==local_import_result
+    assert request('/api/imports/'+remote_import['id'])[1]['status']=='applied'
+    assert len(request('/api/imports/status')[1]['items'])>=2
     check('CLI shutdown and restart retains local and remote state')
     if args.hold_ui_seconds:
         print('Synthetic Controller available:', base, flush=True)

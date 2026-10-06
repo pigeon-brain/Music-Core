@@ -237,3 +237,47 @@ standalone owner·offline receipt 검사도 통과했다. 무관한 전체 검�
 `subsonic_queues` 필수 열도 확인한다. 남은 가져오기·아티스트 편집/외부 정보,
 trusted access·커버 warmer·기존 DB upgrade, 라이선스/OS 패키징·동일 조건
 성능·실제 운영 교체 조건은 별도로 계속 진행한다.
+
+## 커버 사전 생성·사용자 상태 가져오기 — 다음 Go 통합
+
+독립 서버에 로컬 앨범 커버 사전 생성 owner를 연결했다. 시작 시 기존 앨범,
+스캔 commit 후 추가·수정·이동이 있는 라이브러리를 예약한다. 최대 256개
+라이브러리 중복 제거·최대 2개 이미지 작업·화면 요청 뒤 2초 대기를 유지한다.
+원격 저장소와 계정별 커스텀 커버는 대상에서 제외하며 실제 이미지 처리 전에
+DB 연결을 반환한다. foreground와 같은 Linux descriptor 검사·캐시 키를 사용하고,
+스케줄러/작업을 취소·종료한 후 캐시를 닫는다. `/api/scan-settings`가 실제 상태를,
+readiness가 연결된 owner와 상태 가져오기 테이블 필수 열을 확인한다.
+
+MusicBee XML/CSV 및 Navidrome 상태의 preview·페이지 조회·apply·완료 상태 API를
+Go로 연결했다. 문서 16MiB/50,000곡, 인코딩·경로·날짜·반별점·정수 청취 횟수를
+검증하고 문서 경로나 XML 외부 엔티티를 열지 않는다. UTF-16/JIS/CP949 디코딩은
+기존 M3U decoder를 공유한다. XML Tracks 순서·100점 척도·UTC 날짜를 보존하며,
+CSV 자동 구분자 탐지는 Go CSV parser의 유효 열수 빈도로 선정한다. Python
+`csv.Sniffer`의 임의 CSV 전체와 동등하다고 주장하지 않는다. 구분자는 직접 선택할 수 있다.
+
+로컬 exact/NFC/casefold·선택적 suffix·provider 매핑, 원격 곡 ID를 계정의
+라이브러리 범위에서만 대조한다. 중복·모호성·누락·미연결 루트·가용성을 구분한다.
+Windows root의 Unicode casefold가 길이를 늘릴 때는 경로 component 수로 잘라
+곡 이름을 잘못 자르는 기존 Python 경계를 보완했다. 미리보기는 내부 해시·이전
+provider 값을 응답에서 제외하고 인증 정보를 snapshot에 저장하지 않는다.
+
+적용은 계정/원본별 transaction fence·grants/job/현재 자산 재검사·내용 해시로
+직렬화한다. 원본에는 쓰지 않으며 기존 유용한 좋아요·별점·청취 횟수·최종 시각을
+union/max로 보존한다. 개별 청취 이벤트를 추가하지 않는다. 상태·job 결과·완료
+receipt가 함께 commit되며 실패하면 전부 rollback한다. 적용 결과는 재시도에
+그대로 반환한다. 미리보기 24시간 만료·계정별 최대 5개와 별도 완료 receipt를 유지한다.
+원격 목록을 읽는 동안 DB 연결을 붙잡지 않고, 이후 토큰/소스 generation을
+재검사한다. 계정의 입력 URL은 기존 관리자 설정/등록 소스 범위로 제한한다.
+
+기존 Python에서 실행한 문서 **23개**와 matching/revision **9개**의 결과를
+disposable PostgreSQL과 대조했다. 실제 PG/HTTP의 동시 적용·오래된 preview·계정별
+grants·late revoke/source 변경·completion 실패 rollback을 통과했다. 실제 커버
+변환 중 단일 DB 연결을 다른 쓰기에 반환하는 것, warm cache의 화면 재사용과
+권한 회수·원본 삭제 검사, idle/active 취소 및 owner 재시작을 확인했다.
+독립 Go CLI의 **31개 통합 확인**에는 MusicBee/원격 ID 가져오기, 커버 owner idle,
+재시작 후 적용 결과/완료 receipt 보존을 추가했다. 변경된 UTF decoder의 M3U
+Python 계약 26개도 통과했다. `go vet`, 독립 CLI 빌드 통과; JS/TS 변경은 없다.
+
+이것은 소스/합성 통합 단계다. 운영 Core는 Python 0.3.107이며 Go 0.4.0 배포가
+아니다. 아티스트 편집·외부 정보·legacy sync·trusted access·기존 DB upgrade,
+라이선스/OS 패키징·동일 조건 성능·장기 안정성·실제 운영 교체는 계속 진행한다.

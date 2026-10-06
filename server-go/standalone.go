@@ -30,6 +30,7 @@ type standaloneSettings struct {
 	scanStartup                                    bool
 	allowedRoots                                   []string
 	navidromeURL, navidromeUser, navidromePassword string
+	navidromeMusicRoot                             string
 	sourcePlaylistInterval                         time.Duration
 }
 
@@ -115,6 +116,7 @@ func loadStandaloneSettings() (standaloneSettings, error) {
 		}
 	}
 	c.navidromeURL, c.navidromeUser, c.navidromePassword = env("NAVIDROME_URL", ""), env("NAVIDROME_USER", ""), env("NAVIDROME_PASSWORD", "")
+	c.navidromeMusicRoot = env("NAVIDROME_MUSIC_ROOT", "")
 	return c, nil
 }
 
@@ -140,9 +142,13 @@ func standaloneDatabaseReady(ctx context.Context, pool *pgxpool.Pool) error {
         sl.playlist_id,sl.owner_id,sl.source_id,sl.external_id,sl.username,
         sl.configured,sl.credential,sl.auto_enabled,sl.status,sl.checked_at,
 		sl.error,sl.synced_version,sl.skip_unmatched,sl.source_revision,
-		sq.user_id,sq.entries,sq.current,sq."position",sq.client,sq.updated_at
+		sq.user_id,sq.entries,sq.current,sq."position",sq.client,sq.updated_at,
+		ij.id,ij.user_id,ij.created_at,ij.status,ij.snapshot,ij.result,
+		ir.user_id,ir.library_id,ir.service,ir.imported_at,ir.summary,
+		ps.instance,ps.user_id,ps.asset_id,ps."values",ps.fetched_at
         FROM libraries l,api_tokens t,playback_sessions p,scan_jobs j,remote_sources r,file_assets a,
-		playlists pl,playlist_receipts pr,source_playlist_links sl,subsonic_queues sq LIMIT 0`)
+		playlists pl,playlist_receipts pr,source_playlist_links sl,subsonic_queues sq,
+		state_imports ij,state_import_receipts ir,provider_user_state ps LIMIT 0`)
 	return err
 }
 
@@ -231,6 +237,8 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 	if s.scans, err = newScanJobsRuntime(ctx, s, config.scanInterval, config.scanStartup); err != nil {
 		return nil, errors.New("scan owner startup failed")
 	}
+	s.warmer = newArtworkWarmer(ctx, s, config.artworkPrecache, config.artworkJobs)
+	s.warmer.start()
 	s.scans.start()
 	s.lifecycle.work.Add(1)
 	go func() {
@@ -280,6 +288,9 @@ func (s *server) closeRuntime() {
 		}
 		if s.scans != nil {
 			s.scans.close()
+		}
+		if s.warmer != nil {
+			s.warmer.close()
 		}
 		if s.lifecycle != nil {
 			s.lifecycle.controller.close()
@@ -349,8 +360,8 @@ func (s *server) serveStandaloneHealth(w http.ResponseWriter, r *http.Request) b
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status": state, "mode": "standalone-migration", "database": "postgresql",
 		"full_core_migrated": false, "python_fallback": false, "authentication": "bearer",
-		"background_owners": []string{"scan_jobs", "playback", "source_playlist_sync"},
-		"remaining_owners":  []string{"artwork_precache", "trusted_access", "database_migrations"},
+		"background_owners": []string{"scan_jobs", "playback", "source_playlist_sync", "artwork_precache"},
+		"remaining_owners":  []string{"trusted_access", "database_migrations"},
 	})
 	return true
 }
