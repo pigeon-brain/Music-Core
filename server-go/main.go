@@ -332,9 +332,10 @@ func runMain() error {
 	listen := flag.String("listen", "127.0.0.1:8781", "HTTP address")
 	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL (pilot only)")
 	standalone := flag.Bool("standalone", false, "start the Go migration owner without Python fallback (Linux)")
+	initializeDatabase := flag.Bool("initialize-database", false, "initialize an empty PostgreSQL schema, or check the supported revision; then exit")
 	flag.Parse()
 	token := os.Getenv("MUSIC_CORE_TOKEN")
-	if len(token) < 24 {
+	if !*initializeDatabase && len(token) < 24 {
 		return errors.New("MUSIC_CORE_TOKEN must be configured (24+ characters)")
 	}
 	dsn := strings.Replace(os.Getenv("MUSIC_DATABASE_URL"), "postgresql+psycopg://", "postgresql://", 1)
@@ -344,7 +345,9 @@ func runMain() error {
 	var upstream *url.URL
 	var err error
 	var settings standaloneSettings
-	if *standalone {
+	if *initializeDatabase {
+		// Initialization is a separate explicit operation; no HTTP/worker setup.
+	} else if *standalone {
 		if settings, err = loadStandaloneSettings(); err != nil {
 			return err
 		}
@@ -378,6 +381,13 @@ func runMain() error {
 	cancel()
 	if err != nil {
 		return errors.New("PostgreSQL is unavailable")
+	}
+	if *initializeDatabase {
+		if err = initializeStandaloneDatabase(ctx, pool); err != nil {
+			return err
+		}
+		log.Printf("PostgreSQL schema ready at revision %s; no HTTP server started", standaloneSchemaHead)
+		return nil
 	}
 	app := newServer(pool, token, upstream)
 	if *standalone {
