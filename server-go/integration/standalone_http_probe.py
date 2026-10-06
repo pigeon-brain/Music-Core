@@ -279,6 +279,10 @@ try:
     copy['skip_unmatched'] = True
     _, saved = request('/api/source-playlists/copy', 'POST', copy)
     assert saved['entries'] == [remote_asset,remote_asset] and saved['version'] == 1
+    same_receipt = {'user_id':'owner','operation_id':operation_id,'expected_version':0,
+        'name':copy['name'],'entries':saved['entries'],'origin':{'source_id':remote_id,
+        'external_id':selection['external_id'],'preview_revision':preview['revision'],'skip_unmatched':True}}
+    assert request('/api/offline/playlists/' + playlist_id + '/commit', 'POST', same_receipt)[1] == saved
     calls_before = remote_calls.count('getPlaylist.view')
     playlist_failed = True
     assert request('/api/source-playlists/copy', 'POST', copy)[1] == saved
@@ -348,6 +352,30 @@ try:
     _, session = request('/api/playback/sessions','POST',{'id':session_id,'name':'Synthetic VM playback ' + session_id})
     _, queued = request(f'/api/playback/sessions/{session_id}/commands','POST',{'command_id':str(uuid.uuid4()),'expected_version':session['version'],'action':'replace','source':{'asset_ids':[asset_id,remote_asset]},'play_when_ready':False})
     check('shared playback session and queue')
+    draft_id = str(uuid.uuid4())
+    draft_path = '/api/offline/playlists/' + draft_id + '/commit'
+    draft = {'user_id':'owner','operation_id':str(uuid.uuid4()),'expected_version':0,
+        'name':'Synthetic durable draft','entries':[asset_id,remote_asset,asset_id]}
+    _, saved_draft = request(draft_path, 'POST', draft)
+    assert saved_draft['entries'] == draft['entries'] and saved_draft['version'] == 1
+    assert request(draft_path, 'POST', draft)[1] == saved_draft
+    request(draft_path, 'POST', {**draft,'name':'Changed immutable operation'}, expected_status=409)
+    request(draft_path, 'POST', {**draft,'user_id':'other-user'}, expected_status=403)
+    _, edited_draft = request(draft_path, 'POST', {**draft,'operation_id':str(uuid.uuid4()),
+        'expected_version':1,'entries':[remote_asset]})
+    assert edited_draft['version'] == 2
+    assert request(draft_path, 'POST', draft)[1] == saved_draft
+    assert request('/api/playlists/' + draft_id)[1] == edited_draft
+    request(draft_path, 'POST', {**draft,'operation_id':str(uuid.uuid4()),'expected_version':1}, expected_status=409)
+    check('offline static draft atomic receipt replay and account CAS conflicts')
+    smart_id = str(uuid.uuid4())
+    smart_draft = {'user_id':'owner','operation_id':str(uuid.uuid4()),'expected_version':0,
+        'name':'Synthetic smart draft','kind':'SMART',
+        'rule':{'kind':'condition','field':'title','op':'contains','value':'Synthetic'}}
+    _, saved_smart = request('/api/offline/playlists/' + smart_id + '/commit','POST',smart_draft)
+    assert saved_smart['limit'] == 500 and saved_smart['sort_by'] == 'title' and saved_smart['entries'] == []
+    assert request('/api/playlists/' + smart_id + '/items')[1]['total'] > 0
+    check('offline smart draft defaults and actual catalog rule evaluation')
     p.terminate()
     p.wait(timeout=10)
     p = start()
@@ -358,6 +386,8 @@ try:
     _, persistent_links = request('/api/source-playlists/links')
     assert any(row['playlist_id'] == personal_id for row in persistent_links)
     assert request('/api/playlists/' + personal_id)[1]['entries'] == [remote_asset]
+    assert request('/api/playlists/' + draft_id)[1] == edited_draft
+    assert request('/api/playlists/' + smart_id)[1] == saved_smart
     check('CLI shutdown and restart retains local and remote state')
     if args.hold_ui_seconds:
         print('Synthetic Controller available:', base, flush=True)

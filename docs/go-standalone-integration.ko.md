@@ -76,7 +76,7 @@ DB 이름은 `musiccore_go_probe_`로 시작해야 한다. 증거 폴더가 이�
 ## 운영 교체 전 남은 조건
 
 - Controller가 사용하는 나머지 미이식 API와 background owner,
-  일반 offline playlist commit, provenance/관리·외부 provider 계약의 통합 검증.
+  provenance/관리·외부 provider와 M3U 이관 계약의 통합 검증.
 - 빈 로컬 루트/연결 상실, 수동 재조정 충돌·다중 판본·identity/evidence 사례.
 - FFmpeg 변환·커버, 권한·DB 복구·동일 조건 HTTP/CPU/USS/RSS 비교,
   OS별 설치·업그레이드 패키징과 Windows/Linux/Android 어댑터 검증.
@@ -139,3 +139,38 @@ owner 종료는 진행 중 원격 조회를 취소한다. Go runtime 없는 pilo
 `standalone_http_probe.py --hold-ui-seconds 600`은 합성 전용 loopback UI 검증을
 위해 최대 10분만 fixture를 유지한다. 이 옵션의 공개된 합성 인증값은 운영에
 사용하지 않는다. 기본 모드는 매 실행마다 무작위 검증 자격 증명을 사용한다.
+
+## 일반·스마트 목록 편집본과 실제 Linux 미디어
+
+`POST /api/offline/playlists/{id}/commit`을 Go에 연결하고 원격 목록 복사와
+같은 영수증 저장 경계를 사용한다. 기존 STATIC v0.3.6 digest와 SMART의
+정규화 규칙·정렬·기본 500곡을 유지한다. 실제 Python 모델에서 만든 54개
+입력과 영수증 SHA256 계약을 비교했다. 원격 복사 영수증을 이 경로에서
+재시도해도 같은 결과다. 새 작업 ID 없이 이름/정의를 바꾸면 409이며,
+기존 Core 편집·목록 종류·다른 계정과 충돌하는 변경은 적용하지 않는다.
+누락 상태의 원본 ID와 중복 순서는 유지하고 권한 없는 참조는 거부한다.
+
+실제 PostgreSQL 검사는 immutable 재시도 후 더 최신 편집 보존, SMART CAS,
+동시 재시도의 단일 게시, 영수증 저장 실패의 전체 rollback을 확인했다.
+실제 CLI HTTP 통합은 25항목으로 확장했고 새/재시도/충돌/SMART 카탈로그
+평가와 재시작 후 상태 보존을 통과했다. 현재 웹 브라우저의 검증 범위와
+Android/데스크톱 기기에 저장된 편집본의 실기기 반영 범위는 구분한다.
+
+Ubuntu FFmpeg 8.0.1-3ubuntu2를 개발 작업 폴더에만 준비해 다음 Linux
+실행 경계를 확인했다. 시스템 설치·운영 설정은 변경하지 않았다.
+
+- 실제 WAV/FLAC 로컬 변환 및 MP3/16bit·24bit FLAC 출력의 PCM 디코딩,
+  완료 캐시 Range 재사용.
+- 원격 WAV/FLAC/MP3/OGG/AAC/M4A tail·faststart 입력 7개와 실제 MP3/FLAC
+  출력 codec·rate·duration, 공유 producer·단일 fetch/encode·캐시 SHA/Range.
+- 공급자 오류/길이 불일치 입력은 완료 캐시를 게시하지 않는다.
+- JPEG/PNG/WebP, EXIF 회전·애니메이션·대형/손상 픽셀의 실제 커버 변환,
+  로컬/원격 커버 HTTP·304·권한 회수·고장 후 복구.
+- 폐기용 실제 DB의 출력 claim/report/prepare/transition, 원본 Range,
+  실제 MP3 변환 ticket·cache Range/HEAD, 권한 회수와 SSE owner 종료.
+
+health는 구현된 `source_playlist_sync`를 background owner로 표시하며
+playlist·receipt·link의 필수 열도 readiness에서 검사한다. 전체 운영
+교체, 동일 조건 제품 성능, OS 패키징·배포 라이선스 게이트는 남는다.
+개발용 FFmpeg 바이너리를 제품 배포물에 포함하거나 라이선스 게이트가
+완료됐다는 뜻은 아니다.

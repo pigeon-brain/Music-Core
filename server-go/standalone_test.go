@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -18,19 +17,17 @@ func TestStandaloneOwnerPostgres(t *testing.T) {
 	if !transcodeSupported {
 		t.Skip("standalone owner requires Linux FD adapters")
 	}
-	fixtureCtx, fixture, _ := scanJobsPostgresFixture(t)
-	sql := playbackAutoDJRefillFixtureSQL
-	sql = sql[strings.Index(sql, "CREATE TEMP TABLE provider_mappings"):]
-	sql = strings.ReplaceAll(strings.ReplaceAll(sql, "CREATE TEMP TABLE", "CREATE TABLE"), " ON COMMIT PRESERVE ROWS", "")
-	scanJobsSQL(t, fixtureCtx, fixture.pool, sql)
-	scanJobsSQL(t, fixtureCtx, fixture.pool, `CREATE TABLE file_assets(id text PRIMARY KEY,tags jsonb,raw_tags jsonb,content_hash text)`)
+	fixtureCtx, pool := bootstrapPostgresFixture(t)
+	if err := initializeStandaloneDatabase(fixtureCtx, pool); err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithCancel(fixtureCtx)
 	defer cancel()
 	config := standaloneSettings{
 		transcode:    transcodeConfig{Directory: filepath.Join(t.TempDir(), "transcodes"), Binary: "ffmpeg", CacheBytes: 16 << 20, MaxJobs: 2},
 		offlineBytes: 64 << 20, artworkDirectory: filepath.Join(t.TempDir(), "artwork"), artworkBytes: 16 << 20, artworkJobs: 4,
 	}
-	s, err := newStandaloneServer(ctx, fixture.pool, "synthetic-standalone-owner-token", config)
+	s, err := newStandaloneServer(ctx, pool, "synthetic-standalone-owner-token", config)
 	if err != nil {
 		t.Fatalf("standalone startup failed: %v", err)
 	}
@@ -38,7 +35,7 @@ func TestStandaloneOwnerPostgres(t *testing.T) {
 	if s.proxy != nil || s.upstream != nil || s.playback == nil || s.playback.transcode == nil || s.playback.autodj == nil || s.remote == nil || s.offline == nil || s.artwork == nil || s.discovery == nil || s.scans == nil || s.metadata == nil {
 		t.Fatal("standalone startup did not connect the complete implemented runtime")
 	}
-	if second, err := newStandaloneServer(ctx, fixture.pool, "synthetic-standalone-owner-token", config); err == nil {
+	if second, err := newStandaloneServer(ctx, pool, "synthetic-standalone-owner-token", config); err == nil {
 		second.closeRuntime()
 		t.Fatal("a second standalone owner acquired the same database")
 	}
@@ -67,6 +64,10 @@ func TestStandaloneOwnerPostgres(t *testing.T) {
 	check("/api/not-yet-migrated", http.StatusNotImplemented)
 	check("/rest/not-yet-migrated.view", http.StatusNotImplemented)
 	check("/not-a-route", http.StatusNotFound)
+	scanJobsSQL(t, fixtureCtx, pool, `ALTER TABLE source_playlist_links RENAME COLUMN source_revision TO synthetic_missing_revision`)
+	check("/health", http.StatusServiceUnavailable)
+	scanJobsSQL(t, fixtureCtx, pool, `ALTER TABLE source_playlist_links RENAME COLUMN synthetic_missing_revision TO source_revision`)
+	check("/health", http.StatusOK)
 	cancel()
 	done := make(chan struct{})
 	go func() { s.closeRuntime(); close(done) }()
@@ -77,7 +78,7 @@ func TestStandaloneOwnerPostgres(t *testing.T) {
 	}
 	// Reacquiring the same cache/DB confirms lock and FD cleanup, including the
 	// earlier failed second constructor. No legacy server has been started.
-	restarted, err := newStandaloneServer(fixtureCtx, fixture.pool, "synthetic-standalone-owner-token", config)
+	restarted, err := newStandaloneServer(fixtureCtx, pool, "synthetic-standalone-owner-token", config)
 	if err != nil {
 		t.Fatalf("standalone restart failed: %v", err)
 	}

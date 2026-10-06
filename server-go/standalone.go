@@ -134,8 +134,14 @@ func standaloneDatabaseReady(ctx context.Context, pool *pgxpool.Pool) error {
         p.id,p.output_id,p.output_generation,p.queue,p.auto_dj,
         j.id,j.status,j.progress,
         r.library_id,r.kind,r.credential,r.generation,
-        a.id,a.tags,a.raw_tags,a.content_hash
-        FROM libraries l,api_tokens t,playback_sessions p,scan_jobs j,remote_sources r,file_assets a LIMIT 0`)
+        a.id,a.tags,a.raw_tags,a.content_hash,
+        pl.id,pl.kind,pl.entries,pl.rule,pl.version,
+        pr.user_id,pr.operation_id,pr.request_hash,pr.result,pr.created_at,
+        sl.playlist_id,sl.owner_id,sl.source_id,sl.external_id,sl.username,
+        sl.configured,sl.credential,sl.auto_enabled,sl.status,sl.checked_at,
+        sl.error,sl.synced_version,sl.skip_unmatched,sl.source_revision
+        FROM libraries l,api_tokens t,playback_sessions p,scan_jobs j,remote_sources r,file_assets a,
+        playlists pl,playlist_receipts pr,source_playlist_links sl LIMIT 0`)
 	return err
 }
 
@@ -342,7 +348,8 @@ func (s *server) serveStandaloneHealth(w http.ResponseWriter, r *http.Request) b
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status": state, "mode": "standalone-migration", "database": "postgresql",
 		"full_core_migrated": false, "python_fallback": false, "authentication": "bearer",
-		"remaining_owners": []string{"source_playlist_sync", "artwork_precache", "trusted_access", "database_migrations"},
+		"background_owners": []string{"scan_jobs", "playback", "source_playlist_sync"},
+		"remaining_owners":  []string{"artwork_precache", "trusted_access", "database_migrations"},
 	})
 	return true
 }

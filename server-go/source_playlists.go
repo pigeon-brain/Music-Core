@@ -2,11 +2,11 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"math/big"
 	"net/http"
 	"net/url"
 	"strings"
@@ -290,76 +290,11 @@ func sourcePlaylistReceiptEntries(result map[string]any) ([]string, error) {
 	return ids, nil
 }
 func sourcePlaylistCommit(ctx context.Context, tx pgx.Tx, actor principal, in sourcePlaylistInput, entries []string) (any, error) {
-	if err := playlistReferences(ctx, tx, actor, entries); err != nil {
-		return nil, err
-	}
-	ids := make([]any, len(entries))
-	for i, id := range entries {
-		ids[i] = id
-	}
-	payload := map[string]any{"playlist_id": in.Playlist, "operation_id": in.Operation, "user_id": actor.User, "expected_version": in.Version, "name": in.Name, "entries": ids, "origin": map[string]any{"source_id": in.Source, "external_id": in.External, "preview_revision": in.Revision, "skip_unmatched": in.Skip}}
-	raw, err := pythonCompactJSON(payload)
-	if err != nil {
-		return nil, err
-	}
-	digest := sha256.Sum256([]byte(raw))
-	hash := hex.EncodeToString(digest[:])
-	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(714260103,hashtext($1))`, actor.User+"\x1f"+in.Operation); err != nil {
-		return nil, err
-	}
-	old, stored, err := sourcePlaylistReceipt(ctx, tx, actor.User, in.Operation)
-	if err != nil {
-		return nil, err
-	}
-	if old != nil {
-		if stored != hash {
-			return nil, sourcePlaylistError(409, "같은 목록 변경 ID의 내용이 다릅니다.")
-		}
-		return old, nil
-	}
-	item, err := scanPlaylist(tx.QueryRow(ctx, `SELECT `+playlistColumns+` FROM playlists WHERE id=$1`, in.Playlist))
-	if err != nil {
-		return nil, err
-	}
-	if item != nil && item.User != actor.User {
-		return nil, playlistMissing()
-	}
-	data, err := json.Marshal(entries)
-	if err != nil {
-		return nil, err
-	}
-	if in.Version == 0 {
-		if item != nil {
-			return nil, sourcePlaylistError(409, "Core 목록이 변경되거나 삭제됐습니다. 내용을 비교한 뒤 선택하세요.")
-		}
-		_, err = tx.Exec(ctx, `INSERT INTO playlists(id,owner_id,name,kind,rule,entries,sort_by,"limit",version) VALUES($1,$2,$3,'STATIC',NULL,$4,'title',100,1)`, in.Playlist, actor.User, in.Name, data)
-	} else {
-		var changed int64
-		row, e := tx.Exec(ctx, `UPDATE playlists SET name=$3,entries=$4,version=version+1 WHERE id=$1 AND owner_id=$2 AND kind='STATIC' AND version=$5`, in.Playlist, actor.User, in.Name, data, in.Version)
-		err = e
-		changed = row.RowsAffected()
-		if err == nil && changed != 1 {
-			return nil, sourcePlaylistError(409, "Core 목록이 변경되거나 삭제됐습니다. 내용을 비교한 뒤 선택하세요.")
-		}
-	}
-	if err != nil {
-		return nil, documentWriteError(err)
-	}
-	saved, err := scanPlaylist(tx.QueryRow(ctx, `SELECT `+playlistColumns+` FROM playlists WHERE id=$1`, in.Playlist))
-	if err != nil {
-		return nil, err
-	}
-	if saved == nil {
-		return nil, playlistMissing()
-	}
-	result, err := json.Marshal(saved.playlistDocument)
-	if err != nil {
-		return nil, err
-	}
-	if _, err = tx.Exec(ctx, `INSERT INTO playlist_receipts(user_id,operation_id,request_hash,result,created_at) VALUES($1,$2,$3,$4,$5)`, actor.User, in.Operation, hash, result, playbackStamp(time.Now())); err != nil {
-		return nil, documentWriteError(err)
-	}
-	return saved.playlistDocument, nil
+	return commitOfflinePlaylist(ctx, tx, actor, in.Playlist, offlinePlaylistInput{
+		User: actor.User, Operation: in.Operation, Version: big.NewInt(in.Version),
+		Definition: playlistInput{Name: in.Name, Kind: "STATIC", Entries: entries, SortBy: "title", Limit: 100},
+		Origin:     map[string]any{"source_id": in.Source, "external_id": in.External, "preview_revision": in.Revision, "skip_unmatched": in.Skip},
+	})
 }
 func (s *server) sourcePlaylistRequest(ctx context.Context, authorization string, in sourcePlaylistInput, action string) (any, error) {
 	if s.remote == nil {
