@@ -225,6 +225,20 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 		return nil, errors.New("scan owner startup failed")
 	}
 	s.scans.start()
+	s.lifecycle.work.Add(1)
+	go func() {
+		defer s.lifecycle.work.Done()
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				_, _ = s.runDueSourcePlaylist(ctx, config.sourcePlaylistInterval)
+			}
+		}
+	}()
 	if err = ctx.Err(); err != nil {
 		return nil, err
 	}

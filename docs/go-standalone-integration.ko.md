@@ -75,8 +75,8 @@ DB 이름은 `musiccore_go_probe_`로 시작해야 한다. 증거 폴더가 이�
 
 ## 운영 교체 전 남은 조건
 
-- Controller가 사용하는 미이식 API와 background owner, 특히 원격 재생목록
-  연결/동기화, provenance/관리·외부 provider 계약의 구현과 통합 검증.
+- Controller가 사용하는 나머지 미이식 API와 background owner,
+  일반 offline playlist commit, provenance/관리·외부 provider 계약의 통합 검증.
 - 빈 로컬 루트/연결 상실, 수동 재조정 충돌·다중 판본·identity/evidence 사례.
 - FFmpeg 변환·커버, 권한·DB 복구·동일 조건 HTTP/CPU/USS/RSS 비교,
   OS별 설치·업그레이드 패키징과 Windows/Linux/Android 어댑터 검증.
@@ -105,3 +105,37 @@ revision·비어 있지 않은 스키마 거부, DDL 후반 오류의 전체 rol
 흐름도 모두 통과했다. 이것은 기존 DB의 모든 revision을 Go로 업그레이드하는
 migration engine이 아니다. 향후 Alembic head 변경 시 SQL snapshot과 upgrade 계약을
 함께 갱신하고 새/기존 DB를 각각 검증해야 한다.
+
+## 원격 재생목록 연결·동기화의 Go owner
+
+`source-playlists` 목록·미리보기·복사·연결·갱신·일시정지·해제를 독립 Go 서버에
+연결했다. 소스의 `getPlaylists`/`getPlaylist`만 호출하며 원본은 변경하지 않는다.
+미리보기는 선택한 source의 정확한 external ID로 한 번에 매핑하고 순서·중복·
+현재 unavailable인 Core ID를 보존한다. 1,000목록/5,000곡/8MiB 응답 제한과
+30초 원격 요청 제한을 유지한다. Unicode preview digest는 기존 Python 계약과
+같으며, 사용자별 immutable 변경 영수증의 재시도는 원격 조회 없이 복구한다.
+
+원격 조회 중 DB 연결을 반환하고 게시 직전 인증·저장소 권한·generation을
+다시 확인한다. Core 목록 버전이 달라지면 원격 내용으로 덮어쓰지 않는다.
+개인 공급자 비밀번호는 기존 Fernet와 별도 key domain을 사용해 목록/source/
+사용자 이름에 묶어 암호화하며 응답에 포함하지 않는다. 복사/영수증 저장,
+목록/연결 상태 갱신은 각각 같은 transaction에 게시한다.
+
+독립 서버 lifecycle이 30초마다 due 목록 하나를 선택한다. 기존
+`MUSIC_SOURCE_PLAYLIST_SYNC_INTERVAL_SECONDS`의 기본 3,600초와 최소 300초를
+유지한다. 비활성 연결·수동 편집·권한 회수는 건너뛰거나 해당 상태를 남긴다.
+공급자 오류·missing·연결 꺼짐에서 원인이 해소되면 다음 갱신으로 복구한다.
+owner 종료는 진행 중 원격 조회를 취소한다. Go runtime 없는 pilot 경로는
+기존 Python fallback으로 전달한다.
+
+실제 전체 스키마 PostgreSQL과 Go CLI의 HTTP 통합 23개 항목을 통과했다.
+추가 DB 경합 검사는 single-connection pool에서도 원격 조회 중 토큰 회수,
+수동 편집 보존, 자동 갱신 끄기, generation 변경·권한 회수, 암호문 전용 대상
+바인딩, owner 취소의 6개 사례를 통과했다. 실제 Controller에서 등록 계정으로
+목록 조회 → 곡 매핑 미리보기 → 사본 저장·자동 갱신 연결 → 일시정지까지
+확인했고 브라우저 console error는 없었다. 실제 Navidrome 운영 서버나
+휴대폰 검증·전체 offline playlist write 이식 완료를 뜻하지 않는다.
+
+`standalone_http_probe.py --hold-ui-seconds 600`은 합성 전용 loopback UI 검증을
+위해 최대 10분만 fixture를 유지한다. 이 옵션의 공개된 합성 인증값은 운영에
+사용하지 않는다. 기본 모드는 매 실행마다 무작위 검증 자격 증명을 사용한다.

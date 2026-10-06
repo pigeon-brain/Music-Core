@@ -21,7 +21,10 @@ parser.add_argument('--database-url', required=True)
 parser.add_argument('--controller-dir', type=Path, required=True)
 parser.add_argument('--corpus', type=Path, required=True, help='Synthetic album directory from local_metadata_fixture.py')
 parser.add_argument('--evidence-dir', type=Path, required=True, help='New directory; existing paths are rejected')
+parser.add_argument('--hold-ui-seconds', type=int, default=0, help='Keep the synthetic loopback fixture available for a manual Controller check, at most 600 seconds')
 args = parser.parse_args()
+if not 0 <= args.hold_ui_seconds <= 600:
+    parser.error('UI hold must be between 0 and 600 seconds.')
 db = urllib.parse.urlsplit(args.database_url)
 if db.scheme not in ('postgresql', 'postgres') or not db.path.lstrip('/').startswith('musiccore_go_probe_'):
     parser.error('Use a disposable database named musiccore_go_probe_*; production databases are refused.')
@@ -34,7 +37,7 @@ music = run / 'music'
 music.mkdir()
 original = args.corpus / 'tagged.flac'
 shutil.copyfile(original, music / 'track.flac')
-token = secrets.token_urlsafe(32)
+token = 'synthetic-browser-probe-no-production' if args.hold_ui_seconds else secrets.token_urlsafe(32)
 with socket.socket() as sock:
     sock.bind(('127.0.0.1', 0))
     port = sock.getsockname()[1]
@@ -50,7 +53,7 @@ env = dict(os.environ,
     MUSIC_ARTWORK_PRECACHE='false')
 log = (run / 'server.log').open('w')
 results = {'run_directory': str(run), 'checks': []}
-def request(path, method='GET', value=None, headers=None):
+def request(path, method='GET', value=None, headers=None, expected_status=None):
     h = {'Authorization': f'Bearer {token}', **(headers or {})}
     body = None if value is None else json.dumps(value).encode()
     if body is not None:
@@ -61,7 +64,11 @@ def request(path, method='GET', value=None, headers=None):
             raw = r.read()
             return r.status, json.loads(raw) if 'application/json' in r.headers.get('Content-Type', '') else raw
     except urllib.error.HTTPError as e:
-        raise AssertionError(f'{method} {path.split("?")[0]} -> {e.code}: {e.read().decode()}') from None
+        raw = e.read()
+        if expected_status is not None:
+            assert e.code == expected_status, (path.split('?')[0], e.code, expected_status)
+            return e.code, json.loads(raw)
+        raise AssertionError(f'{method} {path.split("?")[0]} -> {e.code}: {raw.decode()}') from None
 
 def check(name):
     results['checks'].append(name)
@@ -105,6 +112,11 @@ remote_songs = [{'id':'synthetic-remote-track', 'title':'Synthetic remote track'
     'artist':'Synthetic artist', 'album':'Synthetic remote album', 'albumId':'synthetic-album',
     'suffix':'flac', 'contentType':'audio/flac', 'duration':1, 'size':original.stat().st_size,
     'samplingRate':48000, 'channelCount':2, 'bitDepth':16, 'bitRate':400}]
+remote_playlist = {'id':'synthetic-playlist', 'name':'합성 <원격> 🎵 \u2028',
+    'songCount':3, 'entry':[{'id':'synthetic-remote-track','title':'Synthetic remote track'},
+        {'id':'unknown-synthetic-track','title':'Unmatched'},
+        {'id':'synthetic-remote-track','title':'Duplicate'}]}
+playlist_failed = False
 class Provider(http.server.BaseHTTPRequestHandler):
     def log_message(self, *unused):
         pass
@@ -139,6 +151,16 @@ class Provider(http.server.BaseHTTPRequestHandler):
             offset = int(form.get('songOffset', ['0'])[0])
             count = int(form.get('songCount', ['1'])[0])
             response['searchResult3'] = {'song':remote_songs[offset:offset+count]}
+        elif method == 'getPlaylists.view':
+            response['playlists'] = {'playlist':[{'id':remote_playlist['id'],
+                'name':remote_playlist['name'], 'songCount':remote_playlist['songCount'],
+                'owner':'synthetic-user', 'readonly':False}]}
+        elif method == 'getPlaylist.view':
+            assert form.get('id') == [remote_playlist['id']]
+            if playlist_failed:
+                self.send_error(503)
+                return
+            response['playlist'] = remote_playlist
         elif method != 'ping.view':
             self.send_error(404)
             return
@@ -236,6 +258,80 @@ try:
     assert remote_catalog['items'][0]['id'] == remote_asset
     assert request(f'/api/assets/{remote_asset}/preferences')[1]['rating'] == 5
     check('remote rescan preserves asset and preference')
+    credentials = {'source_id':remote_id, 'configured':True}
+    _, listed = request('/api/source-playlists/list', 'POST', credentials)
+    assert listed[0]['id'] == 'synthetic-playlist' and listed[0]['song_count'] == 3
+    selection = {**credentials,'external_id':'synthetic-playlist'}
+    _, preview = request('/api/source-playlists/preview', 'POST', selection)
+    canonical = [remote_id, 'synthetic-playlist', 'synthetic-user', remote_playlist['name'],
+        [[row['external_id'],row['asset_id'],row['status']] for row in preview['rows']]]
+    expected_revision = hashlib.sha256(json.dumps(canonical,ensure_ascii=False,sort_keys=True,
+        separators=(',',':')).encode()).hexdigest()
+    assert preview['revision'] == expected_revision and preview['missing'] == 1
+    assert preview['matched'] == 2
+    check('source playlist list and exact Python Unicode preview revision')
+    playlist_id, operation_id = str(uuid.uuid4()), str(uuid.uuid4())
+    copy = {**selection,'preview_revision':preview['revision'],'skip_unmatched':False,
+        'playlist_id':playlist_id,'operation_id':operation_id,'expected_version':0,
+        'name':'Synthetic Core playlist'}
+    request('/api/source-playlists/copy', 'POST', copy, expected_status=422)
+    request('/api/playlists/' + playlist_id, expected_status=404)
+    copy['skip_unmatched'] = True
+    _, saved = request('/api/source-playlists/copy', 'POST', copy)
+    assert saved['entries'] == [remote_asset,remote_asset] and saved['version'] == 1
+    calls_before = remote_calls.count('getPlaylist.view')
+    playlist_failed = True
+    assert request('/api/source-playlists/copy', 'POST', copy)[1] == saved
+    assert remote_calls.count('getPlaylist.view') == calls_before
+    request('/api/source-playlists/copy', 'POST', {**copy,'name':'Changed receipt'}, expected_status=409)
+    playlist_failed = False
+    check('source copy missing gate duplicates and immutable receipt replay without remote IO')
+    link_body = {**selection,'preview_revision':preview['revision'],'expected_version':1,'skip_unmatched':True}
+    link_path = '/api/source-playlists/links/' + playlist_id
+    _, link = request(link_path, 'POST', link_body)
+    assert link['auto_enabled'] and link['status'] == 'current'
+    remote_playlist['entry'] = [remote_playlist['entry'][0]] * 3
+    remote_playlist['songCount'] = 3
+    _, refreshed = request(link_path + '/refresh', 'POST', {})
+    assert refreshed['status'] == 'current' and refreshed['synced_version'] == 2
+    assert request('/api/playlists/' + playlist_id)[1]['entries'] == [remote_asset]*3
+    request('/api/playlists/' + playlist_id, 'PUT', {'name':'Synthetic local edit',
+        'kind':'STATIC','entries':[remote_asset],'expected_version':2})
+    assert request(link_path + '/refresh', 'POST', {})[1]['status'] == 'conflict'
+    assert request('/api/playlists/' + playlist_id)[1]['entries'] == [remote_asset]
+    assert request(link_path, 'PUT', {'auto_enabled':False})[1]['auto_enabled'] is False
+    assert request(link_path, 'DELETE')[1]['unlinked'] is True
+    assert request('/api/playlists/' + playlist_id)[0] == 200
+    check('linked refresh CAS local edit conflict switch and detach preserve target')
+    remote_playlist['entry'] = [{'id':'synthetic-remote-track','title':'Synthetic remote track'}]
+    remote_playlist['songCount'] = 1
+    personal = {'source_id':remote_id,'configured':False,'username':'synthetic-user','password':remote_password,
+        'external_id':'synthetic-playlist'}
+    _, personal_preview = request('/api/source-playlists/preview', 'POST', personal)
+    personal_id = str(uuid.uuid4())
+    personal_copy = {**personal,'preview_revision':personal_preview['revision'],'skip_unmatched':False,
+        'playlist_id':personal_id,'operation_id':str(uuid.uuid4()),'expected_version':0,
+        'name':'Synthetic personal source playlist'}
+    _, personal_saved = request('/api/source-playlists/copy', 'POST', personal_copy)
+    personal_link_path = '/api/source-playlists/links/' + personal_id
+    _, linked = request(personal_link_path, 'POST', {**personal,
+        'preview_revision':personal_preview['revision'],'skip_unmatched':False,'expected_version':1})
+    assert 'password' not in linked and 'credential' not in linked
+    assert request(personal_link_path + '/refresh','POST',{})[1]['status'] == 'current'
+    remote_playlist['entry'] = [{'id':'unmapped-synthetic-track','title':'Unmapped'}]
+    assert request(personal_link_path + '/refresh','POST',{})[1]['status'] == 'missing'
+    assert request('/api/playlists/' + personal_id)[1] == personal_saved
+    playlist_failed = True
+    failed = request(personal_link_path + '/refresh','POST',{})[1]
+    assert failed['status'] == 'source_error' and failed['error'] == 'HTTPException'
+    playlist_failed = False
+    remote_playlist['entry'] = [{'id':'synthetic-remote-track','title':'Synthetic remote track'}]
+    assert request(personal_link_path + '/refresh','POST',{})[1]['status'] == 'current'
+    request('/api/sources/' + remote_id, 'PUT', {'name':'Synthetic remote provider','enabled':False})
+    assert request(personal_link_path + '/refresh','POST',{})[1]['status'] == 'source_offline'
+    request('/api/sources/' + remote_id, 'PUT', {'name':'Synthetic remote provider','enabled':True})
+    assert request(personal_link_path + '/refresh','POST',{})[1]['status'] == 'current'
+    check('personal credential encrypted link missing provider failure and offline recovery')
     saved_remote_song = remote_songs[0]
     remote_songs.clear()
     gone = scan(remote_id)
@@ -259,7 +355,13 @@ try:
     assert request(f'/api/playback/sessions/{session_id}')[0] == 200
     assert request(f'/api/assets/{remote_asset}/preferences')[1]['rating'] == 5
     assert request('/api/sources')[0] == 200
+    _, persistent_links = request('/api/source-playlists/links')
+    assert any(row['playlist_id'] == personal_id for row in persistent_links)
+    assert request('/api/playlists/' + personal_id)[1]['entries'] == [remote_asset]
     check('CLI shutdown and restart retains local and remote state')
+    if args.hold_ui_seconds:
+        print('Synthetic Controller available:', base, flush=True)
+        time.sleep(args.hold_ui_seconds)
 except Exception as e:
     results['error'] = str(e)
     raise

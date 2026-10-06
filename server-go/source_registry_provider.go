@@ -31,7 +31,7 @@ func sourceRegistryFailure(kind string) error {
 	return &coreHTTPError{400, "Navidrome 연결 실패 (" + kind + ")"}
 }
 
-// Only the internal registry's read probes may use this path. Credentials stay
+// Only read-only registry, scan and source-playlist requests use this path. Credentials stay
 // in the POST body; errors never contain an upstream URL, body, or error text.
 func sourceRegistryCall(parent context.Context, runtime *remoteSourcesRuntime, base, username, password, method string, parameters url.Values) (map[string]any, error) {
 	return sourceRegistryRead(parent, runtime, base, username, password, method, parameters, 15*time.Second)
@@ -40,7 +40,7 @@ func sourceRegistryCall(parent context.Context, runtime *remoteSourcesRuntime, b
 // Scans already have a complete-list deadline. Do not replace it with a 15s
 // per-page cap; a slow but progressing page must keep the original contract.
 func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, base, username, password, method string, parameters url.Values, budget time.Duration) (map[string]any, error) {
-	if method != "ping" && method != "search3" {
+	if method != "ping" && method != "search3" && method != "getPlaylists" && method != "getPlaylist" {
 		return nil, &coreHTTPError{400, "저장소 확인 요청 형식이 올바르지 않습니다."}
 	}
 	if runtime == nil || runtime.client == nil {

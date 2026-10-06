@@ -166,6 +166,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveScanJobs(w, r) {
 		return
 	}
+	if s.serveSourcePlaylists(w, r) {
+		return
+	}
 	if s.serveSourceRegistry(w, r) {
 		return
 	}
