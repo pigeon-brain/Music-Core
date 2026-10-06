@@ -456,6 +456,11 @@ try:
     assert request('/api/assets/'+asset_id+'/artist-evidence','DELETE',{'expected_version':saved_credits['version']})[1]==saved_credits
     assert request('/api/browse/artists/'+saved_credits['artist_ids'][0]+'/info','POST',{},expected_status=422)[0]==422
     check('native CLI artist manual replay split evidence reset and explicit info gate')
+    resolve_path = '/api/browse/artists/'+saved_credits['artist_ids'][0]+'/resolve'
+    assert request(resolve_path,'POST',{'release_id':'invalid'},expected_status=422)[0]==422
+    assert request(resolve_path+'/apply','POST',{'token':'expired-token-xxxxxxxxxxxxxx'},expected_status=409)[0]==409
+    assert request(resolve_path+'/apply','POST',{'token':'expired-token-xxxxxxxxxxxxxx'},headers={'Authorization':'invalid'},expected_status=401)[0]==401
+    check('native CLI evidence resolve validation auth and expired preview gate')
     scan(library['id'])
     assert request(credit_path)[1] == saved_credits
     check('native CLI rescan preserves manual artist credits and source audio')

@@ -240,6 +240,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveArtistInfo(w, r) {
 		return
 	}
+	if s.serveArtistResolve(w, r) {
+		return
+	}
 	if s.serveArtists(w, r) {
 		return
 	}

@@ -23,13 +23,14 @@ type artistSearchEntry struct {
 	rows []any
 }
 type artistMetadataRuntime struct {
-	client  *http.Client
-	slots   chan struct{}
-	mb      sync.Mutex
-	last    time.Time
-	cacheMu sync.Mutex
-	cache   map[string]artistSearchEntry
-	order   []string
+	client   *http.Client
+	slots    chan struct{}
+	mb       sync.Mutex
+	last     time.Time
+	cacheMu  sync.Mutex
+	cache    map[string]artistSearchEntry
+	order    []string
+	previews artistPreviewCache
 }
 
 func newArtistMetadataRuntime() *artistMetadataRuntime {
