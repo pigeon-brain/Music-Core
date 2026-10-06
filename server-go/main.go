@@ -157,6 +157,9 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.serveSubsonic(w, r) {
+		return
+	}
 	if s.serveStandaloneAdmin(w, r) || s.serveStandaloneController(w, r) {
 		return
 	}
@@ -217,6 +220,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.serveOfflinePlaylists(w, r) {
+		return
+	}
+	if s.servePlaylistFiles(w, r) {
 		return
 	}
 	if s.servePlaylists(w, r) {

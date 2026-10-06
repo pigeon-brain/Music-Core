@@ -1,0 +1,662 @@
+[
+  {
+    "name": "extensions unauthenticated",
+    "endpoint": "getOpenSubsonicExtensions",
+    "method": "GET",
+    "params": {},
+    "query": {
+      "f": "json"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "openSubsonicExtensions": [
+          {
+            "name": "apiKeyAuthentication",
+            "versions": [
+              1
+            ]
+          },
+          {
+            "name": "formPost",
+            "versions": [
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "missing credentials",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {},
+    "query": {
+      "f": "json"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 40,
+          "message": "Invalid credentials"
+        }
+      }
+    }
+  },
+  {
+    "name": "API key owner",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-admin-token"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-admin-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "API key delegated",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "API key incorrect",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-invalid"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-invalid"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 44,
+          "message": "Invalid credentials"
+        }
+      }
+    }
+  },
+  {
+    "name": "API key with username prohibited",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token",
+      "u": "synthetic-reader"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-reader-token",
+      "u": "synthetic-reader"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 43,
+          "message": "Multiple authentication mechanisms"
+        }
+      }
+    }
+  },
+  {
+    "name": "API key with empty legacy prohibited",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token",
+      "p": ""
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-reader-token",
+      "p": ""
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 43,
+          "message": "Multiple authentication mechanisms"
+        }
+      }
+    }
+  },
+  {
+    "name": "legacy owner",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "owner",
+      "p": "synthetic-source-playlist-admin-token"
+    },
+    "query": {
+      "f": "json",
+      "u": "owner",
+      "p": "synthetic-source-playlist-admin-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "legacy delegated",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "synthetic-reader",
+      "p": "synthetic-source-playlist-reader-token"
+    },
+    "query": {
+      "f": "json",
+      "u": "synthetic-reader",
+      "p": "synthetic-source-playlist-reader-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "legacy wrong username",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "owner",
+      "p": "synthetic-source-playlist-reader-token"
+    },
+    "query": {
+      "f": "json",
+      "u": "owner",
+      "p": "synthetic-source-playlist-reader-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 40,
+          "message": "Invalid credentials"
+        }
+      }
+    }
+  },
+  {
+    "name": "legacy hex",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "synthetic-reader",
+      "p": "enc:73796e7468657469632d736f757263652d706c61796c6973742d7265616465722d746f6b656e"
+    },
+    "query": {
+      "f": "json",
+      "u": "synthetic-reader",
+      "p": "enc:73796e7468657469632d736f757263652d706c61796c6973742d7265616465722d746f6b656e"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "legacy invalid hex",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "synthetic-reader",
+      "p": "enc:xx"
+    },
+    "query": {
+      "f": "json",
+      "u": "synthetic-reader",
+      "p": "enc:xx"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 40,
+          "message": "Invalid credentials"
+        }
+      }
+    }
+  },
+  {
+    "name": "legacy invalid UTF8",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "synthetic-reader",
+      "p": "enc:ff"
+    },
+    "query": {
+      "f": "json",
+      "u": "synthetic-reader",
+      "p": "enc:ff"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 40,
+          "message": "Invalid credentials"
+        }
+      }
+    }
+  },
+  {
+    "name": "MD5 owner",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "owner",
+      "s": "synthetic-salt",
+      "t": "aca0a4613972dece3ff146409400c66d"
+    },
+    "query": {
+      "f": "json",
+      "u": "owner",
+      "s": "synthetic-salt",
+      "t": "aca0a4613972dece3ff146409400c66d"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "MD5 other username refused",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "synthetic-reader",
+      "s": "synthetic-salt",
+      "t": "aca0a4613972dece3ff146409400c66d"
+    },
+    "query": {
+      "f": "json",
+      "u": "synthetic-reader",
+      "s": "synthetic-salt",
+      "t": "aca0a4613972dece3ff146409400c66d"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 40,
+          "message": "Invalid credentials"
+        }
+      }
+    }
+  },
+  {
+    "name": "MD5 no salt",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "owner",
+      "t": "aca0a4613972dece3ff146409400c66d"
+    },
+    "query": {
+      "f": "json",
+      "u": "owner",
+      "t": "aca0a4613972dece3ff146409400c66d"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 40,
+          "message": "Invalid credentials"
+        }
+      }
+    }
+  },
+  {
+    "name": "mixed legacy and MD5",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "u": "owner",
+      "p": "synthetic-source-playlist-admin-token",
+      "t": "aca0a4613972dece3ff146409400c66d",
+      "s": "synthetic-salt"
+    },
+    "query": {
+      "f": "json",
+      "u": "owner",
+      "p": "synthetic-source-playlist-admin-token",
+      "t": "aca0a4613972dece3ff146409400c66d",
+      "s": "synthetic-salt"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 43,
+          "message": "Multiple authentication mechanisms"
+        }
+      }
+    }
+  },
+  {
+    "name": "form last duplicate wins",
+    "endpoint": "ping",
+    "method": "POST",
+    "params": {
+      "p": "synthetic-source-playlist-reader-token",
+      "u": "synthetic-reader"
+    },
+    "query": {
+      "f": "json",
+      "p": "invalid",
+      "u": "invalid"
+    },
+    "content_type": "application/x-www-form-urlencoded",
+    "body": "p=synthetic-source-playlist-reader-token&u=synthetic-reader",
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "form format from body",
+    "endpoint": "ping",
+    "method": "POST",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token",
+      "f": "json"
+    },
+    "query": {
+      "f": "json"
+    },
+    "content_type": "application/x-www-form-urlencoded",
+    "body": "apiKey=synthetic-source-playlist-reader-token&f=json",
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true
+      }
+    }
+  },
+  {
+    "name": "form wrong content type",
+    "endpoint": "ping",
+    "method": "POST",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "query": {
+      "f": "json"
+    },
+    "content_type": "application/json",
+    "body": "{}",
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 10,
+          "message": "Use form POST"
+        }
+      }
+    }
+  },
+  {
+    "name": "library denied",
+    "endpoint": "ping",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token",
+      "musicFolderId": "00000000-0000-4000-8000-000000000999"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-reader-token",
+      "musicFolderId": "00000000-0000-4000-8000-000000000999"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 50,
+          "message": "Library permission denied"
+        }
+      }
+    }
+  },
+  {
+    "name": "tokenInfo delegated",
+    "endpoint": "tokenInfo",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "tokenInfo": {
+          "username": "synthetic-reader"
+        }
+      }
+    }
+  },
+  {
+    "name": "user roles delegated",
+    "endpoint": "getUser",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "ok",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "user": {
+          "username": "synthetic-reader",
+          "adminRole": false,
+          "streamRole": true,
+          "downloadRole": true,
+          "scrobblingEnabled": true,
+          "folder": [
+            "00000000-0000-4000-8000-000000000101"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "unknown endpoint",
+    "endpoint": "syntheticUnknown",
+    "method": "GET",
+    "params": {
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "query": {
+      "f": "json",
+      "apiKey": "synthetic-source-playlist-reader-token"
+    },
+    "content_type": null,
+    "body": null,
+    "expected": {
+      "subsonic-response": {
+        "status": "failed",
+        "version": "1.16.1",
+        "type": "MusicCore",
+        "serverVersion": "0.1.0",
+        "openSubsonic": true,
+        "error": {
+          "code": 0,
+          "message": "Endpoint is not supported: syntheticUnknown"
+        }
+      }
+    }
+  }
+]

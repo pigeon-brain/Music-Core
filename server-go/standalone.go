@@ -139,9 +139,10 @@ func standaloneDatabaseReady(ctx context.Context, pool *pgxpool.Pool) error {
         pr.user_id,pr.operation_id,pr.request_hash,pr.result,pr.created_at,
         sl.playlist_id,sl.owner_id,sl.source_id,sl.external_id,sl.username,
         sl.configured,sl.credential,sl.auto_enabled,sl.status,sl.checked_at,
-        sl.error,sl.synced_version,sl.skip_unmatched,sl.source_revision
+		sl.error,sl.synced_version,sl.skip_unmatched,sl.source_revision,
+		sq.user_id,sq.entries,sq.current,sq."position",sq.client,sq.updated_at
         FROM libraries l,api_tokens t,playback_sessions p,scan_jobs j,remote_sources r,file_assets a,
-        playlists pl,playlist_receipts pr,source_playlist_links sl LIMIT 0`)
+		playlists pl,playlist_receipts pr,source_playlist_links sl,subsonic_queues sq LIMIT 0`)
 	return err
 }
 

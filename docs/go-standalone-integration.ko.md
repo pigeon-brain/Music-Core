@@ -189,5 +189,51 @@ Controller 곡 정보의 `GET /api/assets/{id}/provenance`도 Go에 연결했다
 실제 PostgreSQL/HTTP에서 두 계정의 태그·외부 상태 격리, raw/normalized 구분,
 missing 조회, 관리자 저장·중복 409, 일반 사용자 403, 미등록 곡 404,
 추가 필드 422, 권한 회수 404와 토큰 폐기 401을 확인했다.
-기존 `/api/providers/navidrome/sync` 전체 동기화와 M3U/OpenSubsonic API는
-이 작은 조회·수동 매핑 경로의 완료로 대체하지 않는다.
+기존 `/api/providers/navidrome/sync` 전체 동기화는 이 조회·수동 매핑
+경로의 완료로 대체하지 않는다.
+
+## M3U 파일 교환과 표준 OpenSubsonic — 2026-10-06
+
+Go 독립 서버에 기존 Python의 M3U preview/import/export 및 `/rest/*.view`
+표준 API를 연결했다. 운영 제품 버전은 계속 Python **0.3.107**이며,
+이 소스 변경을 실제 운영 교체나 전체 전환 완료로 표시하지 않는다.
+
+M3U는 입력 경로·URL을 열지 않고 접근 가능한 DB 카탈로그에서만 찾는다.
+Windows drive/UNC/file URI/POSIX 상대 위치, NFC·Unicode casefold, 가장 긴
+경로 구성요소 경계, 모호한 후보 20개 표시와 전체 후보 revision을 유지한다.
+UTF-8/BOM UTF-16·CP949·Shift_JIS·CP1252를 엄격하게 해석하며 HLS·잘못된
+인코딩·루트 밖 경로를 구분한다. 파일 2MiB/5,000항목 한도, STATIC 가져오기,
+선택 제외 확인, 중복 순서와 missing 원본 참조를 유지한다. 공유 영수증은
+응답 유실 재시도에서 나중의 재스캔·로컬 편집을 덮어쓰지 않는다. STATIC과
+SMART 내보내기는 목록 version/라이브러리 권한을 검사하고 UTF-8 CRLF로 쓴다.
+
+표준 API는 API key·legacy 비밀번호/UTF-8 hex·관리자 MD5 salt 인증을 지원한다.
+인증 혼용과 계정 불일치를 거절하고 브라우저 trust/Authorization 헤더만으로
+표준 인증을 우회하지 않는다. JSON/XML envelope와 form POST의 반복 파라미터를
+처리하며 `apiKeyAuthentication`·`formPost`만 확장 목록에 광고한다.
+
+- 카탈로그·음악 폴더·아티스트·앨범·장르·검색·좋아요·평점·최근/빈도/연도
+  앨범 목록은 같은 Go/PostgreSQL 카탈로그와 계정 상태를 사용한다.
+- 표준 재생목록 CRUD와 SMART 읽기, 별도 사용자 저장 큐는 중복 순서를 유지한다.
+  저장 큐를 출력 lease나 공유 세션으로 간주하지 않는다. 다시 조회할 때 현재
+  권한·가용성을 재검사하며 SMART 편집은 Core가 소유한다.
+- 청취 batch는 한 트랜잭션이며 Python의 timestamp/UUIDv5 이벤트 키를 유지해
+  교체 전후 재전송을 중복 집계하지 않는다. 실패한 batch는 부분 저장하지 않는다.
+- 로컬·원격 원본/다운로드 Range, 가사, 커버와 변환은 기존 Go 미디어 서비스에
+  연결한다. 전송 중 DB 연결을 보유하지 않는다. 원격 MP3 변환도 기존 검증된
+  producer를 사용한다. MP3 상한은 지원 비트레이트 중 요청 상한 이하로 선택하며
+  64kbps 미만은 거절한다. 샘플레이트는 원본/48kHz 상한과 지원 목록을 따른다.
+  기존 Python이 거절하던 원격 변환과 비표준 비트레이트 선택은 명시적인 차이다.
+
+실제 Python에서 생성한 M3U 계약 **26개**, 표준 인증/envelope 계약 **24개**,
+청취 timestamp/UUIDv5 키 **8개**를 비교했다. 실제 PostgreSQL/HTTP에서는
+모호한 전체 후보·권한·replay/CAS·1MiB 초과 유효 문서, 표준 조회/편집/큐,
+청취 batch rollback·중복 방지, XML, WAV Range와 실제 FFmpeg MP3 전송을 확인했다.
+독립 Go CLI 통합 **28항목**은 로컬/원격 스캔·재생·복구, M3U, 표준 저장 큐와
+재시작 후 영수증·큐 보존까지 통과했다. Go build/vet와 변경 영향이 있는
+standalone owner·offline receipt 검사도 통과했다. 무관한 전체 검사는 반복하지 않았다.
+
+`/api/status`는 실제 표준 프로토콜·저장 큐를 광고하고 readiness에서
+`subsonic_queues` 필수 열도 확인한다. 남은 가져오기·아티스트 편집/외부 정보,
+trusted access·커버 warmer·기존 DB upgrade, 라이선스/OS 패키징·동일 조건
+성능·실제 운영 교체 조건은 별도로 계속 진행한다.

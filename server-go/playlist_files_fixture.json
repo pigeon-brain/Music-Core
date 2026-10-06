@@ -1,0 +1,1394 @@
+{
+  "libraries": [
+    "00000000-0000-4000-8000-0000000003e8",
+    "00000000-0000-4000-8000-0000000003e9",
+    "00000000-0000-4000-8000-0000000003ea",
+    "00000000-0000-4000-8000-0000000003eb",
+    "00000000-0000-4000-8000-0000000003ec",
+    "00000000-0000-4000-8000-0000000003ed",
+    "00000000-0000-4000-8000-0000000003ee",
+    "00000000-0000-4000-8000-0000000003ef",
+    "00000000-0000-4000-8000-0000000003f0",
+    "00000000-0000-4000-8000-0000000003f1",
+    "00000000-0000-4000-8000-0000000003f2",
+    "00000000-0000-4000-8000-0000000003f3",
+    "00000000-0000-4000-8000-0000000003f4",
+    "00000000-0000-4000-8000-0000000003f5",
+    "00000000-0000-4000-8000-0000000003f6",
+    "00000000-0000-4000-8000-0000000003f7",
+    "00000000-0000-4000-8000-0000000003f8",
+    "00000000-0000-4000-8000-0000000003f9",
+    "00000000-0000-4000-8000-0000000003fa",
+    "00000000-0000-4000-8000-0000000003fb",
+    "00000000-0000-4000-8000-0000000003fc",
+    "00000000-0000-4000-8000-0000000003fd",
+    "00000000-0000-4000-8000-0000000003fe",
+    "00000000-0000-4000-8000-0000000003ff"
+  ],
+  "assets": [
+    {
+      "id": "00000000-0000-4000-8000-0000000007d0",
+      "library_id": "00000000-0000-4000-8000-0000000003e8",
+      "path": "앨범/가나다.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "합성 🎵 0"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000007d1",
+      "library_id": "00000000-0000-4000-8000-0000000003e8",
+      "path": "Album/Track.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "합성 🎵 1"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000007d2",
+      "library_id": "00000000-0000-4000-8000-0000000003e8",
+      "path": "Album/Strasse.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "합성 🎵 2"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000007d3",
+      "library_id": "00000000-0000-4000-8000-0000000003e8",
+      "path": "앨범/누락.flac",
+      "status": "missing",
+      "library_status": "complete",
+      "tags": {
+        "title": "합성 🎵 3"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000007d4",
+      "library_id": "00000000-0000-4000-8000-0000000003e8",
+      "path": "カナ/日本語.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "합성 🎵 4"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000007d5",
+      "library_id": "00000000-0000-4000-8000-0000000003e8",
+      "path": "Café/é.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "합성 🎵 5"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000007d6",
+      "library_id": "00000000-0000-4000-8000-0000000003e8",
+      "path": "㎏/Fullwidth.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "합성 🎵 6"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000834",
+      "library_id": "00000000-0000-4000-8000-0000000003e9",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "unavailable",
+      "tags": {
+        "title": "Ambiguous 0"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000835",
+      "library_id": "00000000-0000-4000-8000-0000000003ea",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 1"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000836",
+      "library_id": "00000000-0000-4000-8000-0000000003eb",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 2"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000837",
+      "library_id": "00000000-0000-4000-8000-0000000003ec",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 3"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000838",
+      "library_id": "00000000-0000-4000-8000-0000000003ed",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 4"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000839",
+      "library_id": "00000000-0000-4000-8000-0000000003ee",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 5"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000083a",
+      "library_id": "00000000-0000-4000-8000-0000000003ef",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 6"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000083b",
+      "library_id": "00000000-0000-4000-8000-0000000003f0",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 7"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000083c",
+      "library_id": "00000000-0000-4000-8000-0000000003f1",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 8"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000083d",
+      "library_id": "00000000-0000-4000-8000-0000000003f2",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 9"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000083e",
+      "library_id": "00000000-0000-4000-8000-0000000003f3",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 10"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000083f",
+      "library_id": "00000000-0000-4000-8000-0000000003f4",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 11"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000840",
+      "library_id": "00000000-0000-4000-8000-0000000003f5",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 12"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000841",
+      "library_id": "00000000-0000-4000-8000-0000000003f6",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 13"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000842",
+      "library_id": "00000000-0000-4000-8000-0000000003f7",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 14"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000843",
+      "library_id": "00000000-0000-4000-8000-0000000003f8",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 15"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000844",
+      "library_id": "00000000-0000-4000-8000-0000000003f9",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 16"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000845",
+      "library_id": "00000000-0000-4000-8000-0000000003fa",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 17"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000846",
+      "library_id": "00000000-0000-4000-8000-0000000003fb",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 18"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000847",
+      "library_id": "00000000-0000-4000-8000-0000000003fc",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 19"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000848",
+      "library_id": "00000000-0000-4000-8000-0000000003fd",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 20"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000849",
+      "library_id": "00000000-0000-4000-8000-0000000003fe",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 21"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000084a",
+      "library_id": "00000000-0000-4000-8000-0000000003ff",
+      "path": "ambiguous.flac",
+      "status": "available",
+      "library_status": "complete",
+      "tags": {
+        "title": "Ambiguous 22"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "relative unicode order duplicate missing and labels",
+      "input": {
+        "content_base64": "I0VYVE0zVQ0KI1BMQVlMSVNUOiDtlanshLEg8J+OtQ0KI0VYVElORjo5LEZpcnN0DQrslajrspQv6rCA64KY64ukLmZsYWMNCkFsYnVtL1RyYWNrLmZsYWMNCuyVqOuylC/qsIDrgpjri6QuZmxhYw0K7JWo67KUL+uIhOudvS5mbGFjDQphYnNlbnQuZmxhYw==",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "합성 🎵",
+        "encoding": "utf-8-sig",
+        "revision": "544dc4d80212f60e294ec721042b37e2968a36b495452cc74ceda6e3cab1fa27",
+        "items": [
+          {
+            "line": 4,
+            "source": "앨범/가나다.flac",
+            "label": "First",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d0"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 5,
+            "source": "Album/Track.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d1"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 6,
+            "source": "앨범/가나다.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d0"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 7,
+            "source": "앨범/누락.flac",
+            "label": "",
+            "status": "unavailable",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d3"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 8,
+            "source": "absent.flac",
+            "label": "",
+            "status": "missing",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d0": {
+            "id": "00000000-0000-4000-8000-0000000007d0",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "앨범/가나다.flac",
+            "available": true,
+            "title": "합성 🎵 0"
+          },
+          "00000000-0000-4000-8000-0000000007d1": {
+            "id": "00000000-0000-4000-8000-0000000007d1",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Album/Track.flac",
+            "available": true,
+            "title": "합성 🎵 1"
+          },
+          "00000000-0000-4000-8000-0000000007d3": {
+            "id": "00000000-0000-4000-8000-0000000007d3",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "앨범/누락.flac",
+            "available": false,
+            "title": "합성 🎵 3"
+          }
+        },
+        "total": 5,
+        "matched": 3,
+        "unavailable": 1
+      }
+    },
+    {
+      "name": "normalization NFC and full casefold",
+      "input": {
+        "content_base64": "Q2FmZcyBL2XMgS5mbGFjCkFMQlVNL1NUUkFTU0UuRkxBQwpBbGJ1bS9TdHJhw59lLmZsYWMKa2cvRnVsbHdpZHRoLmZsYWM=",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-8-sig",
+        "revision": "b1f23ef6a140c24eac589cd2e0754341f42fab1266af00c5a331fe0aebc257ce",
+        "items": [
+          {
+            "line": 1,
+            "source": "Café/é.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d5"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 2,
+            "source": "ALBUM/STRASSE.FLAC",
+            "label": "",
+            "status": "matched",
+            "match": "case_insensitive",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d2"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 3,
+            "source": "Album/Straße.flac",
+            "label": "",
+            "status": "matched",
+            "match": "case_insensitive",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d2"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 4,
+            "source": "kg/Fullwidth.flac",
+            "label": "",
+            "status": "missing",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d5": {
+            "id": "00000000-0000-4000-8000-0000000007d5",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Café/é.flac",
+            "available": true,
+            "title": "합성 🎵 5"
+          },
+          "00000000-0000-4000-8000-0000000007d2": {
+            "id": "00000000-0000-4000-8000-0000000007d2",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Album/Strasse.flac",
+            "available": true,
+            "title": "합성 🎵 2"
+          }
+        },
+        "total": 4,
+        "matched": 3,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "path status and traversal",
+      "input": {
+        "content_base64": "Li4vc2VjcmV0LmZsYWMKaHR0cHM6Ly9pbnZhbGlkLmV4YW1wbGUvYS5mbGFjCkM6L291dHNpZGUvYS5mbGFjCi8vPy9DOi9zZWNyZXQuZmxhYwpmaWxlOi8vL0M6L011c2ljL0FsYnVtL1RyYWNrLmZsYWMKQWxidW0vVHJhY2suZmxhYw==",
+        "mappings": [
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "root": "c:\\music"
+          }
+        ],
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-8-sig",
+        "revision": "e7cd6aa8b24ba6169694ae0840e2c09b296d86d41aad25f5bf1baa236c12d929",
+        "items": [
+          {
+            "line": 1,
+            "source": "../secret.flac",
+            "label": "",
+            "status": "outside_root",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          },
+          {
+            "line": 2,
+            "source": "https://invalid.example/a.flac",
+            "label": "",
+            "status": "unsupported",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          },
+          {
+            "line": 3,
+            "source": "C:/outside/a.flac",
+            "label": "",
+            "status": "unmapped_root",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          },
+          {
+            "line": 4,
+            "source": "//?/C:/secret.flac",
+            "label": "",
+            "status": "unsupported",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          },
+          {
+            "line": 5,
+            "source": "file:///C:/Music/Album/Track.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d1"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 6,
+            "source": "Album/Track.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d1"
+            ],
+            "candidate_count": 1
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d1": {
+            "id": "00000000-0000-4000-8000-0000000007d1",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Album/Track.flac",
+            "available": true,
+            "title": "합성 🎵 1"
+          }
+        },
+        "total": 6,
+        "matched": 2,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "UNC percent unicode and folder",
+      "input": {
+        "content_base64": "ZmlsZTovL1N5bnRoZXRpY1NlcnZlci9zaGFyZS/slajrspQvJUVBJUIwJTgwJUVCJTgyJTk4JUVCJThCJUE0LmZsYWMKLi4vQWxidW0vVHJhY2suZmxhYwouLi8uLi9lc2NhcGUuZmxhYwpmaWxlOi8vaG9zdDoyMi9uby5mbGFjCmZpbGU6Ly8vYT9wcml2YXRlPW5v",
+        "playlist_folder": "lists",
+        "mappings": [
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "root": "//syntheticserver/share"
+          }
+        ],
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-8-sig",
+        "revision": "7fb64111f9e78130175466400d3c0acf791e741dfafb4c6bb186b3058cefd072",
+        "items": [
+          {
+            "line": 1,
+            "source": "file://SyntheticServer/share/앨범/%EA%B0%80%EB%82%98%EB%8B%A4.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d0"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 2,
+            "source": "../Album/Track.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d1"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 3,
+            "source": "../../escape.flac",
+            "label": "",
+            "status": "outside_root",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          },
+          {
+            "line": 4,
+            "source": "file://host:22/no.flac",
+            "label": "",
+            "status": "invalid",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          },
+          {
+            "line": 5,
+            "source": "file:///a?private=no",
+            "label": "",
+            "status": "invalid",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d0": {
+            "id": "00000000-0000-4000-8000-0000000007d0",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "앨범/가나다.flac",
+            "available": true,
+            "title": "합성 🎵 0"
+          },
+          "00000000-0000-4000-8000-0000000007d1": {
+            "id": "00000000-0000-4000-8000-0000000007d1",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Album/Track.flac",
+            "available": true,
+            "title": "합성 🎵 1"
+          }
+        },
+        "total": 5,
+        "matched": 2,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "nested root segment boundary",
+      "input": {
+        "content_base64": "QzovbXVzaWMvbmVzdGVkL0FsYnVtL1RyYWNrLmZsYWMKQzovbXVzaWMtb3RoZXIvQWxidW0vVHJhY2suZmxhYw==",
+        "mappings": [
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003e9",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "root": "C:/music/nested"
+          }
+        ]
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-8-sig",
+        "revision": "68b7975a0aad361184a8280824aedf96323e745afe1e0aa224fc51d31808ea23",
+        "items": [
+          {
+            "line": 1,
+            "source": "C:/music/nested/Album/Track.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d1"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 2,
+            "source": "C:/music-other/Album/Track.flac",
+            "label": "",
+            "status": "unmapped_root",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d1": {
+            "id": "00000000-0000-4000-8000-0000000007d1",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Album/Track.flac",
+            "available": true,
+            "title": "합성 🎵 1"
+          }
+        },
+        "total": 2,
+        "matched": 1,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "all ambiguous candidates bound revision",
+      "input": {
+        "content_base64": "QzovbXVzaWMvYW1iaWd1b3VzLmZsYWM=",
+        "mappings": [
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003e9",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003ea",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003eb",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003ec",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003ed",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003ee",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003ef",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f0",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f1",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f2",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f3",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f4",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f5",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f6",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f7",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f8",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003f9",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003fa",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003fb",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003fc",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003fd",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003fe",
+            "root": "C:/music"
+          },
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003ff",
+            "root": "C:/music"
+          }
+        ]
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-8-sig",
+        "revision": "2e65f10868311fac753323070a78a3031a3922da3f330bb46b7a35ae273b9779",
+        "items": [
+          {
+            "line": 1,
+            "source": "C:/music/ambiguous.flac",
+            "label": "",
+            "status": "ambiguous",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-000000000834",
+              "00000000-0000-4000-8000-000000000835",
+              "00000000-0000-4000-8000-000000000836",
+              "00000000-0000-4000-8000-000000000837",
+              "00000000-0000-4000-8000-000000000838",
+              "00000000-0000-4000-8000-000000000839",
+              "00000000-0000-4000-8000-00000000083a",
+              "00000000-0000-4000-8000-00000000083b",
+              "00000000-0000-4000-8000-00000000083c",
+              "00000000-0000-4000-8000-00000000083d",
+              "00000000-0000-4000-8000-00000000083e",
+              "00000000-0000-4000-8000-00000000083f",
+              "00000000-0000-4000-8000-000000000840",
+              "00000000-0000-4000-8000-000000000841",
+              "00000000-0000-4000-8000-000000000842",
+              "00000000-0000-4000-8000-000000000843",
+              "00000000-0000-4000-8000-000000000844",
+              "00000000-0000-4000-8000-000000000845",
+              "00000000-0000-4000-8000-000000000846",
+              "00000000-0000-4000-8000-000000000847"
+            ],
+            "candidate_count": 23
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-000000000834": {
+            "id": "00000000-0000-4000-8000-000000000834",
+            "library_id": "00000000-0000-4000-8000-0000000003e9",
+            "path": "ambiguous.flac",
+            "available": false,
+            "title": "Ambiguous 0"
+          },
+          "00000000-0000-4000-8000-000000000835": {
+            "id": "00000000-0000-4000-8000-000000000835",
+            "library_id": "00000000-0000-4000-8000-0000000003ea",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 1"
+          },
+          "00000000-0000-4000-8000-000000000836": {
+            "id": "00000000-0000-4000-8000-000000000836",
+            "library_id": "00000000-0000-4000-8000-0000000003eb",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 2"
+          },
+          "00000000-0000-4000-8000-000000000837": {
+            "id": "00000000-0000-4000-8000-000000000837",
+            "library_id": "00000000-0000-4000-8000-0000000003ec",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 3"
+          },
+          "00000000-0000-4000-8000-000000000838": {
+            "id": "00000000-0000-4000-8000-000000000838",
+            "library_id": "00000000-0000-4000-8000-0000000003ed",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 4"
+          },
+          "00000000-0000-4000-8000-000000000839": {
+            "id": "00000000-0000-4000-8000-000000000839",
+            "library_id": "00000000-0000-4000-8000-0000000003ee",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 5"
+          },
+          "00000000-0000-4000-8000-00000000083a": {
+            "id": "00000000-0000-4000-8000-00000000083a",
+            "library_id": "00000000-0000-4000-8000-0000000003ef",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 6"
+          },
+          "00000000-0000-4000-8000-00000000083b": {
+            "id": "00000000-0000-4000-8000-00000000083b",
+            "library_id": "00000000-0000-4000-8000-0000000003f0",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 7"
+          },
+          "00000000-0000-4000-8000-00000000083c": {
+            "id": "00000000-0000-4000-8000-00000000083c",
+            "library_id": "00000000-0000-4000-8000-0000000003f1",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 8"
+          },
+          "00000000-0000-4000-8000-00000000083d": {
+            "id": "00000000-0000-4000-8000-00000000083d",
+            "library_id": "00000000-0000-4000-8000-0000000003f2",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 9"
+          },
+          "00000000-0000-4000-8000-00000000083e": {
+            "id": "00000000-0000-4000-8000-00000000083e",
+            "library_id": "00000000-0000-4000-8000-0000000003f3",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 10"
+          },
+          "00000000-0000-4000-8000-00000000083f": {
+            "id": "00000000-0000-4000-8000-00000000083f",
+            "library_id": "00000000-0000-4000-8000-0000000003f4",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 11"
+          },
+          "00000000-0000-4000-8000-000000000840": {
+            "id": "00000000-0000-4000-8000-000000000840",
+            "library_id": "00000000-0000-4000-8000-0000000003f5",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 12"
+          },
+          "00000000-0000-4000-8000-000000000841": {
+            "id": "00000000-0000-4000-8000-000000000841",
+            "library_id": "00000000-0000-4000-8000-0000000003f6",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 13"
+          },
+          "00000000-0000-4000-8000-000000000842": {
+            "id": "00000000-0000-4000-8000-000000000842",
+            "library_id": "00000000-0000-4000-8000-0000000003f7",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 14"
+          },
+          "00000000-0000-4000-8000-000000000843": {
+            "id": "00000000-0000-4000-8000-000000000843",
+            "library_id": "00000000-0000-4000-8000-0000000003f8",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 15"
+          },
+          "00000000-0000-4000-8000-000000000844": {
+            "id": "00000000-0000-4000-8000-000000000844",
+            "library_id": "00000000-0000-4000-8000-0000000003f9",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 16"
+          },
+          "00000000-0000-4000-8000-000000000845": {
+            "id": "00000000-0000-4000-8000-000000000845",
+            "library_id": "00000000-0000-4000-8000-0000000003fa",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 17"
+          },
+          "00000000-0000-4000-8000-000000000846": {
+            "id": "00000000-0000-4000-8000-000000000846",
+            "library_id": "00000000-0000-4000-8000-0000000003fb",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 18"
+          },
+          "00000000-0000-4000-8000-000000000847": {
+            "id": "00000000-0000-4000-8000-000000000847",
+            "library_id": "00000000-0000-4000-8000-0000000003fc",
+            "path": "ambiguous.flac",
+            "available": true,
+            "title": "Ambiguous 19"
+          }
+        },
+        "total": 1,
+        "matched": 0,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "utf16 little endian",
+      "input": {
+        "content_base64": "//5oxZS8LwAArJiw5LIuAGYAbABhAGMA",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-16",
+        "revision": "2edf71f857679ee9299c4d222a853e5d00ef9634b022a2c37fdcc8e1bc303396",
+        "items": [
+          {
+            "line": 1,
+            "source": "앨범/가나다.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d0"
+            ],
+            "candidate_count": 1
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d0": {
+            "id": "00000000-0000-4000-8000-0000000007d0",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "앨범/가나다.flac",
+            "available": true,
+            "title": "합성 🎵 0"
+          }
+        },
+        "total": 1,
+        "matched": 1,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "utf16 big endian",
+      "input": {
+        "content_base64": "/v/FaLyUAC+sALCYsuQALgBmAGwAYQBj",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-16",
+        "revision": "ae79a5d174450f8addfbff9749dc353554c3e6113d684b7bb9b0e6667313b6f7",
+        "items": [
+          {
+            "line": 1,
+            "source": "앨범/가나다.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d0"
+            ],
+            "candidate_count": 1
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d0": {
+            "id": "00000000-0000-4000-8000-0000000007d0",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "앨범/가나다.flac",
+            "available": true,
+            "title": "합성 🎵 0"
+          }
+        },
+        "total": 1,
+        "matched": 1,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "cp949 extended Hangul",
+      "input": {
+        "content_base64": "vtm5/C+wobOqtNkuZmxhYwrGUi5mbGFj",
+        "encoding": "cp949",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "cp949",
+        "revision": "59a975d6bd769b70c742a8aec5ee01d91dc96343a1575cf90a53ddd8a4fe6e0e",
+        "items": [
+          {
+            "line": 1,
+            "source": "앨범/가나다.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d0"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 2,
+            "source": "힣.flac",
+            "label": "",
+            "status": "missing",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d0": {
+            "id": "00000000-0000-4000-8000-0000000007d0",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "앨범/가나다.flac",
+            "available": true,
+            "title": "합성 🎵 0"
+          }
+        },
+        "total": 2,
+        "matched": 1,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "shift jis strict Japanese",
+      "input": {
+        "content_base64": "g0qDaS+T+pZ7jOouZmxhYwqBYIFhgXyBkYGSgcouZmxhYw==",
+        "encoding": "shift_jis",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "shift_jis",
+        "revision": "70fa6bafe914a30e363c2bc3f2e4f15328364eaf276b877e1e697af7d8bbf795",
+        "items": [
+          {
+            "line": 1,
+            "source": "カナ/日本語.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d4"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 2,
+            "source": "〜‖−¢£¬.flac",
+            "label": "",
+            "status": "missing",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d4": {
+            "id": "00000000-0000-4000-8000-0000000007d4",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "カナ/日本語.flac",
+            "available": true,
+            "title": "합성 🎵 4"
+          }
+        },
+        "total": 2,
+        "matched": 1,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "western1252 euro",
+      "input": {
+        "content_base64": "Q2Fm6S/pLmZsYWMKgC5mbGFj",
+        "encoding": "cp1252",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "cp1252",
+        "revision": "14fc61291394bc47a97f956908cb7775d49ecf3ed44e379e4b8883a200345666",
+        "items": [
+          {
+            "line": 1,
+            "source": "Café/é.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d5"
+            ],
+            "candidate_count": 1
+          },
+          {
+            "line": 2,
+            "source": "€.flac",
+            "label": "",
+            "status": "missing",
+            "match": null,
+            "candidates": [],
+            "candidate_count": 0
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d5": {
+            "id": "00000000-0000-4000-8000-0000000007d5",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Café/é.flac",
+            "available": true,
+            "title": "합성 🎵 5"
+          }
+        },
+        "total": 2,
+        "matched": 1,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "utf8 bom",
+      "input": {
+        "content_base64": "77u/QWxidW0vVHJhY2suZmxhYw==",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "expected": {
+        "name": "",
+        "encoding": "utf-8-sig",
+        "revision": "8196651635bc672e7a83cd9480d8a909f100ffc49af56e7e4f3756b80d0e9e9d",
+        "items": [
+          {
+            "line": 1,
+            "source": "Album/Track.flac",
+            "label": "",
+            "status": "matched",
+            "match": "exact",
+            "candidates": [
+              "00000000-0000-4000-8000-0000000007d1"
+            ],
+            "candidate_count": 1
+          }
+        ],
+        "assets": {
+          "00000000-0000-4000-8000-0000000007d1": {
+            "id": "00000000-0000-4000-8000-0000000007d1",
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "path": "Album/Track.flac",
+            "available": true,
+            "title": "합성 🎵 1"
+          }
+        },
+        "total": 1,
+        "matched": 1,
+        "unavailable": 0
+      }
+    },
+    {
+      "name": "invalid utf8",
+      "input": {
+        "content_base64": "/y5mbGFj",
+        "encoding": "auto",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "invalid utf16 surrogate",
+      "input": {
+        "content_base64": "//4A2A==",
+        "encoding": "auto",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "invalid cp949",
+      "input": {
+        "content_base64": "gSAuZmxhYw==",
+        "encoding": "cp949",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "invalid1252",
+      "input": {
+        "content_base64": "gS5mbGFj",
+        "encoding": "cp1252",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "Windows jis extension",
+      "input": {
+        "content_base64": "7UAuZmxhYw==",
+        "encoding": "shift_jis",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "utf16 without bom",
+      "input": {
+        "content_base64": "AGEAYg==",
+        "encoding": "auto",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "null text",
+      "input": {
+        "content_base64": "YQAuZmxhYw==",
+        "encoding": "auto",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "HLS rejected",
+      "input": {
+        "content_base64": "I0VYVC1YLVZFUlNJT046MwpodHRwczovL2ludmFsaWQuZXhhbXBsZS9zdHJlYW0=",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "empty comments",
+      "input": {
+        "content_base64": "I0VYVE0zVQojY29tbWVudA==",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "folder escape",
+      "input": {
+        "content_base64": "QWxidW0vVHJhY2suZmxhYw==",
+        "playlist_folder": "../outside",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "absolute folder rejected",
+      "input": {
+        "content_base64": "QWxidW0vVHJhY2suZmxhYw==",
+        "playlist_folder": "/outside",
+        "relative_library_id": "00000000-0000-4000-8000-0000000003e8"
+      },
+      "status": 422
+    },
+    {
+      "name": "unselected libraries",
+      "input": {
+        "content_base64": "QWxidW0vVHJhY2suZmxhYw==",
+        "relative_library_id": null
+      },
+      "status": 403
+    },
+    {
+      "name": "ungranted library",
+      "input": {
+        "content_base64": "QWxidW0vVHJhY2suZmxhYw==",
+        "relative_library_id": "00000000-0000-4000-8000-00000001869f"
+      },
+      "status": 403
+    },
+    {
+      "name": "root must absolute",
+      "input": {
+        "content_base64": "QWxidW0vVHJhY2suZmxhYw==",
+        "mappings": [
+          {
+            "library_id": "00000000-0000-4000-8000-0000000003e8",
+            "root": "music"
+          }
+        ]
+      },
+      "status": 422
+    }
+  ]
+}

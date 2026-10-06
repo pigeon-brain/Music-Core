@@ -1,4 +1,5 @@
 import argparse
+import base64
 import hashlib
 import http.server
 import threading
@@ -376,6 +377,40 @@ try:
     assert saved_smart['limit'] == 500 and saved_smart['sort_by'] == 'title' and saved_smart['entries'] == []
     assert request('/api/playlists/' + smart_id + '/items')[1]['total'] > 0
     check('offline smart draft defaults and actual catalog rule evaluation')
+    document = {'content_base64':base64.b64encode(b'#EXTM3U\n#PLAYLIST:Synthetic M3U\nrenamed.flac\nrenamed.flac').decode(),
+        'relative_library_id':library['id']}
+    _, file_preview = request('/api/playlist-files/preview','POST',document)
+    assert file_preview['matched'] == 2 and file_preview['total'] == 2
+    file_id = str(uuid.uuid4())
+    file_import = {'document':document,'preview_revision':file_preview['revision'],
+        'playlist_id':file_id,'operation_id':str(uuid.uuid4()),'user_id':'owner',
+        'name':'Synthetic M3U imported','choices':[asset_id,asset_id]}
+    _, file_saved = request('/api/playlist-files/import','POST',file_import)
+    assert file_saved['entries'] == [asset_id,asset_id]
+    assert request('/api/playlist-files/import','POST',file_import)[1] == file_saved
+    _, file_export = request('/api/playlists/' + file_id + '/export-m3u','POST',{'expected_version':1})
+    assert file_export['text'].count('./renamed.flac\r\n') == 2 and file_export['kind'] == 'STATIC'
+    check('native CLI M3U catalog preview duplicate import receipt and CRLF export')
+    def standard(endpoint, **values):
+        query=urllib.parse.urlencode({'apiKey':token,'f':'json','c':'synthetic-cli',**values},doseq=True)
+        status,envelope=request('/rest/'+endpoint+'.view?'+query)
+        body=envelope['subsonic-response']
+        assert status==200 and body['status']=='ok', endpoint
+        return body
+    assert request('/api/status')[1]['capabilities']['standard_saved_queue'] is True
+    standard('ping')
+    assert any(row['id']==asset_id for row in standard('search3',musicFolderId=library['id'])['searchResult3']['song'])
+    assert len(standard('getPlaylist',id=file_id)['playlist']['entry'])==2
+    standard('savePlayQueue',id=[asset_id,remote_asset,asset_id],current=remote_asset,position=41250)
+    standard_queue=standard('getPlayQueue')['playQueue']
+    assert [row['id'] for row in standard_queue['entry']]==[asset_id,remote_asset,asset_id]
+    assert standard_queue['current']==remote_asset and standard_queue['position']==41250
+    check('native CLI standard catalog playlist and independent saved queue')
+    raw_query=urllib.parse.urlencode({'apiKey':token,'id':asset_id,'format':'raw'})
+    assert request('/rest/stream.view?'+raw_query,headers={'Range':'bytes=0-31'}) == (206,original.read_bytes()[:32])
+    raw_query=urllib.parse.urlencode({'apiKey':token,'id':remote_asset,'format':'raw'})
+    assert request('/rest/stream.view?'+raw_query,headers={'Range':'bytes=0-31'}) == (206,original.read_bytes()[:32])
+    check('native CLI standard local and remote original Range stream')
     p.terminate()
     p.wait(timeout=10)
     p = start()
@@ -388,6 +423,11 @@ try:
     assert request('/api/playlists/' + personal_id)[1]['entries'] == [remote_asset]
     assert request('/api/playlists/' + draft_id)[1] == edited_draft
     assert request('/api/playlists/' + smart_id)[1] == saved_smart
+    assert request('/api/playlists/' + file_id)[1] == file_saved
+    assert request('/api/playlist-files/import','POST',file_import)[1] == file_saved
+    restored_standard_queue=standard('getPlayQueue')['playQueue']
+    assert [row['id'] for row in restored_standard_queue['entry']]==[asset_id,remote_asset,asset_id]
+    assert restored_standard_queue['position']==41250
     check('CLI shutdown and restart retains local and remote state')
     if args.hold_ui_seconds:
         print('Synthetic Controller available:', base, flush=True)

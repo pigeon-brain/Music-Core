@@ -62,7 +62,10 @@ func TestStandaloneOwnerPostgres(t *testing.T) {
 		t.Fatal("standalone health claimed an unavailable migration capability")
 	}
 	check("/api/not-yet-migrated", http.StatusNotImplemented)
-	check("/rest/not-yet-migrated.view", http.StatusNotImplemented)
+	standard := check("/rest/not-yet-migrated.view?f=json", http.StatusOK)
+	if standard["subsonic-response"].(map[string]any)["status"] != "failed" {
+		t.Fatal("standard route bypassed authentication")
+	}
 	check("/not-a-route", http.StatusNotFound)
 	scanJobsSQL(t, fixtureCtx, pool, `ALTER TABLE source_playlist_links RENAME COLUMN source_revision TO synthetic_missing_revision`)
 	check("/health", http.StatusServiceUnavailable)
