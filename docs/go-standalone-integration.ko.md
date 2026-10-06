@@ -76,7 +76,7 @@ DB 이름은 `musiccore_go_probe_`로 시작해야 한다. 증거 폴더가 이�
 ## 운영 교체 전 남은 조건
 
 - Controller가 사용하는 나머지 미이식 API와 background owner,
-  provenance/관리·외부 provider와 M3U 이관 계약의 통합 검증.
+  외부 provider 동기화·표준 OpenSubsonic와 M3U 이관 계약의 통합 검증.
 - 빈 로컬 루트/연결 상실, 수동 재조정 충돌·다중 판본·identity/evidence 사례.
 - FFmpeg 변환·커버, 권한·DB 복구·동일 조건 HTTP/CPU/USS/RSS 비교,
   OS별 설치·업그레이드 패키징과 Windows/Linux/Android 어댑터 검증.
@@ -174,3 +174,20 @@ playlist·receipt·link의 필수 열도 readiness에서 검사한다. 전체 �
 교체, 동일 조건 제품 성능, OS 패키징·배포 라이선스 게이트는 남는다.
 개발용 FFmpeg 바이너리를 제품 배포물에 포함하거나 라이선스 게이트가
 완료됐다는 뜻은 아니다.
+
+## 메타데이터 출처와 수동 공급자 매핑
+
+Controller 곡 정보의 `GET /api/assets/{id}/provenance`도 Go에 연결했다.
+원본 raw tags·normalized tags를 구분하고 현재 계정의 사용자 태그와
+`navidrome-primary` 가져온 상태만 반환한다. 음악 파일을 열거나 원본 태그를
+수정하지 않는다. 라이브러리 접근 권한이 있으면 missing 상태의 원본 정보도
+유지하며, 다른 계정의 상태는 조회하지 않는다. 결과는 `no-store`다.
+
+`POST /api/provider-mappings`는 설정된 관리자 인증만 허용하고 기존 곡
+접근 권한을 검사한 뒤 unique(instance, external_id)와 FK를 유지한 채
+`manual` 연결을 저장한다. 외부 서버 쓰기나 임의 URL 요청은 하지 않는다.
+실제 PostgreSQL/HTTP에서 두 계정의 태그·외부 상태 격리, raw/normalized 구분,
+missing 조회, 관리자 저장·중복 409, 일반 사용자 403, 미등록 곡 404,
+추가 필드 422, 권한 회수 404와 토큰 폐기 401을 확인했다.
+기존 `/api/providers/navidrome/sync` 전체 동기화와 M3U/OpenSubsonic API는
+이 작은 조회·수동 매핑 경로의 완료로 대체하지 않는다.
