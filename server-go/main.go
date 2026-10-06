@@ -33,21 +33,22 @@ type principal struct {
 	Digest    string
 }
 type server struct {
-	pool        *pgxpool.Pool
-	adminDigest [32]byte
-	mediaSecret []byte
-	remote      *remoteSourcesRuntime
-	offline     *offlineCache
-	artwork     *artworkRuntime
-	warmer      *artworkWarmer
-	upstream    *url.URL
-	proxy       *httputil.ReverseProxy
-	artists     artistCache
-	playback    *playbackRuntime
-	discovery   *discoveryRuntime
-	scans       *scanJobsRuntime
-	metadata    *scanLocalMetadataRuntime
-	lifecycle   *standaloneLifecycle
+	pool           *pgxpool.Pool
+	adminDigest    [32]byte
+	mediaSecret    []byte
+	remote         *remoteSourcesRuntime
+	offline        *offlineCache
+	artwork        *artworkRuntime
+	warmer         *artworkWarmer
+	upstream       *url.URL
+	proxy          *httputil.ReverseProxy
+	artists        artistCache
+	artistMetadata *artistMetadataRuntime
+	playback       *playbackRuntime
+	discovery      *discoveryRuntime
+	scans          *scanJobsRuntime
+	metadata       *scanLocalMetadataRuntime
+	lifecycle      *standaloneLifecycle
 }
 
 var errUnauthorized = errors.New("unauthorized")
@@ -102,7 +103,7 @@ func stripIdentityHeaders(h http.Header) {
 }
 
 func newServer(pool *pgxpool.Pool, token string, upstream *url.URL) *server {
-	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), mediaSecret: []byte(token), upstream: upstream}
+	s := &server{pool: pool, adminDigest: sha256.Sum256([]byte(token)), mediaSecret: []byte(token), upstream: upstream, artistMetadata: newArtistMetadataRuntime()}
 	if upstream == nil {
 		return s
 	}
@@ -231,6 +232,12 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.servePlaylists(w, r) {
+		return
+	}
+	if s.serveArtistEdits(w, r) {
+		return
+	}
+	if s.serveArtistInfo(w, r) {
 		return
 	}
 	if s.serveArtists(w, r) {

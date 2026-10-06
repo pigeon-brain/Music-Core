@@ -281,3 +281,40 @@ Python 계약 26개도 통과했다. `go vet`, 독립 CLI 빌드 통과; JS/TS �
 이것은 소스/합성 통합 단계다. 운영 Core는 Python 0.3.107이며 Go 0.4.0 배포가
 아니다. 아티스트 편집·외부 정보·legacy sync·trusted access·기존 DB upgrade,
 라이선스/OS 패키징·동일 조건 성능·장기 안정성·실제 운영 교체는 계속 진행한다.
+
+## 아티스트 수정·분리·공개 소개 — 2026-10-07
+
+Go 독립 서버에 곡의 아티스트 크레딧 GET/PUT, 확인된 증거 초기화 DELETE,
+아티스트 일괄 분리 preview/apply, 공개 소개 검색/조회 POST를 연결했다.
+수동 크레딧은 원본 파일 태그·표시값·역할과 분리해 저장한다. 빈 수동 배열과
+원본 복원(null)을 구분하며, 같은 저장의 재시도는 수정 버전을 다시 올리지 않는다.
+외부 증거는 현재 메타데이터 해시에만 적용하고 수동 편집과 별도로 유지한다.
+스캔과 같은 라이브러리→곡 ID 순서로 잠그며, 분리는 색인 source hash/version
+revision과 현재 대상 집합을 다시 검사한다. 전체 변경이 하나의 transaction이다.
+카탈로그 검색·라이브러리 cache revision·재생 큐 메타데이터도 함께 갱신한다.
+
+소개 선택은 artist profile에만 저장한다. 로컬 아티스트 신원이나 음원 태그를
+선택한 공개 검색 결과로 바꾸지 않는다. 기본 GET/스캔/시작에는 외부 조회가 없다.
+고정 MusicBrainz/Wikidata/Wikipedia HTTPS API만 사용하며, proxy 환경변수와
+redirect를 사용하지 않는다. 최대 2개 조회, MusicBrainz 호출 간격 1.1초,
+응답 256KiB, 검색 20개·15분/64개 cache, 소개 4,000자·24시간 DB cache를 유지한다.
+소개/이미지를 만들지 않고 실제 자료·Wikipedia CC BY-SA 출처를 표시한다.
+공개 조회 전에 DB 연결을 반환하고, 저장 전에 관리자 인증·접근 가능한 아티스트·
+canonical ID·기존 profile revision을 다시 검사한다. 실패는 기존 소개를 보존한다.
+
+원래 Python의 아티스트 색인/입력 **23개**, 공개 소개/검색 **6개** 결과를 대조했다.
+실제 PostgreSQL/HTTP에서 동시 분리 한 건 성공/다른 한 건 충돌, 두 번째 곡의
+의도적 실패로 전체 rollback, 수동 저장 retry·권한 회수·cache 갱신·새 owner 조회,
+스캔과 편집의 lock 순서를 확인했다. 공개 API는 로컬 HTTP fixture로 검증했다.
+단일 DB 연결을 차단된 외부 요청 중 다른 쓰기에 반환했고, 조회 중 라이브러리가
+unavailable이 되면 새 소개 저장을 거부했다. 실제 공개 서비스에 부하를 주지 않았다.
+
+독립 Go CLI 통합 **33개**를 통과했다. 실제 파일 메타데이터/로컬·원격 scan,
+Range 재생·Controller·사용자 상태·M3U/표준 API 흐름에 아티스트 수정/분리/증거
+초기화와 재스캔·프로세스 재시작 후 수동 크레딧 보존을 추가했다. 합성 음원 bytes는
+변경 전후 같았다. Go build/vet 통과; JS/TS 변경은 없다.
+
+녹음/발매 증거의 외부 조회 및 보수적 후보 합의(resolve/apply)는 아직 남아 있다.
+legacy Navidrome sync, trusted access, 기존 DB 점진 upgrade·백업 복구, 패키징/
+라이선스·동일 조건 성능·장기 안정성·운영 교체도 계속 진행한다. 운영 Python
+0.3.107을 아직 Go로 교체하지 않았으며 이 소스 게시를 0.4.0 운영 배포로 표현하지 않는다.

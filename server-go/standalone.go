@@ -145,10 +145,15 @@ func standaloneDatabaseReady(ctx context.Context, pool *pgxpool.Pool) error {
 		sq.user_id,sq.entries,sq.current,sq."position",sq.client,sq.updated_at,
 		ij.id,ij.user_id,ij.created_at,ij.status,ij.snapshot,ij.result,
 		ir.user_id,ir.library_id,ir.service,ir.imported_at,ir.summary,
-		ps.instance,ps.user_id,ps.asset_id,ps."values",ps.fetched_at
+		ps.instance,ps.user_id,ps.asset_id,ps."values",ps.fetched_at,
+		ai.asset_id,ai.source_hash,ai."values",ai.file_credits,ai.override,ai.version,
+		ar.id,ar.name,ar.name_key,ar.musicbrainz_id,
+		ta.asset_id,ta.artist_id,ta.role,ta.position,ta.credited_name,ta.name_key,ta.source,
+		ap.artist_id,ap."values",ap.updated_at
         FROM libraries l,api_tokens t,playback_sessions p,scan_jobs j,remote_sources r,file_assets a,
 		playlists pl,playlist_receipts pr,source_playlist_links sl,subsonic_queues sq,
-		state_imports ij,state_import_receipts ir,provider_user_state ps LIMIT 0`)
+		state_imports ij,state_import_receipts ir,provider_user_state ps,
+		artist_indexes ai,artists ar,track_artists ta,artist_profiles ap LIMIT 0`)
 	return err
 }
 
@@ -281,6 +286,9 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 }
 
 func (s *server) closeRuntime() {
+	if s.artistMetadata != nil {
+		s.artistMetadata.client.CloseIdleConnections()
+	}
 	closeOwners := func() {
 		if s.lifecycle != nil {
 			s.lifecycle.cancel()

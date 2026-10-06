@@ -437,6 +437,29 @@ try:
     else:
         raise AssertionError('committed album precache did not finish')
     check('native CLI committed local cover precache owner reaches idle')
+    credit_path = '/api/assets/'+asset_id+'/artists'
+    original_credits = request(credit_path)[1]
+    manual_input = {'expected_version':original_credits['version'],'credits':[
+        {'name':'Synthetic Manual A & Synthetic Manual B','role':'primary'}]}
+    manual_credits = request(credit_path,'PUT',manual_input)[1]
+    assert manual_credits['manual'] is True
+    assert request(credit_path,'PUT',manual_input)[1] == manual_credits
+    manual_artist_id = manual_credits['artist_ids'][0]
+    split_path = '/api/browse/artists/'+manual_artist_id+'/split'
+    split_preview = request(split_path)[1]
+    assert split_preview['tracks']==1
+    split_input = {'expected_revision':split_preview['revision'],'names':['Synthetic Manual A','Synthetic Manual B']}
+    split_result = request(split_path,'POST',split_input)[1]
+    assert split_result['tracks']==1 and len(split_result['artists'])==2
+    saved_credits = request(credit_path)[1]
+    assert saved_credits['artist']==split_input['names']
+    assert request('/api/assets/'+asset_id+'/artist-evidence','DELETE',{'expected_version':saved_credits['version']})[1]==saved_credits
+    assert request('/api/browse/artists/'+saved_credits['artist_ids'][0]+'/info','POST',{},expected_status=422)[0]==422
+    check('native CLI artist manual replay split evidence reset and explicit info gate')
+    scan(library['id'])
+    assert request(credit_path)[1] == saved_credits
+    check('native CLI rescan preserves manual artist credits and source audio')
+    assert (music/'renamed.flac').read_bytes()==original.read_bytes()
     p.terminate()
     p.wait(timeout=10)
     p = start()
@@ -457,6 +480,7 @@ try:
     assert request('/api/imports/'+local_import['id']+'/apply','POST',apply_local)[1]==local_import_result
     assert request('/api/imports/'+remote_import['id'])[1]['status']=='applied'
     assert len(request('/api/imports/status')[1]['items'])>=2
+    assert request(credit_path)[1] == saved_credits
     check('CLI shutdown and restart retains local and remote state')
     if args.hold_ui_seconds:
         print('Synthetic Controller available:', base, flush=True)

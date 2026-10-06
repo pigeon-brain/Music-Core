@@ -1,0 +1,2636 @@
+{
+  "tags": {
+    "artist": [
+      "合成 & Other"
+    ],
+    "album_artist": [
+      "Synthetic Album Artist"
+    ],
+    "title": "Synthetic",
+    "album": "Synthetic Album"
+  },
+  "raw": {
+    "ARTIST": [
+      "合成 & Other"
+    ],
+    "COMPOSER": [
+      "Synthetic Composer"
+    ]
+  },
+  "cases": [
+    {
+      "name": "initialize manual credits",
+      "mode": "credits",
+      "input": {
+        "expected_version": 0,
+        "credits": [
+          {
+            "name": "Synthetic A",
+            "role": "primary",
+            "musicbrainz_id": null
+          },
+          {
+            "name": "Synthetic B",
+            "role": "featured",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ]
+      },
+      "old": null,
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic A",
+              "role": "primary",
+              "musicbrainz_id": null,
+              "position": 0,
+              "source": "manual",
+              "id": "2587f0a3-b129-5b34-b8c1-5da3dc2ae426"
+            },
+            {
+              "name": "Synthetic B",
+              "role": "featured",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+              "position": 0,
+              "source": "manual",
+              "id": "9e92e75b-e46d-5757-9044-68449d0e1c16"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Synthetic A",
+            "Synthetic B"
+          ],
+          "artist_ids": [
+            "2587f0a3-b129-5b34-b8c1-5da3dc2ae426",
+            "9e92e75b-e46d-5757-9044-68449d0e1c16"
+          ],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [
+          {
+            "name": "Synthetic A",
+            "role": "primary",
+            "musicbrainz_id": null
+          },
+          {
+            "name": "Synthetic B",
+            "role": "featured",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ],
+        "Version": 1
+      }
+    },
+    {
+      "name": "lost response replay with stale version",
+      "mode": "credits",
+      "input": {
+        "expected_version": 0,
+        "credits": [
+          {
+            "name": "Synthetic A",
+            "role": "primary",
+            "musicbrainz_id": null
+          },
+          {
+            "name": "Synthetic B",
+            "role": "featured",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ]
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic A",
+              "role": "primary",
+              "musicbrainz_id": null,
+              "position": 0,
+              "source": "manual",
+              "id": "2587f0a3-b129-5b34-b8c1-5da3dc2ae426"
+            },
+            {
+              "name": "Synthetic B",
+              "role": "featured",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+              "position": 0,
+              "source": "manual",
+              "id": "9e92e75b-e46d-5757-9044-68449d0e1c16"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Synthetic A",
+            "Synthetic B"
+          ],
+          "artist_ids": [
+            "2587f0a3-b129-5b34-b8c1-5da3dc2ae426",
+            "9e92e75b-e46d-5757-9044-68449d0e1c16"
+          ],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [
+          {
+            "name": "Synthetic A",
+            "role": "primary",
+            "musicbrainz_id": null
+          },
+          {
+            "name": "Synthetic B",
+            "role": "featured",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ],
+        "Version": 1
+      },
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic A",
+              "role": "primary",
+              "musicbrainz_id": null,
+              "position": 0,
+              "source": "manual",
+              "id": "2587f0a3-b129-5b34-b8c1-5da3dc2ae426"
+            },
+            {
+              "name": "Synthetic B",
+              "role": "featured",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+              "position": 0,
+              "source": "manual",
+              "id": "9e92e75b-e46d-5757-9044-68449d0e1c16"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Synthetic A",
+            "Synthetic B"
+          ],
+          "artist_ids": [
+            "2587f0a3-b129-5b34-b8c1-5da3dc2ae426",
+            "9e92e75b-e46d-5757-9044-68449d0e1c16"
+          ],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [
+          {
+            "name": "Synthetic A",
+            "role": "primary",
+            "musicbrainz_id": null
+          },
+          {
+            "name": "Synthetic B",
+            "role": "featured",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ],
+        "Version": 1
+      }
+    },
+    {
+      "name": "stale different write rejected",
+      "mode": "credits",
+      "input": {
+        "expected_version": 0,
+        "credits": [
+          {
+            "name": "Different",
+            "role": "primary",
+            "musicbrainz_id": null
+          }
+        ]
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic A",
+              "role": "primary",
+              "musicbrainz_id": null,
+              "position": 0,
+              "source": "manual",
+              "id": "2587f0a3-b129-5b34-b8c1-5da3dc2ae426"
+            },
+            {
+              "name": "Synthetic B",
+              "role": "featured",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+              "position": 0,
+              "source": "manual",
+              "id": "9e92e75b-e46d-5757-9044-68449d0e1c16"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Synthetic A",
+            "Synthetic B"
+          ],
+          "artist_ids": [
+            "2587f0a3-b129-5b34-b8c1-5da3dc2ae426",
+            "9e92e75b-e46d-5757-9044-68449d0e1c16"
+          ],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [
+          {
+            "name": "Synthetic A",
+            "role": "primary",
+            "musicbrainz_id": null
+          },
+          {
+            "name": "Synthetic B",
+            "role": "featured",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ],
+        "Version": 1
+      },
+      "status": 409
+    },
+    {
+      "name": "clear manual and resolve known collaboration",
+      "mode": "credits",
+      "input": {
+        "expected_version": 1,
+        "credits": null
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic A",
+              "role": "primary",
+              "musicbrainz_id": null,
+              "position": 0,
+              "source": "manual",
+              "id": "2587f0a3-b129-5b34-b8c1-5da3dc2ae426"
+            },
+            {
+              "name": "Synthetic B",
+              "role": "featured",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+              "position": 0,
+              "source": "manual",
+              "id": "9e92e75b-e46d-5757-9044-68449d0e1c16"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Synthetic A",
+            "Synthetic B"
+          ],
+          "artist_ids": [
+            "2587f0a3-b129-5b34-b8c1-5da3dc2ae426",
+            "9e92e75b-e46d-5757-9044-68449d0e1c16"
+          ],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [
+          {
+            "name": "Synthetic A",
+            "role": "primary",
+            "musicbrainz_id": null
+          },
+          {
+            "name": "Synthetic B",
+            "role": "featured",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ],
+        "Version": 1
+      },
+      "resolution": [
+        [
+          "合成",
+          "Other"
+        ],
+        {},
+        []
+      ],
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "合成 & Other"
+          ],
+          "artist_ids": [
+            "a095fd19-126e-5ee5-8411-a498a79f19a6"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ]
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": null,
+        "Version": 2
+      }
+    },
+    {
+      "name": "empty manual deliberately hides credits",
+      "mode": "credits",
+      "input": {
+        "expected_version": 2,
+        "credits": []
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "合成 & Other"
+          ],
+          "artist_ids": [
+            "a095fd19-126e-5ee5-8411-a498a79f19a6"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ]
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": null,
+        "Version": 2
+      },
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [],
+          "artist_ids": [],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [],
+        "Version": 3
+      }
+    },
+    {
+      "name": "empty manual replay",
+      "mode": "credits",
+      "input": {
+        "expected_version": 0,
+        "credits": []
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [],
+          "artist_ids": [],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [],
+        "Version": 3
+      },
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [],
+          "artist_ids": [],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [],
+        "Version": 3
+      }
+    },
+    {
+      "name": "clear empty manual restores file roles",
+      "mode": "credits",
+      "input": {
+        "expected_version": 3,
+        "credits": null
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [],
+          "artist_ids": [],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": []
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": [],
+        "Version": 3
+      },
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "合成 & Other"
+          ],
+          "artist_ids": [
+            "a095fd19-126e-5ee5-8411-a498a79f19a6"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ]
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "issues": []
+        },
+        "Override": null,
+        "Version": 4
+      }
+    },
+    {
+      "name": "confirmed evidence replaces only supplied role",
+      "mode": "evidence",
+      "input": {
+        "expected_version": 4
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "合成 & Other"
+          ],
+          "artist_ids": [
+            "a095fd19-126e-5ee5-8411-a498a79f19a6"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ]
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "issues": []
+        },
+        "Override": null,
+        "Version": 4
+      },
+      "evidence": {
+        "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+        "credits": [
+          {
+            "name": "Confirmed Synthetic",
+            "role": "primary",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+            "source": "musicbrainz",
+            "position": 0
+          }
+        ],
+        "evidence": {
+          "recording_id": "00000000-0000-4000-8000-000000000122",
+          "source_urls": [
+            "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+          ]
+        }
+      },
+      "expected": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            },
+            {
+              "name": "Confirmed Synthetic",
+              "role": "primary",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+              "source": "musicbrainz",
+              "position": 0,
+              "id": "85825468-42d6-59fb-a5f4-0dc264411a3e"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Confirmed Synthetic"
+          ],
+          "artist_ids": [
+            "85825468-42d6-59fb-a5f4-0dc264411a3e"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": null,
+        "Version": 5
+      }
+    },
+    {
+      "name": "identical evidence no second write",
+      "mode": "evidence",
+      "input": {
+        "expected_version": 5
+      },
+      "old": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            },
+            {
+              "name": "Confirmed Synthetic",
+              "role": "primary",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+              "source": "musicbrainz",
+              "position": 0,
+              "id": "85825468-42d6-59fb-a5f4-0dc264411a3e"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Confirmed Synthetic"
+          ],
+          "artist_ids": [
+            "85825468-42d6-59fb-a5f4-0dc264411a3e"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": null,
+        "Version": 5
+      },
+      "evidence": {
+        "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+        "credits": [
+          {
+            "name": "Confirmed Synthetic",
+            "role": "primary",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+            "source": "musicbrainz",
+            "position": 0
+          }
+        ],
+        "evidence": {
+          "recording_id": "00000000-0000-4000-8000-000000000122",
+          "source_urls": [
+            "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+          ]
+        }
+      },
+      "expected": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            },
+            {
+              "name": "Confirmed Synthetic",
+              "role": "primary",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+              "source": "musicbrainz",
+              "position": 0,
+              "id": "85825468-42d6-59fb-a5f4-0dc264411a3e"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Confirmed Synthetic"
+          ],
+          "artist_ids": [
+            "85825468-42d6-59fb-a5f4-0dc264411a3e"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": null,
+        "Version": 5
+      }
+    },
+    {
+      "name": "manual override keeps file evidence separately",
+      "mode": "credits",
+      "input": {
+        "expected_version": 5,
+        "credits": [
+          {
+            "name": "Manual Again",
+            "role": "primary",
+            "musicbrainz_id": null
+          }
+        ]
+      },
+      "old": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            },
+            {
+              "name": "Confirmed Synthetic",
+              "role": "primary",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+              "source": "musicbrainz",
+              "position": 0,
+              "id": "85825468-42d6-59fb-a5f4-0dc264411a3e"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Confirmed Synthetic"
+          ],
+          "artist_ids": [
+            "85825468-42d6-59fb-a5f4-0dc264411a3e"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": null,
+        "Version": 5
+      },
+      "expected": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Manual Again",
+              "role": "primary",
+              "musicbrainz_id": null,
+              "position": 0,
+              "source": "manual",
+              "id": "6f320d0a-2f12-57be-8251-5e4acdbf8024"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Manual Again"
+          ],
+          "artist_ids": [
+            "6f320d0a-2f12-57be-8251-5e4acdbf8024"
+          ],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": [],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": [
+          {
+            "name": "Manual Again",
+            "role": "primary",
+            "musicbrainz_id": null
+          }
+        ],
+        "Version": 6
+      }
+    },
+    {
+      "name": "clear manual returns confirmed evidence",
+      "mode": "credits",
+      "input": {
+        "expected_version": 6,
+        "credits": null
+      },
+      "old": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Manual Again",
+              "role": "primary",
+              "musicbrainz_id": null,
+              "position": 0,
+              "source": "manual",
+              "id": "6f320d0a-2f12-57be-8251-5e4acdbf8024"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Manual Again"
+          ],
+          "artist_ids": [
+            "6f320d0a-2f12-57be-8251-5e4acdbf8024"
+          ],
+          "album_artist": [],
+          "album_artist_ids": [],
+          "composer": [],
+          "composer_ids": [],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": [
+          {
+            "name": "Manual Again",
+            "role": "primary",
+            "musicbrainz_id": null
+          }
+        ],
+        "Version": 6
+      },
+      "expected": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            },
+            {
+              "name": "Confirmed Synthetic",
+              "role": "primary",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+              "source": "musicbrainz",
+              "position": 0,
+              "id": "85825468-42d6-59fb-a5f4-0dc264411a3e"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Confirmed Synthetic"
+          ],
+          "artist_ids": [
+            "85825468-42d6-59fb-a5f4-0dc264411a3e"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": null,
+        "Version": 7
+      }
+    },
+    {
+      "name": "reset evidence returns file credits",
+      "mode": "evidence",
+      "input": {
+        "expected_version": 7
+      },
+      "old": {
+        "SourceHash": "1057391fbadac4c55066ac78a5af907ba579a5459bab91b4cd3583f88a705357",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            },
+            {
+              "name": "Confirmed Synthetic",
+              "role": "primary",
+              "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+              "source": "musicbrainz",
+              "position": 0,
+              "id": "85825468-42d6-59fb-a5f4-0dc264411a3e"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "Confirmed Synthetic"
+          ],
+          "artist_ids": [
+            "85825468-42d6-59fb-a5f4-0dc264411a3e"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ],
+          "artist_evidence": {
+            "recording_id": "00000000-0000-4000-8000-000000000122",
+            "source_urls": [
+              "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+            ]
+          }
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "issues": [],
+          "evidence": {
+            "source_hash": "c966980008b7a4bc16896428d1cbb667e7725ec59e7f813e2cbf8a135e07cce2",
+            "credits": [
+              {
+                "name": "Confirmed Synthetic",
+                "role": "primary",
+                "musicbrainz_id": "00000000-0000-4000-8000-000000000121",
+                "source": "musicbrainz",
+                "position": 0
+              }
+            ],
+            "evidence": {
+              "recording_id": "00000000-0000-4000-8000-000000000122",
+              "source_urls": [
+                "https://musicbrainz.org/recording/00000000-0000-4000-8000-000000000122"
+              ]
+            }
+          }
+        },
+        "Override": null,
+        "Version": 7
+      },
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "合成 & Other"
+          ],
+          "artist_ids": [
+            "a095fd19-126e-5ee5-8411-a498a79f19a6"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ]
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": null,
+        "Version": 8
+      }
+    },
+    {
+      "name": "reset absent evidence no write",
+      "mode": "evidence",
+      "input": {
+        "expected_version": 8
+      },
+      "old": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "合成 & Other"
+          ],
+          "artist_ids": [
+            "a095fd19-126e-5ee5-8411-a498a79f19a6"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ]
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": null,
+        "Version": 8
+      },
+      "expected": {
+        "SourceHash": "a11de761a88780691ff01232256938577f4e1789b18eb869bd31e693027cdfab",
+        "Values": {
+          "artist_credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "a095fd19-126e-5ee5-8411-a498a79f19a6"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag",
+              "id": "360b719d-fc77-55b4-a508-41df72b6b130"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag",
+              "id": "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+            }
+          ],
+          "artist_credit_issues": [],
+          "artist_display": [
+            "合成 & Other"
+          ],
+          "album_artist_display": [
+            "Synthetic Album Artist"
+          ],
+          "artist": [
+            "合成 & Other"
+          ],
+          "artist_ids": [
+            "a095fd19-126e-5ee5-8411-a498a79f19a6"
+          ],
+          "album_artist": [
+            "Synthetic Album Artist"
+          ],
+          "album_artist_ids": [
+            "360b719d-fc77-55b4-a508-41df72b6b130"
+          ],
+          "composer": [
+            "Synthetic Composer"
+          ],
+          "composer_ids": [
+            "2d661ee5-4170-579c-9686-4eb1bbdc2fe4"
+          ]
+        },
+        "FileCredits": {
+          "credits": [
+            {
+              "name": "合成 & Other",
+              "role": "primary",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Album Artist",
+              "role": "album",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "artist_tag"
+            },
+            {
+              "name": "Synthetic Composer",
+              "role": "composer",
+              "position": 0,
+              "musicbrainz_id": null,
+              "source": "composer_tag"
+            }
+          ],
+          "issues": []
+        },
+        "Override": null,
+        "Version": 8
+      }
+    }
+  ],
+  "validation": [
+    {
+      "name": "trim name and UUID",
+      "mode": "credits",
+      "input": {
+        "expected_version": 0,
+        "credits": [
+          {
+            "name": "  합성  ",
+            "role": "primary",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ]
+      },
+      "expected": {
+        "expected_version": 0,
+        "credits": [
+          {
+            "name": "합성",
+            "role": "primary",
+            "musicbrainz_id": "00000000-0000-4000-8000-000000000120"
+          }
+        ]
+      }
+    },
+    {
+      "name": "null override",
+      "mode": "credits",
+      "input": {
+        "expected_version": 1,
+        "credits": null
+      },
+      "expected": {
+        "expected_version": 1,
+        "credits": null
+      }
+    },
+    {
+      "name": "missing required credits",
+      "mode": "credits",
+      "input": {
+        "expected_version": 1
+      },
+      "status": 422
+    },
+    {
+      "name": "unknown top field",
+      "mode": "credits",
+      "input": {
+        "expected_version": 1,
+        "credits": null,
+        "extra": true
+      },
+      "status": 422
+    },
+    {
+      "name": "blank name",
+      "mode": "credits",
+      "input": {
+        "expected_version": 1,
+        "credits": [
+          {
+            "name": "  ",
+            "role": "primary"
+          }
+        ]
+      },
+      "status": 422
+    },
+    {
+      "name": "unknown role",
+      "mode": "credits",
+      "input": {
+        "expected_version": 1,
+        "credits": [
+          {
+            "name": "A",
+            "role": "unknown"
+          }
+        ]
+      },
+      "status": 422
+    },
+    {
+      "name": "unknown credit field",
+      "mode": "credits",
+      "input": {
+        "expected_version": 1,
+        "credits": [
+          {
+            "name": "A",
+            "role": "primary",
+            "source": "file"
+          }
+        ]
+      },
+      "status": 422
+    },
+    {
+      "name": "Unicode duplicate split",
+      "mode": "split",
+      "input": {
+        "names": [
+          "Ａ",
+          "a"
+        ],
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": 422
+    },
+    {
+      "name": "Unicode distinct split",
+      "mode": "split",
+      "input": {
+        "names": [
+          "合成",
+          "Other"
+        ],
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected": {
+        "names": [
+          "合成",
+          "Other"
+        ],
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "negative expected",
+      "mode": "evidence",
+      "input": {
+        "expected_version": -1
+      },
+      "status": 422
+    }
+  ],
+  "info_cases": [
+    {
+      "name": "no invented biography or image",
+      "id": "00000000-0000-4000-8000-000000000120",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": {
+          "name": "Synthetic Area"
+        },
+        "life-span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "relations": []
+      },
+      "responses": {},
+      "expected": {
+        "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": "Synthetic Area",
+        "life_span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "biography": "",
+        "image_url": null,
+        "links": [
+          {
+            "label": "MusicBrainz",
+            "url": "https://musicbrainz.org/artist/00000000-0000-4000-8000-000000000120"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Wikipedia biography image and attribution",
+      "id": "00000000-0000-4000-8000-000000000120",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": {
+          "name": "Synthetic Area"
+        },
+        "life-span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "relations": [
+          {
+            "type": "wikipedia",
+            "url": {
+              "resource": "https://ko.wikipedia.org/wiki/합성_가수"
+            }
+          },
+          {
+            "type": "official homepage",
+            "url": {
+              "resource": "https://synthetic.invalid/artist"
+            }
+          }
+        ]
+      },
+      "responses": {
+        "ko.wikipedia.org": {
+          "query": {
+            "pages": {
+              "1": {
+                "extract": "Synthetic biography",
+                "thumbnail": {
+                  "source": "https://upload.wikimedia.org/synthetic.jpg"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": "Synthetic Area",
+        "life_span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "biography": "Synthetic biography",
+        "image_url": "https://upload.wikimedia.org/synthetic.jpg",
+        "links": [
+          {
+            "label": "MusicBrainz",
+            "url": "https://musicbrainz.org/artist/00000000-0000-4000-8000-000000000120"
+          },
+          {
+            "label": "공식 사이트",
+            "url": "https://synthetic.invalid/artist"
+          },
+          {
+            "label": "Wikipedia · CC BY-SA",
+            "url": "https://ko.wikipedia.org/wiki/합성_가수"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Wikipedia failure keeps public MusicBrainz facts",
+      "id": "00000000-0000-4000-8000-000000000120",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": {
+          "name": "Synthetic Area"
+        },
+        "life-span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "relations": [
+          {
+            "type": "wikipedia",
+            "url": {
+              "resource": "http://en.wikipedia.org/wiki/Synthetic"
+            }
+          }
+        ]
+      },
+      "responses": {},
+      "expected": {
+        "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": "Synthetic Area",
+        "life_span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "biography": "",
+        "image_url": null,
+        "links": [
+          {
+            "label": "MusicBrainz",
+            "url": "https://musicbrainz.org/artist/00000000-0000-4000-8000-000000000120"
+          }
+        ],
+        "warning": "Wikipedia 소개·사진을 가져오지 못했습니다."
+      }
+    },
+    {
+      "name": "Wikidata chooses Korean sitelink",
+      "id": "00000000-0000-4000-8000-000000000120",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": {
+          "name": "Synthetic Area"
+        },
+        "life-span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "relations": [
+          {
+            "type": "wikidata",
+            "url": {
+              "resource": "https://www.wikidata.org/wiki/Q12"
+            }
+          }
+        ]
+      },
+      "responses": {
+        "www.wikidata.org": {
+          "entities": {
+            "Q12": {
+              "sitelinks": {
+                "enwiki": {
+                  "title": "English"
+                },
+                "kowiki": {
+                  "title": "합성 가수"
+                }
+              }
+            }
+          }
+        },
+        "ko.wikipedia.org": {
+          "query": {
+            "pages": {
+              "1": {
+                "extract": "Synthetic Korean",
+                "thumbnail": {
+                  "source": "https://other.invalid/image.jpg"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "musicbrainz_id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": "Synthetic Area",
+        "life_span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "biography": "Synthetic Korean",
+        "image_url": null,
+        "links": [
+          {
+            "label": "MusicBrainz",
+            "url": "https://musicbrainz.org/artist/00000000-0000-4000-8000-000000000120"
+          },
+          {
+            "label": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q12"
+          },
+          {
+            "label": "Wikipedia · CC BY-SA",
+            "url": "https://ko.wikipedia.org/wiki/%ED%95%A9%EC%84%B1_%EA%B0%80%EC%88%98"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MusicBrainz mismatched identity",
+      "id": "00000000-0000-4000-8000-000000000121",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000120",
+        "type": "Person",
+        "country": "KR",
+        "area": {
+          "name": "Synthetic Area"
+        },
+        "life-span": {
+          "begin": "2000"
+        },
+        "disambiguation": "Synthetic only",
+        "relations": []
+      },
+      "responses": {},
+      "status": 502
+    }
+  ],
+  "search": {
+    "query": "A + B / 合成",
+    "value": {
+      "artists": [
+        {
+          "id": "00000000-0000-4000-8000-000000000120",
+          "name": "Synthetic",
+          "country": "KR"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000120",
+          "name": "duplicate"
+        },
+        {
+          "id": "wrong",
+          "name": "bad"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "00000000-0000-4000-8000-000000000120",
+        "name": "Synthetic",
+        "disambiguation": "",
+        "type": "",
+        "country": "KR"
+      }
+    ]
+  }
+}
