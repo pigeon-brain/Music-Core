@@ -791,3 +791,21 @@ MusicBee preview/apply/replay→실제 재시작 후 목록/가져오기/태그/
 Python0.3.107이고 실제 교체/운영 크기 복구/OS 패키징·WASM rebuild는 미완료다.
 218 작업에는 원본 Windows/로컬 운영 문서의 기존 승인된 관리 실행 연결이 필요하다.
 새 로그인·SSH 설정 변경·비밀 파일 복사 대신 그 실행 환경/도구를 다시 연결한다.
+
+
+### 현재 source의 Linux 후보 패키지
+
+위 변경을 게시한 커밋 `239b34dd51908207f196dd1cd9fa450eb3e9717e`의 tree
+`9210119800ed098e29ef91b61d3223e665156b1e`로 후보를 새로 만들었다.
+GOPROXY off/vendor/static Go와 해당 Controller build를 사용했고 runtime83파일,
+source archive792개 선택 Git 경로의 원본 byte 일치, TagLib/utfcpp 전체 source와
+license, archive SHA와 runtime manifest를 확인했다. 압축에서 꺼낸 별도 Go build와
+Controller로 실제 CLI15단계도 통과했다. 시험 DB/process와 중복 중간 파일은 정리했다.
+
+- Runtime:14,157,282bytes, SHA256 `950ba9b6777d9fecdfb8a9ab4342ec05b189bb6a4945cef6455fb2fdb9f462cf`.
+- Corresponding source:44,482,972bytes, SHA256 `4e2ea79e9da157c861722fe0bf6e57becfc17b232abff1b8590254ee3976e601`.
+- Packaged executable SHA256 `d6b45f66ab197de74e0e9052de35d2a7ebe1f0080b1673f91fa474f28759ca1f`.
+
+현재 후보이며 운영 release/0.4.0/운영 환경  교체를 뜻하지 않는다. WASM은 pinned
+embedded checksum과 포함 source를 확인한 상태이며 실제 rebuild 재현은 남아 있다.
+새 후보 검증 후 이전 후보의 중복 압축은 제거하고 기존 측정/검증 JSON은 보존했다.
