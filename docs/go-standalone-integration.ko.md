@@ -1,5 +1,49 @@
 # 독립 Go 서버 통합 후보
 
+## 기존 Navidrome 연결 API — 2026-10-07
+
+독립 Go 서버가 관리자 전용 `/api/providers/navidrome/probe`, `/sync`,
+`/playlists`, `/playlists/{external_id}/copy`를 처리한다. 기존
+`NAVIDROME_URL`, `NAVIDROME_USER`, `NAVIDROME_PASSWORD`,
+`NAVIDROME_MUSIC_ROOT`를 사용하며 등록된 저장소·새 가져오기 미리보기 API도
+유지한다. Python pilot에서는 원래 listener의 설정·인증에 맡긴다.
+
+동기화는 `navidrome-primary` 매핑과 사용자별 provider state만 저장한다.
+평가·재생 횟수의 큰 JSON 정수, null/누락 차이를 그대로 보존하고 Core의
+직접 설정한 선호·자체 청취 기록은 바꾸지 않는다. NFC·대소문자 구분과
+명시 원본 음악 루트의 정확한 하위 경로 조건을 유지한다. 중복 경로/같은
+파일의 상태가 충돌하면 보류한다. `verify_duplicate_paths=true`에서는
+사용 가능한 유일 후보의 크기·SHA256이 모든 별칭 원본과 일치해야 매핑한다.
+원본은 스트리밍 해시에만 반영하며 파일로 저장하지 않는다.
+
+POST 인증은 salt+MD5를 본문에만 넣고 리디렉션을 거부한다. 허용 요청은
+ping/search3/getPlaylists/getPlaylist/download이며 외부 쓰기는 없다.
+download에 `format=raw`를 명시해 Navidrome의 자동 다운로드 변환이 증거를
+바꾸지 않게 한다. 이는 기존 Python의 암묵적 기본값을 명확히 한 차이다.
+XML/JSON, 크기·해시 불일치는 증거로 인정하지 않는다.
+
+외부 I/O 중 DB 연결을 반환한다. 검색/원본 검증 전체가 끝나면 관리자와
+파일·매핑 스냅샷을 다시 확인하고 한 transaction으로 저장한다. 변경된
+스냅샷은 409, 실패/반복 페이지·저장 실패는 전체 rollback이다.
+새 state-import apply와 같은 사용자/instance fence를 공유한다. 목록 복사는
+원본 순서·중복을 가진 Core STATIC 목록을 만들며 미연결 곡은 409로 보류한다.
+
+무제한 메모리/시간에는 한도를 추가했다. 응답 8MiB, 검색 JSON+항목 계수
+32MiB, 파일·매핑 스냅샷 계수 64MiB이고 전체 RSS 상한은 아니다. 검색/파일/
+매핑은 각각 최대 100만 항목, 전체 요청 10분, 원본 한 건 60초·읽기 정지
+5초다. 초과는 부분 저장 없는 실패다. 잘못된 ID/응답과 200자를 넘는 복사
+목록 이름도 실패한다. 실제 계정·운영 데이터로 이 한도를 측정한 것은 아니다.
+
+실제 Python `sync_state` 결과 24건과 path helper 23건을 Go와 대조했다.
+모호한 중복 후보 분기는 in-memory fixture에서만 path unique constraint를
+제거해 실행했다. 실제 PostgreSQL/HTTP에서 권한·사용자 상태 분리, 큰 정수,
+순서/중복 복사·새 서버 재조회, 원본 별칭, 반복/실패 페이지, 단일 DB 연결
+반환, 응답 중 파일·매핑 변경의 409와 강제 저장 실패 rollback을 확인했다.
+chunked 원본의 짧음/초과/다른 해시·XML/JSON·리디렉션·취소도 검사했다.
+`go test -race`, build/vet 통과. 독립 CLI 합성 음악 통합은 38개 확인을
+통과했고 가져온 값·목록의 재시작 보존을 포함한다. 실제 Navidrome 계정·
+운영 환경  교체 검증은 아니다. 운영은 Python 0.3.107이며 전체 목표는 진행 중이다.
+
 2026-10-06. 운영 버전은 Python 0.3.107이다. 이번 소스 게시물은 Linux의
 `-standalone` 통합 후보이며 Go 운영 교체·0.4.0 출시 완료를 뜻하지 않는다.
 

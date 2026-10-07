@@ -178,6 +178,9 @@ class Provider(http.server.BaseHTTPRequestHandler):
 provider = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Provider)
 provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
 provider_thread.start()
+env.update(NAVIDROME_URL=f'http://127.0.0.1:{provider.server_port}',
+    NAVIDROME_USER='synthetic-user', NAVIDROME_PASSWORD=remote_password,
+    NAVIDROME_MUSIC_ROOT='/synthetic-legacy-music')
 
 p = None
 try:
@@ -477,6 +480,22 @@ try:
     assert request(credit_path)[1] == saved_credits
     check('native CLI rescan preserves manual artist credits and source audio')
     assert (music/'renamed.flac').read_bytes()==original.read_bytes()
+    legacy_prefix='/api/providers/navidrome/'
+    legacy_probe=request(legacy_prefix+'probe','POST')[1]
+    assert legacy_probe['connected'] is True and legacy_probe['writes_performed'] is False
+    assert request(legacy_prefix+'playlists')[1][0]['owner']=='navidrome'
+    check('native CLI legacy configured provider read-only probe and playlist list')
+    remote_songs[0].update(path='/synthetic-legacy-music/renamed.flac',
+        starred='2000-01-01',userRating=2.5,playCount=9007199254740993,played='2000-01-01')
+    legacy_sync=request(legacy_prefix+'sync','POST',{'library_id':library['id']})[1]
+    assert legacy_sync['mapped']==1 and legacy_sync['states_updated']==1 and legacy_sync['navidrome_writes']==0
+    legacy_state=request('/api/assets/'+asset_id+'/provenance')[1]['navidrome_user_state']['values']
+    assert legacy_state['rating']==2.5 and legacy_state['navidrome_play_count']==9007199254740993
+    assert request('/api/assets/'+asset_id+'/preferences')[1]['rating']==4.5
+    check('native CLI legacy raw state import preserves native preference and integer precision')
+    legacy_list=request(legacy_prefix+'playlists/'+remote_playlist['id']+'/copy','POST')[1]
+    assert legacy_list['entries']==[asset_id] and legacy_list['owner']=='core'
+    check('native CLI legacy mapped playlist copied into local Core storage')
     p.terminate()
     p.wait(timeout=10)
     p = start()
@@ -499,6 +518,8 @@ try:
     assert len(request('/api/imports/status')[1]['items'])>=2
     assert request(credit_path)[1] == saved_credits
     assert request('/api/status',headers={'Authorization':''})[1]['auth_mode']=='local'
+    assert request('/api/playlists/'+legacy_list['id'])[1]==legacy_list
+    assert request('/api/assets/'+asset_id+'/provenance')[1]['navidrome_user_state']['values']==legacy_state
     check('CLI shutdown and restart retains local and remote state')
     if args.hold_ui_seconds:
         print('Synthetic Controller available:', base, flush=True)

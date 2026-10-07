@@ -184,6 +184,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveSourceRegistry(w, r) {
 		return
 	}
+	if s.serveLegacyNavidrome(w, r) {
+		return
+	}
 	if s.serveArtworkActions(w, r) {
 		return
 	}
