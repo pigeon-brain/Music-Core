@@ -42,13 +42,38 @@ func TestWindowsScanRejectsJunctionAndReplacement(t *testing.T) {
 		}
 		return os.Mkdir(album, 0700)
 	})
-	if !errors.Is(err, errOriginalUnavailable) {
+	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		// Windows may prevent moving a directory while a child is open even
+		// with SHARE_DELETE. The visitor returns the error, aborting the scan.
+		if _, e := os.Stat(filepath.Join(album, "song.wav")); e != nil {
+			t.Fatal("denied parent move nevertheless changed the original", e)
+		}
+		if _, e := os.Stat(filepath.Join(directory, "old")); !errors.Is(e, os.ErrNotExist) {
+			t.Fatal("denied parent move left an unexpected destination", e)
+		}
+		t.Log("Windows prevented parent replacement while its child was open; scan aborted")
+	} else if !errors.Is(err, errOriginalUnavailable) {
 		t.Fatal("parent replacement was not rejected", err)
 	}
 	canceled, stop := context.WithCancel(ctx)
 	stop()
 	if err := root.walk(canceled, func(scanLocalFile) error { t.Fatal("visited canceled scan"); return nil }); !errors.Is(err, context.Canceled) {
 		t.Fatal(err)
+	}
+}
+
+func TestWindowsScanDetectsFileReplacement(t *testing.T) {
+	root, directory := scanIntegrationRoot(t)
+	name := filepath.Join(directory, "song.wav")
+	transcodeWriteWAV(t, name)
+	err := root.walk(context.Background(), func(scanLocalFile) error {
+		if err := os.Rename(name, filepath.Join(directory, "old.wav")); err != nil {
+			return err
+		}
+		return os.WriteFile(name, []byte("replacement"), 0600)
+	})
+	if !errors.Is(err, errOriginalUnavailable) {
+		t.Fatal("scanner did not detect the replaced file", err)
 	}
 }
 
