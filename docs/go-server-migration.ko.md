@@ -1,10 +1,11 @@
 # Go 서버 전환: 조회·원본 전송·평가·태그·청취 저장 단계
 
-2026-10-07 현재: PostgreSQL을 유지하며 독립 Go Core의 로컬/원격 스캔·저장·공유
-재생·OpenSubsonic·사용자 API·백업/복구와 Linux 패키지를 합성 환경에서 검증했다.
-컬렉션 조회와 API 인증 경계까지 이식했지만 운영 환경과 Windows 내장 Core는 아직
-Python이다. 전체 Go 전환과0.4.0은 미완료다. 최신 실제 통합 범위와 남은 작업은
-[독립 서버 통합 기록](go-standalone-integration.ko.md)에 있다.
+2026-10-08 현재: PostgreSQL을 유지하며 Linux 운영 서버를 독립 Go Core로 교체하고
+새 전용 비특권 LXC로 이전했다. 기존 DB·인증·재생목록·큐와 NAS 원본 재생,
+기존 Tailscale HTTPS 주소, 서비스 재시작과 실제 독립 백업 복구를 확인했다.
+Windows 내장 Core와 플랫폼별 출시 검증은 남아 있어 전체 제품 목표와0.4.0은
+미완료다. 현재 운영 적용 범위는 [Linux 운영 전환](go-operating-linux.ko.md),
+API별 통합 범위는 [독립 서버 통합 기록](go-standalone-integration.ko.md)에 있다.
 8시간 장기 검증과 타 서비스 성능 비교는 취소돼 완료 조건에 포함하지 않는다.
 아래 단계별 기록의 당시 미완료 설명은 후속 통합 기록과 구분한다.
 
