@@ -8,7 +8,7 @@
 ## 미배포 · Windows 로컬 가사·커버·파일 속성 후보
 
 - Linux와 Windows의 같은 가사·커버 선택·속성 읽기를 등록된 읽기 전용 핸들에 연결했다. Windows 전체 파일 ID/ChangeTime으로 크기·mtime이 같은 커버 교체를 구분한다.
-- Linux 기존 회귀와 합성 WAV/PNG/LRC의 변경·128개 후보·가사 fallback을 통과했다. Windows native 검증은 진행 중이며 캐시·변환·전체 standalone/설치본 전환은 남았다. [범위](docs/go-windows-files.ko.md).
+- Linux 기존 회귀 34개와 새 PostgreSQL의 가사·속성 HTTP/권한 재검증 27개를 통과했다. 실제 Windows의 가사·커버·속성·교체·128개 후보·junction 검증도 skip 없이 통과했다. 캐시·변환·전체 standalone/설치본 전환은 남았다. [범위](docs/go-windows-files.ko.md).
 
 ## 미배포 · TagLib WASM 재빌드 검증
 

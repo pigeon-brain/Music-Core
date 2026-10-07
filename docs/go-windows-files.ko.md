@@ -106,8 +106,17 @@ OS별 경계만 나눴다. Linux는 기존 inode/ctime을 유지한다. Windows�
 
 Linux의 기존 커버 우선순위·embedded·링크·특수 파일·원본 교체·선택 재검증과
 새 합성 WAV/PNG/LRC의 속성·같은 크기/mtime 커버 교체·128개 후보·가사 fallback
-회귀를 통과했다. Windows 실제 실행 검증은 CI 결과 확인 후 추가한다. 원본 음악과
-기존 토큰, 운영 DB/캐시를 변경하지 않았다.
+회귀를 통과했다(34개 사례, skip 없음). 새 UTF8 PostgreSQL DB의 실제 Go 가사·
+속성 HTTP/계약과 권한 철회/소스 변경 재검증도 27개 사례를 skip 없이 통과했다.
+시험 DB는 정리했다. 원본 음악과 기존 토큰, 운영 DB/캐시를 변경하지 않았다.
+
+[Windows native CI 37672003107](https://github.com/kimwoo666/Music-Core/actions/runs/37672003107)는
+소스 `b3275c4ae31aeb7e826278b3e60fc5a99ea24d04`, Go 1.27.1 windows/amd64에서
+실제 빌드·vet와 로컬 가사·커버·속성 통합 3개를 skip 없이 통과했다. Unicode
+sidecar, 커버 우선순위/선택, 같은 크기/mtime의 실제 파일 교체, 128개 후보,
+빈 LRC fallback, stale offline 원본, 취소와 실제 junction 경계를 확인했다.
+이전에 연결한 원본/스캔/metadata worker native 검사도 함께 통과했다. Windows의
+전체 HTTP/권한·PostgreSQL 실행, 커버 변환/캐시나 사용자 설치본 검증은 아니다.
 
 ## 남은 전환
 
