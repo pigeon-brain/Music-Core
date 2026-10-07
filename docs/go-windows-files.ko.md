@@ -38,10 +38,12 @@ ID를 사용한다. 이를 32/64비트 legacy 정보로 무조건 줄이지 않�
 - 공통 Subsonic 시험의 Linux 전용 stat 준비를 같은 플랫폼 등록 어댑터로 바꿨다.
   새 합성 UTF8 PostgreSQL DB와 실제 FFmpeg/ffprobe·loopback HTTP에서
   `TestSubsonicPostgresHTTP`가 skip 없이 통과했다. 시험 DB는 정리한다.
-- `.github/workflows/go-windows-files.yml`은 Windows 2025 runner에서 Go 빌드·vet와
-  `TestWindowsNativeFiles*`를 실행하도록 준비했다. Unicode 파일, 쓰기 거부,
+- `.github/workflows/go-windows-files.yml`은 Windows 2025 runner에서 실제 Go 빌드·vet와
+  `TestWindowsNativeFiles*`를 실행했고 모두 통과했다. Unicode 파일, 쓰기 거부,
   원본 버전/root 변경, ADS·예약 이름, 실제 junction, 핸들 고정과 설치된 Python의
-  실제 stat identity를 검사한다. 아직 실행 결과를 성공으로 기록하지 않았다.
+  실제 stat identity를 검사했다. [CI 실행 37662121335](https://github.com/kimwoo666/Music-Core/actions/runs/37662121335)는
+  소스 `984139fb66a660c3e5da49387c0813057b0993ce`, Go 1.27.1 windows/amd64에서
+  skip 없이 통과했다. 실제 사용자 Windows 설치본이나 내장 Core 전체의 검증은 아니다.
   checkout/setup-go는 확인한 공식 버전의 commit에 고정하고 저장소 권한은 읽기로
   제한했다. 자격 증명을 저장하거나 운영 서버에 접속·설치하지 않는다.
 

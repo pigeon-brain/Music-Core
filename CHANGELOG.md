@@ -3,7 +3,7 @@
 ## 미배포 · Windows Go 파일 접근 후보
 
 - 폴더 등록·정적 파일·원본 읽기를 Windows 읽기 전용 핸들과 Python 호환 root identity로 구현했다. reparse point·ADS·예약 이름·원본/root 변경을 거부한다.
-- Windows cross-compile/vet와 영향받는 Linux 원본·실제 PostgreSQL Subsonic 회귀가 통과했다. Windows CI 실행·스캔/metadata/캐시·설치본 전환은 아직 미완료다. [구현과 검증 범위](docs/go-windows-files.ko.md).
+- Windows cross-compile/vet와 영향받는 Linux 원본·실제 PostgreSQL Subsonic 회귀가 통과했다. Windows CI의 실제 빌드·vet·핸들/junction/root 교체·Python identity 검사도 skip 없이 통과했다. 스캔/metadata/캐시·설치본 전환은 아직 미완료다. [구현과 검증 범위](docs/go-windows-files.ko.md).
 
 ## 미배포 · TagLib WASM 재빌드 검증
 
