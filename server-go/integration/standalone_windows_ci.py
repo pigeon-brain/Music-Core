@@ -11,7 +11,8 @@ import tempfile
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--package-directory', type=Path, required=True)
+    parser.add_argument('--package-directory', type=Path)
+    parser.add_argument('--initialize-probe', action='store_true')
     args = parser.parse_args()
     assert os.name == 'nt', 'Native Windows gate required'
     binaries = Path(os.environ['PGBIN'])
@@ -31,14 +32,23 @@ def main():
         def pg(tool, arguments):
             # A daemon must not inherit an output pipe whose EOF the runner
             # waits for. Wait only for this command, with a finite deadline.
-            subprocess.run([str(binaries / (tool + '.exe')), *arguments], env=env,
-                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL, timeout=45, check=True)
+            command = [str(binaries / (tool + '.exe')), *arguments]
+            if tool == 'initdb':
+                result = subprocess.run(command, env=env, stdin=subprocess.DEVNULL,
+                                        capture_output=True, text=True, timeout=45)
+                if result.returncode:
+                    print((result.stdout + result.stderr)[-12000:], flush=True)
+                    result.check_returncode()
+            else:
+                subprocess.run(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=45, check=True)
 
         try:
             pg('initdb', ['-D', str(cluster), '-U', 'musiccore_test', '--pwfile=' + str(password_file),
                           '-A', 'scram-sha-256', '--encoding=UTF8', '--locale=C'])
             print('PASS disposable PostgreSQL initialization', flush=True)
+            if args.initialize_probe:
+                return
             pg('pg_ctl', ['-D', str(cluster), '-l', str(work / 'postgres.log'), '-t', '30',
                           '-o', f'-p {port} -h 127.0.0.1', '-w', 'start'])
             print('PASS disposable PostgreSQL startup', flush=True)
@@ -47,6 +57,7 @@ def main():
             env['MUSIC_GO_REMOTE_MEDIA_TEST_DSN'] = f'postgresql://musiccore_test:{password}@127.0.0.1:{port}/{database}'
             subprocess.run(['go', 'test', '-run', '^(TestStandaloneOwnerPostgres|TestSubsonicPostgresHTTP)$',
                             '-timeout', '90s', '-count=1', '-v', '.'], env=env, timeout=120, check=True)
+            assert args.package_directory is not None, 'Package directory required'
             subprocess.run([sys.executable, 'integration/standalone_windows_package.py',
                             '--package-directory', str(args.package_directory.resolve())], env=env, timeout=120, check=True)
         finally:

@@ -32,6 +32,8 @@ jobs:
         with:
           go-version-file: server-go/go.mod
           cache: false
+      - name: Check disposable PostgreSQL initialization
+        run: python integration/standalone_windows_ci.py --initialize-probe
       - name: Build Windows Go packages
         run: go build ./...
       - name: Check Windows Go packages
