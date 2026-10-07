@@ -407,7 +407,7 @@ func (c *offlineCache) publish(stage *offlineStage) error {
 		return offlinePrepareFailure()
 	}
 	c.stages[stage] = true
-	if err := c.directory.Sync(); err != nil {
+	if err := offlinePublishSync(c.directory, stage.file); err != nil {
 		return offlinePrepareFailure()
 	}
 	return nil

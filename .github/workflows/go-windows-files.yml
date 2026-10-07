@@ -36,6 +36,20 @@ jobs:
         run: go build ./...
       - name: Check Windows Go packages
         run: go vet ./...
+      - name: Prepare pinned FFmpeg test tools
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'musiccore-ffmpeg-test.7z'
+          Invoke-WebRequest 'https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-essentials_build.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne '92216e5b6b9e4e4163875a9d474ba32f1f2af625151c0e02011bf4a7daf5a959') { throw 'FFmpeg test archive checksum mismatch' }
+          $tools = Join-Path $env:RUNNER_TEMP 'musiccore-ffmpeg-test'
+          7z x $archive "-o$tools" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bin = Join-Path $tools 'ffmpeg-7.1.1-essentials_build/bin'
+          "MUSIC_GO_TRANSCODE_TEST_FFMPEG=$bin/ffmpeg.exe" >> $env:GITHUB_ENV
+          "MUSIC_GO_TRANSCODE_TEST_FFPROBE=$bin/ffprobe.exe" >> $env:GITHUB_ENV
+          $bin >> $env:GITHUB_PATH
+          Remove-Item $archive
       - name: Exercise native handles, scanner and metadata subprocess
         shell: pwsh
         run: |
@@ -43,3 +57,33 @@ jobs:
           go build -o $env:MUSIC_GO_METADATA_WORKER_BINARY .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           go test -run '^(TestWindowsNativeFiles|TestWindowsScan|TestWindowsMetadata|TestMetadataLocal|TestLocalScanMetadataIntegration)' -count=1 -v .
+      - name: Exercise cache publication and real FFmpeg
+        shell: pwsh
+        run: |
+          go test -run '^(TestWindowsCache|TestWindowsOfflineCache|TestWindowsFFmpeg|TestWindowsArtwork|TestTranscodeActualFFmpeg$|TestTranscodeRemoteActualFFmpegFormatsAndCache$|TestArtworkRenderActualFFmpeg$)' -count=1 -v .
+      - name: Exercise standalone ownership with disposable PostgreSQL
+        shell: pwsh
+        run: |
+          $cluster = Join-Path $env:RUNNER_TEMP 'musiccore-cache-test-pg'
+          $passwordFile = Join-Path $env:RUNNER_TEMP 'musiccore-cache-test-pg-password'
+          $password = [guid]::NewGuid().ToString('N')
+          Write-Output "::add-mask::$password"
+          [IO.File]::WriteAllText($passwordFile, $password)
+          $env:PGPASSWORD = $password
+          try {
+            & "$env:PGBIN/initdb.exe" -D $cluster -U musiccore_test --pwfile=$passwordFile -A scram-sha-256 --encoding=UTF8 --locale=C | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'Disposable PostgreSQL init failed' }
+            & "$env:PGBIN/pg_ctl.exe" -D $cluster -l "$cluster/server.log" -o '-p 55439 -h 127.0.0.1' -w start | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'Disposable PostgreSQL start failed' }
+            & "$env:PGBIN/createdb.exe" -h 127.0.0.1 -p 55439 -U musiccore_test musiccore_go_probe_cache_native
+            if ($LASTEXITCODE -ne 0) { throw 'Disposable PostgreSQL database creation failed' }
+            $env:MUSIC_GO_REMOTE_MEDIA_TEST_DSN = "postgresql://musiccore_test:${password}@127.0.0.1:55439/musiccore_go_probe_cache_native"
+            go test -run '^(TestStandaloneOwnerPostgres|TestSubsonicPostgresHTTP)$' -count=1 -v .
+            if ($LASTEXITCODE -ne 0) { throw 'Native standalone test failed' }
+          } finally {
+            if (Test-Path "$cluster/postmaster.pid") { & "$env:PGBIN/pg_ctl.exe" -D $cluster -m fast -w stop | Out-Null }
+            Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+            Remove-Item Env:MUSIC_GO_REMOTE_MEDIA_TEST_DSN -ErrorAction SilentlyContinue
+            Remove-Item $passwordFile -ErrorAction SilentlyContinue
+            if (Test-Path $cluster) { Remove-Item $cluster -Recurse -Force }
+          }

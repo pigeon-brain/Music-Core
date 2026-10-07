@@ -118,11 +118,44 @@ sidecar, 커버 우선순위/선택, 같은 크기/mtime의 실제 파일 교체
 이전에 연결한 원본/스캔/metadata worker native 검사도 함께 통과했다. Windows의
 전체 HTTP/권한·PostgreSQL 실행, 커버 변환/캐시나 사용자 설치본 검증은 아니다.
 
-## 남은 전환
+## Windows 캐시·FFmpeg 후보
 
-커버 변환·디스크 캐시·오프라인 캐시·FFmpeg의 Windows 어댑터는 여전히 별도 이식 대상이다. 관련 `!linux` 거부 경계를
-일괄 해제하지 않았다. 현재 캐시 초기화까지 Windows standalone을 통합 실행한
-것으로 볼 수 없다.
+캐시 생성·열기·원자 게시·삭제·목록·여유 공간·접근 시각을 Windows 핸들 어댑터로
+연결했다. 각 구성요소를 NtCreateFile로 열며 reparse point·ADS·예약 이름과
+hard link를 거부한다. 캐시 DACL은 현재 실행 계정과 SYSTEM으로 제한하고,
+기존 캐시는 소유자가 현재 계정일 때만 변경한다. 상위 폴더와 음악 원본의 ACL은
+변경하지 않는다. 원자 교체와 삭제는 이미 열린 핸들과 pinned 디렉터리를 사용하며
+NTFS POSIX 의미로 기존 읽기 lease를 유지한다. 지원되지 않는 API만 같은 핸들의
+legacy NT API로 재시도하고 경로 fallback을 하지 않는다.
+
+[Go 1.27.1의 Windows rename/delete](https://github.com/golang/go/blob/go1.27.1/src/internal/syscall/windows/at_windows.go)와
+고정 x/sys v0.48.0의 NtSetInformationFile 시험을 비교했다. 캐시 권한은 Go의
+chmod mode 흉내 대신 Windows DACL로 적용한다. 여유 공간은
+[NtQueryVolumeInformationFile](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-ntqueryvolumeinformationfile)의
+FileFsFullSizeInformation으로 열린 디렉터리의 quota 기준 available bytes를 읽는다.
+Windows에서는 Linux directory fsync와 같은 계약을 제공하지 않는다. 오프라인
+게시 후에는 열린 쓰기 stage의 FlushFileBuffers를 확인하고, 전원 중단 후 missing
+캐시는 다시 내려받을 대상으로 처리한다. Linux의 directory fsync는 유지한다.
+
+FFmpeg/ffprobe 입력은 ReOpenFile로 같은 파일의 별도 읽기 전용 핸들을 만든다.
+Go가 자식의 표준 입력으로 상속한 핸들을 `fd:`와 `-fd 0`으로 읽어 seek 가능한
+파일로 유지한다. 원본 경로나 URL·인증을 FFmpeg에 전달하지 않는다. 원격
+M4A/MP4/APE spool도 쓰기 핸들을 별도 읽기 핸들로 바꾼다. 기존 Linux argv와
+파일/pipe whitelist는 유지한다. [FFmpeg n7.1.1의 file/fd 구현](https://github.com/FFmpeg/FFmpeg/blob/n7.1.1/libavformat/file.c)을
+먼저 확인했으며 `fd:0`는 지원하지 않으므로 사용하지 않는다.
+
+Windows CI 전용 FFmpeg는 [Gyan 7.1.1 essentials build](https://github.com/GyanD/codexffmpeg/releases/tag/7.1.1)를
+고정한다. HTTPS release archive를 실제 수신해 확인한 SHA256은
+`92216e5b6b9e4e4163875a9d474ba32f1f2af625151c0e02011bf4a7daf5a959`다.
+이 값은 자체 수신 검증 값이며 publisher 서명 검증을 뜻하지 않는다. GPL 외부
+시험 도구로만 사용하고 Music Core 설치 파일에 포함하지 않는다.
+
+Linux의 실제 로컬/원격 변환·M4A 탐색·캐시 재사용·원자 게시 회귀가 통과했다.
+Windows cross-compile와 vet도 통과했다. native CI에는 실제 커버 변환·디스크
+교체·오프라인 재시작·FFmpeg 입력/bitrate·임시 PostgreSQL standalone 소유권과
+Subsonic HTTP를 연결했으며, 실제 실행 결과는 완료 후 기록한다.
+
+## 남은 전환
 
 데스크톱의 기존 SQLite DB/내장 Python Core 전환 전략, PostgreSQL 소유권과
 동적 포트·허용 폴더·프로세스 수명, Windows/Android/Linux 설치·업데이트와 사용자

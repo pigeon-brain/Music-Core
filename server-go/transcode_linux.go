@@ -121,3 +121,4 @@ func transcodeTouch(file *os.File, now time.Time) error {
 }
 
 const transcodeSupported = true
+const transcodeInputSource = "/proc/self/fd/3"

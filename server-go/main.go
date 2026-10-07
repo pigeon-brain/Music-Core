@@ -366,7 +366,7 @@ func serveUntilShutdown(ctx context.Context, httpServer *http.Server, listener n
 func runMain() error {
 	listen := flag.String("listen", "127.0.0.1:8781", "HTTP address")
 	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL (pilot only)")
-	standalone := flag.Bool("standalone", false, "start the Go migration owner without Python fallback (Linux)")
+	standalone := flag.Bool("standalone", false, "start the Go migration owner without Python fallback (Linux/Windows)")
 	initializeDatabase := flag.Bool("initialize-database", false, "initialize an empty PostgreSQL schema, or check the supported revision; then exit")
 	upgradeDatabase := flag.Bool("upgrade-database", false, "upgrade a recognized Alembic PostgreSQL schema atomically without Python; then exit")
 	databasePlan := flag.Bool("database-plan", false, "inspect the known PostgreSQL revision and print pending migrations without applying them")

@@ -195,7 +195,7 @@ type standaloneLifecycle struct {
 
 func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token string, config standaloneSettings) (_ *server, err error) {
 	if !transcodeSupported {
-		return nil, errors.New("Go standalone requires the Linux file descriptor adapters")
+		return nil, errors.New("Go standalone requires supported platform file adapters")
 	}
 	startup, stop := context.WithTimeout(parent, 20*time.Second)
 	defer stop()

@@ -175,8 +175,8 @@ func TestArtworkRendererAdmission(t *testing.T) {
 }
 
 func TestArtworkRenderActualFFmpeg(t *testing.T) {
-	if runtime.GOOS != "linux" {
-		t.Skip("actual isolated FFmpeg renderer runs in the Linux integration gate")
+	if runtime.GOOS != "linux" && runtime.GOOS != "windows" {
+		t.Skip("actual isolated FFmpeg renderer requires a supported platform adapter")
 	}
 	binary := os.Getenv("MUSIC_GO_ARTWORK_TEST_FFMPEG")
 	if binary == "" {

@@ -195,6 +195,9 @@ func transcodeCommandInput(binary, source, format string, profile map[string]any
 	}
 	argument := func(key string) string { s, _ := transcodeArgument(profile[key]); return s }
 	args := []string{binary, "-nostdin", "-hide_banner", "-loglevel", "error", "-threads", "1", "-protocol_whitelist", "file,pipe"}
+	if source == "fd:" && !piped {
+		args[len(args)-1] = "fd,pipe"
+	}
 	if piped {
 		// Unseekable input decodes/discards up to the signed output offset.
 		args = append(args, "-f", format, "-i", "pipe:0", "-ss", transcodeFloat(start))
@@ -202,6 +205,9 @@ func transcodeCommandInput(binary, source, format string, profile map[string]any
 		args = append(args, "-ss", transcodeFloat(start))
 		if format != "" {
 			args = append(args, "-f", format)
+		}
+		if source == "fd:" {
+			args = append(args, "-fd", "0")
 		}
 		args = append(args, "-i", source)
 	}
@@ -444,12 +450,12 @@ func (t *transcoder) acquireInput(input transcodeInput, revision string, profile
 	ctx, cancel := context.WithCancel(context.Background())
 	j := &transcodeJob{key: key, readers: 1, changed: make(chan struct{}), done: make(chan struct{}), cancel: cancel, file: output}
 	t.jobs[key] = j
-	args, err := transcodeCommand(binary, "/proc/self/fd/3", profile, start)
+	args, err := transcodeCommand(binary, transcodeInputSource, profile, start)
 	if input.remote != nil {
 		copy := *input.remote
 		input.remote = &copy
 		piped := copy.codec != "M4A" && copy.codec != "MP4" && copy.codec != "APE"
-		args, err = transcodeRemoteCommand(binary, "/proc/self/fd/3", copy.codec, profile, start, piped)
+		args, err = transcodeRemoteCommand(binary, transcodeInputSource, copy.codec, profile, start, piped)
 		if err != nil {
 			err = transcodeEncoderFailure()
 		} // Python producer rejects unsupported input before encoding.
@@ -496,7 +502,15 @@ func (t *transcoder) produce(ctx context.Context, j *transcodeJob, input transco
 			return
 		}
 		input.file, input.remote, spooled = file, nil, true
-		before, err = file.Stat()
+		// The downloaded spool is writable; the child receives only a separate
+		// read-only description of the same object, on both platforms.
+		checked, err := transcodeSource(file)
+		if err != nil {
+			return
+		}
+		file.Close()
+		input.file = checked
+		before, err = checked.Stat()
 		if err != nil || !before.Mode().IsRegular() {
 			return
 		}

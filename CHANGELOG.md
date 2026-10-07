@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미배포 · Windows Go 캐시·FFmpeg 후보
+
+- Windows 캐시를 열린 디렉터리 핸들과 private DACL로 연결했다. reparse point·hard link를 거부하고 원자 게시·읽기 lease·오프라인 재시작을 지원한다.
+- FFmpeg/ffprobe에 같은 원본의 별도 읽기 전용 핸들을 전달해 탐색 변환과 bitrate 조회를 연결했다. 원격 M4A spool도 읽기 핸들로 제한한다. 영향받는 Linux 실제 변환·캐시 회귀를 통과했으며 Windows native 통합 검증을 추가했다. 사용자 Windows 설치본 전환은 아직 미완료다. [범위](docs/go-windows-files.ko.md).
+
 ## 미배포 · Windows Go 파일·스캔·metadata 후보
 
 - 폴더 등록·정적 파일·원본 읽기를 Windows 읽기 전용 핸들과 Python 호환 root identity로 구현했다. reparse point·ADS·예약 이름·원본/root 변경을 거부한다.

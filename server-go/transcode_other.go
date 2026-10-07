@@ -1,4 +1,4 @@
-//go:build !linux
+//go:build !linux && !windows
 
 package main
 
@@ -19,5 +19,6 @@ func transcodeSource(*os.File) (*os.File, error)            { return nil, os.Err
 func transcodeProcess(*exec.Cmd, *os.File)                  {}
 
 const transcodeSupported = false
+const transcodeInputSource = "/proc/self/fd/3"
 
 func transcodeTouch(*os.File, time.Time) error { return os.ErrInvalid }
