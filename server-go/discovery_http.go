@@ -24,19 +24,13 @@ func (s *server) serveDiscovery(w http.ResponseWriter, r *http.Request) bool {
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
 	defer cancel()
 	authorization := r.Header.Get("Authorization")
-	if _, err := s.playbackActor(ctx, authorization); err != nil {
-		writeCoreFailure(w, r, err, "추천 인증을 확인할 수 없습니다.")
-		return true
-	}
 	raw, valid := readCoreJSONBody(r)
 	input, err := parseDiscoveryPreviewInput(raw)
 	if !valid || err != nil {
-		// Native rejection: unsupported input is never sent to the old writer.
-		// Recipe-specific detailed Pydantic locations remain a separate boundary.
-		w.WriteHeader(422)
-		_ = json.NewEncoder(w).Encode(map[string]any{"detail": []map[string]any{
-			playbackHTTPValueError([]any{"body"}, "추천 조건의 항목이 올바르지 않습니다.", nil),
-		}})
+		return s.rejectCoreValidation(w, r, raw, false)
+	}
+	if _, err := s.playbackActor(ctx, authorization); err != nil {
+		writeCoreFailure(w, r, err, "추천 인증을 확인할 수 없습니다.")
 		return true
 	}
 	result, err := s.previewDiscovery(ctx, authorization, input, nil, nil)

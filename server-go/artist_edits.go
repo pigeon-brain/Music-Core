@@ -646,17 +646,27 @@ func (s *server) serveArtistEdits(w http.ResponseWriter, r *http.Request) bool {
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	mode, id := "", ""
 	if len(p) == 4 && p[0] == "api" && p[1] == "assets" {
-		if p[3] == "artists" && r.Method == http.MethodGet {
-			mode = "read"
+		if p[3] == "artists" {
+			switch r.Method {
+			case http.MethodGet:
+				mode = "read"
+			case http.MethodPut:
+				mode = "credits"
+			default:
+				return s.rejectCoreMethod(w, r, "GET, PUT")
+			}
 		}
-		if p[3] == "artists" && r.Method == http.MethodPut {
-			mode = "credits"
-		}
-		if p[3] == "artist-evidence" && r.Method == http.MethodDelete {
+		if p[3] == "artist-evidence" {
+			if r.Method != http.MethodDelete {
+				return s.rejectCoreMethod(w, r, "DELETE")
+			}
 			mode = "evidence"
 		}
 		id = p[2]
-	} else if len(p) == 5 && p[0] == "api" && p[1] == "browse" && p[2] == "artists" && p[4] == "split" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+	} else if len(p) == 5 && p[0] == "api" && p[1] == "browse" && p[2] == "artists" && p[4] == "split" {
+		if r.Method != http.MethodGet && r.Method != http.MethodPost {
+			return s.rejectCoreMethod(w, r, "GET, POST")
+		}
 		mode = "split"
 		id = p[3]
 	}
@@ -664,23 +674,23 @@ func (s *server) serveArtistEdits(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 	var e error
-	id, e = tracksUUID(id)
-	if e != nil {
-		detail(w, 422, "아티스트 또는 곡 식별자가 올바르지 않습니다.")
-		return true
-	}
+	var raw []byte
 	var in artistEditInput
 	if r.Method != http.MethodGet {
-		raw, ok := readCoreJSONBodyLimit(r, 256*1024)
+		var ok bool
+		raw, ok = readCoreJSONBodyLimit(r, 256*1024)
 		if !ok {
 			e = artistEditInvalid()
 		} else {
 			in, e = parseArtistEdit(raw, mode)
 		}
 		if e != nil {
-			writeCoreFailure(w, r, e, "아티스트 정보를 처리할 수 없습니다.")
-			return true
+			return s.rejectCoreValidationLimit(w, r, raw, true, 256*1024)
 		}
+	}
+	id, e = tracksUUID(id)
+	if e != nil {
+		return s.rejectCoreValidationLimit(w, r, raw, mode != "read", 256*1024)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
 	defer cancel()

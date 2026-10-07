@@ -469,12 +469,16 @@ func (s *server) artistResolveApply(ctx context.Context, auth, id, token string)
 }
 func (s *server) serveArtistResolve(w http.ResponseWriter, r *http.Request) bool {
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	if r.Method != http.MethodPost || len(p) < 5 || len(p) > 6 || p[0] != "api" || p[1] != "browse" || p[2] != "artists" || p[4] != "resolve" || len(p) == 6 && p[5] != "apply" {
+	if len(p) < 5 || len(p) > 6 || p[0] != "api" || p[1] != "browse" || p[2] != "artists" || p[4] != "resolve" || len(p) == 6 && p[5] != "apply" {
 		return false
+	}
+	if r.Method != http.MethodPost {
+		return s.rejectCoreMethod(w, r, "POST")
 	}
 	id, e := tracksUUID(p[3])
 	apply := len(p) == 6
 	raw, ok := readCoreJSONBodyLimit(r, 4096)
+	original := raw
 	var fields map[string]any
 	chosen, token := "", ""
 	if !apply && (len(raw) == 0 || string(raw) == "null") {
@@ -506,8 +510,7 @@ func (s *server) serveArtistResolve(w http.ResponseWriter, r *http.Request) bool
 		}
 	}
 	if e != nil {
-		writeCoreFailure(w, r, artistEditInvalid(), "아티스트 확인 요청을 처리할 수 없습니다.")
-		return true
+		return s.rejectCoreValidationLimit(w, r, original, true, 4096)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 100*time.Second)
 	defer cancel()

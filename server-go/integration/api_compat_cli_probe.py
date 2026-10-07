@@ -153,6 +153,42 @@ try:
         replay,_=request(draftpath,'POST',draft)
         assert durable==replay and durable['version']==1 and durable['entries']==[aid,aid]
         check('standalone offline playlist commits and replays an immutable duplicate-entry draft')
+        collectionpath='/api/browse/collections/playlist/'+durable['id']
+        collection,_=request(collectionpath)
+        expected=hashlib.sha256(json.dumps(dict(kind='playlist',id=durable['id'],version=1,entries=[[aid,True],[aid,True]]),sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        assert collection['revision']==expected and collection['total']==2 and collection['unavailable_count']==0
+        assert [item['id'] for item in collection['items']]==[aid,aid]
+        page,_=request(collectionpath+'?offset=1.0&limit=1.0&expected_revision='+expected)
+        assert page['items']==collection['items'][1:] and page['offset']==1 and page['total']==2
+        huge,_=request(collectionpath+'?offset='+'9'*100)
+        assert huge['items']==[] and huge['offset']==int('9'*100)
+        for query in ('?offset=-1','?limit=0','?expected_revision=bad'):
+            request(collectionpath+query,wanted=422)
+            request(collectionpath+query,token='synthetic-invalid',wanted=401)
+        request(collectionpath+'?expected_revision='+'0'*64,wanted=409)
+        request(collectionpath,'POST',{},wanted=405)
+        album,_=request('/api/browse/collections/album/'+asset['release_id'])
+        assert album['total']==1 and album['version'] is None and [item['id'] for item in album['items']]==[aid]
+        session,_=request('/api/playback/sessions','POST',dict(id=str(uuid.uuid4()),name='Synthetic collection playback'),wanted=201)
+        sessionpath='/api/playback/sessions/'+session['id']
+        source=dict(collection=dict(kind='playlist',id=durable['id'],expected_revision=expected))
+        request(sessionpath+'/commands','POST',dict(command_id=str(uuid.uuid4()),expected_version=session['version'],action='replace',source=source,play_when_ready=False))
+        queued,_=request(sessionpath)
+        assert [item['asset_id'] for item in queued['queue']]==[aid,aid]
+        with psycopg.connect(dsn) as c:
+            saved_queue=c.execute('SELECT queue,version,queue_version FROM playback_sessions WHERE id=%s',(session['id'],)).fetchone()
+        with psycopg.connect(dsn,autocommit=True) as c:c.execute("UPDATE file_assets SET status='missing' WHERE id=%s",(aid,))
+        changed,_=request(collectionpath)
+        assert changed['revision']!=expected and changed['items']==[] and changed['unavailable_count']==2
+        request(collectionpath+'?expected_revision='+expected,wanted=409)
+        request(sessionpath+'/commands','POST',dict(command_id=str(uuid.uuid4()),expected_version=queued['version'],action='replace',source=source,play_when_ready=False),wanted=409)
+        untouched,_=request(sessionpath)
+        assert [(item['id'],item['asset_id']) for item in untouched['queue']]==[(item['id'],item['asset_id']) for item in queued['queue']]
+        assert untouched['version']==queued['version'] and untouched['queue_version']==queued['queue_version']
+        with psycopg.connect(dsn) as c:
+            assert c.execute('SELECT queue,version,queue_version FROM playback_sessions WHERE id=%s',(session['id'],)).fetchone()==saved_queue
+        with psycopg.connect(dsn,autocommit=True) as c:c.execute("UPDATE file_assets SET status='available' WHERE id=%s",(aid,))
+        check('native collection paging revision and availability protect duplicate playback occurrences from stale commands')
         importpath='/api/imports/musicbee/preview'
         request(importpath,'POST',{},token='synthetic-invalid',wanted=401)
         request(importpath,'POST',{},wanted=422)
@@ -195,6 +231,8 @@ try:
         restored_draft,_=request('/api/playlists/'+durable['id'])
         restored_import,_=request(applypath,'POST',operation)
         assert restored_draft==durable and restored_import==applied
+        restored_session,_=request(sessionpath)
+        assert [item['asset_id'] for item in restored_session['queue']]==[aid,aid]
         assert restored['user_tags']==edited['user_tags'] and restored['user_tags_version']==edited['user_tags_version'] and restored['custom_artwork'] is True and restored['artwork_state']==edited['artwork_state']
         ticket,_=request('/api/assets/'+aid+'/playback-ticket','POST',{})
         content,_=request(ticket['url']);assert hashlib.sha256(content).hexdigest()==source_hash

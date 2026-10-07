@@ -824,13 +824,15 @@ func (s *server) servePlaylistFiles(w http.ResponseWriter, r *http.Request) bool
 			action, id = "export", parts[2]
 		}
 	}
-	if action == "" || r.Method != http.MethodPost {
+	if action == "" {
 		return false
+	}
+	if r.Method != http.MethodPost {
+		return s.rejectCoreMethod(w, r, "POST")
 	}
 	raw, ok := readCoreJSONBodyLimit(r, 4*m3uMaxBytes)
 	if !ok {
-		detail(w, 422, "재생목록 파일 형식이 올바르지 않습니다.")
-		return true
+		return s.rejectCoreValidationLimit(w, r, raw, false, 4*m3uMaxBytes)
 	}
 	var document m3uDocument
 	var imported m3uImport
@@ -863,8 +865,7 @@ func (s *server) servePlaylistFiles(w http.ResponseWriter, r *http.Request) bool
 		}
 	}
 	if e != nil {
-		writeCoreFailure(w, r, m3uInvalid("재생목록 파일 형식이 올바르지 않습니다."), "")
-		return true
+		return s.rejectCoreValidationLimit(w, r, raw, false, 4*m3uMaxBytes)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()

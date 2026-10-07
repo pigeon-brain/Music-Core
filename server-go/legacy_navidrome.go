@@ -416,6 +416,8 @@ func (s *server) serveLegacyNavidrome(w http.ResponseWriter, r *http.Request) bo
 		}
 		if e == nil {
 			result, e = s.legacyNavSync(ctx, auth, library, verify)
+		} else {
+			return s.rejectCoreValidation(w, r, raw, true)
 		}
 	} else if action == "copy" {
 		result, e = s.legacyNavCopy(ctx, auth, external)

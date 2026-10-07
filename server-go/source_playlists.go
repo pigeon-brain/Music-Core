@@ -391,19 +391,23 @@ func (s *server) serveSourcePlaylists(w http.ResponseWriter, r *http.Request) bo
 	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, prefix), "/")
 	action, id := "", ""
-	if len(parts) == 1 && (parts[0] == "list" || parts[0] == "preview" || parts[0] == "copy") && r.Method == http.MethodPost {
+	if len(parts) == 1 && (parts[0] == "list" || parts[0] == "preview" || parts[0] == "copy") {
+		if r.Method != http.MethodPost {
+			return s.rejectCoreMethod(w, r, "POST")
+		}
 		action = parts[0]
 	} else if parts[0] == "links" {
-		if len(parts) == 1 && r.Method == http.MethodGet {
-			action = "links"
-		} else if len(parts) == 2 || len(parts) == 3 && parts[2] == "refresh" && r.Method == http.MethodPost {
-			var err error
-			id, err = tracksUUID(parts[1])
-			if err != nil {
-				detail(w, 422, "재생목록 ID가 올바르지 않습니다.")
-				return true
+		if len(parts) == 1 {
+			if r.Method != http.MethodGet {
+				return s.rejectCoreMethod(w, r, "GET")
 			}
+			action = "links"
+		} else if parts[1] != "" && (len(parts) == 2 || len(parts) == 3 && parts[2] == "refresh") {
+			id = parts[1]
 			if len(parts) == 3 {
+				if r.Method != http.MethodPost {
+					return s.rejectCoreMethod(w, r, "POST")
+				}
 				action = "refresh"
 			} else {
 				switch r.Method {
@@ -413,6 +417,8 @@ func (s *server) serveSourcePlaylists(w http.ResponseWriter, r *http.Request) bo
 					action = "switch"
 				case http.MethodDelete:
 					action = "detach"
+				default:
+					return s.rejectCoreMethod(w, r, "POST, PUT, DELETE")
 				}
 			}
 		}
@@ -422,34 +428,40 @@ func (s *server) serveSourcePlaylists(w http.ResponseWriter, r *http.Request) bo
 	}
 	var in sourcePlaylistInput
 	var enabled bool
+	var raw []byte
 	if action == "list" || action == "preview" || action == "copy" || action == "attach" {
-		raw, ok := readCoreJSONBody(r)
+		var ok bool
+		raw, ok = readCoreJSONBody(r)
 		if !ok {
-			detail(w, 422, "재생목록 요청 형식이 올바르지 않습니다.")
-			return true
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 		var err error
 		in, err = parseSourcePlaylistInput(raw, action)
 		if err != nil {
-			detail(w, 422, "재생목록 요청 형식이 올바르지 않습니다.")
-			return true
-		}
-		if action == "attach" {
-			in.Playlist = id
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 	} else if action == "switch" {
-		raw, ok := readCoreJSONBody(r)
+		var ok bool
+		raw, ok = readCoreJSONBody(r)
 		var f map[string]any
 		if !ok || tracksDecode(raw, &f) != nil || len(f) != 1 {
-			detail(w, 422, "자동 갱신 설정이 올바르지 않습니다.")
-			return true
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 		var err error
 		v, exists := f["auto_enabled"]
 		enabled, err = tracksBool(v)
 		if !exists || err != nil {
-			detail(w, 422, "자동 갱신 설정이 올바르지 않습니다.")
-			return true
+			return s.rejectCoreValidation(w, r, raw, false)
+		}
+	}
+	if id != "" {
+		var err error
+		id, err = tracksUUID(id)
+		if err != nil {
+			return s.rejectCoreValidation(w, r, raw, false)
+		}
+		if action == "attach" {
+			in.Playlist = id
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 45*time.Second)

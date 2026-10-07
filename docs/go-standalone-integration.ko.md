@@ -808,4 +808,32 @@ Controller로 실제 CLI15단계도 통과했다. 시험 DB/process와 중복 �
 
 현재 후보이며 운영 release/0.4.0/운영 환경  교체를 뜻하지 않는다. WASM은 pinned
 embedded checksum과 포함 source를 확인한 상태이며 실제 rebuild 재현은 남아 있다.
+
+## 컬렉션 조회와 등록 API 인증 경계 — 2026-10-07
+
+누락된 `/api/browse/collections/{kind}/{collection_id}`를 Go에 이식했다.
+앨범·일반/SMART 목록의 순서, 중복 occurrence, 가용성, revision을 기존 공유
+재생큐와 같은 resolver로 계산한다. 페이지 응답에는 JSON/no-store를 명시하고
+현재 snapshot과 expected_revision이 다르면409를 반환한다. 정수값인 소수 query와
+큰 offset은 원본처럼 처리하며 unavailable 항목은 revision에 포함한다.
+
+원본 Python의76개 collection HTTP fixture에서 적용 가능한 resolver 결과의 전체
+metadata/순서/revision을 비교하고, 기존97개 queue source 계약을 함께 검증했다.
+등록 API의 인증 없는 요청224개와 수정한19개 handler의 입력/관리자 경계228개,
+총452개 원본 HTTP status를 native PG/race에서 확인했다. 실패 guard를 쓰는
+아티스트·M3U·source playlist·offline·artwork·lyrics·discovery·라이브러리 등의
+영향 범위 저장/경합 검사를 통과했다. source registry의 기존 pilot 오류 소유권과
+privacy-safe 메시지를 유지한다. 상세 Pydantic 오류 배열 전체를 동일하게 만든
+검증이나 모든 valid payload의 기능 완료를 의미하지 않는다.
+
+실제 Go process와 새 disposable DB의16단계가 통과했다. 스캔·컬렉션 페이지→
+중복 재생큐 등록→곡 missing 전환→옛 revision 조회/명령409→저장된 queue와
+version/queue_version 무변경→가용성 복구→서버 재시작 보존을 확인했다.
+가용성에 따라 바뀌는 HTTP hydration과 DB의 원본 queue 보존을 구분했다.
+재생 티켓의 FLAC byte/SHA, 오프라인 목록과 가져오기 receipt도 유지된다.
+build/vet 및 diff whitespace 검사를 통과했고 JS/TS는 수정하지 않았다.
+
+이번 Go 소스는 앞서 만든 Linux candidate archive 이후의 변경이다. 운영 환경에는
+아직 적용하지 않았고0.4.0은 올리지 않았다. 8시간 검증·타 서비스 비교는 취소
+상태이며 WASM rebuild/OS별 실행 검증과 실제 운영 교체가 남아 있다.
 새 후보 검증 후 이전 후보의 중복 압축은 제거하고 기존 측정/검증 JSON은 보존했다.

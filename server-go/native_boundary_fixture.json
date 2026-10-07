@@ -1,0 +1,3166 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/playback/events",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playback/events",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/sources",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/sources",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/sources/navidrome",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/sources/navidrome",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/folders",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/folders",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/status",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/status",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/scan-settings",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/scan-settings",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/openapi.json",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/openapi.json",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/rule-fields",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/rule-fields",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/libraries",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/libraries",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries/12345678-1234-5678-abcd-1234567890ab/scan",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries/12345678-1234-5678-abcd-1234567890ab/scan",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries/12345678-1234-5678-abcd-1234567890ab/scans",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries/12345678-1234-5678-abcd-1234567890ab/scans",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/scans",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/scans",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/scans/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/scans/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/catalog/query",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/catalog/query",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/albums",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/albums",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/album-projection",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/album-projection",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/album-facets",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/album-facets",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/artists",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/artists",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/lyrics",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/lyrics",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/album-identity",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/album-identity",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/file-location",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/file-location",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/properties",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/properties",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-override",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-override",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/playback-ticket",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/playback-ticket",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/media/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/media/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/media/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/media/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/stream",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/stream",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/stream",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/stream",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/user-tags",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/user-tags",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playlists",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playlists",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/items",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/items",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/source-playlists/links",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/source-playlists/links",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab/refresh",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab/refresh",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/tokens/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/tokens/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/probe",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/probe",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/providers/navidrome/playlists",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/providers/navidrome/playlists",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/playlists/12345678-1234-5678-abcd-1234567890ab/copy",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/playlists/12345678-1234-5678-abcd-1234567890ab/copy",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/collections/12345678-1234-5678-abcd-1234567890ab/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/collections/12345678-1234-5678-abcd-1234567890ab/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playback/current",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playback/current",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playback/sessions",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playback/sessions",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/commands",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/commands",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/claim",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/claim",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/report",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/report",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/prepare-next",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/prepare-next",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/transition",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/transition",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/quality",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/quality",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/ticket",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/output/ticket",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/stream-settings/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/stream-settings/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/stream-settings/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/stream-settings/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/import-options",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/import-options",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/status",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/status",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/mix/recipes",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/mix/recipes",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/autodj",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playback/sessions/12345678-1234-5678-abcd-1234567890ab/autodj",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/artwork",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/artwork",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/artwork",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/artwork",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/lyrics",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/lyrics",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/prepare",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/prepare",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/content",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/content",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/content",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/offline/assets/12345678-1234-5678-abcd-1234567890ab/content",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/libraries",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sources/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artwork-state",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/providers/navidrome/sync",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/preview",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlist-files/import",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/12345678-1234-5678-abcd-1234567890ab/export-m3u",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/list",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/preview",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/copy",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/source-playlists/links/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/info/search",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/resolve/apply",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/browse/artists/12345678-1234-5678-abcd-1234567890ab/split",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artists",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/artist-evidence",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/manifest",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/discovery/preview",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  }
+]

@@ -433,15 +433,18 @@ func (s *server) artistInfoRequest(ctx context.Context, auth, id, query, chosen 
 }
 func (s *server) serveArtistInfo(w http.ResponseWriter, r *http.Request) bool {
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	if r.Method != http.MethodPost || len(p) < 5 || len(p) > 6 || p[0] != "api" || p[1] != "browse" || p[2] != "artists" || p[4] != "info" || len(p) == 6 && p[5] != "search" {
+	if len(p) < 5 || len(p) > 6 || p[0] != "api" || p[1] != "browse" || p[2] != "artists" || p[4] != "info" || len(p) == 6 && p[5] != "search" {
 		return false
 	}
-	id, e := tracksUUID(p[3])
-	if e != nil {
-		detail(w, 422, "아티스트 식별자가 올바르지 않습니다.")
-		return true
+	if r.Method != http.MethodPost {
+		return s.rejectCoreMethod(w, r, "POST")
 	}
 	raw, ok := readCoreJSONBodyLimit(r, 4096)
+	original := raw
+	id, e := tracksUUID(p[3])
+	if e != nil {
+		return s.rejectCoreValidationLimit(w, r, original, true, 4096)
+	}
 	var fields map[string]any
 	search := len(p) == 6
 	query, chosen := "", ""
@@ -480,8 +483,7 @@ func (s *server) serveArtistInfo(w http.ResponseWriter, r *http.Request) bool {
 		}
 	}
 	if e != nil {
-		writeCoreFailure(w, r, e, "아티스트 정보를 처리할 수 없습니다.")
-		return true
+		return s.rejectCoreValidationLimit(w, r, original, true, 4096)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
 	defer cancel()

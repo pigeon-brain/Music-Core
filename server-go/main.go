@@ -253,6 +253,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.servePlaybackSessions(w, r) {
 		return
 	}
+	if s.serveCollections(w, r) {
+		return
+	}
 	if s.serveTracks(w, r) {
 		return
 	}
@@ -269,9 +272,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		err = parseErr
 	}
 	if err != nil {
-		if s.upstream == nil {
-			detail(w, 422, "앨범 조회 조건이 올바르지 않습니다.")
-		} else {
+		if !s.rejectCoreValidation(w, r, nil, false) {
 			s.serveFallback(w, r)
 		}
 		return

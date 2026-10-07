@@ -35,6 +35,12 @@ func (s *server) rejectCoreValidationLimit(w http.ResponseWriter, r *http.Reques
 	if s.upstream != nil {
 		return false
 	}
+	return s.rejectParsedCoreValidation(w, r, raw, admin, limit)
+}
+
+// The source registry already owns parsed-model failures in pilot mode too.
+// Keep that ownership while sharing native syntax/auth and privacy semantics.
+func (s *server) rejectParsedCoreValidation(w http.ResponseWriter, r *http.Request, raw []byte, admin bool, limit int, modelDetail ...string) bool {
 	if len(raw) > limit {
 		detail(w, http.StatusRequestEntityTooLarge, "요청 본문이 너무 큽니다.")
 		return true
@@ -71,7 +77,11 @@ func (s *server) rejectCoreValidationLimit(w http.ResponseWriter, r *http.Reques
 			// rejected non-finite input cannot be serialized as JSON.
 			status = http.StatusBadRequest
 		}
-		detail(w, status, "요청 필드 또는 조회 조건이 올바르지 않습니다.")
+		message := "요청 필드 또는 조회 조건이 올바르지 않습니다."
+		if len(modelDetail) == 1 {
+			message = modelDetail[0]
+		}
+		detail(w, status, message)
 	}
 	return true
 }

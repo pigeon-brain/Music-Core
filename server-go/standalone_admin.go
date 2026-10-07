@@ -239,8 +239,7 @@ func (s *server) serveStandaloneAdmin(w http.ResponseWriter, r *http.Request) bo
 		raw, ok := readCoreJSONBody(r)
 		input, parseErr := parseStandaloneLibrary(raw)
 		if !ok || parseErr != nil {
-			detail(w, 422, "라이브러리 이름과 경로의 입력 형식을 확인하세요.")
-			return true
+			return s.rejectCoreValidation(w, r, raw, true)
 		}
 		value, err = s.registerStandaloneLibrary(ctx, r.Header.Get("Authorization"), input)
 		status = http.StatusCreated

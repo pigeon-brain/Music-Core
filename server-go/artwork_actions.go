@@ -334,11 +334,11 @@ func (s *server) serveArtworkActions(w http.ResponseWriter, r *http.Request) boo
 		return true
 	}
 	if !ok {
-		return false
+		return s.rejectCoreValidationLimit(w, r, raw, false, int(limit))
 	}
 	input, err := parseArtworkActionInput(raw, cover)
 	if err != nil {
-		return false
+		return s.rejectCoreValidationLimit(w, r, raw, false, int(limit))
 	}
 	result, err := s.writeArtworkAction(ctx, r.Header.Get("Authorization"), id, input, cover)
 	if errors.Is(err, errOriginalChanged) {

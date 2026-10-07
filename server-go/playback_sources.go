@@ -219,37 +219,52 @@ func playbackCollectionTitle(value any) (string, error) {
 }
 
 func playbackResolveCollection(ctx context.Context, tx pgx.Tx, actor principal, kind, id string, now time.Time) ([]string, any, string, error) {
+	collection, err := resolveCoreCollection(ctx, tx, actor, kind, id, now)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	ids := make([]string, len(collection.Items))
+	for i, item := range collection.Items {
+		ids[i] = item.ID
+	}
+	return ids, collection.Name, collection.Revision, nil
+}
+
+// Browser pages and playback commands must share occurrence order, availability
+// and revision, so that a cached browser index never starts a different track.
+func resolveCoreCollection(ctx context.Context, tx pgx.Tx, actor principal, kind, id string, now time.Time) (coreCollection, error) {
+	collection := coreCollection{Kind: kind, ID: id, Items: []tracksItem{}}
 	var ids []string
 	var version any
 	var name any
 	if kind == "playlist" {
 		item, err := ownedPlaylist(ctx, tx, actor.User, id)
 		if err != nil {
-			return nil, nil, "", err
+			return collection, err
 		}
 		ids, err = playbackPlaylistIDs(ctx, tx, actor, item, now)
 		if err != nil {
-			return nil, nil, "", err
+			return collection, err
 		}
 		name, version = item.Name, item.Version
 	} else {
 		q := tracksQuery{ReleaseID: id, SortBy: "title", Limit: 5000, IncludeUnavailable: true}
 		total, selected, err := playbackSourceIDs(ctx, tx, actor, q, false, 0, now)
 		if err != nil {
-			return nil, nil, "", err
+			return collection, err
 		}
 		if total > 5000 {
-			return nil, nil, "", &coreHTTPError{422, "앨범은 최대 5,000곡까지 지원합니다."}
+			return collection, &coreHTTPError{422, "앨범은 최대 5,000곡까지 지원합니다."}
 		}
 		ids = selected
 	}
 	items, err := hydrateTracks(ctx, tx, actor.User, ids)
 	if err != nil {
-		return nil, nil, "", err
+		return collection, err
 	}
 	if kind == "album" {
 		if len(items) == 0 {
-			return nil, nil, "", &coreHTTPError{404, "앨범을 찾을 수 없습니다."}
+			return collection, &coreHTTPError{404, "앨범을 찾을 수 없습니다."}
 		}
 		type key struct {
 			disc, track *big.Int
@@ -259,7 +274,7 @@ func playbackResolveCollection(ctx context.Context, tx pgx.Tx, actor principal, 
 		for _, item := range items {
 			title, err := playbackCollectionTitle(item.Metadata["title"])
 			if err != nil {
-				return nil, nil, "", err
+				return collection, err
 			}
 			disc := playbackCollectionNumber(item.Metadata["disc_number"], 1)
 			if disc.Sign() == 0 {
@@ -285,19 +300,22 @@ func playbackResolveCollection(ctx context.Context, tx pgx.Tx, actor principal, 
 			name = "알 수 없는 앨범"
 		}
 	}
-	entries, available := []any{}, []string{}
+	entries := []any{}
 	for _, item := range items {
 		entries = append(entries, []any{item.ID, item.Available})
 		if item.Available {
-			available = append(available, item.ID)
+			collection.Items = append(collection.Items, item)
 		}
 	}
 	raw, err := pythonCompactJSON(map[string]any{"kind": kind, "id": id, "version": version, "entries": entries})
 	if err != nil {
-		return nil, nil, "", err
+		return collection, err
 	}
 	digest := sha256.Sum256([]byte(raw))
-	return available, name, hex.EncodeToString(digest[:]), nil
+	collection.Name, collection.Version, collection.Revision = name, version, hex.EncodeToString(digest[:])
+	collection.Total = len(collection.Items)
+	collection.Unavailable = len(items) - collection.Total
+	return collection, nil
 }
 
 // This is called inside the authorized command transaction. It reads catalog

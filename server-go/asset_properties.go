@@ -249,8 +249,7 @@ func (s *server) serveAssetProperties(w http.ResponseWriter, r *http.Request) bo
 			var err error
 			album, err = tracksBool(values[len(values)-1])
 			if err != nil {
-				detail(w, 422, "앨범 속성 조회 조건이 올바르지 않습니다.")
-				return true
+				return s.rejectCoreValidation(w, r, nil, false)
 			}
 		}
 	}

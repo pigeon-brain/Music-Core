@@ -229,9 +229,15 @@ func (s *server) serveOffline(w http.ResponseWriter, r *http.Request) bool {
 	if !strings.HasPrefix(r.URL.Path, "/api/offline/assets/") || len(path) != 2 || (path[1] != "prepare" && path[1] != "content") {
 		return false
 	}
+	if path[1] == "prepare" && r.Method != "POST" {
+		return s.rejectCoreMethod(w, r, "POST")
+	}
+	if path[1] == "content" && r.Method != "GET" && r.Method != "HEAD" {
+		return s.rejectCoreMethod(w, r, "GET, HEAD")
+	}
 	id, err := playbackUUID(path[0])
-	if err != nil || path[1] == "prepare" && r.Method != "POST" || path[1] == "content" && r.Method != "GET" && r.Method != "HEAD" {
-		return false // Detailed parameter/405 responses are a separate migration gate.
+	if err != nil {
+		return s.rejectCoreValidation(w, r, nil, false)
 	}
 	authorization := r.Header.Get("Authorization")
 	if path[1] == "prepare" {
@@ -248,7 +254,7 @@ func (s *server) serveOffline(w http.ResponseWriter, r *http.Request) bool {
 	}
 	revision := r.URL.Query().Get("revision")
 	if !offlineHash.MatchString(revision) {
-		return false
+		return s.rejectCoreValidation(w, r, nil, false)
 	}
 	state, err := s.readOfflineState(r.Context(), authorization, id)
 	if err != nil {

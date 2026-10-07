@@ -342,16 +342,19 @@ func (s *server) readOfflineManifest(parent context.Context, authorization strin
 }
 
 func (s *server) serveOfflineManifest(w http.ResponseWriter, r *http.Request) bool {
-	if s.offline == nil || r.URL.Path != "/api/offline/manifest" || r.Method != "POST" {
+	if s.offline == nil || r.URL.Path != "/api/offline/manifest" {
 		return false
+	}
+	if r.Method != "POST" {
+		return s.rejectCoreMethod(w, r, "POST")
 	}
 	raw, valid := readCoreJSONBody(r)
 	if !valid {
-		return false
+		return s.rejectCoreValidation(w, r, raw, false)
 	}
 	body, err := parseOfflineManifestInput(raw)
 	if err != nil {
-		return false // Detailed input/405 responses remain a migration gate.
+		return s.rejectCoreValidation(w, r, raw, false)
 	}
 	result, err := s.readOfflineManifest(r.Context(), r.Header.Get("Authorization"), body)
 	if err != nil {

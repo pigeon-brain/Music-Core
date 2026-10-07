@@ -312,27 +312,11 @@ func (s *server) serveSourceRegistry(w http.ResponseWriter, r *http.Request) boo
 	}
 	raw, ok := readCoreJSONBody(r)
 	if !ok {
-		return false
+		return s.rejectCoreValidation(w, r, raw, true)
 	}
 	input, err := parseSourceRegistryInput(raw, !register)
 	if err != nil {
-		// FastAPI dependencies authenticate a parsed JSON body before model
-		// validation. Syntax errors still precede dependency evaluation.
-		if register && json.Valid(raw) && documentJSONUnicode(raw) {
-			ctx, stop := context.WithTimeout(r.Context(), 10*time.Second)
-			defer stop()
-			tx, authErr := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
-			if authErr == nil {
-				defer tx.Rollback(ctx)
-				_, authErr = s.authenticateAdmin(ctx, tx, r.Header.Get("Authorization"))
-			}
-			if authErr != nil {
-				writeCoreFailure(w, r, authErr, "음악 저장소 설정을 저장하지 못했습니다.")
-				return true
-			}
-		}
-		detail(w, 422, "저장소 설정 항목과 입력 형식을 확인하세요.")
-		return true
+		return s.rejectParsedCoreValidation(w, r, raw, true, 1<<20, "저장소 설정 항목과 입력 형식을 확인하세요.")
 	}
 	var value map[string]any
 	if register {

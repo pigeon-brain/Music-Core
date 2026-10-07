@@ -139,7 +139,8 @@ func TestPlaybackSourcePurePythonFixtures(t *testing.T) {
 	t.Logf("%d actual Python album number coercions", len(fixture.Numbers))
 }
 
-func TestPlaybackSourcesPostgres(t *testing.T) {
+func playbackSourceFixtureTx(t *testing.T) (context.Context, pgx.Tx, playbackSourceFixture, time.Time) {
+	t.Helper()
 	dsn := os.Getenv("MUSIC_GO_PLAYBACK_SOURCES_TEST_DSN")
 	if dsn == "" {
 		t.Skip("disposable PostgreSQL sources fixture requires MUSIC_GO_PLAYBACK_SOURCES_TEST_DSN")
@@ -149,17 +150,17 @@ func TestPlaybackSourcesPostgres(t *testing.T) {
 		t.Fatal("sources fixtures require a musiccore_go_probe_ disposable database")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
-	defer cancel()
+	t.Cleanup(cancel)
 	connection, err := pgx.ConnectConfig(ctx, cfg)
 	if err != nil {
 		t.Fatal("disposable source fixture connection failed")
 	}
-	defer connection.Close(context.Background())
+	t.Cleanup(func() { _ = connection.Close(context.Background()) })
 	tx, err := connection.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer tx.Rollback(context.Background())
+	t.Cleanup(func() { _ = tx.Rollback(context.Background()) })
 	// All relations used below are transaction-local TEMP tables. Persistent
 	// catalog, session and token rows are never touched, even on test failure.
 	if _, err = tx.Exec(ctx, tracksFixtureSQL); err != nil {
@@ -186,6 +187,11 @@ func TestPlaybackSourcesPostgres(t *testing.T) {
 			}
 		}
 	}
+	return ctx, tx, fixture, now
+}
+
+func TestPlaybackSourcesPostgres(t *testing.T) {
+	ctx, tx, fixture, now := playbackSourceFixtureTx(t)
 	bulk := func(start, count int) {
 		t.Helper()
 		raw, err := json.Marshal(fixture.Bulk.Template)

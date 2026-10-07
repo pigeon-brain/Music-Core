@@ -199,7 +199,7 @@ func (s *server) serveLyrics(w http.ResponseWriter, r *http.Request) bool {
 		var err error
 		id, err = playbackUUID(parts[3])
 		if err != nil || !offlineHash.MatchString(r.URL.Query().Get("revision")) {
-			return false // Detailed parameter validation stays a separate pilot gate.
+			return s.rejectCoreValidation(w, r, nil, false)
 		}
 		offline = true
 	}

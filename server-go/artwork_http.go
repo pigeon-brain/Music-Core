@@ -115,14 +115,14 @@ func (s *server) serveArtwork(w http.ResponseWriter, r *http.Request) bool {
 			var err error
 			size, err = strconv.Atoi(raw)
 			if err != nil || size != 0 && size != 384 && size != 960 {
-				return false
+				return s.rejectCoreValidation(w, r, nil, false)
 			}
 		}
 	} else if len(parts) == 5 && parts[0] == "api" && parts[1] == "offline" && parts[2] == "assets" && parts[4] == "artwork" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
 		var err error
 		id, err = playbackUUID(parts[3])
 		if err != nil || !offlineHash.MatchString(r.URL.Query().Get("revision")) {
-			return false
+			return s.rejectCoreValidation(w, r, nil, false)
 		}
 		offline = true
 	}
