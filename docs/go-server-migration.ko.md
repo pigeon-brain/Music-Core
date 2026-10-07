@@ -182,7 +182,7 @@ extractor로 채택하지 않았다. 로컬 스캔 게시와
 | 사용자 데이터 | 곡·앨범 평가 GET/PATCH·곡 영수증·태그/검색 인덱스 저장·청취 중복 제거·오프라인 누적 체크포인트는 격리 후보에서 검증. 세부 입력 오류·일부 시각 입력·외부 기록 동기화는 남음 |
 | 목록·소스·추천 | 저장 필터·믹스 정의와 일반/스마트 목록 CRUD·항목 조회·정상 offline manifest, 추천 소스 조합/Preview·AutoDJ 보충은 격리 Go 후보 검증 완료. 상세 입력 오류·목록 이관/동기화·오프라인 변경 영수증/M3U 출력, OpenSubsonic 표준 API, 공급자 등록/동기화·부가 파일은 남음 |
 | 운영 구성 | 관리자 Bearer 토큰 발급/폐기는 격리 Go 후보 검증 완료. 특수/상세 입력 오류, 로컬/Tailscale 인증, 설정·정적 화면·주기 작업, DB 의존성 readiness, API/스트림별 timeout, 서비스·설치·업그레이드·백업/복구는 남음 |
-| 데스크톱 내장 Core | 현재 SQLite/PyInstaller 경계. Go 후보는 PostgreSQL 전용이므로 SQLite 전략, 동적 포트/readiness, 허용 폴더, 프로세스 소유권과 Windows/Linux 패키징을 별도로 이식 |
+| 데스크톱 내장 Core | 기본은 기존 SQLite/PyInstaller. Go 후보의 동적 loopback/readiness·명시 폴더 등록·EOF 종료/재시작을 연결하고 합성 통합으로 확인했다. SQLite→PostgreSQL 데이터 이전·DB 제공 방식과 실제 앱 설치/패키징은 남음. [상세 범위](go-windows-files.ko.md) |
 
 앨범 조회와 요약 생성은 Python 없는 첫 요청/revision 갱신을, 곡 조회·아티스트 목록/로컬 상세·Linux 원본 Range·곡/앨범 평가 저장은 Python 종료 후 응답을 격리 검증했다. 재생 HTTP·로컬 변환·추천/AutoDJ도 별도 Go owner에서 검증했다. [원격 소스 자격 증명·원본 전송](go-remote-original.ko.md)은 빈 임시 DB와 합성 제공자로 PostgreSQL/HTTP를 검증했다. [원격 변환](go-remote-transcode.ko.md)도 실제 FFmpeg·합성 제공자/DB에서 검증했다. [오프라인 준비/다운로드](go-remote-offline.ko.md)·[정상 manifest](go-offline-manifest.ko.md)·[일반/오프라인 가사](go-lyrics.ko.md)도 합성 HTTP/DB와 Linux FD에서 검증했다. 다음은 소스 등록/스캔, 아티스트 수정/외부 정보·커버, 나머지 사용자 쓰기, 이관/표준 API와 내장 Core/패키징까지 계약을 옮긴다. 기존 OS 네이티브 오디오 엔진과 Core 없는 직접 소스 연결을 Go 서버 전환 때문에 다시 만들 필요는 없다.
 

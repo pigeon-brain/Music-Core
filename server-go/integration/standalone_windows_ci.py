@@ -69,6 +69,10 @@ def main():
             assert args.package_directory is not None, 'Package directory required'
             subprocess.run([sys.executable, 'integration/standalone_windows_package.py',
                             '--package-directory', str(args.package_directory.resolve())], env=env, timeout=120, check=True)
+            env['MUSIC_GO_DESKTOP_TEST_BINARY'] = str(args.package_directory.resolve() / 'bin/music-core-go.exe')
+            env['MUSIC_GO_DESKTOP_TEST_CONTROLLER'] = str(args.package_directory.resolve() / 'controller')
+            subprocess.run(['node', '../platforms/desktop/tests/local-core-integration.check.cjs'],
+                           env=env, timeout=120, check=True)
         finally:
             if (cluster / 'postmaster.pid').exists():
                 pg('pg_ctl', ['-D', str(cluster), '-m', 'fast', '-t', '30', '-w', 'stop'])

@@ -130,7 +130,7 @@ func (s *server) registerStandaloneLibrary(ctx context.Context, auth string, inp
 		return nil, &coreHTTPError{400, "음악 폴더에 접근할 수 없습니다."}
 	}
 	allowed := func() bool {
-		for _, configured := range s.lifecycle.config.allowedRoots {
+		for _, configured := range s.standaloneAllowedRoots() {
 			resolved, e := filepath.EvalSymlinks(configured)
 			if e != nil {
 				continue

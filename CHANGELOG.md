@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미배포 · Go 데스크톱 실행 경계 후보
+
+- 같은 Go Core를 데스크톱 자식으로 실행해 로컬 동적 포트 준비 응답, 네이티브 폴더 등록과 종료/재시작을 연결했다. 기존 로컬 token을 유지하며 화면 proxy의 폴더 권한 우회를 차단한다.
+- 합성 PostgreSQL의 실제 등록→스캔→원본 재생→좋아요→정상 종료/재시작과 즉시 stop/start를 통과했다. 기존 SQLite/key는 변경 없이 보호한다. 데이터 이전과 사용자 설치본 전환은 아직 남았다. [범위](docs/go-windows-files.ko.md).
+
 ## 미배포 · Windows Go 캐시·FFmpeg 후보
 
 - Windows 캐시를 열린 디렉터리 핸들과 private DACL로 연결했다. reparse point·hard link를 거부하고 원자 게시·읽기 lease·오프라인 재시작을 지원한다.

@@ -5,6 +5,9 @@ on:
     paths:
       - 'server-go/**'
       - '.github/workflows/go-windows-files.yml'
+      - 'platforms/desktop/local-core.cjs'
+      - 'platforms/desktop/player-protocol.cjs'
+      - 'platforms/desktop/tests/local-core*'
   workflow_dispatch:
 
 permissions:
@@ -38,6 +41,11 @@ jobs:
         run: go build ./...
       - name: Check Windows Go packages
         run: go vet ./...
+      - name: Check desktop lifecycle preservation and folder grants
+        run: |
+          node --test ../platforms/desktop/tests/local-core.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -run '^TestDesktopFolderGrants$' -count=1 -v .
       - name: Prepare pinned FFmpeg test tools
         shell: pwsh
         run: |

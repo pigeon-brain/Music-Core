@@ -149,6 +149,11 @@ func (s *server) publishProjection(ctx context.Context, authorization string) er
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Folder grants require the desktop owner's explicit bearer, before any
+	// trusted-browser identity injection.
+	if s.serveDesktop(w, r) {
+		return
+	}
 	var accepted bool
 	r, accepted = s.withTrustedAccess(w, r)
 	if !accepted {
@@ -367,11 +372,15 @@ func runMain() error {
 	listen := flag.String("listen", "127.0.0.1:8781", "HTTP address")
 	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL (pilot only)")
 	standalone := flag.Bool("standalone", false, "start the Go migration owner without Python fallback (Linux/Windows)")
+	desktop := flag.Bool("desktop", false, "standalone desktop child: ephemeral IPv4 loopback, JSON readiness, stop on stdin EOF")
 	initializeDatabase := flag.Bool("initialize-database", false, "initialize an empty PostgreSQL schema, or check the supported revision; then exit")
 	upgradeDatabase := flag.Bool("upgrade-database", false, "upgrade a recognized Alembic PostgreSQL schema atomically without Python; then exit")
 	databasePlan := flag.Bool("database-plan", false, "inspect the known PostgreSQL revision and print pending migrations without applying them")
 	flag.Parse()
 	maintenance := *initializeDatabase || *upgradeDatabase || *databasePlan
+	if *desktop && (!*standalone || maintenance) {
+		return errors.New("desktop requires standalone without database maintenance")
+	}
 	if (*initializeDatabase && (*upgradeDatabase || *databasePlan)) || (*upgradeDatabase && *databasePlan) {
 		return errors.New("choose one database maintenance operation")
 	}
@@ -391,6 +400,12 @@ func runMain() error {
 	} else if *standalone {
 		if settings, err = loadStandaloneSettings(); err != nil {
 			return err
+		}
+		settings.desktop = *desktop
+		if *desktop {
+			// Desktop never inherits server browser/Tailscale auto-auth.
+			settings.trusted = nil
+			*listen = "127.0.0.1:0"
 		}
 	} else {
 		upstream, err = url.Parse(*backend)
@@ -412,6 +427,9 @@ func runMain() error {
 	cfg.ConnConfig.RuntimeParams["plan_cache_mode"] = "force_custom_plan"
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *desktop {
+		go func() { _, _ = io.Copy(io.Discard, os.Stdin); stop() }()
+	}
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return errors.New("PostgreSQL connection failed")
@@ -448,6 +466,12 @@ func runMain() error {
 	listener, err := net.Listen("tcp", httpServer.Addr)
 	if err != nil {
 		return errors.New("HTTP listener failed")
+	}
+	defer listener.Close()
+	if *desktop {
+		if err = json.NewEncoder(os.Stdout).Encode(map[string]int{"port": listener.Addr().(*net.TCPAddr).Port}); err != nil {
+			return errors.New("desktop readiness delivery failed")
+		}
 	}
 	if *standalone {
 		log.Print("Go standalone migration owner started; Python fallback disabled; full Core migration incomplete")

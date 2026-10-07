@@ -27,6 +27,7 @@ if(!app.requestSingleInstanceLock())app.quit();
 else {
   let window,connections,local,localFiles,directMedia,recovery,core=null,cache={...unknown('출력 정보 확인 중')},at=0,pending;
   let startupLog;
+  const credential=(id=connections.data.activeId)=>connections.get(id).kind==='local'?local.token:connections.credential(id);
   const logStartup=(phase,extra={})=>{if(!startupLog)return;let state={};try{const data=connections?.data;if(data)state={source:connections.settings.source,connections:data.items.length,selected:!!data.activeId};}catch{state={code:'SETTINGS_UNREADABLE'};}
     startupLog.record({phase,...state,...extra});};
   const setupFile=path.join(__dirname,'controller/connect.html'),setupURL=pathToFileURL(setupFile).href;
@@ -39,7 +40,7 @@ else {
     if(item.kind==='files'){await localFiles.root(item);localFiles.start(item);}
     else if(item.kind==='subsonic'){try{await subsonic.jsonRequest(item,connections.credential(id),'ping',{},3000);}catch{logStartup('offline-player');}}
     else if(sources.kinds.has(item.kind)){/* Direct providers load cached libraries and report network state in the Controller. */}
-    else {const response=await require('./connection-http.cjs').request(item,connections.credential(id),destination+'/api/status',{headers:connections.credential(id)?{Authorization:'Bearer '+connections.credential(id)}:{},redirect:'error',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('저장된 서버 연결 실패 ('+response.status+').');}
+    else {const secret=credential(id);const response=await require('./connection-http.cjs').request(item,secret,destination+'/api/status',{headers:secret?{Authorization:'Bearer '+secret}:{},redirect:'error',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('저장된 서버 연결 실패 ('+response.status+').');}
     connections.select(id);core=destination;cache={...unknown('출력 정보 확인 중')};at=0;
     logStartup('connecting');
     if(item.kind==='core')try{await require('./legacy-storage.cjs').migrate({BrowserWindow,session:session.defaultSession,window,origin:destination,id:item.id,directory:app.getPath('userData')});}catch{logStartup('preferences-migration-pending');}
@@ -64,12 +65,13 @@ else {
       profile:path.basename(app.getPath('userData')),pid:process.pid,parentPid:process.ppid});logStartup('profile-ready');
     if(profileError)throw profileError;
     app.setAppUserModelId('org.musiccore.desktop');
-    connections=new Connections(app.getPath('userData'),safeStorage);local=new LocalCore(app.getPath('userData'));
+    connections=new Connections(app.getPath('userData'),safeStorage);local=new LocalCore(app.getPath('userData'),process.env.MUSIC_DESKTOP_CORE_RUNTIME==='go'?{
+      runtime:'go',executable:process.env.MUSIC_DESKTOP_GO_BINARY,databaseURL:process.env.MUSIC_DESKTOP_DATABASE_URL,ffmpeg:process.env.MUSIC_DESKTOP_FFMPEG}:{});
     localFiles=new LocalFiles(app.getPath('userData'));
     directMedia=new DirectMedia(app.getPath('userData'));
     installPlayerProtocol(protocol,net,path.join(__dirname,'controller'),()=>{
       const item=connections.data.items.find(i=>i.id===connections.data.activeId);
-      return item&&core?{item:connections.hydrated(item.id),origin:core,secret:connections.credential(item.id),files:localFiles,media:directMedia,nativeImage}:null;
+      return item&&core?{item:connections.hydrated(item.id),origin:core,secret:credential(item.id),files:localFiles,media:directMedia,nativeImage}:null;
     });
     logStartup('loaded');
     session.defaultSession.setPermissionRequestHandler((_web,_permission,callback)=>callback(false));
@@ -132,7 +134,7 @@ else {
         await clipboard.write([new ClipboardItem({'text/plain':new Blob([body.text],{type:'text/plain'})})]);return {copied:true};
       }
       if(action==='share-file'){
-        const item=connections.hydrated(connections.data.activeId),secret=connections.credential(),destination=core;
+        const item=connections.hydrated(connections.data.activeId),secret=credential(),destination=core;
         return files.share(body,async()=>{
           const signal=AbortSignal.timeout(90000);
           if(item.kind==='files')return net.fetch(pathToFileURL(await localFiles.file(item,body.id)).href,{signal});

@@ -25,6 +25,12 @@ function install(protocol,net,root,active){
   const url=new URL(request.url);if(url.hostname!=='player')return new Response(null,{status:404});
   if(url.pathname==='/bootstrap.html')return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><title>Music Core</title></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'"}});
   const current=active();
+  // Folder admission belongs to the native chooser. The API proxy injects
+  // the local owner token, so it must never forward this route from a renderer.
+  if(current?.item.kind==='local'){
+   let localPath;try{localPath=decodeURIComponent(url.pathname);}catch{return new Response(null,{status:400});}
+   if(localPath==='/api/desktop/allow-folder')return Response.json({detail:'앱의 폴더 선택을 사용하세요.'},{status:403});
+  }
   if(url.pathname==='/subsonic-stream'&&url.searchParams.get('offline')==='1'&&current&&sources.kinds.has(current.item.kind)&&['GET','HEAD'].includes(request.method))return localRedirect(current,url);
   if(url.pathname==='/source-media'){
    if(!current||!sources.kinds.has(current.item.kind)||!['GET','HEAD'].includes(request.method))return new Response(null,{status:401});

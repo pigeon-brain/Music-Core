@@ -29,6 +29,7 @@ type standaloneSettings struct {
 	scanInterval                                   time.Duration
 	scanStartup                                    bool
 	allowedRoots                                   []string
+	desktop                                        bool
 	navidromeURL, navidromeUser, navidromePassword string
 	navidromeMusicRoot                             string
 	sourcePlaylistInterval                         time.Duration
@@ -183,14 +184,16 @@ func acquireStandaloneOwner(ctx context.Context, pool *pgxpool.Pool) (*pgx.Conn,
 }
 
 type standaloneLifecycle struct {
-	config     standaloneSettings
-	controller *standaloneController
-	once       sync.Once
-	ctx        context.Context
-	cancel     context.CancelFunc
-	work       sync.WaitGroup
-	guard      *pgx.Conn
-	provider   *discoverySonicProvider
+	config       standaloneSettings
+	controller   *standaloneController
+	once         sync.Once
+	ctx          context.Context
+	cancel       context.CancelFunc
+	work         sync.WaitGroup
+	guard        *pgx.Conn
+	provider     *discoverySonicProvider
+	rootMu       sync.RWMutex
+	desktopRoots []string
 }
 
 func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token string, config standaloneSettings) (_ *server, err error) {
@@ -213,6 +216,11 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 	}()
 	if s.lifecycle.guard, err = acquireStandaloneOwner(startup, pool); err != nil {
 		return nil, err
+	}
+	if config.desktop {
+		if err = s.restoreDesktopRoots(startup); err != nil {
+			return nil, errors.New("desktop library roots are unavailable")
+		}
 	}
 	s.remote = newRemoteSourcesRuntime()
 	if s.offline, err = newOfflineCache(filepath.Join(config.transcode.Directory, "remote-originals"), config.offlineBytes); err != nil {

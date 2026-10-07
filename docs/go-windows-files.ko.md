@@ -188,7 +188,43 @@ Windows 앱 설치·설정/SQLite 이전과 패키지 실행 검증은 구분한
 
 ## 남은 전환
 
-데스크톱의 기존 SQLite DB/내장 Python Core 전환 전략, PostgreSQL 소유권과
-동적 포트·허용 폴더·프로세스 수명, Windows/Android/Linux 설치·업데이트와 사용자
-설정 보존 검증도 남아 있다. 이미 배포된 Windows 앱의 내장 Controller를 서버
+데스크톱의 기존 SQLite DB 이전과 PostgreSQL 제공 방식, Windows/Android/Linux
+설치·업데이트와 사용자 설정 보존 검증은 남아 있다. Go 동적 포트·폴더 등록·
+자식 수명 후보의 새 검증 범위는 아래에 기록한다. 이미 배포된 Windows 앱의 내장 Controller를 서버
 웹 정적 파일만 갱신한 것으로 업데이트 완료 처리하지 않는다.
+
+## Go 데스크톱 실행 경계 후보
+
+기존 Electron의 LocalCore 실행기에 명시적인 Go 모드를 연결했다. Go는
+`--standalone --desktop`에서 PostgreSQL과 같은 Core/Controller를 사용한다.
+listener는 지정된 다른 listen 값과 관계없이 `127.0.0.1:0`으로 고정하고,
+DB·owner 초기화와 listener bind 뒤 stdout에 `{port}` 한 줄만 보낸다.
+부모 앱의 stdin pipe가 닫히면 같은 취소/worker 회수/HTTP drain으로 종료한다.
+Windows의 강제 terminate에 의존하지 않으며, 앱은 8초 뒤에도 살아 있는 자식만
+강제 종료한다. 즉시 다시 시작할 때 이전 자식 종료를 먼저 기다린다.
+
+`/api/desktop/allow-folder`는 이 모드에서만 활성화하고 trusted identity 주입 전
+명시적인 owner bearer를 검사한다. 폴더는 기존 pinned 등록 어댑터로 검증한다.
+허용 폴더 snapshot은 잠금으로 보호하며 재시작 때 저장된 라이브러리 roots를
+복구한다. 일반 standalone 서버의 MUSIC_ALLOWED_ROOTS 제한은 유지한다.
+앱의 네이티브 API proxy는 로컬 owner token을 사용하지만 이 폴더 허용 route는
+encoded path까지 차단해 renderer가 폴더 선택을 대신하지 못한다.
+
+기존 `local-core/core.key`가 있으면 그대로 사용한다. server/provider/browser
+인증 설정을 desktop child에 상속하지 않는다. 기존 Python/SQLite 실행기를
+기본으로 유지하며 Go 후보는 다음 명시 설정으로만 선택한다:
+`MUSIC_DESKTOP_CORE_RUNTIME=go`, `MUSIC_DESKTOP_GO_BINARY`,
+`MUSIC_DESKTOP_DATABASE_URL`(이미 초기화된 PostgreSQL), 필요할 때
+`MUSIC_DESKTOP_FFMPEG`. 설정/계정 정보는 소스나 배포 파일에 넣지 않는다.
+기존 `local-core/library.db`가 있으면 Go 실행을 거부하며 DB와 key를 변경하지
+않는다. SQLite 이전 도구와 사용자의 실제 앱 설치/업데이트는 아직 남아 있다.
+
+Linux의 실제 Go child+새 UTF8 PostgreSQL+합성 WAV에서 네이티브 proxy/폴더
+권한, 등록→격리 메타데이터→DB→원본 재생→좋아요/별점, stdin EOF 정상 종료,
+새 프로세스 DB owner 회수와 기존 key/폴더/좋아요 보존, 즉시 stop/start의 owner
+직렬화를 통과했다. 폴더 grant의 concurrent 읽기/추가 race 검사와 기존 SQLite/
+key 무변경 검사도 통과했다. 변경된 Desktop JS의 선별 lint를 실행했다. VM의
+Node 22는 TypeScript 기능 없이 빌드되어 로컬 시험 loader에서 이미 설치된
+TypeScript로 plugin만 변환했다. 검사 규칙·repository 설정은 바꾸지 않았다.
+Windows native CI에도 같은 실제 child/추출 ZIP 통합을 추가했다. 결과는 후속
+검증으로 기록하며 이 문서 작성 시 사용자 앱 설치나 PostgreSQL 번들은 없다.
