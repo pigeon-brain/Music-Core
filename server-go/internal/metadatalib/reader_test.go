@@ -42,6 +42,17 @@ func pcmWAV() []byte {
 // Keep the expensive embedded module compilation shared, and all uses serial:
 // Engine deliberately owns only one active stream.
 func TestEmbeddedReaderBoundaries(t *testing.T) {
+	// Exercise a rebuilt module with the same IO/cancellation/memory contracts,
+	// without replacing the module embedded in the source or deployment.
+	if path := os.Getenv("MUSIC_GO_METADATA_TEST_WASM"); path != "" {
+		module, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal("rebuilt metadata module could not be read")
+		}
+		original := wasm
+		wasm = module
+		t.Cleanup(func() { wasm = original })
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	engine, err := New(ctx)

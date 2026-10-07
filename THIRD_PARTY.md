@@ -123,7 +123,10 @@ terms; see [FFmpeg's licensing page](https://ffmpeg.org/legal.html).
 
 These are development candidate artifacts, not a claim of operating replacement
 or a0.4.0 release. Full source/recipe packaging is verified separately from
-byte-identical WASM rebuilding and actual service/OS deployment.
+byte-identical WASM rebuilding and actual service/OS deployment. The pinned
+TagLib WASM has now been rebuilt from the complete nested source and verified
+byte-identical; tool versions, checksums and reader checks are recorded in
+[UPSTREAM.md](server-go/internal/metadatalib/UPSTREAM.md).
 
 ### Development-only local metadata probe
 

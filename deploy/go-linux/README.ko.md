@@ -13,6 +13,10 @@
 4. 신규 빈 DB는 `./run-core.sh -initialize-database`로 준비한다. 기존 DB는 먼저
    운영 백업/복구를 확인하고 `-database-plan`으로 revision을 확인한다.
    `-upgrade-database`는 원자적 유지보수이지만 실행 전 운영 중인 owner를 종료해야 한다.
+   DB는 UTF8이어야 한다. 신규 생성 시 `createdb --template=template0 --encoding=UTF8
+   --lc-collate=C --lc-ctype=C --owner=<서버 DB 계정> <DB 이름>`을 사용한다.
+   기존 SQL_ASCII DB는 운영 백업·복구 검증 후 UTF8 DB로 복원하고 데이터를 대조한다.
+   서버 시작과 초기화는 지원하지 않는 문자셋을 DB 변경 없이 거부한다.
 5. `./run-core.sh -listen 127.0.0.1:8781`로 실행한다. Controller는 묶음의 controller/
    에서 제공한다. 기존 reverse proxy·서비스 설정은 이 스크립트가 설치하거나 변경하지 않는다.
 
@@ -31,4 +35,7 @@ source archive의 third-party/go-taglib-1975cb12f59d86048b8d07d04f9d6b4c80623c31
 WASI SDK·CMake·Binaryen을 준비하고 원래 `./build/build.sh /path/to/wasi-sdk`를
 실행한 뒤 MusicCore/server-go/internal/metadatalib/taglib.wasm을 새 WASM으로
 대체하고 Go를 다시 빌드한다. 수정한 라이브러리 재빌드·대체가 가능하다.
-원본 소스와 recipe 제공은 실제 WASM byte-identical 재빌드 확인을 뜻하지 않는다.
+이 고정 소스는 WASI SDK27·Binaryen124·CMake3.31.6으로 실제 재빌드해 원본
+520,717바이트와 SHA-256이 완전히 일치하는 것을 확인했다. 재빌드 모듈의 reader
+경계 검사도 통과했다. 도구 체크섬과 재현 명령은 source archive의
+MusicCore/server-go/internal/metadatalib/UPSTREAM.md를 따른다.

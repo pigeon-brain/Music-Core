@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미배포 · TagLib WASM 재빌드 검증
+
+- 배포에 포함된 고정 TagLib·UTFcpp·bridge 소스에서 WASM을 실제 재빌드해 기존 파일과 520,717바이트·SHA-256 완전 일치를 확인했다.
+- 재빌드 모듈로 읽기·취소·오류 복구·메모리 제한 검사를 통과했다. 소스 파일 교체 없이 다른 재빌드 모듈도 같은 검사로 확인할 수 있다. [도구·체크섬·재현 명령](server-go/internal/metadatalib/UPSTREAM.md).
+
 ## 미배포 · PostgreSQL 문자셋 검사
 
 - Go standalone 시작과 DB 초기화 전에 UTF8을 검사해 다국어 JSON 조회가 실패하는 DB를 변경 없이 거부한다. 기존 자동 연결 토큰은 유지한다.
