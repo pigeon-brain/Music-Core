@@ -29,7 +29,7 @@ async function main(){
   for(let i=0;i<300;i++){
    if(child.exitCode!==null)throw Error('Packaged app exited before readiness');
    try{const status=JSON.parse(fs.readFileSync(diagnostic));if(status.pid===child.pid&&status.phase==='connected'){
-    const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1000)}),targets=await response.json();const target=targets.find(t=>t.type==='page'&&t.url==='music-core://player/');if(target){cdp=await connect(target.webSocketDebuggerUrl);return;}
+    const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1000)}),targets=await response.json();const target=targets.find(t=>t.type==='page'&&t.url==='music-core://player/index.html');if(target){cdp=await connect(target.webSocketDebuggerUrl);return;}
    }}catch{}
    await delay(100);
   }
