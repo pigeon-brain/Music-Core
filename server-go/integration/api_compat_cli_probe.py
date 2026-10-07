@@ -1,5 +1,6 @@
 """Exercise newly ported API contracts in a real Go process and new synthetic DB."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -132,6 +133,38 @@ try:
         request(playlistpath+'?expected_version=2','DELETE')
         request(playlistpath,wanted=404)
         check('native playlist malformed and stale requests preserve valid create edit and delete transactions')
+        mappingpath='/api/provider-mappings'
+        request(mappingpath,'POST',{},token='synthetic-invalid',wanted=401)
+        request(mappingpath,'POST',{},token=reader['token'],wanted=403)
+        request(mappingpath,'POST',{},wanted=422)
+        request(mappingpath,wanted=405)
+        mapping={'instance':'synthetic-cli','external_id':'synthetic-track','asset_id':aid}
+        request(mappingpath,'POST',mapping,wanted=201)
+        request(mappingpath,'POST',mapping,wanted=409)
+        provenance,_=request('/api/assets/'+aid+'/provenance',token=reader['token'])
+        assert provenance['mappings']==[dict(instance='synthetic-cli',external_id='synthetic-track',method='manual')]
+        check('standalone mapping validates admin access and publishes provenance once')
+        draftpath='/api/offline/playlists/'+str(uuid.uuid4())+'/commit'
+        draft=dict(operation_id=str(uuid.uuid4()),user_id='owner',expected_version=0,name='Synthetic durable draft',entries=[aid,aid])
+        request(draftpath,'POST',{},token='synthetic-invalid',wanted=401)
+        request(draftpath,'POST',{},wanted=422)
+        request(draftpath,wanted=405)
+        durable,_=request(draftpath,'POST',draft)
+        replay,_=request(draftpath,'POST',draft)
+        assert durable==replay and durable['version']==1 and durable['entries']==[aid,aid]
+        check('standalone offline playlist commits and replays an immutable duplicate-entry draft')
+        importpath='/api/imports/musicbee/preview'
+        request(importpath,'POST',{},token='synthetic-invalid',wanted=401)
+        request(importpath,'POST',{},wanted=422)
+        request(importpath,wanted=405)
+        document='Path,Love,Rating,Play Count,Last Played\ntrack.flac,yes,3.5,7,2000-01-02T00:00:00Z'
+        preview,_=request(importpath,'POST',dict(library_id=lib,content_base64=base64.b64encode(document.encode()).decode()))
+        applypath='/api/imports/'+preview['id']+'/apply'
+        operation=dict(revision=preview['revision'])
+        applied,_=request(applypath,'POST',operation)
+        replay,_=request(applypath,'POST',operation)
+        assert replay==applied
+        check('standalone MusicBee preview and atomic apply preserve immutable replay')
         prepared,_=request('/api/browse/album-projection','POST',{})
         assert prepared['rebuilt'] is True and prepared['count']==1
         warm,_=request('/api/browse/album-projection','POST',{})
@@ -159,6 +192,9 @@ try:
         process.terminate();process.wait(timeout=10);process=None
         start(log)
         restored,_=request(propspath)
+        restored_draft,_=request('/api/playlists/'+durable['id'])
+        restored_import,_=request(applypath,'POST',operation)
+        assert restored_draft==durable and restored_import==applied
         assert restored['user_tags']==edited['user_tags'] and restored['user_tags_version']==edited['user_tags_version'] and restored['custom_artwork'] is True and restored['artwork_state']==edited['artwork_state']
         ticket,_=request('/api/assets/'+aid+'/playback-ticket','POST',{})
         content,_=request(ticket['url']);assert hashlib.sha256(content).hexdigest()==source_hash

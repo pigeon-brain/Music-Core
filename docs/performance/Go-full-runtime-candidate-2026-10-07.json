@@ -120,10 +120,10 @@
   "success": true,
   "owned_database_removed": true,
   "limitations": [
-    "Synthetic HTTP transport; no audible hardware playback or eight-hour verification",
     "Core plus descendants; PostgreSQL/OS/Controller/desktop excluded",
     "Only post-workload and transport samples; metadata scan peak not measured",
     "Python 3.14.4 in Linux development VM; not operating 218 Python installation",
-    "No same-condition Navidrome/Feishin comparison or actual 218 backup/service/rollback verification"
-  ]
+    "Synthetic HTTP transfer, no audible hardware playback or actual218 operating backup/service/rollback verification"
+  ],
+  "scope_change": "2026-10-07 user canceled eight-hour validation and other-service comparison; neither is a completion/release gate"
 }

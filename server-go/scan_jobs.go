@@ -14,21 +14,50 @@ import (
 )
 
 type scanJobData struct {
-	ID       string          `json:"id"`
-	Library  string          `json:"library_id"`
-	Status   string          `json:"status"`
-	Created  string          `json:"created_at"`
-	Finished *string         `json:"finished_at"`
-	Progress json.RawMessage `json:"progress"`
-	Error    *string         `json:"error"`
+	ID          string          `json:"id"`
+	Library     string          `json:"library_id"`
+	Status      string          `json:"status"`
+	Created     string          `json:"created_at"`
+	Finished    *string         `json:"finished_at"`
+	Progress    json.RawMessage `json:"progress"`
+	Error       *string         `json:"error"`
+	httpFailure *coreHTTPError
 }
 
 const scanJobColumns = `id,library_id,status,created_at,finished_at,progress,error`
+const scanHTTPFailureKey = "__musiccore_go_http_failure"
 
 func scanJobRow(row pgx.Row) (scanJobData, error) {
 	var job scanJobData
 	err := row.Scan(&job.ID, &job.Library, &job.Status, &job.Created, &job.Finished, &job.Progress, &job.Error)
+	// Keep HTTP failure details durable for synchronous waiters without changing
+	// the public async-job progress/error contract. Older jobs have no envelope.
+	var progress map[string]json.RawMessage
+	if err == nil && json.Unmarshal(job.Progress, &progress) == nil {
+		if raw, exists := progress[scanHTTPFailureKey]; exists {
+			var failure coreHTTPError
+			if json.Unmarshal(raw, &failure) == nil && failure.Status >= 400 && failure.Status <= 599 {
+				job.httpFailure = &failure
+			}
+			delete(progress, scanHTTPFailureKey)
+			job.Progress, err = json.Marshal(progress)
+		}
+	}
 	return job, err
+}
+
+// Only explicitly public HTTP contracts may be persisted. Generic errors can
+// contain connection strings, passwords and local paths and must never enter it.
+func scanPublicHTTPFailure(err error) *coreHTTPError {
+	var contract *coreHTTPError
+	var media *mediaFailure
+	if errors.As(err, &contract) && contract.Status >= 400 && contract.Status <= 599 {
+		return contract
+	}
+	if errors.As(err, &media) && media.status >= 400 && media.status <= 599 {
+		return &coreHTTPError{media.status, media.message}
+	}
+	return nil
 }
 
 type scanFailure struct{ kind, message string }
@@ -252,6 +281,17 @@ func (r *scanJobsRuntime) finish(job scanJobData, report map[string]any, scanErr
 		message = &value
 		// Preserve durable progress rather than replacing it with the claim snapshot.
 		_ = r.s.pool.QueryRow(ctx, `SELECT progress FROM scan_jobs WHERE id=$1`, job.ID).Scan(&raw)
+		if status != "interrupted" {
+			if failure := scanPublicHTTPFailure(scanErr); failure != nil {
+				var progress map[string]json.RawMessage
+				if json.Unmarshal(raw, &progress) == nil && progress != nil {
+					progress[scanHTTPFailureKey], _ = json.Marshal(failure)
+					if encoded, err := json.Marshal(progress); err == nil {
+						raw = encoded
+					}
+				}
+			}
+		}
 	}
 	_, err := r.s.pool.Exec(ctx, `UPDATE scan_jobs SET status=$2,finished_at=$3,progress=$4,error=$5 WHERE id=$1 AND status='running'`, job.ID, status, playbackStamp(time.Now()), raw, message)
 	if err != nil {
@@ -528,6 +568,8 @@ func (s *server) synchronousScan(ctx context.Context, auth, library string) (jso
 				status := http.StatusInternalServerError
 				if current.Status == "interrupted" {
 					status = http.StatusServiceUnavailable
+				} else if current.Status == "failed" && *current.Error == "스캔 실패 (HTTPException)" && current.httpFailure != nil {
+					return nil, current.httpFailure
 				} else if *current.Error == "스캔 실패 (ValueError)" {
 					status = http.StatusBadRequest
 				}

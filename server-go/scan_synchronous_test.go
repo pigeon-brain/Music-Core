@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http/httptest"
 	"reflect"
 	"strings"
@@ -99,6 +100,55 @@ func TestSynchronousScanDurableOwnerPostgres(t *testing.T) {
 	}
 	if row := scanJobsReadRow(t, ctx, s, job.ID); row.Status != "partial" {
 		t.Fatal("report not durable")
+	}
+}
+
+func TestSynchronousScanPublicHTTPFailurePostgres(t *testing.T) {
+	for _, cause := range []error{
+		&coreHTTPError{409, "저장소 설정이 변경됐습니다. 목록을 다시 갱신하세요."},
+		mediaError(503, "음악 저장소 연결 정보를 읽지 못했습니다."),
+	} {
+		t.Run(fmt.Sprint(scanPublicHTTPFailure(cause).Status), func(t *testing.T) {
+			ctx, s, f := scanJobsPostgresFixture(t)
+			s.upstream, s.proxy = nil, nil
+			owner := scanJobsOwner(t, ctx, s, 0, false)
+			owner.execute = func(_ context.Context, _, _ string, progress func(map[string]any) error) (map[string]any, error) {
+				if err := progress(map[string]any{"added": 2}); err != nil {
+					return nil, err
+				}
+				return nil, fmt.Errorf("private wrapper must not escape: %w", cause)
+			}
+			owner.start()
+			r := httptest.NewRequest("POST", "/api/libraries/"+f.LibraryID+"/scan", nil)
+			r.Header.Set("Authorization", "Bearer "+scanJobsRuntimeAdmin)
+			w := httptest.NewRecorder()
+			s.ServeHTTP(w, r)
+			want := scanPublicHTTPFailure(cause)
+			var response map[string]string
+			if w.Code != want.Status || json.Unmarshal(w.Body.Bytes(), &response) != nil || response["detail"] != want.Message {
+				t.Fatalf("HTTP cause lost: status=%d body=%s", w.Code, w.Body.String())
+			}
+			// Read through both public routes and SQL after the owner closes:
+			// preservation must not depend on a process-local completion cache.
+			owner.close()
+			var id string
+			var durable json.RawMessage
+			if err := s.pool.QueryRow(ctx, `SELECT id,progress FROM scan_jobs WHERE library_id=$1`, f.LibraryID).Scan(&id, &durable); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(durable), scanHTTPFailureKey) || strings.Contains(string(durable), "private") {
+				t.Fatal("public failure not durable or private wrapper persisted")
+			}
+			for _, path := range []string{"/api/scans", "/api/scans/" + id} {
+				r := httptest.NewRequest("GET", path, nil)
+				r.Header.Set("Authorization", "Bearer "+scanJobsRuntimeAdmin)
+				w := httptest.NewRecorder()
+				s.ServeHTTP(w, r)
+				if w.Code != 200 || strings.Contains(w.Body.String(), scanHTTPFailureKey) || strings.Contains(w.Body.String(), want.Message) || !strings.Contains(w.Body.String(), `"added":2`) || !strings.Contains(w.Body.String(), "HTTPException") {
+					t.Fatal("async progress/error contract changed", w.Code, w.Body.String())
+				}
+			}
+		})
 	}
 }
 

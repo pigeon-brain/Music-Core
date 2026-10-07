@@ -128,7 +128,7 @@ DB 이름은 `musiccore_go_probe_`로 시작해야 한다. 증거 폴더가 이�
 - embedded library의 complete corresponding source, 고정 TagLib submodule,
   license·rebuild 자료를 배포물에 포함. [TagLib 출처/조건](../server-go/internal/metadatalib/UPSTREAM.md).
 - 운영 교체·롤백과 필요한 실검증 완료 후에만 0.4.0. 보류한 휴대폰·차량·
-  장시간 검증과 전체 제품 목표는 계속 미완료다.
+  전체 제품 목표는 계속 미완료다.8시간 장기 검증은2026-10-07 사용자 지시로 취소됐다.
 
 ## Go DB 초기화 연결
 
@@ -757,8 +757,37 @@ ABBA 응답·성능, Go 단독 동시 원음/Range/catalog+ticket 갱신+SSE rev
 Linux build/vet 통과, 새 합성 DB와 시험 process/cache/음악은 정리했다.
 
 현재 측정은 개발 VM·합성 HTTP 전송이다. 다른 handler의 상세 실패 계약,
-8시간 실제 재생, Navidrome/Feishin 비교, 패키지 WASM 실제 rebuild, Windows와
+패키지 WASM 실제 rebuild, Windows와
 운영 환경 인증/PG roles·ACL/NAS·실제 크기 복구·service 교체/rollback은 남아 있다.
-기존 관리 연결이 이 실행 환경에 없어218 단계는 진행할 수 없다. 운영은 여전히
+8시간 장기 검증과 타 서비스 성능 비교는 최신 지시로 취소됐다. 기존 관리 연결이
+이 실행 환경에 없어218 단계는 진행할 수 없으며 로컬 Go 구현/검증까지 차단하는
+사유는 아니다. 운영은 여전히
 Python0.3.107이다. 기존 Linux archive는 앞선 source tree의 candidate이며,
 이번 변경을 포함한 운영 release로 취급하지 않는다. 전체 목표와0.4.0은 미완료다.
+
+
+## 공급자·오프라인 목록·가져오기 오류와 스캔 HTTP 원인 — 2026-10-07
+
+공급자 매핑, 오프라인 목록, 가져오기 preview/get/apply의 잘못된 body/path/query와
+method를 원래 auth 순서에 맞췄다. standalone501 대신401/403/422/405를 반환하고
+pilot에서는 원본 bytes를 복원해 전달한다. preview의24MiB envelope와 apply의64KiB
+cap을 보존하며, MusicBee 파일 디코딩 전에 현재 권한을 확인한다.
+
+동기 스캔은 공개 HTTP 실패의 status/detail을 durable owner를 거쳐 유지한다.
+설정 변경409가 일반500으로 바뀌지 않는다. scan_jobs progress 내부 envelope를
+공개 async 응답에서 제거하므로 기존 진행률과 class-only error label은 유지한다.
+wrapper/일반 오류의 private text는 저장하지 않는다. 구현·rollback 차이는
+[원본 코드 분석](reference-review.ko.md)에 기록했다.
+
+원본 FastAPI305개 HTTP 사례,1MiB 초과 import의 인증/모델/body cap,
+영향 범위 PG/race4.414초와 build/vet를 통과했다. 실제 Go CLI·새 DB의15단계로
+스캔→관리자 provider mapping/provenance→중복 entry offline commit/replay→
+MusicBee preview/apply/replay→실제 재시작 후 목록/가져오기/태그/커버 보존→
+원음 SHA 일치를 확인했다. 시험 DB와 process는 종료·정리했다.
+검증 binary SHA256 `3c7cbce15372b3aa3b300daf45b16cdd9b88fc97c1c7aa72f2346e33b87b738c`.
+
+8시간 장기 검증·타 서비스 비교는 취소됐으며 필수 gate가 아니다. 로컬 Go 작업은
+진행 중이며운영 환경  접근 부재를 전체 차단으로 취급하지 않는다.218 운영은 아직
+Python0.3.107이고 실제 교체/운영 크기 복구/OS 패키징·WASM rebuild는 미완료다.
+218 작업에는 원본 Windows/로컬 운영 문서의 기존 승인된 관리 실행 연결이 필요하다.
+새 로그인·SSH 설정 변경·비밀 파일 복사 대신 그 실행 환경/도구를 다시 연결한다.

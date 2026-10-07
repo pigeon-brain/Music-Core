@@ -19,6 +19,16 @@ func TestPlaylistFallbackPreservesBodyPathAndIdentity(t *testing.T) {
 		{"POST", "/api/playlists", `{"name":"Valid","kind":"STATIC"}`, "text/plain"},
 		{"POST", "/api/playlists", `{"name":"` + strings.Repeat("x", 1<<20) + `","kind":"STATIC"}`, "application/json"},
 		{"POST", "/api/offline/playlists/a/commit", `{"operation_id":"original"}`, "application/json"},
+		{"GET", "/api/offline/playlists/a/commit", `{"original":true}`, "application/json"},
+		{"POST", "/api/provider-mappings", `{"original":true}`, "application/json"},
+		{"POST", "/api/provider-mappings", `{"original":"` + strings.Repeat("x", 1<<20) + `"}`, "application/json"},
+		{"GET", "/api/provider-mappings", `{"original":true}`, "application/json"},
+		{"POST", "/api/assets/a/provenance", `{"original":true}`, "application/json"},
+		{"POST", "/api/imports/musicbee/preview", `{"original":true}`, "application/json"},
+		{"POST", "/api/imports/navidrome/preview", `{"original":true}`, "application/json"},
+		{"POST", "/api/imports/not-a-uuid/apply", `{"original":true}`, "application/json"},
+		{"GET", "/api/imports/not-a-uuid?offset=bad", "", ""},
+		{"POST", "/api/import-options", `{"original":true}`, "application/json"},
 		{"POST", "/api/playlists/a/export-m3u", `{"format":"original"}`, "application/json"},
 	} {
 		t.Run(test.method+test.path, func(t *testing.T) {

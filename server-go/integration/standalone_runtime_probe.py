@@ -40,8 +40,8 @@ def main():
     if (url.scheme != 'postgresql' or not url.path.lstrip('/').startswith('musiccore_go_probe_')
             or url.password or 'options' in dict(urllib.parse.parse_qsl(url.query))):
         parser.error('Select an existing password-free disposable management DB.')
-    if not 60 <= args.duration_seconds <= 28800 or not 1 <= args.tracks <= 2000 or not 10 <= args.trials <= 200:
-        parser.error('Duration 60..28800, tracks 1..2000 and trials 10..200 are supported.')
+    if not 60 <= args.duration_seconds <= 600 or not 1 <= args.tracks <= 2000 or not 10 <= args.trials <= 200:
+        parser.error('Duration 60..600, tracks 1..2000 and trials 10..200 are supported; long soaks are canceled.')
     run = args.evidence_dir.resolve()
     run.mkdir(mode=0o700, parents=True, exist_ok=False)
     music = run / 'music'

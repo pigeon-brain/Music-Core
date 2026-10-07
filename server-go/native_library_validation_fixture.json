@@ -1,0 +1,2137 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "[]",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"\",\"external_id\":\"x\",\"asset_id\":\"x\"}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"x\",\"external_id\":\"x\",\"asset_id\":\"missing\"}",
+    "actor": "owner",
+    "status": 404
+  },
+  {
+    "method": "GET",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "",
+    "actor": "owner",
+    "status": 404
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "[]",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "[]",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"Synthetic draft\"}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "[]",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "[]",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=-1",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=bad",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?show=invalid",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=-1",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=bad",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?show=invalid",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{\"revision\": \"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/import-options",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/status",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "null",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "[]",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"\",\"external_id\":\"x\",\"asset_id\":\"x\"}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"x\",\"external_id\":\"x\",\"asset_id\":\"missing\"}",
+    "actor": "reader",
+    "status": 403
+  },
+  {
+    "method": "GET",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "",
+    "actor": "reader",
+    "status": 404
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "[]",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "[]",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"Synthetic draft\"}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "[]",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "[]",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=-1",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=bad",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?show=invalid",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=-1",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=bad",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?show=invalid",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{\"revision\": \"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/import-options",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/status",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "[]",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"\",\"external_id\":\"x\",\"asset_id\":\"x\"}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"x\",\"external_id\":\"x\",\"asset_id\":\"missing\"}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "[]",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "[]",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"Synthetic draft\"}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "[]",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "[]",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=-1",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=bad",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?show=invalid",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=-1",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=bad",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?show=invalid",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{\"revision\": \"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/import-options",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/status",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "[]",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"\",\"external_id\":\"x\",\"asset_id\":\"x\"}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"x\",\"external_id\":\"x\",\"asset_id\":\"missing\"}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "[]",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "[]",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"Synthetic draft\"}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "[]",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "[]",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=-1",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=bad",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?show=invalid",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=-1",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=bad",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?show=invalid",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{\"revision\": \"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/import-options",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/status",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "[]",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"\",\"external_id\":\"x\",\"asset_id\":\"x\"}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/provider-mappings",
+    "raw": "{\"instance\":\"x\",\"external_id\":\"x\",\"asset_id\":\"missing\"}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/provider-mappings",
+    "raw": "",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/assets/12345678-1234-5678-abcd-1234567890ab/provenance",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "[]",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/12345678-1234-5678-abcd-1234567890ab/commit",
+    "raw": "",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "[]",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"   \"}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/playlists/not-a-uuid/commit",
+    "raw": "{\"operation_id\": \"12345678-1234-5678-abcd-1234567890ab\", \"user_id\": \"reader\", \"expected_version\": 0, \"name\": \"Synthetic draft\"}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "[]",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/musicbee/preview",
+    "raw": "",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "[]",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/navidrome/preview",
+    "raw": "",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=-1",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?offset=bad",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab?show=invalid",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab/apply",
+    "raw": "",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=-1",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?offset=bad",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid?show=invalid",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/not-a-uuid/apply",
+    "raw": "{\"revision\": \"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/import-options",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/imports/status",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  }
+]

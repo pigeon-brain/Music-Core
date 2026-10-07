@@ -115,12 +115,19 @@ func (s *server) writeProviderMapping(ctx context.Context, authorization string,
 }
 
 func (s *server) serveProvenance(w http.ResponseWriter, r *http.Request) bool {
-	mapping := r.URL.Path == "/api/provider-mappings" && r.Method == http.MethodPost
+	mapping := r.URL.Path == "/api/provider-mappings"
 	asset := ""
-	if !mapping {
+	if mapping {
+		if r.Method != http.MethodPost {
+			return s.rejectCoreMethod(w, r, "POST")
+		}
+	} else {
 		parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
-		if len(parts) != 4 || parts[0] != "api" || parts[1] != "assets" || parts[2] == "" || parts[3] != "provenance" || r.Method != http.MethodGet {
+		if len(parts) != 4 || parts[0] != "api" || parts[1] != "assets" || parts[2] == "" || parts[3] != "provenance" {
 			return false
+		}
+		if r.Method != http.MethodGet {
+			return s.rejectCoreMethod(w, r, "GET")
 		}
 		asset = parts[2]
 	}
@@ -130,8 +137,7 @@ func (s *server) serveProvenance(w http.ResponseWriter, r *http.Request) bool {
 		var err error
 		in, err = parseProviderMapping(raw)
 		if !ok || err != nil {
-			detail(w, 422, "외부 곡 연결 형식이 올바르지 않습니다.")
-			return true
+			return s.rejectCoreValidation(w, r, raw, true)
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)

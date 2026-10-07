@@ -34,14 +34,15 @@ Go 단독 통합은 다음5단계를 통과했다.
 전송 구간의51개 자원 sample에서 Go 최대 RSS32.027/USS30.172MiB였다.
 초기 harness에는 driver/URL 및 원래 권한 응답을 잘못 기대한 오류가 있었으며
 이를 수정한 최종 성공 run의 숫자만 위 표에 사용했다. 앞선180초 전송 raw와
-실패 증거는 로컬에 유지한다.8시간 안정성·실제 audible playback·운영 복구를
-통과했다고 해석하지 않는다. Navidrome/Feishin 같은 조건 비교도 미완료다.
+실패 증거는 로컬에 유지한다. 실제 audible playback·운영 복구를 통과했다고
+해석하지 않는다.8시간 장기 검증과 Navidrome/Feishin 등 타 서비스 성능 비교는
+2026-10-07 최신 사용자 지시로 취소됐으며 전환/출시 필수 조건에서 제외한다.
 
 재현 도구는 `server-go/integration/standalone_runtime_probe.py`다. 명시한
 `musiccore_go_probe_*` 관리 DB 아래 새 합성 DB만 만들고, caller가 고른 새
 evidence 폴더와 기존 synthetic corpus를 사용한다. 실제 서버·음악·인증·설정은
 읽지 않는다. credential/ticket/HTTP response body는 증거에 쓰지 않는다.
-duration은60..28800초를 받을 수 있으나 이번 성공 run은60초다.
+duration은60..600초로 제한하며 이번 성공 run은60초다.8시간 실행 옵션은 제거했다.
 기존 corpus·FFmpeg·Python 개발 의존성이 필요하며 새 설치/계정 연결은 하지 않는다.
 
 [정제한 숫자와 조건](Go-full-runtime-candidate-2026-10-07.json).

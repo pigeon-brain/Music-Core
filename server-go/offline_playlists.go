@@ -261,19 +261,20 @@ func (s *server) offlinePlaylistRequest(ctx context.Context, authorization, id s
 
 func (s *server) serveOfflinePlaylists(w http.ResponseWriter, r *http.Request) bool {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
-	if len(parts) != 5 || parts[0] != "api" || parts[1] != "offline" || parts[2] != "playlists" || parts[4] != "commit" || r.Method != http.MethodPost {
+	if len(parts) != 5 || parts[0] != "api" || parts[1] != "offline" || parts[2] != "playlists" || parts[3] == "" || parts[4] != "commit" {
 		return false
 	}
-	id, err := tracksUUID(parts[3])
-	if err != nil {
-		detail(w, 422, "재생목록 ID가 올바르지 않습니다.")
-		return true
+	if r.Method != http.MethodPost {
+		return s.rejectCoreMethod(w, r, "POST")
 	}
 	raw, ok := readCoreJSONBody(r)
 	in, err := parseOfflinePlaylistInput(raw)
 	if !ok || err != nil {
-		detail(w, 422, "목록 편집본 형식이 올바르지 않습니다.")
-		return true
+		return s.rejectCoreValidation(w, r, raw, false)
+	}
+	id, err := tracksUUID(parts[3])
+	if err != nil {
+		return s.rejectCoreValidation(w, r, raw, false)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()

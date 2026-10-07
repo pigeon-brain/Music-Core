@@ -16,7 +16,48 @@ var nativeValidationFixtureJSON []byte
 //go:embed native_rule_validation_fixture.json
 var nativeRuleValidationFixtureJSON []byte
 
+//go:embed native_library_validation_fixture.json
+var nativeLibraryValidationFixtureJSON []byte
+
 func TestNativeRuleValidationOriginalHTTPPostgres(t *testing.T) {
+	runNativeDocumentValidationFixture(t, nativeRuleValidationFixtureJSON, []string{"filter_presets", "filter_preset_receipts", "mix_recipes"})
+}
+
+func TestNativeLibraryValidationOriginalHTTPPostgres(t *testing.T) {
+	runNativeDocumentValidationFixture(t, nativeLibraryValidationFixtureJSON, []string{"provider_mappings", "playlists", "playlist_receipts", "state_imports", "state_import_receipts"})
+}
+
+func TestImportPreviewAuthBeforeDocumentDecodePostgres(t *testing.T) {
+	ctx, s, _ := sourcePlaylistPostgresFixture(t)
+	// The import envelope legitimately exceeds the ordinary API's 1 MiB cap.
+	// An invalid token must fail before decoding this document; an invalid model
+	// with the same size still follows auth and the preview-specific 24 MiB cap.
+	content := strings.Repeat("A", (1<<20)+4)
+	for _, c := range []struct {
+		raw, token string
+		status     int
+	}{
+		{`{"library_id":"` + sourcePlaylistTestLibrary + `","content_base64":"` + content + `"}`, "invalid", 401},
+		{`{"unknown":"` + content + `"}`, "invalid", 401},
+		{`{"unknown":"` + content + `"}`, "synthetic-source-playlist-admin-token", 422},
+	} {
+		r := httptest.NewRequest("POST", "/api/imports/musicbee/preview", strings.NewReader(c.raw)).WithContext(ctx)
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Authorization", "Bearer "+c.token)
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		if w.Code != c.status || w.Body.Len() > 200 {
+			t.Fatalf("large preview auth/model contract: %d != %d", w.Code, c.status)
+		}
+	}
+	var count int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM state_imports`).Scan(&count); err != nil || count != 0 {
+		t.Fatal("rejected preview persisted state", count, err)
+	}
+}
+
+func runNativeDocumentValidationFixture(t *testing.T, fixture []byte, tables []string) {
+	t.Helper()
 	ctx, pool := bootstrapPostgresFixture(t)
 	if err := initializeStandaloneDatabase(ctx, pool); err != nil {
 		t.Fatal(err)
@@ -32,7 +73,7 @@ func TestNativeRuleValidationOriginalHTTPPostgres(t *testing.T) {
 		Method, Path, Raw, Actor string
 		Status                   int
 	}
-	if err := json.Unmarshal(nativeRuleValidationFixtureJSON, &cases); err != nil {
+	if err := json.Unmarshal(fixture, &cases); err != nil {
 		t.Fatal(err)
 	}
 	for i, c := range cases {
@@ -50,13 +91,13 @@ func TestNativeRuleValidationOriginalHTTPPostgres(t *testing.T) {
 			t.Fatal("validation response echoed private request input")
 		}
 	}
-	for _, table := range []string{"filter_presets", "filter_preset_receipts", "mix_recipes"} {
+	for _, table := range tables {
 		var count int
 		if err := pool.QueryRow(ctx, `SELECT count(*) FROM `+table).Scan(&count); err != nil || count != 0 {
 			t.Fatalf("unexpected %s write: count=%d err=%v", table, count, err)
 		}
 	}
-	t.Logf("original rule HTTP cases=%d", len(cases))
+	t.Logf("original document HTTP cases=%d", len(cases))
 }
 
 func TestNativeValidationOriginalHTTPPostgres(t *testing.T) {

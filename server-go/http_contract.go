@@ -28,10 +28,14 @@ func (e *coreHTTPError) Error() string { return e.Message }
 // validation follow auth (including the admin dependency for token creation).
 // Do not echo rejected bodies, credentials or database details in responses.
 func (s *server) rejectCoreValidation(w http.ResponseWriter, r *http.Request, raw []byte, admin bool) bool {
+	return s.rejectCoreValidationLimit(w, r, raw, admin, 1<<20)
+}
+
+func (s *server) rejectCoreValidationLimit(w http.ResponseWriter, r *http.Request, raw []byte, admin bool, limit int) bool {
 	if s.upstream != nil {
 		return false
 	}
-	if len(raw) > 1<<20 {
+	if len(raw) > limit {
 		detail(w, http.StatusRequestEntityTooLarge, "요청 본문이 너무 큽니다.")
 		return true
 	}

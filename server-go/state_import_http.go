@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -150,11 +149,21 @@ func (s *server) previewStateImport(ctx context.Context, auth, provider string, 
 	source, instance, mode := "", "", "path"
 	var before stateImportConnection
 	if provider == "musicbee" {
+		// The original auth dependency runs before any file decoding. Do not
+		// parse a potentially large document for an unauthenticated caller.
+		read, e := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted, AccessMode: pgx.ReadOnly})
+		if e != nil {
+			return nil, e
+		}
+		_, e = s.stateImportActor(ctx, read, auth, false)
+		_ = read.Rollback(ctx)
+		if e != nil {
+			return nil, e
+		}
 		if strings.TrimSpace(in.Source) == "" {
 			return nil, stateImportInvalid("기록 이름을 입력하세요.")
 		}
 		var kind string
-		var e error
 		rows, fields, kind, e = parseMusicBeeDocument(in)
 		if e != nil {
 			return nil, e
@@ -254,13 +263,20 @@ func (s *server) serveStateImports(w http.ResponseWriter, r *http.Request) bool 
 	if len(parts) < 2 || parts[0] != "api" || (parts[1] != "imports" && parts[1] != "import-options") {
 		return false
 	}
-	options := len(parts) == 2 && parts[1] == "import-options" && r.Method == "GET"
-	status := len(parts) == 3 && parts[2] == "status" && r.Method == "GET"
-	preview := len(parts) == 4 && (parts[2] == "musicbee" || parts[2] == "navidrome") && parts[3] == "preview" && r.Method == "POST"
-	get := len(parts) == 3 && parts[1] == "imports" && r.Method == "GET" && !status
-	apply := len(parts) == 4 && parts[1] == "imports" && parts[3] == "apply" && r.Method == "POST"
+	options := len(parts) == 2 && parts[1] == "import-options"
+	status := len(parts) == 3 && parts[1] == "imports" && parts[2] == "status"
+	preview := len(parts) == 4 && parts[1] == "imports" && (parts[2] == "musicbee" || parts[2] == "navidrome") && parts[3] == "preview"
+	get := len(parts) == 3 && parts[1] == "imports" && parts[2] != "" && !status
+	apply := len(parts) == 4 && parts[1] == "imports" && parts[2] != "" && parts[3] == "apply"
 	if !options && !status && !preview && !get && !apply {
 		return false
+	}
+	method := http.MethodGet
+	if preview || apply {
+		method = http.MethodPost
+	}
+	if r.Method != method {
+		return s.rejectCoreMethod(w, r, method)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 110*time.Second)
 	defer cancel()
@@ -268,62 +284,59 @@ func (s *server) serveStateImports(w http.ResponseWriter, r *http.Request) bool 
 	var result any
 	var e error
 	if preview {
-		var raw []byte
-		raw, e = io.ReadAll(io.LimitReader(r.Body, 24<<20+1))
-		if e == nil && len(raw) > 24<<20 {
-			e = stateImportInvalid("파일은 16MiB까지 지원합니다.")
+		raw, ok := readCoreJSONBodyLimit(r, 24<<20)
+		in, err := parseStateImportInput(raw, parts[2])
+		if !ok || err != nil {
+			return s.rejectCoreValidationLimit(w, r, raw, false, 24<<20)
 		}
-		var in stateImportInput
-		if e == nil {
-			in, e = parseStateImportInput(raw, parts[2])
-		}
-		if e == nil {
-			result, e = s.previewStateImport(ctx, auth, parts[2], in)
-		}
+		result, e = s.previewStateImport(ctx, auth, parts[2], in)
 	} else {
 		var id, revision string
+		var raw []byte
+		if apply {
+			var ok bool
+			raw, ok = readCoreJSONBodyLimit(r, 65536)
+			if !ok {
+				return s.rejectCoreValidationLimit(w, r, raw, false, 65536)
+			}
+		}
 		var skip bool
 		offset := 0
 		show := "all"
 		if get || apply {
 			id, e = tracksUUID(parts[2])
 			if e != nil {
-				e = stateImportInvalid("가져오기 ID를 확인하세요.")
+				return s.rejectCoreValidationLimit(w, r, raw, false, 65536)
 			}
 		}
 		if get && e == nil {
 			if raw := r.URL.Query().Get("offset"); raw != "" {
 				offset, e = strconv.Atoi(raw)
 				if e != nil || offset < 0 {
-					e = stateImportInvalid("미리보기 위치를 확인하세요.")
+					return s.rejectCoreValidation(w, r, nil, false)
 				}
 			}
 			if raw := r.URL.Query().Get("show"); raw != "" {
 				show = raw
 			}
 			if show != "all" && show != "skipped" {
-				e = stateImportInvalid("미리보기 선택값을 확인하세요.")
+				return s.rejectCoreValidation(w, r, nil, false)
 			}
 		}
 		if apply && e == nil {
-			raw, err := io.ReadAll(io.LimitReader(r.Body, 65537))
-			if err != nil || len(raw) > 65536 {
-				e = stateImportInvalid("가져오기 요청 형식이 올바르지 않습니다.")
+			v, err := m3uFields(raw, "revision", "skip_unmatched")
+			if err != nil {
+				return s.rejectCoreValidationLimit(w, r, raw, false, 65536)
 			} else {
-				v, err := m3uFields(raw, "revision", "skip_unmatched")
-				if err != nil {
-					e = err
-				} else {
-					revision, _ = v["revision"].(string)
-					if !offlineHash.MatchString(revision) {
-						e = stateImportInvalid("미리보기 버전을 확인하세요.")
-					}
-					if value, exists := v["skip_unmatched"]; exists {
-						var ok bool
-						skip, ok = value.(bool)
-						if !ok {
-							e = stateImportInvalid("제외 확인값을 확인하세요.")
-						}
+				revision, _ = v["revision"].(string)
+				if !offlineHash.MatchString(revision) {
+					return s.rejectCoreValidationLimit(w, r, raw, false, 65536)
+				}
+				if value, exists := v["skip_unmatched"]; exists {
+					var ok bool
+					skip, ok = value.(bool)
+					if !ok {
+						return s.rejectCoreValidationLimit(w, r, raw, false, 65536)
 					}
 				}
 			}
