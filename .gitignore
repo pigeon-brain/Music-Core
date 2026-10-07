@@ -42,6 +42,7 @@ scripts/*
 !scripts/dev.py
 !scripts/package.py
 !scripts/package_linux_archive.py
+!scripts/package_go_linux.py
 !scripts/cleanup_artifacts.py
 !scripts/install_windows_release.py
 !scripts/set-version.py

@@ -94,6 +94,37 @@ Lyrics currently come from embedded tags, matching local `.lrc` / `.txt` files, 
 
 ## Implementation references
 
+### Linux standalone Go candidate
+
+The native Linux server embeds the TagLib WASM property engine from
+`deluan/go-taglib` commit `1975cb12f59d86048b8d07d04f9d6b4c80623c31` (LGPL-2.1),
+with its exact TagLib submodule `1b94b93762636ebe5733180c3e825be4621e4c7f`.
+TagLib's nested UTF-8 C++ dependency is `nemtrif/utfcpp` commit
+`63d64de49fd6b829f7c8694df5ab2ee625cb7134` (Boost Software License 1.0);
+that source and license also accompany the package.
+The original bridge, patch, build script and full TagLib source accompany the
+candidate in its source archive. The embedded WASM SHA-256 is
+`62f8e3c89867931c89a9d4733ab6ef4db558a8b0d3ad82d5b3348083da4a1023`.
+TagLib's upstream LGPL/MPL notices are retained in that source; the bridge's
+LGPL license and rebuilding/replacing instructions are included with the runtime.
+See [the upstream record](server-go/internal/metadatalib/UPSTREAM.md).
+
+The Go1.27.1 runtime/stdlib and vendored pgx, Fernet, x/image, x/text, x/sys,
+x/sync dependencies retain their original licenses/patent notices.
+Wazero1.12.0's Apache-2.0 LICENSE and NOTICE are included. Exact versions and
+module checksums are in server-go/go.mod/go.sum; runtime notice inventory is in
+[server-go/licenses](server-go/licenses/README.md). The source archive contains
+the Go runtime/standard library source and `go mod vendor` output used by the build.
+Controller production/transitive dependency licenses and original logo notices
+are included with the runtime. Node/Electron/Python/PostgreSQL/FFmpeg binaries
+and the optional native FFmpeg artwork worker are not bundled by this package.
+An externally selected FFmpeg build retains its own build-dependent LGPL/GPL
+terms; see [FFmpeg's licensing page](https://ffmpeg.org/legal.html).
+
+These are development candidate artifacts, not a claim of operating replacement
+or a0.4.0 release. Full source/recipe packaging is verified separately from
+byte-identical WASM rebuilding and actual service/OS deployment.
+
 ### Development-only local metadata probe
 
 `server-go/integration/taglib_probe` is an isolated synthetic comparison module,

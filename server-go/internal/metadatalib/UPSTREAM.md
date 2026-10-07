@@ -10,6 +10,14 @@ The original bridge C++, CMake configuration, WASM patch and build script are
 retained unchanged in `upstream/`. Fetch the exact source and its pinned TagLib
 submodule to rebuild (WASI SDK, CMake and Binaryen are required):
 
+The TagLib gitlink is `1b94b93762636ebe5733180c3e825be4621e4c7f`; its required
+`3rdparty/utfcpp` gitlink is `63d64de49fd6b829f7c8694df5ab2ee625cb7134`
+(Boost Software License 1.0). The Linux candidate companion source archive
+contains both nested sources at these pins, original licenses and build recipes.
+See `scripts/package_go_linux.py`; it verifies the source archives and embedded
+WASM SHA before packaging. Source completeness and actual byte-identical WASM
+rebuilding are distinct checks; the latter has not been claimed.
+
 ```sh
 git clone https://github.com/deluan/go-taglib.git
 cd go-taglib

@@ -694,3 +694,43 @@ Linux build/vet를 통과했다. 실제 Go 단독 CLI는12개 통과: 모델/인
 arbitrary precision version은 standalone 입력 한계로 남는다. 다른 handler의
 parse fallback/typed scan failure, 장기 재생, 패키징/라이선스, 동일 조건 성능과
 실제운영 환경  운영 전환을 계속 검증해야 한다. 운영0.3.107/전체 goal/0.4.0은 미완료다.
+
+## Linux candidate 패키지·소스 — 2026-10-07
+
+`scripts/package_go_linux.py`는 명시 Git tree에서 server-go/Controller/필요한
+desktop 버전 manifest/배포 recipe와 고지만 가져온다. 기존 site WIP·미추적 자료,
+인증·설정·DB·음원·전체 Git 이력은 읽거나 묶지 않는다. 새 output 경로만 허용하고
+기존 output을 덮어쓰지 않는다. 고정 archive SHA와 embedded WASM SHA를 먼저
+확인하며 symlink/장치/절대·탈출 경로 archive를 거부한다. unsafe entry4건의
+거부·무생성을 확인했다. 네트워크 fetch나 설치/서비스 설정은 이 script가 하지 않는다.
+
+소스 archive에는 프로젝트 소스/recipe, Go1.27.1 runtime/stdlib 소스, go.mod/
+go.sum 기반 vendor source, 고정 go-taglib bridge, 그 TagLib gitlink와 필수
+UTF-8 C++ nested gitlink까지 실제 소스가 있다. runtime에는 Go 정적 amd64 ELF,
+같은 tree에서 새로 tsc/Vite build한 Controller, 실행 script와 공개 config 예시,
+Go·Wazero NOTICE/x/sys patent·metadata·TagLib/UTFcpp·Controller10개 production
+dependency notices 및 원래 logo notices가 들어 있다. Controller build가 desktop
+버전 manifest를 참조하는 경계도 source에 포함했다. npm 의존성은 같은 lock의
+기존 개발 cache를 읽고 임시 source link는 제거한다. FFmpeg/native worker,
+PostgreSQL, Node/Electron/Python/GUI/GPT 실행파일은 runtime에 포함하지 않는다.
+
+run-core.sh는 caller가 공급한 기존 DB/token과 별도 절대 state 경로를 사용한다.
+파일에서 secret을 자동으로 읽거나 인증/로그인/원래 서비스 설정을 바꾸지 않는다.
+설치 폴더와 state/cache를 분리하고 내부 metadata worker는 같은 Go binary다.
+기본 listen은 기존 standalone의127.0.0.1:8781이며 기존proxy 연결은 운영 단계다.
+
+검증 candidate tree `ae42466875fabecacf8c0206b0205167fe16db05`의 runtime archive
+14,153,912bytes(약13.50MiB), companion source44,454,838bytes(약42.40MiB)다.
+83개 runtime manifest 항목과 manifest 자체, 양쪽 archive SHA256을 검증했다.
+Source archive에서 실제 TagLib/UTFcpp/bridge·vendor·Go runtime 소스 존재를
+확인했다. 별도 새 폴더에 runtime을 풀어 실제 run-core.sh로 새 합성DB를 초기화,
+Controller→scan→속성→tags/cover→playlist 오류·정상CRUD→FLAC 원음SHA→실제
+Go 종료/재시작 보존의12개 통합이 통과했다. 새 DB/Go process와 빌드 임시 source,
+불완전 이전candidate 및 중복 추출물은 정리하고 검증한 archive와 증거를 보존한다.
+
+source archive와 recipe는 LGPL library를 수정해 WASM을 대체하고 Go binary를
+재빌드할 수 있게 제공한다. WASI SDK/CMake/Binaryen 실행·WASM byte-identical
+재현은 이번에 확인하지 않았다. Windows, 실제 서비스 계정/운영 환경  DB roles·ACL/
+NAS·운영크기 복구/교체·같은 조건 성능·장기 재생은 여전히 미완료다. 이 후보를
+운영0.4.0으로 태그하거나 이전 운영본을 삭제하지 않는다. 사용법은
+[Linux 실행 안내](../deploy/go-linux/README.ko.md)에 있다.

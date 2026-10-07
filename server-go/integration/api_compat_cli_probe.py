@@ -41,6 +41,7 @@ with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
 base=f'http://127.0.0.1:{port}'
 env={k:v for k,v in os.environ.items() if not k.startswith(('MUSIC_','NAVIDROME_')) and k not in ('PGPASSWORD','PGPASSFILE','PGSERVICE','PGSERVICEFILE')}
 env.update(MUSIC_DATABASE_URL=dsn,MUSIC_CORE_TOKEN=owner,MUSIC_ALLOWED_ROOTS=json.dumps([str(music)]),
+    MUSIC_STATE_DIR=str(run/'state'),
     MUSIC_FFMPEG=str(a.ffmpeg.resolve()),MUSIC_CONTROLLER_DIR=str(a.controller_dir.resolve()),MUSIC_TRANSCODE_CACHE_DIR=str(run/'transcodes'),MUSIC_ARTWORK_CACHE_DIR=str(run/'artwork'),
     MUSIC_SCAN_ON_STARTUP='false',MUSIC_SCAN_INTERVAL_SECONDS='0',MUSIC_ARTWORK_PRECACHE='false')
 checks=[];result={'checks':checks};process=None;created=False;success=False
