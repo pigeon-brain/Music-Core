@@ -3,17 +3,18 @@
 ## 미배포 · Windows Go 캐시·FFmpeg 후보
 
 - Windows 캐시를 열린 디렉터리 핸들과 private DACL로 연결했다. reparse point·hard link를 거부하고 원자 게시·읽기 lease·오프라인 재시작을 지원한다.
-- FFmpeg/ffprobe에 같은 원본의 별도 읽기 전용 핸들을 전달해 탐색 변환과 bitrate 조회를 연결했다. 원격 M4A spool도 읽기 핸들로 제한한다. 영향받는 Linux 실제 변환·캐시 회귀를 통과했으며 Windows native 통합 검증을 추가했다. 사용자 Windows 설치본 전환은 아직 미완료다. [범위](docs/go-windows-files.ko.md).
+- FFmpeg/ffprobe에 같은 원본의 별도 읽기 전용 핸들을 전달해 탐색 변환과 bitrate 조회를 연결했다. 원격 M4A spool도 읽기 핸들로 제한한다. 영향받는 Linux 실제 변환·캐시 회귀와 Windows native 94개 시험이 skip 없이 통과했다.
+- Windows ZIP·Controller·라이선스·대응 소스를 만들고, 실제 Windows에서 추출 패키지의 등록→스캔 DB 저장→원본/Range 재생→이동→재시작/좋아요 보존을 확인했다. 남아 있던 Linux 전용 스캔 실행 조건도 수정했다. 사용자 Windows 설치본 전환은 아직 미완료다. [범위와 CI 증거](docs/go-windows-files.ko.md).
 
 ## 미배포 · Windows Go 파일·스캔·metadata 후보
 
 - 폴더 등록·정적 파일·원본 읽기를 Windows 읽기 전용 핸들과 Python 호환 root identity로 구현했다. reparse point·ADS·예약 이름·원본/root 변경을 거부한다.
-- Windows cross-compile/vet와 영향받는 Linux 원본·실제 PostgreSQL Subsonic 회귀가 통과했다. Windows CI의 실제 빌드·vet·핸들/junction/root 교체·Python identity 검사도 skip 없이 통과했다. 공통 스캔·재조정과 Windows 핸들 IPC metadata worker를 연결했다. 실제 Linux WAV와 새 PostgreSQL/재생·이동·누락 복구 통합을 통과했다. Windows native WAV·worker 교체·회수·실제 파일 교체·취소도 skip 없이 통과했다. 캐시·설치본 전환은 아직 미완료다. [구현과 검증 범위](docs/go-windows-files.ko.md).
+- Windows cross-compile/vet와 영향받는 Linux 원본·실제 PostgreSQL Subsonic 회귀가 통과했다. Windows CI의 실제 빌드·vet·핸들/junction/root 교체·Python identity 검사도 skip 없이 통과했다. 공통 스캔·재조정과 Windows 핸들 IPC metadata worker를 연결했다. 실제 Linux WAV와 새 PostgreSQL/재생·이동·누락 복구 통합을 통과했다. Windows native WAV·worker 교체·회수·실제 파일 교체·취소도 skip 없이 통과했다. 사용자 설치본 전환은 아직 미완료다. [구현과 검증 범위](docs/go-windows-files.ko.md).
 
 ## 미배포 · Windows 로컬 가사·커버·파일 속성 후보
 
 - Linux와 Windows의 같은 가사·커버 선택·속성 읽기를 등록된 읽기 전용 핸들에 연결했다. Windows 전체 파일 ID/ChangeTime으로 크기·mtime이 같은 커버 교체를 구분한다.
-- Linux 기존 회귀 34개와 새 PostgreSQL의 가사·속성 HTTP/권한 재검증 27개를 통과했다. 실제 Windows의 가사·커버·속성·교체·128개 후보·junction 검증도 skip 없이 통과했다. 캐시·변환·전체 standalone/설치본 전환은 남았다. [범위](docs/go-windows-files.ko.md).
+- Linux 기존 회귀 34개와 새 PostgreSQL의 가사·속성 HTTP/권한 재검증 27개를 통과했다. 실제 Windows의 가사·커버·속성·교체·128개 후보·junction 검증도 skip 없이 통과했다. 당시 캐시·변환·standalone 검증은 후속 범위였으며, 현재 결과는 위 캐시·FFmpeg 항목에 기록했다. 사용자 설치본 전환은 남았다. [범위](docs/go-windows-files.ko.md).
 
 ## 미배포 · TagLib WASM 재빌드 검증
 

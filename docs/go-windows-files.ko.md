@@ -153,7 +153,38 @@ Windows CI 전용 FFmpeg는 [Gyan 7.1.1 essentials build](https://github.com/Gya
 Linux의 실제 로컬/원격 변환·M4A 탐색·캐시 재사용·원자 게시 회귀가 통과했다.
 Windows cross-compile와 vet도 통과했다. native CI에는 실제 커버 변환·디스크
 교체·오프라인 재시작·FFmpeg 입력/bitrate·임시 PostgreSQL standalone 소유권과
-Subsonic HTTP를 연결했으며, 실제 실행 결과는 완료 후 기록한다.
+Subsonic HTTP를 연결했다. [Windows native CI 37683512711](https://github.com/kimwoo666/Music-Core/actions/runs/37683512711)는
+소스 `89022dc32c76c5ed225905a4c8a9ddfb3f887e0e`, tree
+`60475ee430a6301fdca68b5c88dfa9c738ae4504`에서 빌드·vet와 94개 Go 시험을
+실제로 통과했고 skip은 0개다. 커버의 실제 픽셀·방향·애니메이션 첫 프레임,
+원격 M4A tail/faststart 탐색, 변환 공유·캐시 재사용, 원본 핸들 교체·읽기 위치,
+MP3/M4A/Ogg bitrate와 커버/오프라인 캐시의 원자 교체·재시작을 확인했다.
+
+## 독립 Windows 패키지 통합
+
+기존 대응 소스·라이선스 패키징 recipe에 `--target windows`를 추가했다.
+Go amd64 PE·공통 Controller·PowerShell launcher·83개 runtime 파일의
+SHA256 manifest와 별도 대응 소스 archive를 만든다. 대응 소스에는 vendor,
+Go toolchain source, 고정 TagLib/UTFcpp/bridge와 원래 license/build recipe가
+들어간다. 실제 DB·상태·토큰·음악이나 미커밋 site 파일을 포함하지 않는다.
+Linux 기본 recipe의 실제 빌드·83개 manifest 검증도 통과했다.
+
+같은 native CI에서 Windows가 직접 만든 ZIP을 추출해 manifest를 검사하고,
+동봉 launcher의 초기화와 실제 Go CLI·Controller를 실행했다. 새 합성 UTF8
+PostgreSQL·WAV에서 다음 여섯 통합 항목을 통과했다: 패키지 무결성, launcher/
+서버/화면 시작, 라이브러리 등록→격리 metadata worker→DB 저장→다국어 catalog,
+원본 바이트/Range 재생, 파일 이동 후 같은 asset/좋아요/별점 유지, 프로세스
+재시작 후 DB 소유권 회수와 좋아요 보존. 시험 DB와 파일은 정리했다.
+
+이 통합에서 남아 있던 Linux 전용 `localScanEnabled` 조건을 발견해 Windows의
+실제 스캔 제출 API까지 연결했다. 시험용 PostgreSQL은 관리자 권한을 내려놓으므로
+현재 계정의 ACE가 없는 Python 임시 폴더를 읽지 못했다. 해당 시험 폴더에만 현재
+계정의 inheritable 권한을 적용하고, daemon stdout pipe 대기와 명령별 시간 제한을
+해결했다. 기존 OS 서비스나 사용자 인증 정책을 변경하지 않는다.
+
+사용법은 [Windows 후보 설명서](../deploy/go-windows/README.ko.md)다. 기존 사용자
+Windows 앱 설치·설정/SQLite 이전과 패키지 실행 검증은 구분한다. 이 결과는 개발
+후보 검증이며 운영 DB 교체·사용자 Windows 앱 업데이트·0.4.0 출시 완료가 아니다.
 
 ## 남은 전환
 
