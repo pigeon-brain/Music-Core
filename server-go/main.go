@@ -372,9 +372,15 @@ func runMain() error {
 	backend := flag.String("backend", "http://127.0.0.1:8780", "existing Core loopback URL (pilot only)")
 	standalone := flag.Bool("standalone", false, "start the Go migration owner without Python fallback (Linux)")
 	initializeDatabase := flag.Bool("initialize-database", false, "initialize an empty PostgreSQL schema, or check the supported revision; then exit")
+	upgradeDatabase := flag.Bool("upgrade-database", false, "upgrade a recognized Alembic PostgreSQL schema atomically without Python; then exit")
+	databasePlan := flag.Bool("database-plan", false, "inspect the known PostgreSQL revision and print pending migrations without applying them")
 	flag.Parse()
+	maintenance := *initializeDatabase || *upgradeDatabase || *databasePlan
+	if (*initializeDatabase && (*upgradeDatabase || *databasePlan)) || (*upgradeDatabase && *databasePlan) {
+		return errors.New("choose one database maintenance operation")
+	}
 	token := os.Getenv("MUSIC_CORE_TOKEN")
-	if !*initializeDatabase && len(token) < 24 {
+	if !maintenance && len(token) < 24 {
 		return errors.New("MUSIC_CORE_TOKEN must be configured (24+ characters)")
 	}
 	dsn := strings.Replace(os.Getenv("MUSIC_DATABASE_URL"), "postgresql+psycopg://", "postgresql://", 1)
@@ -384,7 +390,7 @@ func runMain() error {
 	var upstream *url.URL
 	var err error
 	var settings standaloneSettings
-	if *initializeDatabase {
+	if maintenance {
 		// Initialization is a separate explicit operation; no HTTP/worker setup.
 	} else if *standalone {
 		if settings, err = loadStandaloneSettings(); err != nil {
@@ -427,6 +433,13 @@ func runMain() error {
 		}
 		log.Printf("PostgreSQL schema ready at revision %s; no HTTP server started", standaloneSchemaHead)
 		return nil
+	}
+	if *upgradeDatabase || *databasePlan {
+		plan, e := upgradeStandaloneDatabase(ctx, pool, *upgradeDatabase)
+		if e != nil {
+			return e
+		}
+		return json.NewEncoder(os.Stdout).Encode(plan)
 	}
 	app := newServer(pool, token, upstream)
 	if *standalone {

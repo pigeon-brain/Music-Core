@@ -20,7 +20,7 @@ const standaloneSchemaHead = "c81925a30f62"
 var standaloneBootstrapSQL string
 
 var errBootstrapNonempty = errors.New("database schema is not empty; initialization did not change it")
-var errBootstrapRevision = errors.New("database revision is unsupported; use the existing migration tools before starting Go")
+var errBootstrapRevision = errors.New("database revision is unsupported by this operation; inspect with -database-plan or the existing migration tools")
 
 func initializeStandaloneDatabase(ctx context.Context, pool *pgxpool.Pool) error {
 	return bootstrapStandaloneDatabase(ctx, pool, standaloneBootstrapSQL)

@@ -374,7 +374,8 @@ func (s *server) serveStandaloneHealth(w http.ResponseWriter, r *http.Request) b
 		"status": state, "mode": "standalone-migration", "database": "postgresql",
 		"full_core_migrated": false, "python_fallback": false, "authentication": "bearer",
 		"background_owners":         []string{"scan_jobs", "playback", "source_playlist_sync", "artwork_precache"},
-		"remaining_owners":          []string{"database_migrations"},
+		"remaining_owners":          []string{},
+		"database_upgrade":          map[string]any{"implemented": true, "automatic": false, "head": standaloneSchemaHead},
 		"trusted_access_configured": s.trusted != nil,
 	})
 	return true

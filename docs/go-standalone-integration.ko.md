@@ -97,7 +97,8 @@ CLI를 실행했다. 운영 DB·실제 음악·운영 자격 증명은 사용하
 `local_metadata_fixture.py`를 사용한다. 먼저 폐기용 DB를 만들고 기존
 스키마를 초기화한다. 새 빈 스키마는 `music-core-go -initialize-database`로
 Python 없이 만든다. 기존 DB는 지원 revision을 확인하고 데이터는 바꾸지 않는다.
-알 수 없는/과거 revision의 점진 업그레이드는 아직 기존 Alembic을 사용해야 한다.
+기존 알려진 revision의 명시적 업그레이드는 아래 Go 유지보수 명령을 사용한다.
+알 수 없는 revision과 수정된 스키마는 기존 migration 도구로 확인해야 한다.
 
 ```sh
 cd server-go
@@ -146,9 +147,56 @@ PostgreSQL에 적용하여 생성했다. 사용자 data, owner/ACL, psql 명령�
 실제 PostgreSQL 검사는 처음 생성, 재실행 시 기존 데이터 보존, 과거/미확인
 revision·비어 있지 않은 스키마 거부, DDL 후반 오류의 전체 rollback과 재시도,
 실행 중 owner 거부를 확인했다. Go만으로 새 DB를 만든 뒤 위 로컬·원격 HTTP 통합
-흐름도 모두 통과했다. 이것은 기존 DB의 모든 revision을 Go로 업그레이드하는
-migration engine이 아니다. 향후 Alembic head 변경 시 SQL snapshot과 upgrade 계약을
+흐름도 모두 통과했다. 초기화 명령은 기존 DB를 업그레이드하지 않는다.
+아래의 명시적인 Go upgrade가 기존 알려진 revision을 처리한다.
+향후 Alembic head 변경 시 SQL snapshot과 upgrade 계약을
 함께 갱신하고 새/기존 DB를 각각 검증해야 한다.
+
+## 기존 PostgreSQL 업그레이드 — 2026-10-07
+
+```sh
+# 기존 DB의 revision과 대기 중인 변경을 확인한다. 저장하지 않는다.
+MUSIC_DATABASE_URL="$MUSICCORE_DATABASE_URL" output/music-core-go -database-plan
+# 백업·복구를 확인하고 기존 Python/Go owner를 중지한 뒤 명시적으로 실행한다.
+MUSIC_DATABASE_URL="$MUSICCORE_DATABASE_URL" output/music-core-go -upgrade-database
+```
+
+두 명령은 Core 토큰·Python 런타임·HTTP 서버·worker·Controller 없이 실행하고
+JSON 결과를 출력한 뒤 종료한다. 시작 시 자동 업그레이드는 하지 않는다.
+첫 revision `85d4cb9a8bdd`부터 head `c81925a30f62`까지 기존 단일 chain
+26개를 지원한다. 빈 DB는 `-initialize-database`로 만들며 알 수 없는/다중
+revision, table/column/constraint/index가 변경된 구조는 업그레이드하지 않는다.
+사용자가 추가한 테이블·함수·trigger도 표준 구조와 다르면 보류한다.
+거부된 DB를 표준 구조로 강제 변경하거나 revision만 덮어쓰는 명령은 없다.
+
+원래 Alembic 함수의 실제 PostgreSQL DDL과 revision별 구조 서명을
+`schema/upgrade_manifest.json`에 고정했다. 개발 테스트는 원본 migration 소스
+SHA(LF 정규화)가 바뀌면 SQL/backfill/서명을 재검토하도록 실패한다. 구조 서명은 row 값·owner·
+ACL을 포함하지 않는다. 원래 import receipts migration은 Python 행 순회가
+있으므로 Go에서 완료 기록의 created 순서·현존 library·MusicBee prefix·
+최신 service별 result와 `estimated_time=true`를 같은 규칙으로 복원한다.
+보류/삭제된 library 기록은 receipt를 만들지 않는다. 원래 state_import 행은
+바꾸지 않는다. JSON→JSONB 변경도 원래 migration의 두 열에만 적용한다.
+
+Go owner와 같은 advisory lock을 얻고 기존 table set을 잠근 뒤 구조를 확인한다.
+DDL·receipt backfill·revision marker는 전체 chain을 한 transaction에서 저장하고
+각 단계의 구조 서명을 검사한다. 실패/취소는 함께 rollback이며 최종 commit
+실패는 성공으로 보고하지 않는다. SQL/DB URL·값을 오류에 넣지 않는다.
+구조 서명 1MiB, 기존 tables 100개, receipt source 각 JSON 8MiB, library/receipt
+각 10만 개·보관 계수 32MiB, lock 대기 5초·statement 10분·전체 20분의
+한도를 둔다. 한도 초과는 부분 업그레이드 없는 실패다.
+Go guard는 Python의 실행 상태를 확인하는 도구가 아니다. 운영 전환에서는
+기존 Python owner 중지와 백업 복구 확인이 별도로 필요하다.
+
+검증 환경은 PostgreSQL 18.6이다. 원래 Alembic 함수 전체를 폐기용 스키마에
+실행해 서명을 생성하고, 알려진 26개 시작 revision 각각에서 Go upgrade를
+확인했다. 토큰 사용자/허용 library/폐기 여부, 목록 순서·중복·version,
+큰 JSON 정수와 수동 artist override 등 기존 row/column 값 보존을 확인했다.
+원래 Python receipt 결과 대조·변형된 구조/owner 거부·중간 DDL/잘못된
+backfill의 전체 rollback 및 race 검사가 통과했다. 실제 Go 유지보수 CLI는
+read-only plan, 과거 DB의 보존·head·재실행·owner/미확인 revision 거부·
+backfill rollback과 임시 스키마 정리까지 9개 확인을 통과했다.
+다른 PostgreSQL 버전·운영 크기 DB·백업 복구·운영 환경  서비스 교체는 미검증이다.
 
 ## 원격 재생목록 연결·동기화의 Go owner
 
