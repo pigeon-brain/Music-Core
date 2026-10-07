@@ -677,30 +677,8 @@ export function App() {
           <button className={page==='favorites'?'active':''} title="좋아요" onClick={()=>navigate('favorites')}><Heart size={19}/>좋아요</button>
           <button className={page === 'frequent' ? 'active' : ''} title="즐겨 듣는 곡" onClick={() => navigate('frequent')}><Headphones size={19}/>즐겨 듣는 곡</button>
           {!provider&&<button className={page === 'discovery' ? 'active' : ''} title="믹스·라디오" onClick={() => {navigate('discovery', null, {radioSeed: null});}}><SlidersHorizontal size={19}/>믹스·라디오</button>}
-          <button className={page === 'playlists' || page === 'playlist' ? 'active' : ''} title="재생목록" onClick={() => navigate('playlists')}><ListMusic size={19} />재생목록</button>
+          <button className={page === 'playlists' || page === 'playlist' ? 'active' : ''} title="나의 재생목록" onClick={() => navigate('playlists')}><ListMusic size={19} /><span>나의 재생목록</span><span className="nav-count">{playlists.length}</span></button>
           <button className={page==='folders'?'active':''} title="폴더" onClick={()=>navigate('folders',null,{folderLocation:{library_id:null,path:''}})}><Folder size={19}/>폴더</button>
-        </nav>
-        <div className="sidebar-label playlist-label">
-          나의 재생목록 <span>{playlists.length}</span>
-        </div>
-        <nav className="playlist-nav">
-          {playlists.map((p) => (
-            <button
-              key={p.id} title={p.name}
-              className={playlist?.id === p.id ? "active" : ""}
-              onClick={() => navigate("playlist", p)}
-            >
-              {p.kind === "SMART" ? (
-                <SlidersHorizontal size={17} />
-              ) : (
-                <ListMusic size={17} />
-              )}
-              <span>{p.name}</span>
-            </button>
-          ))}
-          {!playlists.length && (
-            <p className="muted small">재생목록 없음</p>
-          )}
         </nav>
         </div><div className="sidebar-bottom"><button className={page==='player-settings'||page==='settings'?'active':''} title="설정" onClick={()=>navigate('player-settings')}><Settings size={19}/>설정</button>
           <div className="connection">
@@ -1210,7 +1188,7 @@ export function App() {
         </>}
       </main></ArtworkVisibility.Provider>
       <audio ref={playback.audio} hidden preload="metadata" crossOrigin="anonymous" />
-      <div inert={playerPresent || !!detail || mobile && menuOpen}>{!playerPresent&&(page!=='offline'||!!provider)&&<PlaybackFooter api={api} client={playback} run={work => void run(async () => { await work(); })} openPlayer={openPlayer} openQueue={() => setQueueOpen(value => !value)} queueOpen={queueOpen} onOutputOpen={()=>setQueueOpen(false)} openSettings={()=>navigate('player-settings')} />}</div>
+      <div inert={playerPresent || !!detail || mobile && menuOpen}>{!playerPresent&&(page!=='offline'||!!provider)&&<PlaybackFooter api={api} preferencesChanged={()=>setReload(v=>v+1)} client={playback} run={work => void run(async () => { await work(); })} openPlayer={openPlayer} openQueue={() => setQueueOpen(value => !value)} queueOpen={queueOpen} onOutputOpen={()=>setQueueOpen(false)} openSettings={()=>navigate('player-settings')} />}</div>
       {queueOpen && !playerPresent && !detail && !(mobile && menuOpen) && <QueuePanel client={playback} close={() => setQueueOpen(false)} run={work => void run(async () => {await work();})}/>}
       {playerPresent && <NowPlaying queueOpen={queueOpen} openQueue={()=>setQueueOpen(v=>!v)} closeQueue={()=>setQueueOpen(false)} openAlbum={album=>navigate('album',null,{album},true)} openArtist={artist=>navigate('artist-albums',null,{artist,browse:{...emptyBrowse(),sort:'title'}},true)} openSettings={()=>navigate('player-settings',null,{},true)} client={playback} api={api} changed={() => setReload(v => v + 1)} close={() => back()} open={playerOpen} panelRef={playerRef} error={error} run={work => void run(async () => {await work();})}/>}
       {detail && (

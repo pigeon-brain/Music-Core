@@ -191,3 +191,11 @@
 .album-filter select{max-width:240px;min-width:130px;padding-top:12px;font-size:12px}
 .album-filter .icon-button{padding:8px}.filter-clear{border:0;background:transparent;font-size:11px;color:var(--muted)}
 @media(max-width:760px){.page-library .page-heading{padding:4px 0 12px}.page-library .page-heading h1{font-size:26px}.collection-tools>.collection-toolbar{gap:12px}.collection-tools .search{min-width:180px}.album-filter select{max-width:220px}}
+
+.nav-count{margin-left:auto;font-size:11px;color:var(--muted)}
+.player-track-cell{display:flex;align-items:center;min-width:0;gap:4px}
+.player-track-cell>.player-track{flex:1;min-width:0}
+.player-track-cell>.track-preferences{flex:none}
+.player-track-cell>.track-preferences .icon-button{min-width:36px;min-height:36px}
+.player-track-cell>.track-preferences .error{position:absolute;bottom:100%;background:var(--panel);padding:8px;max-width:240px}
+@media(max-width:760px){.core-player .player-track-cell{grid-column:1;grid-row:1}.album-view-compact .album-card-title strong{font-size:14px}}

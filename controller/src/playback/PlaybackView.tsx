@@ -11,6 +11,7 @@ import { pageOffset } from '../listPage';
 import { SignalPath } from './StreamSettings';
 import type {Api} from './types';
 import LyricsButton from './LyricsButton';
+import {TrackPreferences} from '../TrackExtras';
 import PlaybackToolsButton from './PlaybackToolsButton';
 import {usePlaybackPosition} from './usePlaybackPosition';
 import './outputSummary.css';
@@ -90,14 +91,16 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
     </details>);
 }
 
-export function PlaybackFooter({ client, run, openPlayer, openQueue, queueOpen, openSettings, onOutputOpen, api }: Props & { api: Api; openPlayer: () => void; openQueue: () => void; queueOpen: boolean; openSettings?: () => void; onOutputOpen:()=>void }) {
+export function PlaybackFooter({ client, run, openPlayer, openQueue, queueOpen, openSettings, onOutputOpen, api,preferencesChanged }: Props & { api: Api; preferencesChanged?:()=>void; openPlayer: () => void; openQueue: () => void; queueOpen: boolean; openSettings?: () => void; onOutputOpen:()=>void }) {
   const state = client.state;
   const track = state?.current?.track;
   return <footer className="player core-player">
-    <button className="player-track" onClick={openPlayer} aria-label="재생 화면 열기" aria-haspopup="dialog">
+    <div className="player-track-cell"><button className="player-track" onClick={openPlayer} aria-label="재생 화면 열기" aria-haspopup="dialog">
       <Artwork assetId={track?.id} /><span><strong>{track ? display(track.metadata.title) : '선택된 곡 없음'}</strong>
         <small>{track ? display(track.metadata.artist) : '재생 큐 보기'}</small></span>
     </button>
+    {track&&<TrackPreferences key={track.id} api={api} assetId={track.id} showRating={false} changed={preferencesChanged}/>}
+    </div>
     <PlaybackTransport client={client} run={run} openQueue={openQueue} queueOpen={queueOpen}/>
     <div className="player-volume-lyrics"><VolumeControl client={client}/><LyricsButton api={api} client={client} run={run}/><PlaybackToolsButton client={client} api={api}/></div>
     <OutputPicker client={client} run={run} openSettings={openSettings} onOpen={onOutputOpen} closeWhen={queueOpen}/>

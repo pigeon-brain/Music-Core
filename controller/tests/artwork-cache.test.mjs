@@ -47,7 +47,7 @@ test('tiny compressed covers still evict by decoded pixel estimate; oversized ac
   for(let i=0;i<12;i++){
     const lease=cache.acquireArtwork('/large/'+i,'','a',960);await lease.loaded;lease.release();
   }
-  assert.ok(cache.artworkCacheStats().rgbaEstimateBytes<=8*1024*1024);
+  assert.ok(cache.artworkCacheStats().rgbaEstimateBytes<=cache.artworkCacheLimits.rgbaEstimateBytes);
   assert.equal(cache.cachedArtwork(cache.artworkKey('/large/0','','a')),'');
   const lease=cache.acquireArtwork('/oversized','','a');await lease.loaded;
   cache.recordArtworkDimensions(cache.artworkKey('/oversized','','a'),4096,4096);
@@ -60,6 +60,8 @@ test('unused covers expire without another request while a visible cover stays l
   cache.clearArtworkCache();t.mock.timers.enable({apis:['setTimeout','Date']});globalThis.fetch=async()=>response();
   const a=cache.acquireArtwork('/idle','','a'),b=cache.acquireArtwork('/visible','','a');await Promise.all([a.loaded,b.loaded]);a.release();
   t.mock.timers.tick(20001);
+  assert.ok(cache.cachedArtwork(cache.artworkKey('/idle','','a')),'recent covers survive a brief browse away');
+  t.mock.timers.tick(5*60000);
   assert.equal(cache.cachedArtwork(cache.artworkKey('/idle','','a')),'');
   assert.ok(cache.cachedArtwork(cache.artworkKey('/visible','','a')));b.release();cache.clearArtworkCache();
 });

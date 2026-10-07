@@ -24,3 +24,10 @@
 .album-table .album-table-menu{flex:none;padding:5px;background:transparent;border:0;color:var(--muted)}
 @media(hover:none),(pointer:coarse){.album-interactive-card .album-card-corner{opacity:1;width:36px;height:36px}.album-interactive-card .album-card-playback{opacity:1;inset:auto 0 42px;gap:4px}.album-interactive-card .album-card-action{width:34px;height:34px}.album-interactive-card .album-card-play{width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){.album-card-playback,.album-interactive-card .album-card-corner,.album-interactive-card .album-card-cover::after{transition:none}}
+
+@media(max-width:760px){
+ .album-interactive-card .album-card-title strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;font-size:14px;line-height:1.4;min-height:2.8em;overflow-wrap:anywhere}
+ .album-interactive-card>span{font-size:12px;line-height:1.45}
+ .album-interactive-card>small{font-size:11px;line-height:1.5}
+ .album-interactive-card .album-card-cover{margin-bottom:10px}
+}

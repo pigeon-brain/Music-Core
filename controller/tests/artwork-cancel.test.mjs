@@ -28,3 +28,18 @@ test('immediate remount keeps its pending shared image instead of cancelling it'
  await new Promise(resolve=>setTimeout(resolve,0));finish(new Response(new Blob(['image'],{type:'image/png'})));
  assert.ok(await second.loaded);assert.equal(calls,1);second.release();cache.clearArtworkCache();
 });
+
+test('visible covers jump ahead of queued prefetches, including a promoted shared request',async()=>{
+ cache.clearArtworkCache();const calls=[],finish=[];
+ globalThis.fetch=url=>{calls.push(url);return new Promise(resolve=>finish.push(()=>resolve(new Response(new Blob(['image'],{type:'image/png'})))));};
+ const running=Array.from({length:4},(_,i)=>cache.acquireArtwork('/running/'+i,'','user'));
+ const ahead=Array.from({length:12},(_,i)=>cache.acquireArtwork('/ahead/'+i,'','user',384,false));
+ const visible=cache.acquireArtwork('/ahead/11','','user',384,true);
+ await new Promise(resolve=>setTimeout(resolve,0));assert.equal(calls.length,4);
+ finish.shift()();await running[0].loaded;await new Promise(resolve=>setTimeout(resolve,0));
+ assert.equal(calls[4],'/ahead/11','the current viewport wins over earlier prefetch work');
+ [...running,...ahead,visible].forEach(lease=>lease.release());
+ while(finish.length){finish.shift()();await new Promise(resolve=>setTimeout(resolve,0));}
+ await Promise.all([...running,...ahead,visible].map(lease=>lease.loaded));
+ assert.equal(cache.artworkCacheStats().users,0);cache.clearArtworkCache();
+});
