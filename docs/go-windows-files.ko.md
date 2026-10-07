@@ -20,7 +20,8 @@ Go 1.27.1의 `src/os/root_windows.go`·`types_windows.go`와 고정
 Go의 root는 루트 내부 링크를 해석하지만, Music Core의 등록된 원본 경로는 모든
 reparse point를 거부한다. 공개 x/sys 래퍼를 사용하며 Go 내부 syscall 코드를
 복사하지 않았다. `FILE_OPEN`, 읽기 권한, `OBJ_DONT_REPARSE`와 구성요소별 핸들을
-사용한다. 전체 경로를 다시 여는 fallback을 추가하지 않았다.
+사용한다. 디렉터리 자체를 다시 열 때는 Go의 `OBJECT_ATTRIBUTES.init`과 같이
+빈 상대 NT 이름을 사용한다. 전체 경로를 다시 여는 fallback을 추가하지 않았다.
 
 기존 [CPython 3.14.4 파일 정보 변환](https://github.com/python/cpython/blob/v3.14.4/Python/fileutils.c)의
 `_Py_attribute_data_to_stat`와 [Windows stat](https://github.com/python/cpython/blob/v3.14.4/Modules/posixmodule.c)을
@@ -73,7 +74,20 @@ Linux의 실제 Go CLI와 합성 WAV로 발견→메타데이터→정규화→�
 확인했다. 반복 스캔, 원본 바이트·읽기 위치 유지, 이동/누락 경로, 32회 worker
 교체·종료 회수를 통과했다. 기존 Linux walker의 링크·FIFO·교체·취소 회귀도
 통과했다. CAP_MKNOD가 필요한 합성 device 시험 하나는 환경상 skip이다.
-Windows 실제 실행 결과는 같은 CI의 native 스캔/worker 검증 후 별도로 기록한다.
+이번 공통화 후 새 UTF8 PostgreSQL DB와 실제 Linux standalone CLI의 loopback
+HTTP에서도 등록→스캔 DB 저장→다국어 catalog→원본 바이트/Range 재생을 확인했다.
+파일 이동 후 같은 asset ID와 좋아요/별점을 유지했고, invalid audio의 partial
+스캔에서 missing 게시를 보류했다. 정상 스캔의 missing 처리와 원본 복귀·가용성/
+좋아요 보존, CLI 종료까지 6개 통합 검사가 통과했다. 시험 DB·음악·캐시는 정리했다.
+[Windows native CI 37668562852](https://github.com/kimwoo666/Music-Core/actions/runs/37668562852)는
+소스 `245b2ea8c94fa8cd2e567f5103f3874664da6b28`, Go 1.27.1 windows/amd64에서
+실제 빌드·vet·파일 경계와 합성 WAV 통합을 skip 없이 통과했다. 실제 worker의
+읽기 위치 보존·반복 스캔·32회 교체·종료를 확인했다. writable 원본 핸들 거부와
+응답 없이 막힌 실제 자식의 300ms 요청 취소·kill/wait도 통과했다. Junction을
+건너뛰고 이름이 같은 파일 교체를 감지했다. 상위 폴더 교체는 이 Windows NTFS가
+열린 하위 파일 때문에 먼저 거부했고, 시험은 원본/목적지가 변하지 않고 스캔이
+중단되는 것을 확인했다. Windows DB 저장·전체 standalone 시작·실제 NAS/사용자
+앱 설치 검증을 대신하지 않는다.
 
 ## 남은 전환
 
