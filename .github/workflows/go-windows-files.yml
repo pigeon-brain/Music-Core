@@ -61,6 +61,24 @@ jobs:
         shell: pwsh
         run: |
           go test -run '^(TestWindowsCache|TestWindowsOfflineCache|TestWindowsFFmpeg|TestWindowsArtwork|TestTranscodeActualFFmpeg$|TestTranscodeRemoteActualFFmpegFormatsAndCache$|TestArtworkRenderActualFFmpeg$)' -count=1 -v .
+      - name: Build Windows archive with corresponding sources
+        shell: pwsh
+        run: |
+          npm --prefix ../controller ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sources = Join-Path $env:RUNNER_TEMP 'musiccore-metadata-sources'
+          New-Item -ItemType Directory $sources | Out-Null
+          $bridge = Join-Path $sources 'go-taglib-1975cb12f59d86048b8d07d04f9d6b4c80623c31.tar.gz'
+          $taglib = Join-Path $sources 'taglib-1b94b93762636ebe5733180c3e825be4621e4c7f.tar.gz'
+          $utfcpp = Join-Path $sources 'utfcpp-63d64de49fd6b829f7c8694df5ab2ee625cb7134.tar.gz'
+          Invoke-WebRequest 'https://codeload.github.com/deluan/go-taglib/tar.gz/1975cb12f59d86048b8d07d04f9d6b4c80623c31' -OutFile $bridge
+          Invoke-WebRequest 'https://codeload.github.com/taglib/taglib/tar.gz/1b94b93762636ebe5733180c3e825be4621e4c7f' -OutFile $taglib
+          Invoke-WebRequest 'https://codeload.github.com/nemtrif/utfcpp/tar.gz/63d64de49fd6b829f7c8694df5ab2ee625cb7134' -OutFile $utfcpp
+          $output = Join-Path $env:RUNNER_TEMP 'musiccore-native-archives'
+          python ../scripts/package_go_linux.py --target windows --ref $env:GITHUB_SHA --go (Get-Command go).Source --bridge-source $bridge --taglib-source $taglib --utfcpp-source $utfcpp --output-dir $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Get-ChildItem "$output/*-windows-amd64.zip"
+          Expand-Archive $archive.FullName "$env:RUNNER_TEMP/musiccore-native-package"
       - name: Exercise standalone ownership with disposable PostgreSQL
         shell: pwsh
         run: |
@@ -80,6 +98,8 @@ jobs:
             $env:MUSIC_GO_REMOTE_MEDIA_TEST_DSN = "postgresql://musiccore_test:${password}@127.0.0.1:55439/musiccore_go_probe_cache_native"
             go test -run '^(TestStandaloneOwnerPostgres|TestSubsonicPostgresHTTP)$' -count=1 -v .
             if ($LASTEXITCODE -ne 0) { throw 'Native standalone test failed' }
+            python integration/standalone_windows_package.py --package-directory "$env:RUNNER_TEMP/musiccore-native-package"
+            if ($LASTEXITCODE -ne 0) { throw 'Native package CLI integration failed' }
           } finally {
             if (Test-Path "$cluster/postmaster.pid") { & "$env:PGBIN/pg_ctl.exe" -D $cluster -m fast -w stop | Out-Null }
             Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue

@@ -1,4 +1,4 @@
-"""Build a Linux Go candidate and companion source archive from an explicit Git tree.
+"""Build a Linux/Windows Go candidate and source archive from an explicit Git tree.
 
 Never reads local settings, credentials, DB, music, site WIP or untracked files.
 No installation, service setup, network access or automatic release publication.
@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIDGE = '1975cb12f59d86048b8d07d04f9d6b4c80623c31'
@@ -49,6 +50,16 @@ def archive_tree(folder, target):
                     with p.open('rb') as data: tar.addfile(info, data)
                 else: tar.addfile(info)
 
+def archive_zip(folder, target):
+    with zipfile.ZipFile(target, 'x', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for p in sorted(folder.rglob('*')):
+            if p.is_symlink() or not (p.is_file() or p.is_dir()): raise ValueError('Unsupported package entry')
+            if not p.is_file(): continue
+            info = zipfile.ZipInfo(p.relative_to(folder).as_posix(), date_time=(1980,1,1,0,0,0))
+            info.create_system = 3; info.external_attr = 0o100644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, p.read_bytes(), compresslevel=9)
+
 def copy_notice(source, target):
     target.mkdir(parents=True, exist_ok=True)
     files = [p for p in source.iterdir() if p.is_file() and p.name.upper().startswith(('LICENSE','LICENCE','COPYING','NOTICE','PATENTS','COPYRIGHT'))]
@@ -58,17 +69,18 @@ def copy_notice(source, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('go', 'bridge-source', 'taglib-source', 'utfcpp-source', 'output-dir'): parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--target', choices=('linux','windows'), default='linux')
     parser.add_argument('--ref', default='HEAD'); args = parser.parse_args()
     go = args.go.resolve(); output = args.output_dir.resolve()
     if digest(args.bridge_source) != BRIDGE_ARCHIVE_SHA or digest(args.taglib_source) != TAGLIB_ARCHIVE_SHA or digest(args.utfcpp_source) != UTFCPP_ARCHIVE_SHA:
         raise ValueError('Pinned metadata source checksum mismatch')
     env = {k:v for k,v in os.environ.items() if not k.startswith(('MUSIC_', 'NAVIDROME_', 'VITE_', 'PG')) and k not in ('GOFLAGS', 'GOWORK', 'GOTOOLCHAIN')}
-    env.update(GOTOOLCHAIN='local', GOWORK='off', GOPROXY='off', CGO_ENABLED='0', GOOS='linux', GOARCH='amd64')
+    env.update(GOTOOLCHAIN='local', GOWORK='off', GOPROXY='off', CGO_ENABLED='0', GOOS=args.target, GOARCH='amd64')
     version = subprocess.check_output([str(go), 'version'], env=env, text=True).strip()
     if 'go1.27.1 ' not in version: raise ValueError('Expected Go 1.27.1')
     tree = subprocess.check_output(['git', 'rev-parse', args.ref+'^{tree}'], cwd=ROOT, text=True).strip()
     # Only product source, build recipes and notices; no repository-wide archive.
-    selectors = ['server-go', 'controller', 'platforms/desktop/package.json', 'deploy/go-linux', 'scripts/package_go_linux.py', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
+    selectors = ['server-go', 'controller', 'platforms/desktop/package.json', 'deploy/go-'+args.target, 'scripts/package_go_linux.py', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
     snapshot = subprocess.check_output(['git', 'archive', '--format=tar', tree, '--', *selectors], cwd=ROOT)
     output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='.build-', dir=output) as tmp:
@@ -96,12 +108,19 @@ def main():
         module = source/'server-go'
         subprocess.run([str(go), 'mod', 'vendor'], cwd=module, env=env, check=True)
         runtime = work/'runtime'; (runtime/'bin').mkdir(parents=True)
-        subprocess.run([str(go), 'build', '-mod=vendor', '-trimpath', '-buildvcs=false', '-o', str(runtime/'bin/music-core-go'), '.'], cwd=module, env=env, check=True)
-        with (runtime/'bin/music-core-go').open('rb') as executable: header = executable.read(20)
-        if header[:4] != b'\x7fELF' or header[18:20] != b'\x3e\x00': raise ValueError('Expected amd64 ELF')
+        executable = runtime/('bin/music-core-go.exe' if args.target=='windows' else 'bin/music-core-go')
+        subprocess.run([str(go), 'build', '-mod=vendor', '-trimpath', '-buildvcs=false', '-o', str(executable), '.'], cwd=module, env=env, check=True)
+        with executable.open('rb') as binary:
+            header = binary.read(64)
+            if args.target=='windows':
+                if header[:2]!=b'MZ': raise ValueError('Expected Windows PE')
+                binary.seek(int.from_bytes(header[60:64], 'little')); pe=binary.read(6)
+                if pe!=b'PE\0\0\x64\x86': raise ValueError('Expected amd64 PE')
+            elif header[:4] != b'\x7fELF' or header[18:20] != b'\x3e\x00': raise ValueError('Expected amd64 ELF')
         controller = source/'controller'; link = controller/'node_modules'
         link.symlink_to(ROOT/'controller/node_modules', target_is_directory=True)
-        try: subprocess.run(['npm', 'run', 'build'], cwd=controller, env=env, check=True)
+        npm = shutil.which('npm') or 'npm'
+        try: subprocess.run([npm, 'run', 'build'], cwd=controller, env=env, check=True)
         finally: link.unlink()
         shutil.copytree(controller/'dist', runtime/'controller')
         shutil.rmtree(controller/'dist')
@@ -110,7 +129,7 @@ def main():
         copy_notice(bridge/'taglib', runtime/'licenses/taglib')
         copy_notice(bridge/'taglib/3rdparty/utfcpp', runtime/'licenses/utfcpp')
         # Retain all production dependency notices, including transitive packages.
-        deps = json.loads(subprocess.check_output(['npm', 'ls', '--omit=dev', '--all', '--long', '--json'], cwd=ROOT/'controller', env=env))
+        deps = json.loads(subprocess.check_output([npm, 'ls', '--omit=dev', '--all', '--long', '--json'], cwd=ROOT/'controller', env=env))
         seen = set()
         def notices(node):
             for name, child in node.get('dependencies', {}).items():
@@ -120,18 +139,20 @@ def main():
                 notices(child)
         notices(deps)
         for name in ('LICENSE','THIRD_PARTY.md'): shutil.copy2(source/name, runtime/name)
-        for name in ('run-core.sh','config.env.example','README.ko.md'): shutil.copy2(source/'deploy/go-linux'/name, runtime/name)
-        (runtime/'run-core.sh').chmod(0o755)
+        launcher = 'run-core.ps1' if args.target=='windows' else 'run-core.sh'
+        for name in (launcher,'config.env.example','README.ko.md'): shutil.copy2(source/('deploy/go-'+args.target)/name, runtime/name)
+        if args.target=='linux': (runtime/launcher).chmod(0o755)
         source_name = 'music-core-go-'+tree[:12]+'-source.tar.gz'
-        runtime_name = 'music-core-go-'+tree[:12]+'-linux-amd64.tar.gz'
-        build = dict(source_tree=tree, go=version, controller_lock_sha256=digest(source/'controller/package-lock.json'),
+        runtime_name = 'music-core-go-'+tree[:12]+'-'+args.target+'-amd64'+('.zip' if args.target=='windows' else '.tar.gz')
+        build = dict(source_tree=tree, go=version, target=args.target+'/amd64', controller_lock_sha256=digest(source/'controller/package-lock.json'),
                      embedded_wasm_sha256=WASM_SHA, bridge_commit=BRIDGE, taglib_commit=TAGLIB, utfcpp_commit=UTFCPP,
                      source_archive=source_name, external_tools=['PostgreSQL','FFmpeg'], operating_replaced=False, release=False)
         (sources/'BUILD.json').write_text(json.dumps(build, indent=2)+'\n')
         (runtime/'BUILD.json').write_text(json.dumps(build, indent=2)+'\n')
         files = [dict(path=p.relative_to(runtime).as_posix(), bytes=p.stat().st_size, sha256=digest(p)) for p in sorted(runtime.rglob('*')) if p.is_file()]
         (runtime/'MANIFEST.json').write_text(json.dumps(files, indent=2)+'\n')
-        archive_tree(sources, output/source_name); archive_tree(runtime, output/runtime_name)
+        archive_tree(sources, output/source_name)
+        (archive_zip if args.target=='windows' else archive_tree)(runtime, output/runtime_name)
         sums = ''.join(digest(p)+'  '+p.name+'\n' for p in (output/runtime_name, output/source_name))
         (output/'SHA256SUMS').write_text(sums)
         print(json.dumps(dict(source_tree=tree, runtime_bytes=(output/runtime_name).stat().st_size, source_bytes=(output/source_name).stat().st_size,

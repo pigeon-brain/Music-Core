@@ -22,6 +22,21 @@ func windowsPathComponent(name string) bool {
 	if !utf8.ValidString(name) || !filepath.IsLocal(name) || name == "." || strings.ContainsAny(name, `\/:<>"|?*`) || strings.TrimRight(name, " .") != name {
 		return false
 	}
+	// Windows 11 permits literal CON.txt through NT APIs; filepath.IsLocal
+	// therefore depends on the host version. Preserve one cross-version
+	// Music Core contract for reserved device names, including extensions.
+	base, _, _ := strings.Cut(name, ".")
+	base = strings.ToUpper(strings.TrimRight(base, " "))
+	switch base {
+	case "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$":
+		return false
+	}
+	if strings.HasPrefix(base, "COM") || strings.HasPrefix(base, "LPT") {
+		suffix := base[3:]
+		if len(suffix) == 1 && suffix[0] >= '1' && suffix[0] <= '9' || suffix == "¹" || suffix == "²" || suffix == "³" {
+			return false
+		}
+	}
 	return !strings.ContainsFunc(name, func(r rune) bool { return unicode.IsControl(r) })
 }
 

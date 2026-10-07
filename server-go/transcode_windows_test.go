@@ -90,7 +90,7 @@ func TestWindowsCacheHandles(t *testing.T) {
 	for _, name := range []string{"../outside", "x:stream", "NUL", "CON.txt", "trailing.", "a\\b"} {
 		if f, err := transcodeOpen(directory, name, os.O_CREATE|os.O_EXCL|os.O_RDWR); err == nil {
 			f.Close()
-			t.Fatal("unsafe cache name accepted")
+			t.Fatalf("unsafe cache name accepted: %q", name)
 		}
 	}
 }
