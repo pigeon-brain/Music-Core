@@ -3,7 +3,7 @@
 ## 미배포 · 공통 Controller + Go Windows 앱 후보
 
 - 검증된 standalone Go 파일을 실제 Electron 앱에 묶는 경로를 추가했다. 공통 Controller는 한 번만 포함하며 기존 연결·토큰·SQLite는 패키지에 넣지 않는다.
-- 합성 Windows 프로필의 실제 앱 실행·재생·재시작과 DPAPI 토큰 보존을 확인하는 native CI를 추가했다. 현재 사용자 설치본 전환은 미완료이며 native CI 결과는 후속 기록한다. [패키징과 검증 범위](docs/desktop-go-package.ko.md).
+- 실제 Windows에서 앱 실행·공통 화면·조회·합성 음원 디코딩·정상 종료/재시작과 저장된 DPAPI 토큰 복호화를 확인했다. 패키지/프로필 5개와 앱 통합 6개 검증 후 앱 583개 파일·대응 소스·SHA를 비공개 Actions artifact로 게시했다. 사용자 설치본 전환과 VM으로의 별도 파일 수신은 미완료다. [패키징과 검증 범위](docs/desktop-go-package.ko.md).
 
 ## 미배포 · 데스크톱 SQLite → Go PostgreSQL 이전 후보
 
