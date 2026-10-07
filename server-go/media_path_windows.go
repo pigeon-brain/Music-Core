@@ -45,6 +45,11 @@ func windowsOpenRelative(parent *os.File, name string, directory bool) (*os.File
 	if !windowsPathComponent(name) && !(name == "." && directory) {
 		return nil, errOriginalUnavailable
 	}
+	// Like Go's OBJECT_ATTRIBUTES.init, an empty relative NT name reopens the
+	// pinned directory itself. NtCreateFile does not accept literal ".".
+	if name == "." {
+		name = ""
+	}
 	objectName, err := windows.NewNTUnicodeString(name)
 	if err != nil {
 		return nil, err
@@ -63,6 +68,9 @@ func windowsOpenRelative(parent *os.File, name string, directory bool) (*os.File
 		windows.FILE_ATTRIBUTE_NORMAL, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
 		windows.FILE_OPEN, options, 0, 0)
 	if err != nil {
+		if status, ok := err.(windows.NTStatus); ok {
+			return nil, status.Errno()
+		}
 		return nil, err
 	}
 	file := os.NewFile(uintptr(handle), filepath.Join(parent.Name(), name))

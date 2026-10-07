@@ -68,6 +68,9 @@ func localScanStatAt(parent *os.File, name string) (os.FileInfo, error) {
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
 		windows.FILE_OPEN, windows.FILE_SYNCHRONOUS_IO_NONALERT|windows.FILE_OPEN_REPARSE_POINT, 0, 0)
 	if err != nil {
+		if status, ok := err.(windows.NTStatus); ok {
+			return nil, status.Errno()
+		}
 		return nil, err
 	}
 	file := os.NewFile(uintptr(handle), name)
