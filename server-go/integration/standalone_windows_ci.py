@@ -72,7 +72,12 @@ def main():
                 package = args.desktop_package_directory.resolve(strict=True)
                 subprocess.run([sys.executable, 'integration/desktop_sqlite_fixture.py', '--output-dir', str(profile)], env=env, timeout=45, check=True)
                 env.update(MUSIC_GO_ELECTRON_TEST_PROFILE=str(profile), MUSIC_GO_ELECTRON_TEST_PACKAGE=str(package))
-                source_electron = desktop / 'node_modules/electron/dist/electron.exe'
+                # Electron 44 downloads lazily in its locked package's resolver.
+                # Use that official resolver rather than assuming dist exists.
+                resolved = subprocess.check_output(['node', '-e', 'console.log(require("electron"))'],
+                                                   cwd=desktop, env=env, text=True, timeout=120)
+                source_electron = Path(resolved.strip().splitlines()[-1]).resolve(strict=True)
+                assert source_electron.is_relative_to(desktop / 'node_modules') and source_electron.name == 'electron.exe'
                 helper = desktop / 'tests/prepare-electron-profile.check.cjs'
                 arguments = [str(source_electron), str(helper), '--profile=' + str(profile), '--package=' + str(package)]
                 subprocess.run(arguments, env=env, timeout=45, check=True)
