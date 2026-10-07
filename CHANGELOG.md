@@ -3,7 +3,7 @@
 ## 미배포 · 데스크톱 SQLite → Go PostgreSQL 이전 후보
 
 - 닫힌 SQLite를 읽기 전용으로 내보내고, 빈 UTF8 PostgreSQL의 41개 업무 테이블을 단일 transaction으로 가져온다. 기존 key, 좋아요·별점·목록·기록·BLOB을 보존하고 전체 SHA/count/typed fingerprint를 검증한다.
-- Linux 합성 데이터의 실제 Go 이전→조회→원본 재생→재시작과 SQLite/key 보존을 확인했다. Windows native gate를 추가했다. 사용자 설치본과 실제 데이터 전환은 아직 적용하지 않았다. [절차와 범위](docs/desktop-sqlite-transfer.ko.md).
+- Linux 합성 데이터의 실제 Go 이전→조회→원본 재생→재시작과 SQLite/key 보존을 확인했다. 실제 Windows 빌드/vet·exporter·PG rollback과 추출 ZIP의 이전/재생/재시작도 통과했다. 사용자 설치본과 실제 데이터 전환은 아직 적용하지 않았다. [절차와 범위](docs/desktop-sqlite-transfer.ko.md).
 
 ## 미배포 · Go 데스크톱 실행 경계 후보
 

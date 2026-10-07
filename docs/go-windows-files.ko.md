@@ -216,8 +216,8 @@ encoded path까지 차단해 renderer가 폴더 선택을 대신하지 못한다
 `MUSIC_DESKTOP_CORE_RUNTIME=go`, `MUSIC_DESKTOP_GO_BINARY`,
 `MUSIC_DESKTOP_DATABASE_URL`(이미 초기화된 PostgreSQL), 필요할 때
 `MUSIC_DESKTOP_FFMPEG`. 설정/계정 정보는 소스나 배포 파일에 넣지 않는다.
-기존 `local-core/library.db`가 있으면 Go 실행을 거부하며 DB와 key를 변경하지
-않는다. SQLite 이전 도구와 사용자의 실제 앱 설치/업데이트는 아직 남아 있다.
+기존 `local-core/library.db`가 있으면 아래의 검증된 이전 receipt가 없는 Go 실행을
+거부하며 DB와 key를 변경하지 않는다. 사용자의 실제 앱 설치/업데이트는 아직 남아 있다.
 
 Linux의 실제 Go child+새 UTF8 PostgreSQL+합성 WAV에서 네이티브 proxy/폴더
 권한, 등록→격리 메타데이터→DB→원본 재생→좋아요/별점, stdin EOF 정상 종료,
@@ -235,3 +235,28 @@ OS 정규화 경로 비교로 수정했으며 제품의 경로 검증을 완화�
 Linux에서 별도로 만든 같은 소스 ZIP도 83개 manifest와 archive SHA를 검증했다.
 이 로컬 ZIP 자체를 Windows에서 실행한 결과와 native CI가 직접 만든 ZIP의
 실행 결과는 구분한다. 사용자 Electron 앱 설치나 PostgreSQL 번들은 아직 없다.
+
+
+## SQLite 데이터 이전 후보
+
+`6d554a921ec9ee2c78406ce4f1aae95cf64a25ef`에서 닫힌 SQLite의 private snapshot과
+빈 UTF8 PostgreSQL로의 단일 transaction 이전을 연결했다. 원본 key/token을
+재사용하고 원본 SQLite를 변경하지 않는다. importer의 count/typed fingerprint
+재독해 receipt와 원본 SHA가 일치하면 기존 프로필의 Go child를 허용한다.
+자세한 [절차·실패/복구 계약](desktop-sqlite-transfer.ko.md)을 따른다.
+
+Linux 실제 PostgreSQL/race의 잘못된 key·늦은 SHA 오류·잘린/추가 행·다른 owner·
+기존 행 보존·전체 이전 검사를 통과했다. 합성 원본 41개 테이블/15개 행으로
+이전→Go 곡/좋아요/별점 조회→WAV 전체 바이트 재생→정상 종료/재시작,
+SQLite/key 보존과 원본/WAL 변경 거부를 확인했다. 새 Windows ZIP의 86개
+manifest와 대응 소스 SHA, 별도 경로의 동봉 exporter 실행도 확인했다.
+
+실제 사용자 Windows 앱을 실행/교체하는 연결은 현재 VM에 확인되지 않았다.
+GitHub Windows runner는 합성 시험 환경이며 사용자 설치본 접근이 아니다.
+사용자 DB/설정/외부 PostgreSQL 제공 및 실제 앱 업데이트 검증은 미완료다.
+운영 서버 DB 인코딩 승인 대기와 별개로 이 이전 코드를 마무리했으며,
+전체 Go 전환/0.4.0 출시를 완료 처리하지 않는다.
+
+위 SQLite 후보의 [실제 Windows CI 37694080763](https://github.com/kimwoo666/Music-Core/actions/runs/37694080763)가
+성공했다. Windows가 만든 ZIP의 이전/재생/재시작/원본 변경 거부까지 확인했다.
+[체크섬·정확한 범위](desktop-sqlite-transfer.ko.md#최종-windows-native-결과)에 기록했다.
