@@ -18,4 +18,4 @@ app.whenReady().then(()=>{
   fs.writeFileSync(file,JSON.stringify({items:[{id:'saved-local',kind:'local',name:'Synthetic existing local Core',url:''},{id:'saved-remote',kind:'core',name:'Synthetic inactive saved server',url:'https://music.example.invalid',secret:safeStorage.encryptString(secret).toString('base64')}],activeId:'saved-local'}),{flag:'wx',mode:0o600});
   console.log('PASS packaged native Node-API adapter and synthetic saved Windows DPAPI profile');
  }
-}).catch(()=>{console.error('FAIL isolated Windows profile/native adapter preparation');process.exitCode=1;}).finally(()=>app.quit());
+}).catch(()=>{console.error('FAIL isolated Windows profile/native adapter preparation');process.exitCode=1;}).finally(()=>app.exit(process.exitCode||0));

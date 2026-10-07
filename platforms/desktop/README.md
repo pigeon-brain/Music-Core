@@ -80,7 +80,8 @@ Linux x86_64 플레이어는 원격 Core·OpenSubsonic 연결과 독립 로컬 �
 .venv/Scripts/python.exe platforms/desktop/build-local-core.py
 cd platforms/desktop
 npm ci
-dotnet publish native/windows/OutputProbe.csproj -c Release -o native
+dotnet publish native/windows/OutputProbe.csproj -c Release -o dist/output-probe
+Copy-Item dist/output-probe/OutputProbe.exe native/OutputProbe.exe
 npm test
 # Windows MusicBee 읽기 도우미 (독립 작성, MIT)
 powershell -File ../musicbee/build.ps1

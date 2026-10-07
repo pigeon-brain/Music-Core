@@ -61,12 +61,14 @@ jobs:
             dotnet publish native/windows/OutputProbe.csproj -c Release -o "$env:RUNNER_TEMP/musiccore-output-helper"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally { Pop-Location }
-          Copy-Item "$env:RUNNER_TEMP/musiccore-output-helper/OutputProbe.exe" 'platforms/desktop/native/OutputProbe.exe' 
+          Copy-Item "$env:RUNNER_TEMP/musiccore-output-helper/OutputProbe.exe" 'platforms/desktop/native/OutputProbe.exe'
           powershell -NoProfile -File platforms/musicbee/build.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build Go runtime and complete corresponding application sources
         shell: pwsh
         run: |
+          go -C server-go mod download all
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $sources = Join-Path $env:RUNNER_TEMP 'musiccore-electron-metadata-sources'
           New-Item -ItemType Directory $sources | Out-Null
           $bridge = Join-Path $sources 'go-taglib-1975cb12f59d86048b8d07d04f9d6b4c80623c31.tar.gz'
