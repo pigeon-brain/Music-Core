@@ -34,6 +34,9 @@ jobs:
         with:
           go-version-file: server-go/go.mod
           cache: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: platforms/desktop/global.json
       - name: Install locked UI/application dependencies and test-only memory probe
         shell: pwsh
         run: |
@@ -53,8 +56,12 @@ jobs:
         run: |
           python platforms/desktop/build-taskbar.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet publish platforms/desktop/native/windows/OutputProbe.csproj -c Release -o platforms/desktop/native
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location platforms/desktop
+          try {
+            dotnet publish native/windows/OutputProbe.csproj -c Release -o "$env:RUNNER_TEMP/musiccore-output-helper"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          Copy-Item "$env:RUNNER_TEMP/musiccore-output-helper/OutputProbe.exe" 'platforms/desktop/native/OutputProbe.exe' 
           powershell -NoProfile -File platforms/musicbee/build.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build Go runtime and complete corresponding application sources
