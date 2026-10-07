@@ -502,8 +502,8 @@ func (t *transcoder) produce(ctx context.Context, j *transcodeJob, input transco
 			return
 		}
 		input.file, input.remote, spooled = file, nil, true
-		// The downloaded spool is writable; the child receives only a separate
-		// read-only description of the same object, on both platforms.
+		// Windows reopens the writable spool as an independent read-only handle.
+		// Linux pins a duplicate; FFmpeg opens /proc/self/fd/3 read-only.
 		checked, err := transcodeSource(file)
 		if err != nil {
 			return
