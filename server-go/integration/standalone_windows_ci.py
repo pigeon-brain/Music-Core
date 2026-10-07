@@ -22,6 +22,15 @@ def main():
     env['PGPASSWORD'] = password
     with tempfile.TemporaryDirectory(prefix='musiccore-ci-postgresql-') as temporary:
         work = Path(temporary)
+        # Python's private temporary directory can be owned by Administrators.
+        # PostgreSQL drops that group, so grant only the actual current user an
+        # inheritable ACE on this test-owned directory before creating files.
+        sid = subprocess.check_output(['pwsh', '-NoProfile', '-Command',
+                                       '[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value'],
+                                      text=True, timeout=15).strip()
+        assert sid.startswith('S-1-') and all(c.isdigit() or c == '-' for c in sid[2:])
+        subprocess.run(['icacls', str(work), '/grant', '*' + sid + ':(OI)(CI)F'],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15, check=True)
         cluster = work / 'data'
         password_file = work / 'password'
         password_file.write_text(password)
