@@ -1,0 +1,108 @@
+"""Exercise newly ported API contracts in a real Go process and new synthetic DB."""
+import argparse
+import hashlib
+import json
+import os
+import secrets
+import shutil
+import socket
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+import psycopg
+from psycopg import sql
+
+p=argparse.ArgumentParser()
+for name in ('binary','corpus','evidence-dir'):p.add_argument('--'+name,type=Path,required=True)
+p.add_argument('--database-url',required=True)
+a=p.parse_args()
+url=urllib.parse.urlsplit(a.database_url)
+if url.scheme!='postgresql' or not url.path.lstrip('/').startswith('musiccore_go_probe_') or url.password or 'options' in dict(urllib.parse.parse_qsl(url.query)):
+    p.error('An explicitly selected password-free disposable management DB is required.')
+run=a.evidence_dir.resolve();run.mkdir(mode=0o700,parents=True,exist_ok=False)
+music=run/'music';music.mkdir()
+original=a.corpus.resolve()/'tagged.flac';shutil.copyfile(original,music/'track.flac')
+source_hash=hashlib.sha256(original.read_bytes()).hexdigest()
+name='musiccore_go_probe_api_'+uuid.uuid4().hex
+dsn=urllib.parse.urlunsplit(url._replace(path='/'+name))
+owner=secrets.token_urlsafe(32)
+with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
+base=f'http://127.0.0.1:{port}'
+env={k:v for k,v in os.environ.items() if not k.startswith(('MUSIC_','NAVIDROME_')) and k not in ('PGPASSWORD','PGPASSFILE','PGSERVICE','PGSERVICEFILE')}
+env.update(MUSIC_DATABASE_URL=dsn,MUSIC_CORE_TOKEN=owner,MUSIC_ALLOWED_ROOTS=json.dumps([str(music)]),
+    MUSIC_FFMPEG='ffmpeg',MUSIC_TRANSCODE_CACHE_DIR=str(run/'transcodes'),MUSIC_ARTWORK_CACHE_DIR=str(run/'artwork'),
+    MUSIC_SCAN_ON_STARTUP='false',MUSIC_SCAN_INTERVAL_SECONDS='0',MUSIC_ARTWORK_PRECACHE='false')
+checks=[];result={'checks':checks};process=None;created=False;success=False
+def check(name):checks.append(name);print('PASS',name,flush=True)
+def request(path,method='GET',value=None,token=owner,wanted=200):
+    headers={'Authorization':'Bearer '+token}
+    body=None if value is None else json.dumps(value).encode()
+    if body is not None:headers['Content-Type']='application/json'
+    req=urllib.request.Request(base+path,headers=headers,data=body,method=method)
+    try:
+        with urllib.request.urlopen(req,timeout=30) as r:status=r.status;raw=r.read();cache=r.headers.get('Cache-Control');kind=r.headers.get('Content-Type','')
+    except urllib.error.HTTPError as e:status=e.code;raw=e.read();cache=e.headers.get('Cache-Control');kind=e.headers.get('Content-Type','')
+    assert status==wanted,(method,path.split('?')[0],status,wanted)
+    return (json.loads(raw) if 'application/json' in kind else raw),cache
+try:
+    with psycopg.connect(a.database_url,autocommit=True) as c:
+        c.execute(sql.SQL('CREATE DATABASE {} TEMPLATE template0').format(sql.Identifier(name)))
+        created=True
+    initialized=subprocess.run([str(a.binary.resolve()),'-initialize-database'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30)
+    assert initialized.returncode==0,'owned DB initialization failed'
+    with (run/'server.log').open('wb') as log:
+        process=subprocess.Popen([str(a.binary.resolve()),'-standalone','-listen',f'127.0.0.1:{port}'],cwd=run,env=env,stdout=log,stderr=log)
+        for _ in range(100):
+            assert process.poll() is None,'owned Go server exited'
+            try:
+                health,_=request('/health');assert health['python_fallback'] is False;break
+            except urllib.error.URLError:time.sleep(.05)
+        else:raise AssertionError('Go startup timed out')
+        schema,cache=request('/api/openapi.json')
+        assert cache=='no-store' and '/api/libraries/{library_id}/scan' in schema['paths'] and 'components' in schema
+        request('/api/openapi.json',token='synthetic-invalid',wanted=401)
+        request('/api/openapi.json','POST',{},wanted=405)
+        check('native admin schema contains original scan contract and rejects invalid token and method')
+        library,_=request('/api/libraries','POST',{'name':'Synthetic compatibility','path':str(music)},wanted=201)
+        lib=library['id'];scanpath='/api/libraries/'+lib+'/scan'
+        request(scanpath,wanted=405)
+        reader,_=request('/api/tokens','POST',{'user_id':'synthetic-reader','library_ids':[lib]},wanted=201)
+        request('/api/openapi.json',token=reader['token'],wanted=403)
+        request(scanpath,'POST',{},token=reader['token'],wanted=403)
+        request('/api/libraries/synthetic-missing/scan','POST',{},wanted=404)
+        check('native synchronous scan preserves admin and missing-library boundaries')
+        report,cache=request(scanpath,'POST',{})
+        assert cache=='no-store' and report['status']=='complete' and report['added']==1 and 'id' not in report
+        jobs,_=request('/api/scans')
+        assert len(jobs)==1 and jobs[0]['library_id']==lib and jobs[0]['status']=='complete' and jobs[0]['progress']==report
+        catalog,_=request('/api/catalog/query','POST',{'library_ids':[lib]})
+        assert catalog['total']==1
+        asset=catalog['items'][0]
+        check('native synchronous scan waits for real Linux metadata and durable catalog publication')
+        ticket,_=request('/api/assets/'+asset['id']+'/playback-ticket','POST',{})
+        content,_=request(ticket['url'])
+        assert hashlib.sha256(content).hexdigest()==source_hash
+        assert hashlib.sha256((music/'track.flac').read_bytes()).hexdigest()==source_hash
+        result['original_media_sha256']=source_hash
+        check('new synchronous scan result plays original FLAC byte-for-byte without changing source')
+        repeated,_=request(scanpath,'POST',{})
+        assert repeated['status']=='complete' and repeated['added']==0
+        catalog,_=request('/api/catalog/query','POST',{'library_ids':[lib]})
+        assert catalog['total']==1 and catalog['items'][0]['id']==asset['id']
+        check('native synchronous rescan preserves asset identity and avoids duplicate catalog rows')
+        success=True
+except Exception as e:
+    result['error_type']=type(e).__name__
+    raise
+finally:
+    if process is not None and process.poll() is None:process.terminate();process.wait(timeout=10)
+    if success and created:
+        with psycopg.connect(a.database_url,autocommit=True) as c:
+            c.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(name)))
+        result['temporary_database_removed']=True
+    else:result['temporary_database_retained']=name if created else None
+    (run/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

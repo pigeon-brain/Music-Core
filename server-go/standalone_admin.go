@@ -218,7 +218,7 @@ func (s *server) serveStandaloneAdmin(w http.ResponseWriter, r *http.Request) bo
 		return false
 	}
 	path := r.URL.Path
-	if path != "/api/status" && path != "/api/libraries" && path != "/api/scan-settings" && path != "/api/rule-fields" {
+	if path != "/api/status" && path != "/api/libraries" && path != "/api/scan-settings" && path != "/api/rule-fields" && path != "/api/openapi.json" {
 		return false
 	}
 	if r.Method != http.MethodGet && (path != "/api/libraries" || r.Method != http.MethodPost) {
@@ -250,7 +250,7 @@ func (s *server) serveStandaloneAdmin(w http.ResponseWriter, r *http.Request) bo
 		if err == nil {
 			defer tx.Rollback(ctx)
 			var actor principal
-			if path == "/api/scan-settings" {
+			if path == "/api/scan-settings" || path == "/api/openapi.json" {
 				actor, err = s.authenticateAdmin(ctx, tx, r.Header.Get("Authorization"))
 			} else {
 				actor, err = s.authenticate(ctx, tx, r.Header.Get("Authorization"))
@@ -265,6 +265,8 @@ func (s *server) serveStandaloneAdmin(w http.ResponseWriter, r *http.Request) bo
 					value = standaloneRuleFields()
 				case "/api/scan-settings":
 					value = s.standaloneScanSettings()
+				case "/api/openapi.json":
+					value = json.RawMessage(originalAPIContract)
 				}
 			}
 			if err == nil {

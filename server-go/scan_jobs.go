@@ -450,6 +450,22 @@ func (s *server) readScanJobs(ctx context.Context, auth, id string) (any, error)
 
 func (s *server) serveScanJobs(w http.ResponseWriter, r *http.Request) bool {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
+	if len(parts) == 4 && parts[0] == "api" && parts[1] == "libraries" && parts[2] != "" && parts[3] == "scan" && s.scans != nil && s.upstream == nil {
+		if r.Method != http.MethodPost {
+			w.Header().Set("Allow", http.MethodPost)
+			detail(w, 405, "Method Not Allowed")
+			return true
+		}
+		value, err := s.synchronousScan(r.Context(), r.Header.Get("Authorization"), parts[2])
+		if err != nil {
+			writeCoreFailure(w, r, err, "스캔을 처리하지 못했습니다.")
+		} else {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			writePlaybackJSONStatus(w, r, http.StatusOK, value)
+		}
+		return true
+	}
 	id := ""
 	var value any
 	var err error
@@ -483,4 +499,48 @@ func (s *server) serveScanJobs(w http.ResponseWriter, r *http.Request) bool {
 		writePlaybackJSONStatus(w, r, status, value)
 	}
 	return true
+}
+
+// Old clients await the report rather than a 202 job envelope. They join the
+// same durable owner used by /scans. No DB lease is held while awaiting work;
+// every observation rechecks current admin access. A disconnected waiter leaves
+// the durable job running, as submission never transfers ownership to HTTP.
+func (s *server) synchronousScan(ctx context.Context, auth, library string) (json.RawMessage, error) {
+	job, err := s.scans.submit(ctx, auth, library, true)
+	if errors.Is(err, errMediaLegacy) {
+		err = &coreHTTPError{501, "이 라이브러리의 스캔은 아직 Go에서 지원하지 않습니다."}
+	}
+	if err != nil {
+		return nil, err
+	}
+	tick := time.NewTicker(200 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		readCtx, stop := context.WithTimeout(ctx, 10*time.Second)
+		value, err := s.readScanJobs(readCtx, auth, job.ID)
+		stop()
+		if err != nil {
+			return nil, err
+		}
+		current := value.(scanJobData)
+		if current.Status != "queued" && current.Status != "running" {
+			if current.Error != nil {
+				status := http.StatusInternalServerError
+				if current.Status == "interrupted" {
+					status = http.StatusServiceUnavailable
+				} else if *current.Error == "스캔 실패 (ValueError)" {
+					status = http.StatusBadRequest
+				}
+				return nil, &coreHTTPError{status, *current.Error}
+			}
+			return current.Progress, nil
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-s.scans.ctx.Done():
+			return nil, &coreHTTPError{503, "스캔 작업자가 중단됐습니다. 다시 실행하세요."}
+		case <-tick.C:
+		}
+	}
 }

@@ -526,3 +526,37 @@ GET/Controller POST·출처/쓰기 marker·위조 forwarding·프로세스 재�
 관리자 설정의 호환성은 아직 확인하지 않았다**. 운영 관리 작업의 기존 호스트
 연결이 현재 불가하여 그 검증과 운영 교체/롤백 준비가 남는다. 현재 Python
 0.3.107 운영을 바꾸거나 0.4.0 완료로 표시하지 않았다.
+
+
+## 기존 API 동기 스캔과 명세 — 2026-10-07
+
+원래 FastAPI 앱을 명시한 합성 Settings, 메모리 SQLite와 임시 cache로 생성해
+공개 경로·HTTP method와 OpenAPI를 추출했다. lifespan은 실행하지 않으며 개인
+환경 설정·라이브러리·공급자를 읽지 않는다. 원래 등록 경로112개·method/path118개를
+대조해 동기 `POST /api/libraries/{library_id}/scan`과 관리자
+`GET /api/openapi.json`의 누락을 확인하고 Go에 연결했다. 경로 수는 기능 완료율이
+아니다. 빈 body/필수 query 없는 요청의501 결과만으로 미이식 여부를 판단하지 않는다.
+
+동기 스캔은 기존 durable 단일 작업자에 제출하고 최종 scanner report를 HTTP200으로
+반환한다. `/scans`의202 job envelope를 반환하지 않는다. 동일 라이브러리의 queued/
+running 작업에 합류하므로 기존 Python 직접 호출의 동시 스캔400 거부와 다르며,
+중복 실행을 하지 않는다. 대기 중 DB lease를 반환하고200ms마다 짧은 관리자 인증/
+결과 조회를 한다. 큰 로컬 스캔에 고정 HTTP deadline을 새로 부여하지 않는다.
+HTTP 요청 취소는 대기를 끝내고 durable 작업은 유지한다. worker 종료는503,
+ValueError는400, unavailable 보고서는 원래처럼200이다. 저장된 실패는 기존 job의
+정제된 오류만 반환하므로 private path/연결 오류를 노출하지 않는다. typed
+HTTPException의 세부 status/detail을 durable job에서 보존하는 것은 남은 호환 검토다.
+지원하지 않는 라이브러리는501이며 pilot은 기존 Python 처리 경로를 유지한다.
+
+명세 조회는 현재 관리자 인증·GET만 허용하고 no-store로 제공한다. 원래 앱의
+public schema를 binary에 embed하며 Go 실행 때 Python이나 설정 파일을 읽지
+않는다. 명세는 호환 목표를 설명하며 독립 서버 전체 이식 완료 선언이 아니다.
+health의 full_core_migrated=false와 기존 미이식 route501 경계는 유지한다.
+
+새 경로의 실제 PG/race 검사에서 부분 완료 report, 작업 중복 억제, 대기 취소,
+관리자/reader/존재하지 않는 library 경계, failure·unavailable 처리를 확인했다.
+변경 영향이 있는 기존 ScanJobs 검사도 통과했다. 새 실제 Go CLI 검증은5개:
+관리자 명세·method/auth, 동기 스캔 권한, 실제 Linux metadata→durable catalog,
+원본 FLAC 전체 SHA 재생/원본 보존, 재스캔 asset ID 유지/중복 방지를 확인했다.
+새 합성 DB는 검증 뒤 삭제하고 측정 증거는 로컬에 보존했다. build와 vet 통과.
+JS/TS 변경은 없다. 실제운영 환경  교체·전체 API 호환·OS 패키징·동일 조건 성능은 미완료다.
