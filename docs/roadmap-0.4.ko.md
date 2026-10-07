@@ -62,3 +62,48 @@
 - 코드·자산을 편입하기 전에 해당 라이선스와 출처를 확인한다. CastFi의 기능 소개나 무료 배포만으로 소스 재사용 권한을 가정하지 않는다.
 - 실제 확인한 동작, 공개 코드에서 확인한 구현, 추정을 구분해 `docs/reference-review.ko.md`에 남긴다. 기능은 오디오 품질·안정성·사용성의 실측 효과로 판단한다.
 - 분석 종료 후 임시 다운로드·프로필·시험 프로세스를 정리한다. 기존 MusicBee·사용자 음악·장치 설정과 섞지 않는다.
+
+## Go 완료 이후: 조건부 LXC 운영 전환·통신 어댑터
+
+2026-10-07 KST 사용자 지시를 추가한다. 현재 Go 핵심 전환이 먼저다.
+
+- Go 독립 운영 대체가 가능하고 필수 검증을 통과했을 때, 유지·보수·실사용에
+  VM을 유지할 구체적 이유가 없으면 새 LXC에 이전한다. 우선 비특권 LXC를
+  검토하되 NAS 읽기 권한/UID mapping, metadata FD IPC·worker 종료, FFmpeg,
+  PG backup/restore·roles/ACL, 실제 재생·복구와 장치 발견 조건을 확인한다.
+  기존 VM은 새 환경의 자료·설정 보존과 rollback 검증 전까지 유지한다.
+  Go 전환이 불가능하면 이 LXC 전환 지시는 실행하지 않는다.
+- 실제 이전 후 기존 로컬 운영 문서 서버 문서 양식에 맞춰 계정/인증 정보(기존
+  계정 노트 링크 우선), 호스트·CT/할당 하드웨어, OS·Core/DB 버전, 접속·주요
+  경로, 사용·재시작·백업/복구만 간결하게 정리한다. 개발 일지나 장황한 설명은
+  넣지 않는다. 실제 비밀/개인 운영 정보는 저장소·패키지에 옮기지 않는다.
+- Go 전환 완료 후 Roon RAAT와 유사한 자체 장치 통신을 설계한다. 자체 API,
+  OpenSubsonic, Chromecast, Spotify 연동을 지원 범위로 유지한다. 원안의
+  Spotify 제외는 이 사용자 후속 지시가 해당 후속 단계에서 대체한다.
+  RAAT/Roon Ready와의 호환 또는 타사 기기의 자체 규약 직접 지원은 가정하지 않는다.
+- 음악 공급자/API와 출력 transport를 구분해 같은 기능/권한·세션 모델에
+  연결한다. OpenSubsonic은 서버 조회/재생 API, Cast는 출력 제어, Spotify는
+  음악 공급자와 Connect 수신을 구분한다. 서로 다른 장치의 sample 동기화,
+  DAC clock·buffer·재연결·signal path는 실제 지원 능력과 실측으로 판정한다.
+
+MA Python 코드를 그대로 쓰기 위한 우선 검토안은 **Go Core + 별도 MA bridge
+runtime**이다. 라이브러리/DB/논리 queue·session·권한은 Go가 소유하고, MA의
+원형 provider 및 이에 맞는 MA runtime/models/helper/dependency를 같은 고정
+버전으로 유지한다. Go는 버전이 있는 좁은 bridge API의 명령/이벤트로 연동한다.
+MA 내부 장치 queue/flow는 adapter 구현 상태로 취급하고 별도 제품 queue로
+독립 진행시키지 않는다. 현재 검토한 Python provider만 얇은 fake mass 객체로
+흉내 내는 방식은 upstream 내부 계약을 계속 따라가야 하므로 우선 선택하지 않는다.
+
+업데이트는 임의 파일 한 개의 덮어쓰기로 정의하지 않는다. 원형 patch가 필요한
+MA source commit과 runtime/model/dependency/backend를 한 bundle로 준비하고,
+새 staging 환경에서 import·startup·발견/명령/상태·media·재접속과 저장 설정
+유지를 확인한 뒤 전환한다. 실패 시 이전 검증 bundle을 유지/복구한다. Go bridge
+계약 변경이 필요한 경우를 탐지할 수 있게 하고, user가 provider 수정을 매번
+수작업하지 않아도 되도록 한다. 외부 서비스가 인증/약관/firmware를 바꾸거나
+MA 자체가 아직 해결하지 못한 장애까지 어떤 patch든 자동 호환된다고 약속하지 않는다.
+
+Python은 선택적 외부 어댑터 process로 한정한다. Go Core의 미이식 업무 API를
+다시 Python에 위임하는 것은 허용하지 않는다. Core+adapter+backend+PG와
+OS/container 자원 비용을 함께 측정해 VM/LXC 선택에 반영한다. 현재는 요구와
+실제 upstream 코드의 타당성 검토이며 bridge 구현/실기기/자동 update 완료가 아니다.
+근거는 [MA source 검토](reference-review.ko.md)에 기록한다.
