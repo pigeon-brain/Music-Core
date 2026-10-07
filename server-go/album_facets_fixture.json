@@ -1,0 +1,172 @@
+[
+  {
+    "scope": [],
+    "result": {
+      "artists": [],
+      "genres": [],
+      "years": [],
+      "formats": [],
+      "libraries": []
+    }
+  },
+  {
+    "scope": [
+      "public"
+    ],
+    "result": {
+      "artists": [
+        {
+          "id": "artist-a",
+          "name": "A Artist"
+        },
+        {
+          "id": "artist-b",
+          "name": "B Artist"
+        }
+      ],
+      "genres": [
+        "Ambient",
+        "Ｊａｚｚ",
+        "Negative",
+        "Rock"
+      ],
+      "years": [
+        2024,
+        0
+      ],
+      "formats": [
+        "AAC",
+        "FLAC",
+        "MP3"
+      ],
+      "libraries": [
+        {
+          "id": "public",
+          "name": "A Public"
+        }
+      ]
+    }
+  },
+  {
+    "scope": [
+      "private"
+    ],
+    "result": {
+      "artists": [
+        {
+          "id": "artist-b",
+          "name": "B Artist"
+        }
+      ],
+      "genres": [
+        "Private"
+      ],
+      "years": [
+        2001
+      ],
+      "formats": [
+        "WAV"
+      ],
+      "libraries": [
+        {
+          "id": "private",
+          "name": "B Private"
+        }
+      ]
+    }
+  },
+  {
+    "scope": [
+      "public",
+      "offline",
+      "new"
+    ],
+    "result": {
+      "artists": [
+        {
+          "id": "artist-a",
+          "name": "A Artist"
+        },
+        {
+          "id": "artist-b",
+          "name": "B Artist"
+        }
+      ],
+      "genres": [
+        "Ambient",
+        "Ｊａｚｚ",
+        "Negative",
+        "Rock"
+      ],
+      "years": [
+        2024,
+        0
+      ],
+      "formats": [
+        "AAC",
+        "FLAC",
+        "MP3"
+      ],
+      "libraries": [
+        {
+          "id": "public",
+          "name": "A Public"
+        },
+        {
+          "id": "offline",
+          "name": "C Offline"
+        },
+        {
+          "id": "new",
+          "name": "D New"
+        }
+      ]
+    }
+  },
+  {
+    "scope": [
+      "public",
+      "private"
+    ],
+    "result": {
+      "artists": [
+        {
+          "id": "artist-a",
+          "name": "A Artist"
+        },
+        {
+          "id": "artist-b",
+          "name": "B Artist"
+        }
+      ],
+      "genres": [
+        "Ambient",
+        "Ｊａｚｚ",
+        "Negative",
+        "Private",
+        "Rock"
+      ],
+      "years": [
+        2024,
+        2001,
+        0
+      ],
+      "formats": [
+        "AAC",
+        "FLAC",
+        "MP3",
+        "WAV"
+      ],
+      "libraries": [
+        {
+          "id": "public",
+          "name": "A Public"
+        },
+        {
+          "id": "private",
+          "name": "B Private"
+        }
+      ]
+    }
+  }
+]

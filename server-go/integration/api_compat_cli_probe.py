@@ -83,6 +83,19 @@ try:
         assert catalog['total']==1
         asset=catalog['items'][0]
         check('native synchronous scan waits for real Linux metadata and durable catalog publication')
+        prepared,_=request('/api/browse/album-projection','POST',{})
+        assert prepared['rebuilt'] is True and prepared['count']==1
+        warm,_=request('/api/browse/album-projection','POST',{})
+        assert warm=={'scope_id':prepared['scope_id'],'rebuilt':False}
+        facets,_=request('/api/browse/album-facets?years_only=true',token=reader['token'])
+        assert facets['libraries']==[{'id':lib,'name':'Synthetic compatibility'}] and facets['formats']==['FLAC']
+        check('native projection prepares once and Controller facets reflect the real scanned library')
+        empty,_=request('/api/tokens','POST',{'user_id':'synthetic-empty','library_ids':[]},wanted=201)
+        facets,_=request('/api/browse/album-facets',token=empty['token'])
+        assert len(facets)==5 and all(value==[] for value in facets.values())
+        request('/api/tokens/'+reader['id'],'DELETE')
+        request('/api/browse/album-facets',token=reader['token'],wanted=401)
+        check('native facets exclude empty scopes and reject a newly revoked reader')
         ticket,_=request('/api/assets/'+asset['id']+'/playback-ticket','POST',{})
         content,_=request(ticket['url'])
         assert hashlib.sha256(content).hexdigest()==source_hash

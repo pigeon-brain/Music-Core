@@ -144,19 +144,8 @@ func (s *server) ensureProjection(ctx context.Context, authorization string) err
 }
 
 func (s *server) publishProjection(ctx context.Context, authorization string) error {
-	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead})
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback(ctx)
-	actor, err := s.authenticate(ctx, tx, authorization)
-	if err != nil {
-		return err
-	}
-	if _, err = prepareProjection(ctx, tx, actor.Libraries); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
+	_, err := s.publishAlbumProjection(ctx, authorization)
+	return err
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -262,6 +251,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.serveTracks(w, r) {
+		return
+	}
+	if s.serveAlbumFacets(w, r) {
 		return
 	}
 	if r.URL.Path != "/api/browse/albums" || r.Method != http.MethodGet {

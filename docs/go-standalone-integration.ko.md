@@ -560,3 +560,43 @@ health의 full_core_migrated=false와 기존 미이식 route501 경계는 유지
 원본 FLAC 전체 SHA 재생/원본 보존, 재스캔 asset ID 유지/중복 방지를 확인했다.
 새 합성 DB는 검증 뒤 삭제하고 측정 증거는 로컬에 보존했다. build와 vet 통과.
 JS/TS 변경은 없다. 실제운영 환경  교체·전체 API 호환·OS 패키징·동일 조건 성능은 미완료다.
+
+
+## Controller 앨범 필터와 명시적 색인 준비 — 2026-10-07
+
+실제 Controller의 AlbumFilters와 HomeMixes가 요청하는
+`GET /api/browse/album-facets`를 Go에 연결했다. genres, years, formats는 현재
+권한 범위의 재생성 가능한 album projection에서 distinct 값만 조회한다. 원래
+Python facets가 최대1백만 앨범 전체 payload와 사용자 통계를 hydrate하는 경로를
+그대로 복제하지 않는다. 원본 태그나 사용자 상태를 변경하지 않고 이미 검증한
+Go projection 생성기·동일 advisory lock·현재 library revision 검사를 재사용한다.
+라이브러리 revision 변경이나 scope eviction이면 새 인증 transaction에서 발행/
+재조회하며3회 안에 안정화되지 않으면409다. 요청 제한은50초다. 메모리 개선율은
+측정하지 않았으며 claim하지 않는다.
+
+원래 계약처럼 genres는 Unicode NFKC/casefold 정렬, years는 음수가 아닌 값의
+내림차순(0포함), formats는 원래 upper-case 목록의 정렬이다. normalize 동률의
+genre는 raw 문자열로 tie-break한다. artists는 scoped available file의 distinct
+Artist 이름/ID를 사용하고 libraries는 현재 허용된 목록 전체다. 원래 artists
+조회가 duplicate·unavailable library의 available file도 포함하는 세부 계약을
+보존하며 genres/years/formats는 album projection의 source filter를 따른다.
+`years_only`는 원래 Python처럼 반환 구조를 바꾸지 않는다. 응답은 no-store다.
+
+`POST /api/browse/album-projection`도 기존 생성기에 직접 연결했다. 일반 scoped
+사용자가 자신의 색인만 준비할 수 있고, cold 결과는 scope_id/ rebuilt=true/count,
+같은 revision의 warm 결과는 scope_id/rebuilt=false이며 count를 새로 넣지 않는다.
+read-only/prepare 요청 모두 현재 토큰을 다시 검사한다. 기존 browse 자동 준비
+경로도 같은 발행 helper를 사용한다.
+
+원래 Python AlbumCatalog.facets를 in-memory SQLite의 합성 자료로 실행한5개
+scope 결과를 실제 PostgreSQL Go HTTP 응답과 비교했다. 공개/비공개/빈 범위,
+offline/not_scanned, missing/duplicate, genre 배열/Unicode·format·year0/음수,
+원래 artist/libraries 경계가 일치했다. revision 갱신, warm 결과 계약, 라이브러리
+범위 제거, 토큰 폐기와 method405를 확인했다. 관련 projection/신규 race 검사,
+build/vet 통과. 실제 Go CLI 검증은 앞선5개에 실제 스캔 색인→Controller facets와
+빈 범위/폐기 토큰 확인을 추가한7개가 통과했고 새 fixture DB는 삭제했다.
+
+실제 Controller가 쓰는 file-location/properties도 Go route 누락으로 확인돼
+다음 이식 대상으로 남는다. 전체 method/path 존재 또는 작은
+성공 검사만으로 전체 API/제품 완료를 선언하지 않는다. 운영 환경 교체·동일 조건
+성능·OS 패키징·보류한 실기기는 여전히 미완료다.
