@@ -1,0 +1,491 @@
+[
+  {
+    "actor": "owner",
+    "asset": "a",
+    "operation": "properties",
+    "query": "",
+    "status": 200,
+    "result": {
+      "asset_id": "a",
+      "release_id": "release",
+      "metadata": {
+        "title": "First",
+        "album": "Synthetic album",
+        "duration": 2.5,
+        "codec": "flac",
+        "sample_rate": 48000,
+        "bit_depth": 24,
+        "channels": 2,
+        "year": 2024,
+        "added_at": "2000-01-01T00:00:00+00:00",
+        "play_count": 0,
+        "last_played": null,
+        "total_play_count": 0,
+        "total_last_played": null
+      },
+      "file_tags": {
+        "ENCODER": [
+          "Synthetic"
+        ],
+        "BIG": 9007199254740993
+      },
+      "user_tags": {},
+      "user_tags_version": 0,
+      "path": "$SYNTHETIC_ROOT/Album/a.flac",
+      "relative_path": "Album/a.flac",
+      "size_bytes": 15,
+      "added_at": "2000-01-01T00:00:00+00:00",
+      "modified_at": "2009-02-13T23:31:31.234568+00:00",
+      "library_name": "A Local",
+      "artwork_state": {
+        "hidden": false,
+        "version": 0
+      },
+      "custom_artwork": false,
+      "artwork_candidates": [
+        {
+          "filename": "booklet.jpg",
+          "size_bytes": 7
+        },
+        {
+          "filename": "cover.PNG",
+          "size_bytes": 15
+        }
+      ],
+      "tracks": [],
+      "total_tracks": 1
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "a",
+    "operation": "properties",
+    "query": "?album=true&release_id=ignored",
+    "status": 200,
+    "result": {
+      "asset_id": "a",
+      "release_id": "release",
+      "metadata": {
+        "title": "First",
+        "album": "Synthetic album",
+        "duration": 2.5,
+        "codec": "flac",
+        "sample_rate": 48000,
+        "bit_depth": 24,
+        "channels": 2,
+        "year": 2024,
+        "favorite": true,
+        "rating": 4.5,
+        "added_at": "2000-01-01T00:00:00+00:00",
+        "play_count": 0,
+        "last_played": null,
+        "total_play_count": 0,
+        "total_last_played": null,
+        "user.classification": [
+          "live"
+        ]
+      },
+      "file_tags": {
+        "ENCODER": [
+          "Synthetic"
+        ],
+        "BIG": 9007199254740993
+      },
+      "user_tags": {
+        "classification": [
+          "live"
+        ]
+      },
+      "user_tags_version": 3,
+      "path": "Album/a.flac",
+      "relative_path": "Album/a.flac",
+      "size_bytes": 15,
+      "added_at": "2000-01-01T00:00:00+00:00",
+      "modified_at": "2009-02-13T23:31:31.234568+00:00",
+      "library_name": "A Local",
+      "artwork_state": {
+        "hidden": true,
+        "version": 2
+      },
+      "custom_artwork": true,
+      "artwork_candidates": [
+        {
+          "filename": "booklet.jpg",
+          "size_bytes": 7
+        },
+        {
+          "filename": "cover.PNG",
+          "size_bytes": 15
+        }
+      ],
+      "tracks": [
+        {
+          "id": "a",
+          "title": "First",
+          "path": "Album/a.flac"
+        },
+        {
+          "id": "b",
+          "title": "Second",
+          "path": "Album/b.flac"
+        }
+      ],
+      "total_tracks": 1,
+      "album_size_bytes": 15,
+      "album_duration": 2.5
+    }
+  },
+  {
+    "actor": "other",
+    "asset": "a",
+    "operation": "properties",
+    "query": "?album=1",
+    "status": 200,
+    "result": {
+      "asset_id": "a",
+      "release_id": "release",
+      "metadata": {
+        "title": "First",
+        "album": "Synthetic album",
+        "duration": 2.5,
+        "codec": "flac",
+        "sample_rate": 48000,
+        "bit_depth": 24,
+        "channels": 2,
+        "year": 2024,
+        "added_at": "2000-01-01T00:00:00+00:00",
+        "play_count": 0,
+        "last_played": null,
+        "total_play_count": 0,
+        "total_last_played": null
+      },
+      "file_tags": {
+        "ENCODER": [
+          "Synthetic"
+        ],
+        "BIG": 9007199254740993
+      },
+      "user_tags": {},
+      "user_tags_version": 0,
+      "path": "Album/a.flac",
+      "relative_path": "Album/a.flac",
+      "size_bytes": 15,
+      "added_at": "2000-01-01T00:00:00+00:00",
+      "modified_at": "2009-02-13T23:31:31.234568+00:00",
+      "library_name": "A Local",
+      "artwork_state": {
+        "hidden": false,
+        "version": 0
+      },
+      "custom_artwork": false,
+      "artwork_candidates": [
+        {
+          "filename": "booklet.jpg",
+          "size_bytes": 7
+        },
+        {
+          "filename": "cover.PNG",
+          "size_bytes": 15
+        }
+      ],
+      "tracks": [
+        {
+          "id": "a",
+          "title": "First",
+          "path": "Album/a.flac"
+        },
+        {
+          "id": "b",
+          "title": "Second",
+          "path": "Album/b.flac"
+        }
+      ],
+      "total_tracks": 1,
+      "album_size_bytes": 15,
+      "album_duration": 2.5
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "b",
+    "operation": "properties",
+    "query": "?album=false",
+    "status": 200,
+    "result": {
+      "asset_id": "b",
+      "release_id": "release",
+      "metadata": {
+        "title": "Second",
+        "album": "Synthetic album",
+        "duration": 2.5,
+        "codec": "flac",
+        "sample_rate": 48000,
+        "bit_depth": 24,
+        "channels": 2,
+        "year": 2024,
+        "favorite": true,
+        "rating": 4.5,
+        "added_at": "2000-01-01T00:00:00+00:00",
+        "play_count": 0,
+        "last_played": null,
+        "total_play_count": 0,
+        "total_last_played": null,
+        "user.classification": [
+          "live"
+        ]
+      },
+      "file_tags": {
+        "ENCODER": [
+          "Synthetic"
+        ],
+        "BIG": 9007199254740993
+      },
+      "user_tags": {
+        "classification": [
+          "live"
+        ]
+      },
+      "user_tags_version": 3,
+      "path": "Album/b.flac",
+      "relative_path": "Album/b.flac",
+      "size_bytes": 9,
+      "added_at": "2000-01-01T00:00:00+00:00",
+      "modified_at": null,
+      "library_name": "A Local",
+      "artwork_state": {
+        "hidden": true,
+        "version": 2
+      },
+      "custom_artwork": true,
+      "artwork_candidates": [],
+      "tracks": [],
+      "total_tracks": 1
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "remote",
+    "operation": "properties",
+    "query": "?album=true",
+    "status": 200,
+    "result": {
+      "asset_id": "remote",
+      "release_id": "remote-release",
+      "metadata": {
+        "title": "Remote",
+        "album": "Synthetic album",
+        "duration": 2.5,
+        "codec": "flac",
+        "sample_rate": 48000,
+        "bit_depth": 24,
+        "channels": 2,
+        "year": 2024,
+        "added_at": "2000-01-01T00:00:00+00:00",
+        "play_count": 0,
+        "last_played": null,
+        "total_play_count": 0,
+        "total_last_played": null
+      },
+      "file_tags": {
+        "ENCODER": [
+          "Synthetic"
+        ],
+        "BIG": 9007199254740993
+      },
+      "user_tags": {},
+      "user_tags_version": 0,
+      "path": "Remote.flac",
+      "relative_path": "Remote.flac",
+      "size_bytes": 16,
+      "added_at": "2000-01-01T00:00:00+00:00",
+      "modified_at": null,
+      "library_name": "B Remote",
+      "artwork_state": {
+        "hidden": false,
+        "version": 0
+      },
+      "custom_artwork": false,
+      "artwork_candidates": [],
+      "tracks": [
+        {
+          "id": "remote",
+          "title": "Remote",
+          "path": "Remote.flac"
+        }
+      ],
+      "total_tracks": 1,
+      "album_size_bytes": 16,
+      "album_duration": 2.5
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "dup",
+    "operation": "properties",
+    "query": "",
+    "status": 200,
+    "result": {
+      "asset_id": "dup",
+      "release_id": "release",
+      "metadata": {
+        "title": "Duplicate",
+        "album": "Synthetic album",
+        "duration": 2.5,
+        "codec": "flac",
+        "sample_rate": 48000,
+        "bit_depth": 24,
+        "channels": 2,
+        "year": 2024,
+        "favorite": true,
+        "rating": 4.5,
+        "added_at": "2000-01-01T00:00:00+00:00",
+        "play_count": 0,
+        "last_played": null,
+        "total_play_count": 0,
+        "total_last_played": null,
+        "user.classification": [
+          "live"
+        ]
+      },
+      "file_tags": {
+        "ENCODER": [
+          "Synthetic"
+        ],
+        "BIG": 9007199254740993
+      },
+      "user_tags": {
+        "classification": [
+          "live"
+        ]
+      },
+      "user_tags_version": 3,
+      "path": "Album/dup.flac",
+      "relative_path": "Album/dup.flac",
+      "size_bytes": 50,
+      "added_at": "2000-01-01T00:00:00+00:00",
+      "modified_at": null,
+      "library_name": "A Local",
+      "artwork_state": {
+        "hidden": true,
+        "version": 2
+      },
+      "custom_artwork": true,
+      "artwork_candidates": [],
+      "tracks": [],
+      "total_tracks": 1
+    }
+  },
+  {
+    "actor": "empty",
+    "asset": "a",
+    "operation": "properties",
+    "query": "",
+    "status": 404,
+    "result": {
+      "detail": "곡을 찾을 수 없습니다."
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "private",
+    "operation": "properties",
+    "query": "",
+    "status": 404,
+    "result": {
+      "detail": "곡을 찾을 수 없습니다."
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "missing",
+    "operation": "properties",
+    "query": "",
+    "status": 404,
+    "result": {
+      "detail": "곡을 찾을 수 없습니다."
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "a",
+    "operation": "properties",
+    "query": "?album=bad",
+    "status": 422,
+    "result": null
+  },
+  {
+    "actor": "owner",
+    "asset": "a",
+    "operation": "file-location",
+    "query": "",
+    "status": 200,
+    "result": {
+      "library_id": "local",
+      "library_name": "A Local",
+      "asset_id": "a",
+      "relative_path": "Album/a.flac",
+      "root": "$SYNTHETIC_ROOT",
+      "windows_root": ""
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "a",
+    "operation": "file-location",
+    "query": "",
+    "status": 200,
+    "result": {
+      "library_id": "local",
+      "library_name": "A Local",
+      "asset_id": "a",
+      "relative_path": "Album/a.flac",
+      "root": "",
+      "windows_root": ""
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "b",
+    "operation": "file-location",
+    "query": "",
+    "status": 200,
+    "result": {
+      "library_id": "local",
+      "library_name": "A Local",
+      "asset_id": "b",
+      "relative_path": "Album/b.flac",
+      "root": "",
+      "windows_root": ""
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "remote",
+    "operation": "file-location",
+    "query": "",
+    "status": 409,
+    "result": {
+      "detail": "이 원격 저장소는 파일 위치를 제공하지 않습니다."
+    }
+  },
+  {
+    "actor": "empty",
+    "asset": "a",
+    "operation": "file-location",
+    "query": "",
+    "status": 404,
+    "result": {
+      "detail": "곡을 찾을 수 없습니다."
+    }
+  },
+  {
+    "actor": "reader",
+    "asset": "private",
+    "operation": "file-location",
+    "query": "",
+    "status": 404,
+    "result": {
+      "detail": "곡을 찾을 수 없습니다."
+    }
+  }
+]

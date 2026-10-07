@@ -6,18 +6,22 @@ import os
 import secrets
 import shutil
 import socket
+import struct
 import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import zlib
 from pathlib import Path
 import psycopg
 from psycopg import sql
 
 p=argparse.ArgumentParser()
 for name in ('binary','corpus','evidence-dir'):p.add_argument('--'+name,type=Path,required=True)
+p.add_argument('--ffmpeg',type=Path,required=True)
+p.add_argument('--controller-dir',type=Path,required=True)
 p.add_argument('--database-url',required=True)
 a=p.parse_args()
 url=urllib.parse.urlsplit(a.database_url)
@@ -26,6 +30,9 @@ if url.scheme!='postgresql' or not url.path.lstrip('/').startswith('musiccore_go
 run=a.evidence_dir.resolve();run.mkdir(mode=0o700,parents=True,exist_ok=False)
 music=run/'music';music.mkdir()
 original=a.corpus.resolve()/'tagged.flac';shutil.copyfile(original,music/'track.flac')
+def png_chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
+cover=b'\x89PNG\r\n\x1a\n'+png_chunk(b'IHDR',struct.pack('>IIBBBBB',2,2,8,6,0,0,0))+png_chunk(b'IDAT',zlib.compress((b'\x00'+b'\x20\x80\x40\xff'*2)*2))+png_chunk(b'IEND',b'')
+(music/'cover.png').write_bytes(cover)
 source_hash=hashlib.sha256(original.read_bytes()).hexdigest()
 name='musiccore_go_probe_api_'+uuid.uuid4().hex
 dsn=urllib.parse.urlunsplit(url._replace(path='/'+name))
@@ -34,7 +41,7 @@ with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
 base=f'http://127.0.0.1:{port}'
 env={k:v for k,v in os.environ.items() if not k.startswith(('MUSIC_','NAVIDROME_')) and k not in ('PGPASSWORD','PGPASSFILE','PGSERVICE','PGSERVICEFILE')}
 env.update(MUSIC_DATABASE_URL=dsn,MUSIC_CORE_TOKEN=owner,MUSIC_ALLOWED_ROOTS=json.dumps([str(music)]),
-    MUSIC_FFMPEG='ffmpeg',MUSIC_TRANSCODE_CACHE_DIR=str(run/'transcodes'),MUSIC_ARTWORK_CACHE_DIR=str(run/'artwork'),
+    MUSIC_FFMPEG=str(a.ffmpeg.resolve()),MUSIC_CONTROLLER_DIR=str(a.controller_dir.resolve()),MUSIC_TRANSCODE_CACHE_DIR=str(run/'transcodes'),MUSIC_ARTWORK_CACHE_DIR=str(run/'artwork'),
     MUSIC_SCAN_ON_STARTUP='false',MUSIC_SCAN_INTERVAL_SECONDS='0',MUSIC_ARTWORK_PRECACHE='false')
 checks=[];result={'checks':checks};process=None;created=False;success=False
 def check(name):checks.append(name);print('PASS',name,flush=True)
@@ -48,6 +55,15 @@ def request(path,method='GET',value=None,token=owner,wanted=200):
     except urllib.error.HTTPError as e:status=e.code;raw=e.read();cache=e.headers.get('Cache-Control');kind=e.headers.get('Content-Type','')
     assert status==wanted,(method,path.split('?')[0],status,wanted)
     return (json.loads(raw) if 'application/json' in kind else raw),cache
+def start(log):
+    global process
+    process=subprocess.Popen([str(a.binary.resolve()),'-standalone','-listen',f'127.0.0.1:{port}'],cwd=run,env=env,stdout=log,stderr=log)
+    for _ in range(100):
+        assert process.poll() is None,'owned Go server exited'
+        try:
+            health,_=request('/health');assert health['python_fallback'] is False;return
+        except urllib.error.URLError:time.sleep(.05)
+    raise AssertionError('Go startup timed out')
 try:
     with psycopg.connect(a.database_url,autocommit=True) as c:
         c.execute(sql.SQL('CREATE DATABASE {} TEMPLATE template0').format(sql.Identifier(name)))
@@ -55,13 +71,7 @@ try:
     initialized=subprocess.run([str(a.binary.resolve()),'-initialize-database'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30)
     assert initialized.returncode==0,'owned DB initialization failed'
     with (run/'server.log').open('wb') as log:
-        process=subprocess.Popen([str(a.binary.resolve()),'-standalone','-listen',f'127.0.0.1:{port}'],cwd=run,env=env,stdout=log,stderr=log)
-        for _ in range(100):
-            assert process.poll() is None,'owned Go server exited'
-            try:
-                health,_=request('/health');assert health['python_fallback'] is False;break
-            except urllib.error.URLError:time.sleep(.05)
-        else:raise AssertionError('Go startup timed out')
+        start(log)
         schema,cache=request('/api/openapi.json')
         assert cache=='no-store' and '/api/libraries/{library_id}/scan' in schema['paths'] and 'components' in schema
         request('/api/openapi.json',token='synthetic-invalid',wanted=401)
@@ -83,6 +93,23 @@ try:
         assert catalog['total']==1
         asset=catalog['items'][0]
         check('native synchronous scan waits for real Linux metadata and durable catalog publication')
+        aid=asset['id'];propspath='/api/assets/'+aid+'/properties?album=true&release_id='+asset['release_id']
+        props,cache=request(propspath)
+        assert cache=='no-store' and props['metadata']==asset['metadata'] and props['total_tracks']==1 and props['album_size_bytes']==(music/'track.flac').stat().st_size
+        assert props['tracks']==[{'id':aid,'title':asset['metadata']['title'],'path':'track.flac'}]
+        assert props['artwork_candidates']==[{'filename':'cover.png','size_bytes':len(cover)}]
+        html,_=request('/');assert b'<!doctype' in html[:32].lower()
+        location,_=request('/api/assets/'+aid+'/file-location',token=reader['token'])
+        scoped,_=request(propspath,token=reader['token'])
+        assert location['root']==location['windows_root']=='' and scoped['path']=='track.flac'
+        request('/api/assets/'+aid+'/properties?album=bad',wanted=422)
+        check('actual Controller property contract includes technical metadata candidates album totals and scoped paths')
+        saved,_=request('/api/assets/'+aid+'/user-tags','PUT',{'expected_version':0,'values':{'classification':['synthetic live']}})
+        custom,_=request('/api/assets/'+aid+'/artwork-override','PUT',{'expected_version':props['artwork_state']['version'],'filename':'cover.png'})
+        edited,_=request(propspath)
+        assert saved['version']==edited['user_tags_version']==1 and edited['metadata']['user.classification']==['synthetic live'] and edited['custom_artwork'] is True
+        assert edited['artwork_state']['version']==custom['version'] and hashlib.sha256((music/'track.flac').read_bytes()).hexdigest()==source_hash
+        check('property panel tag and selected-cover edits persist independently of original music')
         prepared,_=request('/api/browse/album-projection','POST',{})
         assert prepared['rebuilt'] is True and prepared['count']==1
         warm,_=request('/api/browse/album-projection','POST',{})
@@ -107,6 +134,13 @@ try:
         catalog,_=request('/api/catalog/query','POST',{'library_ids':[lib]})
         assert catalog['total']==1 and catalog['items'][0]['id']==asset['id']
         check('native synchronous rescan preserves asset identity and avoids duplicate catalog rows')
+        process.terminate();process.wait(timeout=10);process=None
+        start(log)
+        restored,_=request(propspath)
+        assert restored['user_tags']==edited['user_tags'] and restored['user_tags_version']==edited['user_tags_version'] and restored['custom_artwork'] is True and restored['artwork_state']==edited['artwork_state']
+        ticket,_=request('/api/assets/'+aid+'/playback-ticket','POST',{})
+        content,_=request(ticket['url']);assert hashlib.sha256(content).hexdigest()==source_hash
+        check('real Go restart preserves property edits and plays the original FLAC')
         success=True
 except Exception as e:
     result['error_type']=type(e).__name__

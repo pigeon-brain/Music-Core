@@ -211,6 +211,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveProvenance(w, r) {
 		return
 	}
+	if s.serveAssetProperties(w, r) {
+		return
+	}
 	if s.serveUserData(w, r) {
 		return
 	}

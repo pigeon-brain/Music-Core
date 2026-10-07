@@ -600,3 +600,59 @@ build/vet 통과. 실제 Go CLI 검증은 앞선5개에 실제 스캔 색인→C
 다음 이식 대상으로 남는다. 전체 method/path 존재 또는 작은
 성공 검사만으로 전체 API/제품 완료를 선언하지 않는다. 운영 환경 교체·동일 조건
 성능·OS 패키징·보류한 실기기는 여전히 미완료다.
+
+
+## Controller 파일 위치·곡/앨범 속성 — 2026-10-07
+
+`GET /api/assets/{asset_id}/file-location`과 `/properties?album=true`를 Go로
+연결했다. 원래 `core/artwork_actions.py`의 계약과 기존 Go metadata/catalog,
+artwork-state, read-only FD·root identity 및128개 candidate 선택 경계를 재사용했다.
+새 OS별 오디오/메타데이터 엔진이나 Controller 구현을 추가하지 않았다.
+
+일반 scoped 사용자는 상대 경로만 받는다. 원본 root/전체 파일 경로와 CIFS의
+실제 Windows UNC root는 관리자에게만 제공한다. UNC는 기존 Linux mountinfo의
+가장 깊은 실제 CIFS mount에서 계산하며 계정·네트워크 접속이나 추측 mapping을
+추가하지 않는다. snapshot은1MiB 이내이고 현재 설정이나 인증 파일을 읽지 않는다.
+원격 공급자는 위치 조회409이고 속성에는 원격 상대 경로·DB metadata만 제공한다.
+파일 위치 조회는 큰 원본 태그/커버 bytea를 읽지 않는다.
+
+속성은 기존 catalog hydration으로 기술 정보·사용자별 태그/버전·상태/평가·
+청취 정보를 합친다. 원본 raw tags와 큰 JSON 정수를 보존한다. 수정 시각은 원래
+Python int(ns)/1e9 float→UTC microsecond 계약을 유지한다. 앨범 총계는 원래처럼
+선택한 library의 available·비중복 파일만 합산하고, 표시 곡 목록은 같은 release의
+현재 허용 scope에서 title순 최대100개(저장된 unavailable도 포함)를 사용한다.
+선택한 asset의 실제 release가 기준이며 원래 endpoint처럼 추가 release_id query는
+별도 대상 변경에 사용하지 않는다. 커버 상태·custom 유무는 현재 사용자만 조회한다.
+
+폴더 이미지 목록은 DB lease를 반환한 후 검증한 Linux FD에서만 열거한다.
+symlink/FIFO/장치·탈출 경로를 따르지 않으며 기존 casefold 정렬·최대128개·
+한 파일32MiB 후보 경계를 유지한다. 이름과 크기만 반환하고 이미지 payload나
+음악 원본을 읽거나 쓰지 않는다. 폴더 열거 후 현재 권한과 DB 응답 snapshot,
+root/audio/parent와 선택 후보의 identity를 다시 검사한다. revoke401·scope 제거404,
+DB snapshot/파일 교체409로 stale 정보를 반환하지 않는다. 외부 I/O가 없는 원격/
+저장 상태 조회는 한 read-only transaction으로 끝낸다. 요청 context는20초이며
+실제 NAS kernel I/O의 동작·지연은 운영 환경에서 따로 확인해야 한다.
+
+원래 properties의 느슨한 경로 확인과 달리 로컬 available 파일의 기록된 size/
+mtime도 검증한다. 원본이 바뀌면 스캔/조회409를 반환하며, 저장된 악성 relative
+경로도409로 거부한다. Python의 상세 validation 배열은 복제하지 않고 invalid
+album query422를 정제된 detail로 반환한다. GET 이외 method는405/Allow GET이다.
+unsupported OS의 로컬 FD 작업은 pilot에서 기존 Python에 위임하며 Windows
+단독 Go 운영이 완성됐다고 표시하지 않는다.
+
+원래 FastAPI를 합성 in-memory SQLite(테스트 request thread와 StaticPool 공유),
+임시 파일·명시 Settings로 실행한 HTTP16건과 Go 실제 PostgreSQL 응답을 비교했다.
+원격/누락/duplicate, 사용자별 상태·태그/커버, 큰 raw JSON 정수, album totals/
+표시 목록과 private/빈 scope를 확인했다. CIFS snapshot8개·timestamp9개도 원래
+Python과 일치했다. 실제 PG의 단일 request 연결에서 재조회 직전 revoke/grant/
+태그/path 변경을 넣어 오래된 결과를 거부했다. candidate/parent/audio 교체와
+취소도 검증했고 관련 race 검사·Linux build/vet, Windows adapter cross-build 통과.
+Windows 실행·패키징 또는 실제 NAS/운영 환경  운영 확인은 아니다.
+
+실제 Go CLI 합성 통합은10개가 통과했다. 독립 scan→catalog→Controller HTML과
+속성 계약→사용자 태그 저장→같은 폴더 PNG를 실제 FFmpeg로 커버 지정→원본
+FLAC 전체 SHA 재생→재스캔 동일 asset→Go 프로세스 종료/재시작 후 사용자 태그·
+커버/버전 보존→다시 원음 재생을 연결했다. 새 fixture DB는 삭제하고 원본/측정
+증거는 로컬에 보존했다. 브라우저 속성 dialog 조작 자체는 이번에 검사하지
+않았고 JS/TS 변경은 없다. API 입력/실패 전체 호환·장기 재생·동일 조건 성능·
+패키징/라이선스·218 실제 운영 교체는 계속 진행해야 한다.

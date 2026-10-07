@@ -1,0 +1,82 @@
+{
+  "mounts": [
+    {
+      "root": "/srv/music",
+      "snapshot": "",
+      "result": ""
+    },
+    {
+      "root": "/srv/music/Album",
+      "snapshot": "1 0 0:1 / /srv/music rw - cifs //server/share rw",
+      "result": "\\\\server\\share\\Album"
+    },
+    {
+      "root": "/srv/music",
+      "snapshot": "1 0 0:1 / /srv/music rw - cifs //server/share rw",
+      "result": "\\\\server\\share"
+    },
+    {
+      "root": "/srv/music2",
+      "snapshot": "1 0 0:1 / /srv/music rw - cifs //server/share rw",
+      "result": ""
+    },
+    {
+      "root": "/srv/Music Files/Album",
+      "snapshot": "1 0 0:1 / /srv/Music\\040Files rw - cifs //server/Music\\040Files rw",
+      "result": "\\\\server\\Music Files\\Album"
+    },
+    {
+      "root": "/srv/music/sub/Album",
+      "snapshot": "1 0 0:1 / /srv/music rw - cifs //server/one rw\n2 1 0:2 / /srv/music/sub rw - cifs //server/two rw",
+      "result": "\\\\server\\two\\Album"
+    },
+    {
+      "root": "/srv/music",
+      "snapshot": "1 0 0:1 / /srv/music rw - ext4 /dev/synthetic rw",
+      "result": ""
+    },
+    {
+      "root": "/srv/music",
+      "snapshot": "1 0 0:1 / /srv/music rw - cifs //server/a rw\n2 1 0:2 / /srv/music rw - cifs //server/z rw",
+      "result": "\\\\server\\z"
+    }
+  ],
+  "times": [
+    {
+      "ns": "0",
+      "result": null
+    },
+    {
+      "ns": "-1",
+      "result": null
+    },
+    {
+      "ns": "1",
+      "result": "1970-01-01T00:00:00+00:00"
+    },
+    {
+      "ns": "999",
+      "result": "1970-01-01T00:00:00.000001+00:00"
+    },
+    {
+      "ns": "1000",
+      "result": "1970-01-01T00:00:00.000001+00:00"
+    },
+    {
+      "ns": "1000000000",
+      "result": "1970-01-01T00:00:01+00:00"
+    },
+    {
+      "ns": "1234567891234567890",
+      "result": "2009-02-13T23:31:31.234568+00:00"
+    },
+    {
+      "ns": "1700000000000000500",
+      "result": "2023-11-14T22:13:20+00:00"
+    },
+    {
+      "ns": "253402300798999000000",
+      "result": "9999-12-31T23:59:58.998993+00:00"
+    }
+  ]
+}
