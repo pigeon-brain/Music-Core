@@ -76,6 +76,7 @@ jobs:
       - name: Build Electron candidate with bundled Go and one common Controller
         shell: pwsh
         run: |
+          Copy-Item -Recurse "$env:RUNNER_TEMP/musiccore-electron-go-input/controller" 'controller/dist'
           node platforms/desktop/package.cjs win32 "--go-core-dir=$env:RUNNER_TEMP/musiccore-electron-go-input" "--out=$env:RUNNER_TEMP/musiccore-electron-package"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise real packaged Electron, migrated profile and Chromium playback
