@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux || windows
 
 package main
 
@@ -23,7 +23,7 @@ func lyricsLocal(ctx context.Context, asset mediaAsset, offline bool) (map[strin
 		if err != nil {
 			continue // Missing, symlink and non-readable candidates are not followed.
 		}
-		info, err := sidecar.Stat()
+		info, err := metadataFileInfo(sidecar)
 		if err != nil || !info.Mode().IsRegular() || info.Size() > lyricsTextLimit {
 			sidecar.Close()
 			continue

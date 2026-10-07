@@ -89,9 +89,29 @@ HTTP에서도 등록→스캔 DB 저장→다국어 catalog→원본 바이트/R
 중단되는 것을 확인했다. Windows DB 저장·전체 standalone 시작·실제 NAS/사용자
 앱 설치 검증을 대신하지 않는다.
 
+## 로컬 가사·커버·속성 후보
+
+기존 Linux의 sidecar/embedded 가사, 폴더/embedded 커버, 사용자가 선택한 커버와
+파일 속성 후보 조회를 Windows에서도 같은 업무 코드로 연결했다. 등록된 루트·
+부모·원본은 읽기 전용 핸들로 열고 중간 디렉터리도 명시적으로 검사한다. sidecar의
+LRC 우선/TXT fallback과 빈 LRC의 embedded fallback, 열두 폴더 커버 우선순위,
+casefold 순서의 128개 후보 제한과 선택 후 쓰기 전 재검증을 유지한다.
+
+OS별 경계만 나눴다. Linux는 기존 inode/ctime을 유지한다. Windows는 Python 호환
+전체 파일 ID와 [FILE_BASIC_INFO ChangeTime](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_basic_info)을
+함께 읽어 크기·LastWriteTime이 같은 교체도 구분한다. 메타데이터 변경 시각을
+데이터 수정시각으로 대체하지 않는다. Go의 os.SameFile에 전달할 때는 키용 wrapper를
+벗기고 원래 fileStat을 사용하며, 전체 ID 검증은 그대로 유지한다. 기존 Go 1.27.1
+핸들 상대 디렉터리 열기를 재사용하며 별도 경로 재개방이나 Python fallback은 없다.
+
+Linux의 기존 커버 우선순위·embedded·링크·특수 파일·원본 교체·선택 재검증과
+새 합성 WAV/PNG/LRC의 속성·같은 크기/mtime 커버 교체·128개 후보·가사 fallback
+회귀를 통과했다. Windows 실제 실행 검증은 CI 결과 확인 후 추가한다. 원본 음악과
+기존 토큰, 운영 DB/캐시를 변경하지 않았다.
+
 ## 남은 전환
 
-가사·커버·오프라인 캐시·FFmpeg의 Windows 어댑터는 여전히 별도 이식 대상이다. 관련 `!linux` 거부 경계를
+커버 변환·디스크 캐시·오프라인 캐시·FFmpeg의 Windows 어댑터는 여전히 별도 이식 대상이다. 관련 `!linux` 거부 경계를
 일괄 해제하지 않았다. 현재 캐시 초기화까지 Windows standalone을 통합 실행한
 것으로 볼 수 없다.
 

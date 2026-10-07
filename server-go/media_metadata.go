@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux || windows
 
 package main
 
@@ -13,7 +13,7 @@ import (
 // view reads the current file; an offline view also checks its recorded version.
 type metadataSource struct {
 	audio, parent, directory *os.File
-	anchor                   *os.Root
+	canonical                string
 	name                     string
 }
 
@@ -26,9 +26,6 @@ func (source *metadataSource) close() {
 	}
 	if source.directory != nil {
 		source.directory.Close()
-	}
-	if source.anchor != nil {
-		source.anchor.Close()
 	}
 }
 
@@ -52,18 +49,14 @@ func openMetadataSource(ctx context.Context, asset mediaAsset, offline bool) (*m
 	if err != nil {
 		return nil, unavailable
 	}
-	source := &metadataSource{name: parts[len(parts)-1]}
+	source := &metadataSource{name: parts[len(parts)-1], canonical: canonical}
 	success := false
 	defer func() {
 		if !success {
 			source.close()
 		}
 	}()
-	source.anchor, err = os.OpenRoot(canonical)
-	if err != nil {
-		return nil, unavailable
-	}
-	source.directory, err = source.anchor.Open(".")
+	source.directory, err = localScanRootDirectory(canonical)
 	if err != nil {
 		return nil, unavailable
 	}
@@ -74,7 +67,7 @@ func openMetadataSource(ctx context.Context, asset mediaAsset, offline bool) (*m
 	rootInfo := info
 	source.parent = source.directory
 	if len(parts) > 1 {
-		source.parent, err = openOriginalBeneath(source.directory, parts[:len(parts)-1])
+		source.parent, err = openMetadataDirectory(source.directory, parts[:len(parts)-1])
 		if err != nil {
 			return nil, unavailable
 		}
@@ -104,4 +97,24 @@ func openMetadataSource(ctx context.Context, asset mediaAsset, offline bool) (*m
 	}
 	success = true
 	return source, nil
+}
+
+// Every component is explicitly a directory; reopening "." gets a fresh
+// directory cursor on each OS without resolving the original pathname again.
+func openMetadataDirectory(directory *os.File, parts []string) (*os.File, error) {
+	parent := directory
+	for _, part := range parts {
+		next, err := localScanDirectoryAt(parent, part)
+		if parent != directory {
+			parent.Close()
+		}
+		if err != nil {
+			return nil, err
+		}
+		parent = next
+	}
+	if parent == directory {
+		return localScanDirectoryAt(directory, ".")
+	}
+	return parent, nil
 }

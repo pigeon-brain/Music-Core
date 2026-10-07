@@ -112,6 +112,13 @@ func windowsRootIdentity(file *os.File) (string, error) {
 }
 
 func checkOriginalRoot(root, canonical, identity string, opened os.FileInfo) error {
+	// os.SameFile requires Go's own concrete fileStat; metadata keys wrap it
+	// to carry the full Windows identity and ChangeTime without truncation.
+	if info, ok := opened.(windowsMetadataFileInfo); ok {
+		opened = info.FileInfo
+	} else if info, ok := opened.(windowsScanFileInfo); ok {
+		opened = info.FileInfo
+	}
 	current, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return errOriginalUnavailable

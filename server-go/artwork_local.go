@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux || windows
 
 package main
 
@@ -8,7 +8,6 @@ import (
 	"io"
 	"os"
 	"strings"
-	"syscall"
 )
 
 var artworkFolderNames = []string{
@@ -23,14 +22,6 @@ type artworkLocal struct {
 	key     string
 }
 
-func artworkFileIdentity(info os.FileInfo) []any {
-	identity := []any{info.Size(), info.ModTime().UnixNano(), uint32(info.Mode())}
-	if stat, ok := info.Sys().(*syscall.Stat_t); ok {
-		identity = append(identity, stat.Dev, stat.Ino, stat.Ctim.Sec, stat.Ctim.Nsec)
-	}
-	return identity
-}
-
 func openArtworkLocal(ctx context.Context, asset mediaAsset, offline bool, size int) (*artworkLocal, error) {
 	source, err := openMetadataSource(ctx, asset, offline)
 	if err != nil {
@@ -43,11 +34,11 @@ func openArtworkLocal(ctx context.Context, asset mediaAsset, offline bool, size 
 			local.close()
 		}
 	}()
-	audioInfo, err := source.audio.Stat()
+	audioInfo, err := metadataFileInfo(source.audio)
 	if err != nil {
 		return nil, err
 	}
-	directoryInfo, err := source.parent.Stat()
+	directoryInfo, err := metadataFileInfo(source.parent)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +50,7 @@ func openArtworkLocal(ctx context.Context, asset mediaAsset, offline bool, size 
 		wanted[name] = true
 	}
 	names := map[string]string{}
-	directory, err := openOriginalBeneath(source.parent, []string{"."})
+	directory, err := openMetadataDirectory(source.parent, []string{"."})
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +84,7 @@ func openArtworkLocal(ctx context.Context, asset mediaAsset, offline bool, size 
 		if err != nil {
 			continue
 		}
-		info, err := file.Stat()
+		info, err := metadataFileInfo(file)
 		if err != nil || !info.Mode().IsRegular() {
 			file.Close()
 			continue
@@ -129,7 +120,7 @@ func (local *artworkLocal) load(ctx context.Context) (artworkBytes, error) {
 		if err := ctx.Err(); err != nil {
 			return artworkBytes{}, err
 		}
-		info, err := file.Stat()
+		info, err := metadataFileInfo(file)
 		if err != nil || info.Size() > 32<<20 {
 			continue
 		}

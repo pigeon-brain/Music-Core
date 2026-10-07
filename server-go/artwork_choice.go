@@ -1,18 +1,16 @@
-//go:build linux
+//go:build linux || windows
 
 package main
 
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"io/fs"
 	"os"
 	"reflect"
 	"sort"
 	"strings"
-	"syscall"
 
 	"golang.org/x/text/cases"
 )
@@ -62,7 +60,7 @@ func artworkChoiceExtension(name string) bool {
 // This keeps the first 128 eligible names in Python's stable casefold order,
 // without retaining the entire directory or following any candidate symlink.
 func artworkChoiceCandidates(ctx context.Context, parent *os.File) ([]artworkChoiceCandidate, error) {
-	directory, err := openOriginalBeneath(parent, []string{"."})
+	directory, err := openMetadataDirectory(parent, []string{"."})
 	if err != nil {
 		return nil, errMediaLegacy
 	}
@@ -86,12 +84,12 @@ func artworkChoiceCandidates(ctx context.Context, parent *os.File) ([]artworkCho
 			// shared openat walker rejects symlinks and never blocks on a FIFO.
 			file, err := openOriginalBeneath(parent, []string{name})
 			if err != nil {
-				if errors.Is(err, syscall.ENOENT) || errors.Is(err, syscall.ELOOP) || errors.Is(err, syscall.EACCES) || errors.Is(err, syscall.ENOTDIR) || errors.Is(err, syscall.ENXIO) {
+				if metadataCandidateIgnored(err) {
 					continue
 				}
 				return nil, errMediaLegacy
 			}
-			info, statErr := file.Stat()
+			info, statErr := metadataFileInfo(file)
 			file.Close()
 			if statErr != nil {
 				return nil, errMediaLegacy
@@ -162,7 +160,7 @@ func (choice *artworkChoice) revalidate(ctx context.Context, asset mediaAsset) e
 	files := []*os.File{source.directory, source.audio, source.parent, file}
 	info := make([]os.FileInfo, len(files))
 	for i, descriptor := range files {
-		info[i], err = descriptor.Stat()
+		info[i], err = metadataFileInfo(descriptor)
 		if err != nil {
 			return changed
 		}
@@ -178,12 +176,12 @@ func (choice *artworkChoice) revalidate(ctx context.Context, asset mediaAsset) e
 		return changed
 	}
 	for i, descriptor := range files {
-		after, err := descriptor.Stat()
+		after, err := metadataFileInfo(descriptor)
 		if err != nil || !reflect.DeepEqual(artworkFileIdentity(info[i]), artworkFileIdentity(after)) {
 			return changed
 		}
 	}
-	if err := checkOriginalRoot(asset.Root, source.anchor.Name(), asset.Identity, info[0]); err != nil {
+	if err := checkOriginalRoot(asset.Root, source.canonical, asset.Identity, info[0]); err != nil {
 		return err
 	}
 	return ctx.Err()
@@ -209,15 +207,15 @@ func openArtworkChoice(ctx context.Context, asset mediaAsset, filename string) (
 	}()
 	// Descriptor identity includes ctime and inode, detecting replacements
 	// even when byte size and mtime have been preserved.
-	rootInfo, err := source.directory.Stat()
+	rootInfo, err := metadataFileInfo(source.directory)
 	if err != nil {
 		return nil, errMediaLegacy
 	}
-	audioInfo, err := source.audio.Stat()
+	audioInfo, err := metadataFileInfo(source.audio)
 	if err != nil {
 		return nil, errMediaLegacy
 	}
-	parentInfo, err := source.parent.Stat()
+	parentInfo, err := metadataFileInfo(source.parent)
 	if err != nil {
 		return nil, errMediaLegacy
 	}
@@ -239,7 +237,7 @@ func openArtworkChoice(ctx context.Context, asset mediaAsset, filename string) (
 	if err != nil {
 		return nil, artworkChoiceMissing()
 	}
-	before, err := choice.file.Stat()
+	before, err := metadataFileInfo(choice.file)
 	if err != nil || !before.Mode().IsRegular() || before.Size() > artworkOriginalMaxBytes {
 		return nil, artworkChoiceMissing()
 	}
@@ -263,7 +261,7 @@ func openArtworkChoice(ctx context.Context, asset mediaAsset, filename string) (
 		file *os.File
 		info os.FileInfo
 	}{{choice.file, before}, {source.audio, audioInfo}, {source.parent, parentInfo}, {source.directory, rootInfo}} {
-		after, err := pair.file.Stat()
+		after, err := metadataFileInfo(pair.file)
 		if err != nil || !reflect.DeepEqual(artworkFileIdentity(pair.info), artworkFileIdentity(after)) {
 			return nil, errOriginalChanged
 		}
@@ -271,7 +269,7 @@ func openArtworkChoice(ctx context.Context, asset mediaAsset, filename string) (
 	if int64(len(data)) != before.Size() {
 		return nil, errOriginalChanged
 	}
-	if err := checkOriginalRoot(asset.Root, source.anchor.Name(), asset.Identity, rootInfo); err != nil {
+	if err := checkOriginalRoot(asset.Root, source.canonical, asset.Identity, rootInfo); err != nil {
 		return nil, err
 	}
 	if err := ctx.Err(); err != nil {

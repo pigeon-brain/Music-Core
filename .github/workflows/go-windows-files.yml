@@ -42,4 +42,4 @@ jobs:
           $env:MUSIC_GO_METADATA_WORKER_BINARY = Join-Path $env:RUNNER_TEMP 'music-core-go-metadata-test.exe'
           go build -o $env:MUSIC_GO_METADATA_WORKER_BINARY .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go test -run '^(TestWindowsNativeFiles|TestWindowsScan|TestLocalScanMetadataIntegration)' -count=1 -v .
+          go test -run '^(TestWindowsNativeFiles|TestWindowsScan|TestWindowsMetadata|TestMetadataLocal|TestLocalScanMetadataIntegration)' -count=1 -v .
