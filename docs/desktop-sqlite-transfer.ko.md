@@ -61,3 +61,8 @@ SQLite/key 바이트 보존과 원본/WAL 변경 거부를 확인했다. 잘못�
 오류, 잘린 입력/추가 행, 실행 중 owner, 기존 대상 행 보존은 실제 PostgreSQL
 transaction으로 검사한다. Windows CI에도 같은 fresh DB/fixture/추출 ZIP 실행을
 연결했다. Windows CI 결과 및 사용자 실제 설치 적용은 별도로 기록한다.
+
+Windows의 첫 native 실행에서는 sqlite3 Connection 컨텍스트가 transaction만
+끝내고 핸들을 닫지 않아 자체 fixture 정리가 실패했다. exporter·fixture·시험에서
+`contextlib.closing`으로 실제 연결을 닫도록 수정했으며 실패 시 private 출력 정리도
+연결 종료 이후에 실행한다. 최종 native 결과는 별도 기록한다.

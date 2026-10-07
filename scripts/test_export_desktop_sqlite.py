@@ -1,5 +1,6 @@
 import hashlib
 import importlib.util
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -21,7 +22,7 @@ class ExportTests(unittest.TestCase):
             before = file_sha(database), key.read_bytes()
             self.assertEqual(result['table_count'], 41)
             self.assertEqual(result['rows'], 15)
-            with sqlite3.connect(root / 'snapshot/source.snapshot.sqlite') as copy:
+            with closing(sqlite3.connect(root / 'snapshot/source.snapshot.sqlite')) as copy:
                 self.assertEqual(copy.execute('PRAGMA integrity_check').fetchone(), ('ok',))
                 self.assertEqual(copy.execute('SELECT data FROM artwork_overrides').fetchone()[0], b'\0\xff\1')
             with self.assertRaises(FileExistsError):
@@ -45,13 +46,13 @@ class ExportTests(unittest.TestCase):
             self.assertFalse((root / 'wal-refused').exists())
             self.assertEqual(file_sha(database), before)
             wal.unlink()
-            with sqlite3.connect(database) as db:
+            with closing(sqlite3.connect(database)) as db, db:
                 for table, column in [('libraries', 'catalog_revision'), ('file_assets', 'catalog_duplicate'), ('playback_sessions', 'queue_version')]:
                     db.execute('ALTER TABLE "' + table + '" DROP COLUMN "' + column + '"')
             before = file_sha(database)
             self.assertEqual(export_snapshot(database, root / 'additive', key)['rows'], 15)
             self.assertEqual(file_sha(database), before)
-            with sqlite3.connect(database) as db:
+            with closing(sqlite3.connect(database)) as db, db:
                 db.execute('ALTER TABLE libraries ADD COLUMN unfamiliar TEXT')
             before = file_sha(database)
             with self.assertRaises(ValueError):

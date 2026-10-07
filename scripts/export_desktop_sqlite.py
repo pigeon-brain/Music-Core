@@ -6,6 +6,7 @@ This one-time migration tool is not a Python Core runtime fallback.
 import argparse
 import base64
 import csv
+from contextlib import closing
 import hashlib
 import json
 import math
@@ -89,15 +90,15 @@ def export_snapshot(database, output, key_file):
         backup = output / 'source.snapshot.sqlite'
         # immutable prevents even a read-only SQLite connection from creating SHM
         # beside the original. Nonempty WAL/journal is deliberately rejected.
-        with sqlite3.connect(database.as_uri() + '?mode=ro&immutable=1', uri=True) as source:
-            with sqlite3.connect(backup) as copy:
+        with closing(sqlite3.connect(database.as_uri() + '?mode=ro&immutable=1', uri=True)) as source:
+            with closing(sqlite3.connect(backup)) as copy:
                 deadline = time.monotonic() + 30
                 def progress(_status, _remaining, _total):
                     if time.monotonic() > deadline:
                         raise ValueError('snapshot backup deadline exceeded')
                 source.backup(copy, pages=256, progress=progress)
         backup.chmod(0o600)
-        with sqlite3.connect(backup.as_uri() + '?mode=ro&immutable=1', uri=True) as copy:
+        with closing(sqlite3.connect(backup.as_uri() + '?mode=ro&immutable=1', uri=True)) as copy:
             if copy.execute('PRAGMA integrity_check').fetchone() != ('ok',) or copy.execute('PRAGMA foreign_key_check').fetchone():
                 raise ValueError('SQLite integrity or foreign key check failed')
             names = {row[0] for row in copy.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}

@@ -1,6 +1,7 @@
 """Create only new synthetic legacy SQLite fixtures; never inspect user profiles."""
 import argparse
 import ast
+from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
@@ -35,7 +36,7 @@ def make_fixture(directory):
     wav = b'RIFF' + struct.pack('<I', len(pcm) + 36) + b'WAVEfmt ' + struct.pack('<IHHIIHH',16,1,2,44100,176400,4,16) + b'data' + struct.pack('<I',len(pcm)) + pcm
     original = music / '합성.wav'
     original.write_bytes(wav)
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.executescript((Path(__file__).parent / 'fixtures/desktop_sqlite.sql').read_text())
         db.execute('PRAGMA foreign_keys=ON')
         def put(table, **values):
