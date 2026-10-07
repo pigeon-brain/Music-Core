@@ -12,7 +12,13 @@ items AS (
  SELECT jsonb_build_array('constraint',c.relname,k.conname,k.contype,pg_get_constraintdef(k.oid),k.convalidated,k.condeferrable,k.condeferred,
  CASE WHEN k.confrelid=0 THEN NULL ELSE rc.relnamespace=(SELECT oid FROM target) END)::text
  FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid LEFT JOIN pg_class rc ON rc.oid=k.confrelid
- WHERE c.relnamespace=(SELECT oid FROM target)
+ -- PostgreSQL 17 stores table NOT NULL only in pg_attribute.attnotnull;
+ -- 18 additionally emits named pg_constraint rows. The column item above
+ -- already checks attnotnull. Omit only validated, enforced, nondeferrable
+ -- duplicates; retain unusual NOT NULL constraints so they still fail closed.
+ WHERE c.relnamespace=(SELECT oid FROM target) AND
+ (k.contype<>'n' OR NOT k.convalidated OR k.condeferrable OR k.condeferred
+  OR coalesce(to_jsonb(k)->>'conenforced','true')<>'true')
  UNION ALL
  SELECT jsonb_build_array('index',c.relname,ic.relname,am.amname,i.indisunique,i.indisprimary,i.indisvalid,i.indisready,
  coalesce(to_jsonb(i)->>'indnullsnotdistinct','false'),i.indnatts,

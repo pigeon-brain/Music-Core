@@ -163,7 +163,7 @@ func TestStandaloneUpgradeReceiptBackfill(t *testing.T) {
 	}
 }
 func TestStandaloneUpgradeRefusalAndRollback(t *testing.T) {
-	for _, mode := range []string{"unknown", "multiple markers", "missing column", "altered constraint", "extra table", "active owner", "injected DDL failure", "bad receipt data"} {
+	for _, mode := range []string{"unknown", "multiple markers", "missing column", "removed not null", "altered constraint", "extra table", "active owner", "injected DDL failure", "bad receipt data"} {
 		t.Run(mode, func(t *testing.T) {
 			ctx, pool, b := migrationFixtureAt(t, 16)
 			switch mode {
@@ -173,6 +173,8 @@ func TestStandaloneUpgradeRefusalAndRollback(t *testing.T) {
 				scanJobsSQL(t, ctx, pool, `INSERT INTO alembic_version VALUES('extra')`)
 			case "missing column":
 				scanJobsSQL(t, ctx, pool, `ALTER TABLE libraries DROP COLUMN root_identity`)
+			case "removed not null":
+				scanJobsSQL(t, ctx, pool, `ALTER TABLE libraries ALTER COLUMN name DROP NOT NULL`)
 			case "altered constraint":
 				scanJobsSQL(t, ctx, pool, `ALTER TABLE provider_mappings DROP CONSTRAINT provider_mappings_instance_external_id_key`)
 			case "extra table":
