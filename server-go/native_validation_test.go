@@ -13,6 +13,52 @@ import (
 //go:embed native_validation_fixture.json
 var nativeValidationFixtureJSON []byte
 
+//go:embed native_rule_validation_fixture.json
+var nativeRuleValidationFixtureJSON []byte
+
+func TestNativeRuleValidationOriginalHTTPPostgres(t *testing.T) {
+	ctx, pool := bootstrapPostgresFixture(t)
+	if err := initializeStandaloneDatabase(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	for _, user := range []string{"reader", "revoked"} {
+		digest := sha256.Sum256([]byte("synthetic-validation-" + user))
+		if _, err := pool.Exec(ctx, `INSERT INTO api_tokens(id,user_id,digest,library_ids,revoked) VALUES($1,$1,$2,'[]',$3)`, user, hex.EncodeToString(digest[:]), user == "revoked"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := newServer(pool, "synthetic-validation-owner", nil)
+	var cases []struct {
+		Method, Path, Raw, Actor string
+		Status                   int
+	}
+	if err := json.Unmarshal(nativeRuleValidationFixtureJSON, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for i, c := range cases {
+		r := httptest.NewRequest(c.Method, c.Path, strings.NewReader(c.Raw)).WithContext(ctx)
+		r.Header.Set("Content-Type", "application/json")
+		if c.Actor != "absent" {
+			r.Header.Set("Authorization", "Bearer synthetic-validation-"+c.Actor)
+		}
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		if w.Code != c.Status || w.Header().Get("Cache-Control") != "no-store" || c.Status == 405 && w.Header().Get("Allow") == "" {
+			t.Fatalf("case %d %s %s actor=%s: got %d want %d", i, c.Method, c.Path, c.Actor, w.Code, c.Status)
+		}
+		if strings.Contains(w.Body.String(), "synthetic-validation-") || strings.Contains(w.Body.String(), `"input"`) {
+			t.Fatal("validation response echoed private request input")
+		}
+	}
+	for _, table := range []string{"filter_presets", "filter_preset_receipts", "mix_recipes"} {
+		var count int
+		if err := pool.QueryRow(ctx, `SELECT count(*) FROM `+table).Scan(&count); err != nil || count != 0 {
+			t.Fatalf("unexpected %s write: count=%d err=%v", table, count, err)
+		}
+	}
+	t.Logf("original rule HTTP cases=%d", len(cases))
+}
+
 func TestNativeValidationOriginalHTTPPostgres(t *testing.T) {
 	ctx, pool := bootstrapPostgresFixture(t)
 	if err := initializeStandaloneDatabase(ctx, pool); err != nil {

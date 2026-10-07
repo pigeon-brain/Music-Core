@@ -213,37 +213,48 @@ func (s *server) removeMixRecipe(ctx context.Context, auth, id string, version *
 
 func (s *server) serveMixRecipes(w http.ResponseWriter, r *http.Request) bool {
 	var id string
-	if r.URL.Path == "/api/mix/recipes" && r.Method == http.MethodGet {
+	if r.URL.Path == "/api/mix/recipes" {
+		if r.Method != http.MethodGet {
+			return s.rejectCoreMethod(w, r, "GET")
+		}
 		// Query parameters are ignored by the Python collection route.
 	} else {
 		parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
-		if len(parts) != 4 || parts[0] != "api" || parts[1] != "mix" || parts[2] != "recipes" || (r.Method != http.MethodPut && r.Method != http.MethodDelete) {
+		if len(parts) != 4 || parts[0] != "api" || parts[1] != "mix" || parts[2] != "recipes" {
 			return false
 		}
-		var err error
-		if id, err = tracksUUID(parts[3]); err != nil {
-			return false
+		if r.Method != http.MethodPut && r.Method != http.MethodDelete {
+			return s.rejectCoreMethod(w, r, "PUT, DELETE")
 		}
+		id = parts[3]
 	}
 	var input mixRecipeInput
 	var version *big.Int
+	var raw []byte
 	if r.Method == http.MethodPut {
-		raw, ok := readCoreJSONBody(r)
+		var ok bool
+		raw, ok = readCoreJSONBody(r)
 		if !ok {
-			return false
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 		var err error
 		if input, err = parseMixRecipeInput(raw); err != nil {
-			return false
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 	} else if r.Method == http.MethodDelete {
 		values := r.URL.Query()["expected_version"]
 		if len(values) == 0 {
-			return false
+			return s.rejectCoreValidation(w, r, nil, false)
 		}
 		var err error
 		if version, err = tracksInteger(values[len(values)-1], true); err != nil || version.Sign() < 1 {
-			return false
+			return s.rejectCoreValidation(w, r, nil, false)
+		}
+	}
+	if id != "" {
+		var err error
+		if id, err = tracksUUID(id); err != nil {
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)

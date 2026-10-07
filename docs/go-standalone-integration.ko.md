@@ -734,3 +734,31 @@ source archive와 recipe는 LGPL library를 수정해 WASM을 대체하고 Go bi
 NAS·운영크기 복구/교체·같은 조건 성능·장기 재생은 여전히 미완료다. 이 후보를
 운영0.4.0으로 태그하거나 이전 운영본을 삭제하지 않는다. 사용법은
 [Linux 실행 안내](../deploy/go-linux/README.ko.md)에 있다.
+
+## SSE 종료·rule 문서 native 실패·전체 Core workload — 2026-10-07
+
+클라이언트가 TCP 알림을 읽지 않을 때 queue만 닫아서는 막힌 write가 끝나지
+않는 문제를 고쳤다. request/owner 취소 시 response deadline으로 write를
+끊고 callback 종료를 기다린 뒤 handler를 반환한다. frame 전송에만15초 제한을
+두며 flush 뒤 해제해 정상 idle SSE의 전체 수명을 제한하지 않는다.
+실제 TCP backpressure 종료와16초 idle 뒤 heartbeat/changed를 확인했다.
+기존 SSE 계약/인증 refresh/경합을 포함한 영향 범위의 race 검사를 통과했다.
+
+저장 필터와 믹스의 잘못된 body/query/path/method도 standalone501 대신
+원래의422/405와 현재 인증401을 반환한다. JSON 구문 오류는 인증 전에,
+model/query/path 오류는 인증 뒤 처리한다. pilot byte 전달과 정상 저장·영수증은
+유지한다. 원본 FastAPI의165개 추가 HTTP 사례와 실제 PG/race에서 no-store,
+민감 입력 미반사·필터/영수증/믹스 무변경을 확인했다. JS/TS 변경은 없다.
+
+새 실제 CLI 통합은256곡 metadata→DB, rule CRUD/receipt, 전체 Python/Go
+ABBA 응답·성능, Go 단독 동시 원음/Range/catalog+ticket 갱신+SSE revocation,
+실제 재시작·사용자 session 격리·중복 큐·원본 SHA 보존의5단계를 통과했다.
+정제 숫자/범위는 [전체 Core workload](performance/Go-full-runtime-candidate-2026-10-07.md).
+Linux build/vet 통과, 새 합성 DB와 시험 process/cache/음악은 정리했다.
+
+현재 측정은 개발 VM·합성 HTTP 전송이다. 다른 handler의 상세 실패 계약,
+8시간 실제 재생, Navidrome/Feishin 비교, 패키지 WASM 실제 rebuild, Windows와
+운영 환경 인증/PG roles·ACL/NAS·실제 크기 복구·service 교체/rollback은 남아 있다.
+기존 관리 연결이 이 실행 환경에 없어218 단계는 진행할 수 없다. 운영은 여전히
+Python0.3.107이다. 기존 Linux archive는 앞선 source tree의 candidate이며,
+이번 변경을 포함한 운영 release로 취급하지 않는다. 전체 목표와0.4.0은 미완료다.

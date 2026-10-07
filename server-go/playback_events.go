@@ -271,14 +271,37 @@ func servePlaybackEvents(events *playbackEvents, w http.ResponseWriter, r *http.
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("X-Accel-Buffering", "no")
 	controller := http.NewResponseController(w)
+	// A client that stops reading must not keep a subscription or the output
+	// owner alive during shutdown. Cancellation cannot interrupt a socket Write
+	// by itself; use the actual response transport and join the callback before
+	// returning, as ResponseController must not outlive this handler.
+	interrupted := make(chan struct{})
+	stopWrite := context.AfterFunc(ctx, func() {
+		defer close(interrupted)
+		_ = controller.SetWriteDeadline(time.Now())
+	})
+	defer func() {
+		if !stopWrite() {
+			<-interrupted
+		}
+	}()
 	write := func(kind, data string) bool {
 		if ctx.Err() != nil || subscription.ctx.Err() != nil {
+			return false
+		}
+		if err := controller.SetWriteDeadline(time.Now().Add(15 * time.Second)); err != nil && !errors.Is(err, http.ErrNotSupported) {
 			return false
 		}
 		if _, err := io.WriteString(w, "event: "+kind+"\ndata: "+data+"\n\n"); err != nil {
 			return false
 		}
-		return controller.Flush() == nil
+		if err := controller.Flush(); err != nil {
+			return false
+		}
+		// Idle streams are allowed indefinitely. An expired write deadline cannot
+		// be extended, so never leave the per-frame deadline armed between events.
+		_ = controller.SetWriteDeadline(time.Time{})
+		return true
 	}
 	if !write("ready", "{}") {
 		return

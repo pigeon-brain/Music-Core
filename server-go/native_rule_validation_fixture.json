@@ -1,0 +1,1157 @@
+[
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": " ",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 405
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=bad",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=0",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=1.5",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=0",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=101",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=-1",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=bad",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "",
+    "actor": "owner",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": " ",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 405
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=bad",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=0",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=1.5",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=0",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=101",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=-1",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=bad",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "",
+    "actor": "reader",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": " ",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 405
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "invalid",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=bad",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=0",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=1.5",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=0",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=101",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=-1",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=bad",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "",
+    "actor": "invalid",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": " ",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 405
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "revoked",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=bad",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=0",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=1.5",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=0",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=101",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=-1",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=bad",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "",
+    "actor": "revoked",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": " ",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "PUT",
+    "path": "/api/mix/recipes/not-a-uuid",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "POST",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 405
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{}",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "{",
+    "actor": "absent",
+    "status": 422
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/filter-presets/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "null",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=bad",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=0",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mix/recipes/12345678-1234-5678-abcd-1234567890ab?expected_version=1.5",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=0",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?limit=101",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=-1",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?offset=bad",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  },
+  {
+    "method": "GET",
+    "path": "/api/filter-presets/not-a-uuid",
+    "raw": "",
+    "actor": "absent",
+    "status": 401
+  }
+]

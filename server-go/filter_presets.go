@@ -287,44 +287,54 @@ func (s *server) serveFilterPresets(w http.ResponseWriter, r *http.Request) bool
 	var id string
 	var err error
 	if len(parts) == 3 {
-		id, err = tracksUUID(parts[2])
-		if err != nil {
-			return false
-		}
+		id = parts[2]
 	}
 	if id == "" && r.Method != http.MethodGet || id != "" && r.Method != http.MethodGet && r.Method != http.MethodPut && r.Method != http.MethodDelete {
-		return false
+		if id == "" {
+			return s.rejectCoreMethod(w, r, "GET")
+		}
+		return s.rejectCoreMethod(w, r, "GET, PUT, DELETE")
 	}
 	var input presetMutation
 	var query presetQuery
+	var raw []byte
+	if r.Method != http.MethodGet {
+		var ok bool
+		raw, ok = readCoreJSONBody(r)
+		if !ok {
+			return s.rejectCoreValidation(w, r, raw, false)
+		}
+	}
+	if id != "" {
+		id, err = tracksUUID(id)
+		if err != nil {
+			return s.rejectCoreValidation(w, r, raw, false)
+		}
+	}
 	if r.Method == http.MethodGet {
 		if id == "" {
 			v, e := url.ParseQuery(r.URL.RawQuery)
 			if e != nil {
-				return false
+				return s.rejectCoreValidation(w, r, nil, false)
 			}
 			query, err = parsePresetQuery(v)
 		}
 	} else {
-		raw, ok := readCoreJSONBody(r)
-		if !ok {
-			return false
-		}
 		input, err = parsePresetMutation(raw, r.Method == http.MethodDelete)
 		if err == nil {
 			_, err = input.hash(id, r.Method == http.MethodDelete)
 		}
 	}
 	if err != nil {
-		return false
+		return s.rejectCoreValidation(w, r, raw, false)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
 	defer cancel()
-	var raw json.RawMessage
+	var response json.RawMessage
 	if r.Method == http.MethodGet {
-		raw, err = s.readPresets(ctx, r.Header.Get("Authorization"), id, query)
+		response, err = s.readPresets(ctx, r.Header.Get("Authorization"), id, query)
 	} else {
-		raw, err = s.writePreset(ctx, r.Header.Get("Authorization"), id, input, r.Method == http.MethodDelete)
+		response, err = s.writePreset(ctx, r.Header.Get("Authorization"), id, input, r.Method == http.MethodDelete)
 	}
 	if err != nil {
 		writeCoreFailure(w, r, err, "저장 필터를 처리할 수 없습니다.")
@@ -333,6 +343,6 @@ func (s *server) serveFilterPresets(w http.ResponseWriter, r *http.Request) bool
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Music-Core-Filter-Presets", "go-postgresql")
-	_, _ = w.Write(raw)
+	_, _ = w.Write(response)
 	return true
 }
