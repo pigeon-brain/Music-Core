@@ -103,24 +103,30 @@ func (s *server) revokeToken(ctx context.Context, authorization, id string) erro
 func (s *server) serveTokens(w http.ResponseWriter, r *http.Request) bool {
 	id := ""
 	var input tokenInput
-	if r.URL.Path == "/api/tokens" && r.Method == http.MethodPost {
+	if r.URL.Path == "/api/tokens" {
+		if r.Method != http.MethodPost {
+			return s.rejectCoreMethod(w, r, "POST")
+		}
 		raw, ok := readCoreJSONBody(r)
 		if !ok {
-			return false
+			return s.rejectCoreValidation(w, r, raw, true)
 		}
 		var err error
 		if input, err = parseTokenInput(raw); err != nil {
-			return false
+			return s.rejectCoreValidation(w, r, raw, true)
 		}
 	} else {
 		parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
-		if len(parts) != 3 || parts[0] != "api" || parts[1] != "tokens" || parts[2] == "" || r.Method != http.MethodDelete {
+		if len(parts) != 3 || parts[0] != "api" || parts[1] != "tokens" || parts[2] == "" {
 			return false
+		}
+		if r.Method != http.MethodDelete {
+			return s.rejectCoreMethod(w, r, "DELETE")
 		}
 		id = parts[2]
 		// Retain legacy invalid database-text behavior during the pilot.
 		if strings.ContainsRune(id, 0) {
-			return false
+			return s.rejectCoreValidation(w, r, nil, true)
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)

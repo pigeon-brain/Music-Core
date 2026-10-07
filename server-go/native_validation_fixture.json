@@ -1,0 +1,2945 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 403,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 403,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/tokens",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "POST"
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\" \",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a \",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\" a\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"\\ta\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a\\t\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a\\n\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a\\r\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a\\r\\n\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a\\u2028\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a\\u2029\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a\\u0000\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a$\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a.b\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a/b\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"a:b\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"\\ud55c\\uae00\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"\\u00e9\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"e\\u0301\",\"library_ids\":[\"12345678-1234-5678-abcd-1234567890ab\"]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "GET"
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\"\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\"\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\"\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\"e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" x                                                                                                                                                                                                       \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":123,\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":null,\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":false,\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":[],\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":{},\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":\"STATIC\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":\"smart\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":\"\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":null}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":false}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":[]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":{}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"sort_by\":\"Title\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"sort_by\":\"\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\"\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\"\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\\ud55c\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\"\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\\ud83c\\udfb5\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\"e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301e\\u0301\",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" x                                                                                                                                                                                                       \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":123,\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":null,\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":false,\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":[],\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":{},\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":\"STATIC\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":\"smart\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":\"\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":null}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":false}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":[]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"kind\":{}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"sort_by\":\"Title\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "{\"name\":\" \\uc2a4\\ub9c8\\ud2b8 \\ud83c\\udfb5 \",\"rule\":{\"kind\":\"condition\",\"field\":\"title\",\"op\":\"contains\",\"value\":\"off vocal\"},\"sort_by\":\"\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "GET"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": \"1.5\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": false}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": -1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": 5.5}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": 0.25}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": []}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": {}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"favorite\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": -1, \"favorite\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"favorite\": true, \"extra\": 1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"favorite\": \"maybe\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/assets/synthetic/preferences",
+    "raw": "{\"expected_version\": 0, \"favorite\": true, \"operation_id\": \"bad\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "GET"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": \"1.5\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": false}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": -1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": 5.5}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": 0.25}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": []}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"rating\": {}}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"favorite\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": -1, \"favorite\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"favorite\": true, \"extra\": 1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"favorite\": \"maybe\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/12345678-1234-5678-abcd-1234567890ab/preferences",
+    "raw": "{\"expected_version\": 0, \"favorite\": true, \"operation_id\": \"bad\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "PUT"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a\": [\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a\": [\"\\u001c\"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a\": [\" \"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a\": [2]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a\": null}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a\": \"x\"}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a.b\": [\"x\"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\": [\"x\"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"e\\u0301\": [\"x\"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"a\": [\"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\", \"x\"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {\"0\": [\"v\"], \"1\": [\"v\"], \"2\": [\"v\"], \"3\": [\"v\"], \"4\": [\"v\"], \"5\": [\"v\"], \"6\": [\"v\"], \"7\": [\"v\"], \"8\": [\"v\"], \"9\": [\"v\"], \"10\": [\"v\"], \"11\": [\"v\"], \"12\": [\"v\"], \"13\": [\"v\"], \"14\": [\"v\"], \"15\": [\"v\"], \"16\": [\"v\"], \"17\": [\"v\"], \"18\": [\"v\"], \"19\": [\"v\"], \"20\": [\"v\"], \"21\": [\"v\"], \"22\": [\"v\"], \"23\": [\"v\"], \"24\": [\"v\"], \"25\": [\"v\"], \"26\": [\"v\"], \"27\": [\"v\"], \"28\": [\"v\"], \"29\": [\"v\"], \"30\": [\"v\"], \"31\": [\"v\"], \"32\": [\"v\"], \"33\": [\"v\"], \"34\": [\"v\"], \"35\": [\"v\"], \"36\": [\"v\"], \"37\": [\"v\"], \"38\": [\"v\"], \"39\": [\"v\"], \"40\": [\"v\"], \"41\": [\"v\"], \"42\": [\"v\"], \"43\": [\"v\"], \"44\": [\"v\"], \"45\": [\"v\"], \"46\": [\"v\"], \"47\": [\"v\"], \"48\": [\"v\"], \"49\": [\"v\"], \"50\": [\"v\"]}, \"expected_version\": \"2.0\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {}, \"expected_version\": -1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {}, \"expected_version\": 1.5}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/assets/synthetic/user-tags",
+    "raw": "{\"values\": {}, \"expected_version\": null}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/history",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "POST"
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-01-01\", \"listened_seconds\": 30}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T00:04:05\", \"listened_seconds\": 30}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"9999-01-01T00:00:00Z\", \"listened_seconds\": 30}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": false}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 86401}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 0}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": -1}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": \"NaN\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": null}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"bad\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"core-browser-endpoint\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30, \"extra\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": " ",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "null",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": " ",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "null",
+    "actor": "reader",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": " ",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "null",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": " ",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "null",
+    "actor": "revoked",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": " ",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "null",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "text/plain",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/offline/history",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "POST"
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-01-01\", \"listened_seconds\": 30, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T00:04:05\", \"listened_seconds\": 30, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"9999-01-01T00:00:00Z\", \"listened_seconds\": 30, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": false, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 86401, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 0, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": -1, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": \"NaN\", \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": null, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"bad\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30, \"user_id\": \"synthetic-user\"}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/offline/history",
+    "raw": "{\"event_id\": \"{12345678-1234-5678-ABCD-1234567890AB}\", \"asset_id\": \"synthetic\", \"source\": \"android-offline-v2\", \"session_id\": \"test\", \"played_at\": \"2020-02-03T09:04:05.123456789+09:00\", \"listened_seconds\": 30, \"user_id\": \"synthetic-user\", \"extra\": true}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list?expected_version=bad",
+    "raw": "",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list?expected_version=1.5",
+    "raw": "",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/not-a-uuid/preferences",
+    "raw": "{}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/not-a-uuid/preferences",
+    "raw": "{",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"bad\",\"library_ids\":[NaN]}",
+    "actor": "owner",
+    "content": "application/json",
+    "status": 400,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list?expected_version=bad",
+    "raw": "",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list?expected_version=1.5",
+    "raw": "",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/not-a-uuid/preferences",
+    "raw": "{}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/not-a-uuid/preferences",
+    "raw": "{",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"bad\",\"library_ids\":[NaN]}",
+    "actor": "invalid",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list",
+    "raw": "",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list?expected_version=bad",
+    "raw": "",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/playlists/synthetic-list?expected_version=1.5",
+    "raw": "",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/not-a-uuid/preferences",
+    "raw": "{}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/browse/albums/not-a-uuid/preferences",
+    "raw": "{",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 422,
+    "allow": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/tokens",
+    "raw": "{\"user_id\":\"bad\",\"library_ids\":[NaN]}",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 401,
+    "allow": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/tokens",
+    "raw": "",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "POST"
+  },
+  {
+    "method": "POST",
+    "path": "/api/playlists/synthetic-list/items",
+    "raw": "",
+    "actor": "absent",
+    "content": "application/json",
+    "status": 405,
+    "allow": "GET"
+  }
+]

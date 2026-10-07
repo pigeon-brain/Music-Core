@@ -81,6 +81,15 @@ try:
         lib=library['id'];scanpath='/api/libraries/'+lib+'/scan'
         request(scanpath,wanted=405)
         reader,_=request('/api/tokens','POST',{'user_id':'synthetic-reader','library_ids':[lib]},wanted=201)
+        request('/api/tokens','POST',{},wanted=422)
+        request('/api/tokens','POST',{},token=reader['token'],wanted=403)
+        request('/api/tokens','POST',{},token='synthetic-invalid',wanted=401)
+        for path,method in [('/api/playlists','POST'),('/api/assets/synthetic/preferences','PATCH'),('/api/assets/synthetic/user-tags','PUT'),('/api/history','POST'),('/api/offline/history','POST')]:
+            request(path,method,{},wanted=422)
+            request(path,method,{},token='synthetic-invalid',wanted=401)
+        request('/api/playlists/synthetic?expected_version=bad','DELETE',wanted=422)
+        request('/api/tokens','GET',wanted=405)
+        check('native request validation preserves model auth and admin precedence without unported-API errors')
         request('/api/openapi.json',token=reader['token'],wanted=403)
         request(scanpath,'POST',{},token=reader['token'],wanted=403)
         request('/api/libraries/synthetic-missing/scan','POST',{},wanted=404)
@@ -110,6 +119,18 @@ try:
         assert saved['version']==edited['user_tags_version']==1 and edited['metadata']['user.classification']==['synthetic live'] and edited['custom_artwork'] is True
         assert edited['artwork_state']['version']==custom['version'] and hashlib.sha256((music/'track.flac').read_bytes()).hexdigest()==source_hash
         check('property panel tag and selected-cover edits persist independently of original music')
+        playlist,_=request('/api/playlists','POST',{'name':'Synthetic native playlist','kind':'STATIC','entries':[aid]},wanted=201)
+        playlistpath='/api/playlists/'+playlist['id']
+        request(playlistpath,'PUT',{'name':'Invalid update','kind':'STATIC','expected_version':0},wanted=422)
+        request(playlistpath,'PUT',{'name':'Conflicting update','kind':'STATIC','expected_version':2},wanted=409)
+        unchanged,_=request(playlistpath);assert unchanged==playlist
+        updated,_=request(playlistpath,'PUT',{'name':'Synthetic renamed playlist','kind':'STATIC','entries':[aid],'expected_version':1})
+        assert updated['version']==2 and updated['entries']==[aid]
+        request(playlistpath+'?expected_version=bad','DELETE',wanted=422)
+        unchanged,_=request(playlistpath);assert unchanged==updated
+        request(playlistpath+'?expected_version=2','DELETE')
+        request(playlistpath,wanted=404)
+        check('native playlist malformed and stale requests preserve valid create edit and delete transactions')
         prepared,_=request('/api/browse/album-projection','POST',{})
         assert prepared['rebuilt'] is True and prepared['count']==1
         warm,_=request('/api/browse/album-projection','POST',{})

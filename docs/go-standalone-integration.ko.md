@@ -656,3 +656,41 @@ FLAC 전체 SHA 재생→재스캔 동일 asset→Go 프로세스 종료/재시�
 증거는 로컬에 보존했다. 브라우저 속성 dialog 조작 자체는 이번에 검사하지
 않았고 JS/TS 변경은 없다. API 입력/실패 전체 호환·장기 재생·동일 조건 성능·
 패키징/라이선스·218 실제 운영 교체는 계속 진행해야 한다.
+
+## Native 요청 오류·인증 순서 — 2026-10-07
+
+이식된 토큰/재생목록/곡·앨범 선호/사용자 태그/온라인·오프라인 청취 기록에서
+잘못된 입력이 pilot fallback을 타고 standalone501이 되는 문제를 고쳤다.
+해당 경로의 method 오류는405/Allow, 필드·query 오류는422로 처리한다.
+새 validation helper는 기존 parser를 그대로 사용하고 입력을 저장하지 않는다.
+JSON 구문 오류는 원래 FastAPI처럼 인증 전에422, 빈 본문과 모델/query 검증은
+현재 인증 후422로 처리한다. 토큰 생성의 관리자 dependency도 먼저 확인한다.
+폐기/잘못된 토큰401, 일반 사용자 토큰 생성403을 유지한다. 잘못된 앨범 UUID와
+잘못된 JSON이 함께 있을 때도 JSON 검사를 먼저 한다. release cycle로 인해
+선호 조회를 처리하지 못하면 standalone에서는 정제한503을 반환한다.
+
+본문 한도1MiB 초과는413으로 거부한다. Python JSON에서 허용하는NaN/Infinity는
+문자열 내부를 바꾸지 않고 stdlib JSON scanner로 구문만 확인한 뒤, 현재 권한을
+확인하고 원래 앱의 rejected non-finite 직렬화 ValueError와 같은400을 반환한다.
+이들은 기존 모델·DB 입력 경로에 전달하지 않는다. 오류 detail은 한국어 문자열로
+정제하며 원래 validation 배열의 input/ctx나 요청·토큰·DB 오류를 반사하지 않는다.
+Controller의 기존 client.ts는 detail 문자열/배열을 모두 처리한다. JS/TS 변경 없다.
+pilot에서는 원래 요청 byte·path·method·credential을 그대로 Python에 전달하고
+신뢰할 수 없는 identity header 제거를 유지한다.
+
+명시 합성 Settings/in-memory SQLite의 원본 FastAPI HTTP327건과 실제 PostgreSQL
+Go 응답 status를 비교했다.8가지 쓰기 경로의 잘못된 필드/구문/null/content-type,
+owner/reader/invalid/revoked/미인증, DELETE version query, invalid album UUID와
+구문 복합 오류, method/비정상 숫자를 확인했다. 오류 no-store·민감 input 미노출,
+playlists/tags/state/receipts/listen_events 무변경을 함께 확인했다. 기존 parser
+oracle·pilot byte 보존·album canonicalization 경합을 포함한 관련 race 검사와
+Linux build/vet를 통과했다. 실제 Go 단독 CLI는12개 통과: 모델/인증/admin 오류와
+유효한 playlist create→오류·version conflict 무변경→정상 update→잘못된 DELETE
+무변경→정상 delete에 기존 scan/속성/edit/원음 SHA/재시작 흐름을 연결했다.
+새 fixture DB와 Go 프로세스는 종료·삭제했다. 증거는 로컬에 보존한다.
+
+이는 전체 API 실패 계약 완료가 아니다. 검증 배열의 byte 동등성은 요구하지
+않았으며, UTF-16/UTF-32 같은 기존 exotic wire encoding과 일부 Python-valid
+arbitrary precision version은 standalone 입력 한계로 남는다. 다른 handler의
+parse fallback/typed scan failure, 장기 재생, 패키징/라이선스, 동일 조건 성능과
+실제운영 환경  운영 전환을 계속 검증해야 한다. 운영0.3.107/전체 goal/0.4.0은 미완료다.

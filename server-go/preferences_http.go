@@ -9,9 +9,6 @@ import (
 )
 
 func (s *server) servePreferences(w http.ResponseWriter, r *http.Request) bool {
-	if r.Method != http.MethodGet && r.Method != http.MethodPatch {
-		return false
-	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
 	var id string
 	album := false
@@ -19,27 +16,35 @@ func (s *server) servePreferences(w http.ResponseWriter, r *http.Request) bool {
 		id = parts[2]
 	} else if len(parts) == 5 && parts[0] == "api" && parts[1] == "browse" && parts[2] == "albums" && parts[4] == "preferences" {
 		album = true
-		var err error
-		id, err = tracksUUID(parts[3])
-		if err != nil {
-			return false
-		}
+		id = parts[3]
 	} else {
 		return false
 	}
 	if id == "" {
 		return false
 	}
+	if r.Method != http.MethodGet && r.Method != http.MethodPatch {
+		return s.rejectCoreMethod(w, r, "GET, PATCH")
+	}
 	var input preferenceInput
+	var raw []byte
 	if r.Method == http.MethodPatch {
-		raw, ok := readCoreJSONBody(r)
+		var ok bool
+		raw, ok = readCoreJSONBody(r)
 		if !ok {
-			return false
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 		var err error
 		input, err = parsePreferenceInput(raw)
 		if err != nil {
-			return false
+			return s.rejectCoreValidation(w, r, raw, false)
+		}
+	}
+	if album {
+		var err error
+		id, err = tracksUUID(id)
+		if err != nil {
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
@@ -52,7 +57,11 @@ func (s *server) servePreferences(w http.ResponseWriter, r *http.Request) bool {
 		result, err = s.readPreference(ctx, r.Header.Get("Authorization"), id, album)
 	}
 	if errors.Is(err, errTracksReleaseCycle) {
-		return false
+		if s.upstream != nil {
+			return false
+		}
+		detail(w, 503, "앨범 정보를 확인할 수 없습니다.")
+		return true
 	}
 	if err != nil {
 		writeCoreFailure(w, r, err, "좋아요·별점을 처리할 수 없습니다.")

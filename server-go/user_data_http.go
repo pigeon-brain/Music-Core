@@ -15,16 +15,22 @@ func (s *server) serveUserData(w http.ResponseWriter, r *http.Request) bool {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
 	asset := ""
 	offline, history := r.URL.Path == "/api/offline/history", false
-	if r.Method == http.MethodPost && (r.URL.Path == "/api/history" || offline) {
+	if r.URL.Path == "/api/history" || offline {
+		if r.Method != http.MethodPost {
+			return s.rejectCoreMethod(w, r, "POST")
+		}
 		history = true
-	} else if r.Method == http.MethodPut && len(parts) == 4 && parts[0] == "api" && parts[1] == "assets" && parts[3] == "user-tags" && parts[2] != "" {
+	} else if len(parts) == 4 && parts[0] == "api" && parts[1] == "assets" && parts[3] == "user-tags" && parts[2] != "" {
+		if r.Method != http.MethodPut {
+			return s.rejectCoreMethod(w, r, "PUT")
+		}
 		asset = parts[2]
 	} else {
 		return false
 	}
 	raw, ok := readCoreJSONBody(r)
 	if !ok {
-		return false
+		return s.rejectCoreValidation(w, r, raw, false)
 	}
 	var tags tagsInput
 	var event historyInput
@@ -35,7 +41,7 @@ func (s *server) serveUserData(w http.ResponseWriter, r *http.Request) bool {
 		tags, err = parseTagsInput(raw)
 	}
 	if err != nil {
-		return false
+		return s.rejectCoreValidation(w, r, raw, false)
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
 	defer cancel()

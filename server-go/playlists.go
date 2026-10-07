@@ -283,7 +283,7 @@ func (s *server) servePlaylists(w http.ResponseWriter, r *http.Request) bool {
 	items := false
 	if r.URL.Path == "/api/playlists" {
 		if r.Method != http.MethodGet && r.Method != http.MethodPost {
-			return false
+			return s.rejectCoreMethod(w, r, "GET, POST")
 		}
 	} else {
 		parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
@@ -295,12 +295,15 @@ func (s *server) servePlaylists(w http.ResponseWriter, r *http.Request) bool {
 		}
 		id = parts[2]
 		if len(parts) == 4 {
-			if parts[3] != "items" || r.Method != http.MethodGet {
+			if parts[3] != "items" {
 				return false
+			}
+			if r.Method != http.MethodGet {
+				return s.rejectCoreMethod(w, r, "GET")
 			}
 			items = true
 		} else if r.Method != http.MethodGet && r.Method != http.MethodPut && r.Method != http.MethodDelete {
-			return false
+			return s.rejectCoreMethod(w, r, "GET, PUT, DELETE")
 		}
 	}
 	var input playlistInput
@@ -308,22 +311,22 @@ func (s *server) servePlaylists(w http.ResponseWriter, r *http.Request) bool {
 	if r.Method == http.MethodPost || r.Method == http.MethodPut {
 		raw, ok := readCoreJSONBody(r)
 		if !ok {
-			return false
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 		var err error
 		input, err = parsePlaylistInput(raw)
 		if err != nil || input.Version != nil && !input.Version.IsInt64() {
-			return false
+			return s.rejectCoreValidation(w, r, raw, false)
 		}
 	} else if r.Method == http.MethodDelete {
 		values := r.URL.Query()["expected_version"]
 		if len(values) == 0 {
-			return false
+			return s.rejectCoreValidation(w, r, nil, false)
 		}
 		var err error
 		version, err = tracksInteger(values[len(values)-1], true)
 		if err != nil || !version.IsInt64() {
-			return false
+			return s.rejectCoreValidation(w, r, nil, false)
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
