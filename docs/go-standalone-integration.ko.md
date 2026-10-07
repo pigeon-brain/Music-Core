@@ -198,6 +198,33 @@ read-only plan, 과거 DB의 보존·head·재실행·owner/미확인 revision �
 backfill rollback과 임시 스키마 정리까지 9개 확인을 통과했다.
 다른 PostgreSQL 버전·운영 크기 DB·백업 복구·운영 환경  서비스 교체는 미검증이다.
 
+## 합성 DB cold backup/restore — 2026-10-07
+
+`integration/database_restore_cli_probe.py`가 새 합성 DB에서 실제 Go API로
+라이브러리 스캔·선호·수동 artist credits·중복 목록/재생 큐·가져오기 receipt와
+서로 다른 scope/폐기 token을 만든다. Go owner를 종료한 뒤 `pg_dump -Fc`로
+전체 DB를 저장하고 새 빈 DB에 `pg_restore --single-transaction --exit-on-error`
+로 복원한다. 기존 관리 DB를 복구 대상으로 사용하거나 덮어쓰지 않는다.
+
+원본/복구 DB의 42개 canonical 테이블 전체 row 값을 비교하고 Go 구조 plan을
+통과한 뒤 복구 DB로 실제 Go·빌드된 Controller를 시작한다. track/album 선호,
+수동 credits, 중복 목록·큐 entry ID/현재 곡/일시정지 상태, immutable receipt
+재실행, scope·폐기·관리자 경계와 기존 ticket의 음원 SHA256을 확인한다.
+같은 synthetic Core token을 메모리에서 유지해 서명을 비교하며 운영 인증 파일을
+읽거나 복사하지 않는다. 원래 합성 음원도 수정하지 않는다.
+
+잘린 custom archive는 별도의 새 DB에서 원자적으로 실패하는지 확인한다.
+검증에 성공하면 이번 실행에서 만든 DB 3개와 임시 archive만 삭제하고 백업
+SHA/크기·테이블별 row 수·원본/복구 row digest·결과/서버 로그를 보존한다.
+실패한 경우 own DB/archive를 조사용으로 남기고 Go process는 종료한다.
+
+Go 바이너리·PostgreSQL 18.6의 pg_dump/pg_restore로 실제 10개 확인이 통과했다.
+이 fixture는 현재 역할로 복원하기 위해 `--no-owner --no-acl`을 사용한다.
+검증한 권한은 Core의 DB token scope/폐기 상태이며 PostgreSQL role/ACL이나
+OS/Tailscale 설정을 이관했다고 주장하지 않는다. 운영의 인증 설정·roles/ACL,
+음악 루트와 경로 권한, 실제 크기 DB·다른 PostgreSQL 버전·운영 환경  교체/rollback은
+별도 운영 게이트다. 위 upgrade 문단의 백업/복구 미검증 표기는 운영 DB 범위다.
+
 ## 원격 재생목록 연결·동기화의 Go owner
 
 `source-playlists` 목록·미리보기·복사·연결·갱신·일시정지·해제를 독립 Go 서버에
