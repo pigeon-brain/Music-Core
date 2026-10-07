@@ -47,10 +47,37 @@ ID를 사용한다. 이를 32/64비트 legacy 정보로 무조건 줄이지 않�
   checkout/setup-go는 확인한 공식 버전의 commit에 고정하고 저장소 권한은 읽기로
   제한했다. 자격 증명을 저장하거나 운영 서버에 접속·설치하지 않는다.
 
+## 스캔·metadata 통합 후보
+
+파일 순서·취소·부모/이름 교체 검사를 Linux와 Windows의 공통 walker로 옮겼다.
+Linux의 O_PATH/openat와 Windows의 핸들 상대 NtCreateFile은 OS 어댑터로 유지한다.
+Windows는 링크 자체의 속성만 읽고 모든 reparse point를 건너뛴다. 재조정에서도
+같은 경계와 전체 128비트 파일 identity를 사용한다. 반복 스캔은 별도 디렉터리
+핸들로 읽기 위치를 초기화한다. 기존 아티스트·앨범 재조정 업무 로직은 유지한다.
+
+Windows 격리 worker는 부모가 만든 자식에만 PROCESS_DUP_HANDLE 권한으로
+읽기 전용 핸들을 전달한다. 원래 음악 경로나 토큰을 전달하거나 공개 포트를 열지
+않는다. [Microsoft ReOpenFile](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-reopenfile)로
+이미 열린 같은 파일의 별도 읽기 핸들을 만들고, [DuplicateHandle](https://learn.microsoft.com/en-us/windows/win32/api/handleapi/nf-handleapi-duplicatehandle)로
+자식에 전달한다. Go 1.27.1의 Windows ReaderAt와 DuplicateHandle의 파일 위치
+공유를 먼저 검토했다. 경로 재개방 fallback 없이 부모의 읽기 위치를 보존한다.
+FileAccessInformation으로 실제 읽기 권한을 확인하고 쓰기·삭제 권한 핸들은 거부한다.
+
+Linux는 기존 Unix SOCK_SEQPACKET/SCM_RIGHTS 전달을 유지한다. 두 OS는 worker
+직렬화·32회 처리 후 재시작·5초 유휴 회수·요청 10초/reader 8초 제한과 취소 시
+kill/wait를 공유한다. Windows stdin/stdout는 요청 128바이트·응답 512바이트로
+프레임을 제한한다. TagLib WASM은 같은 제한된 ReaderAt만 받고 파일 시스템을
+mount하지 않는다. worker 프로세스 분리는 별도 Windows OS 보안 sandbox를 뜻하지 않는다.
+
+Linux의 실제 Go CLI와 합성 WAV로 발견→메타데이터→정규화→해시→재조정을
+확인했다. 반복 스캔, 원본 바이트·읽기 위치 유지, 이동/누락 경로, 32회 worker
+교체·종료 회수를 통과했다. 기존 Linux walker의 링크·FIFO·교체·취소 회귀도
+통과했다. CAP_MKNOD가 필요한 합성 device 시험 하나는 환경상 skip이다.
+Windows 실제 실행 결과는 같은 CI의 native 스캔/worker 검증 후 별도로 기록한다.
+
 ## 남은 전환
 
-Windows 스캔 순회·재조정, 격리 metadata worker의 핸들 IPC, 가사·커버·오프라인
-캐시·FFmpeg 어댑터는 여전히 별도 이식 대상이다. 관련 `!linux` 거부 경계를
+가사·커버·오프라인 캐시·FFmpeg의 Windows 어댑터는 여전히 별도 이식 대상이다. 관련 `!linux` 거부 경계를
 일괄 해제하지 않았다. 현재 캐시 초기화까지 Windows standalone을 통합 실행한
 것으로 볼 수 없다.
 

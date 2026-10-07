@@ -42,7 +42,7 @@ func windowsCheckHandle(file *os.File, directory bool) error {
 }
 
 func windowsOpenRelative(parent *os.File, name string, directory bool) (*os.File, error) {
-	if !windowsPathComponent(name) {
+	if !windowsPathComponent(name) && !(name == "." && directory) {
 		return nil, errOriginalUnavailable
 	}
 	objectName, err := windows.NewNTUnicodeString(name)

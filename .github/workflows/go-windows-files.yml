@@ -36,5 +36,10 @@ jobs:
         run: go build ./...
       - name: Check Windows Go packages
         run: go vet ./...
-      - name: Exercise native handles and Python identity
-        run: go test -run '^TestWindowsNativeFiles' -count=1 -v .
+      - name: Exercise native handles, scanner and metadata subprocess
+        shell: pwsh
+        run: |
+          $env:MUSIC_GO_METADATA_WORKER_BINARY = Join-Path $env:RUNNER_TEMP 'music-core-go-metadata-test.exe'
+          go build -o $env:MUSIC_GO_METADATA_WORKER_BINARY .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -run '^(TestWindowsNativeFiles|TestWindowsScan|TestLocalScanMetadataIntegration)' -count=1 -v .

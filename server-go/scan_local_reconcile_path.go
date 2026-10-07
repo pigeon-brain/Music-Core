@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux || windows
 
 package main
 
@@ -6,11 +6,10 @@ import (
 	"os"
 	"path"
 	"strings"
-	"syscall"
 )
 
-// Obtain only inode metadata: O_PATH never invokes audio-named FIFO/device IO.
-// Parent links are opened without following symlinks and checked after stat.
+// Obtain only object metadata (Linux O_PATH / Windows read-attributes handles)
+// without invoking audio-named FIFO/device IO. Parent links are not followed.
 func scanReconcileStat(root *scanLocalRoot, relative string) (os.FileInfo, error) {
 	if relative == "" || path.IsAbs(relative) || path.Clean(relative) != relative || relative == ".." || strings.HasPrefix(relative, "../") {
 		return nil, errOriginalUnavailable
@@ -18,7 +17,7 @@ func scanReconcileStat(root *scanLocalRoot, relative string) (os.FileInfo, error
 	if err := root.validate(); err != nil {
 		return nil, err
 	}
-	dir, err := localScanOpenAt(root.directory, ".", syscall.O_RDONLY|syscall.O_DIRECTORY)
+	dir, err := localScanDirectoryAt(root.directory, ".")
 	if err != nil {
 		return nil, err
 	}
@@ -31,12 +30,12 @@ func scanReconcileStat(root *scanLocalRoot, relative string) (os.FileInfo, error
 	edges := []scanLocalEdge{}
 	parts := strings.Split(relative, "/")
 	for _, part := range parts[:len(parts)-1] {
-		child, e := localScanOpenAt(dir, part, syscall.O_RDONLY|syscall.O_DIRECTORY)
+		child, e := localScanDirectoryAt(dir, part)
 		if e != nil {
 			return nil, e
 		}
 		opened = append(opened, child)
-		info, e := child.Stat()
+		info, e := localScanFileInfo(child)
 		if e != nil || !info.IsDir() {
 			return nil, errOriginalUnavailable
 		}
@@ -47,7 +46,7 @@ func scanReconcileStat(root *scanLocalRoot, relative string) (os.FileInfo, error
 	if err != nil {
 		return nil, err
 	}
-	if !info.Mode().IsRegular() {
+	if localScanLink(info) || !info.Mode().IsRegular() {
 		return nil, errOriginalUnavailable
 	}
 	if err = localScanCheckEdges(edges); err != nil {
