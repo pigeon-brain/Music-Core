@@ -836,4 +836,26 @@ build/vet 및 diff whitespace 검사를 통과했고 JS/TS는 수정하지 않�
 이번 Go 소스는 앞서 만든 Linux candidate archive 이후의 변경이다. 운영 환경에는
 아직 적용하지 않았고0.4.0은 올리지 않았다. 8시간 검증·타 서비스 비교는 취소
 상태이며 WASM rebuild/OS별 실행 검증과 실제 운영 교체가 남아 있다.
+
+### 컬렉션 변경을 포함한 최신 Linux 후보
+
+소스 `8cf9a127c7d1316f3b39b720ea27f24bac21fb14`, tree
+`af6ed125fdcb75d67b5d4abdbff7b002c9652d28`로 Linux 정적 Go/Controller를 다시
+빌드했다. runtime83개 manifest 파일과 source799개 선택 Git 경로를 검증했다.
+고정 TagLib/UTFcpp source와 라이선스, embedded WASM checksum도 유지한다.
+
+- `music-core-go-af6ed125fdcb-linux-amd64.tar.gz`:14,168,701B,
+  SHA256 `de4d05e88aea532e56e7cafa116ac21902d637271e1bce8b25037e6ce399f2d4`
+- `music-core-go-af6ed125fdcb-source.tar.gz`:44,490,678B,
+  SHA256 `32e7cdb8a6d13e51a0c7b13c24c189d82968fa772c81da692a34edb0fa30177a`
+- archive 내부 Go SHA256
+  `7c57cba302f7248c28d8a72ff770ef3c36955487ad313dd9ffab0f1b9ffb9a3f`
+
+패키지 내부 실행파일/Controller와 새 합성 DB로16단계 통합을 다시 확인했다.
+DB/process와 합성 파일/cache/unpacked runtime, 이전92101198 압축본을 정리해
+87,353,447B를 제거했다. 현재 압축본·결과·개발 의존성과 사용자 작업은 보존한다.
+현재 archive는 검증한 개발 후보이며 실제218 배포나0.4.0 release가 아니다.
+WASI SDK/CMake/Binaryen이 이 환경에 없어 WASM 재빌드를 수행하지 않았다.
+비Linux 로컬 스캔/metadata adapter는 아직 unsupported이며 Windows 실행 검증도
+남는다. 이 범위를 완료로 처리하거나 Linux 검증과 혼동하지 않는다.
 새 후보 검증 후 이전 후보의 중복 압축은 제거하고 기존 측정/검증 JSON은 보존했다.
