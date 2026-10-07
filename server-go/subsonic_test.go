@@ -17,7 +17,6 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 )
@@ -106,19 +105,15 @@ func TestSubsonicPostgresHTTP(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	rootStat, e := os.Stat(root)
+	directory, identity, validate, e := standaloneRegistrationRoot(root, root)
 	if e != nil {
 		t.Fatal(e)
 	}
-	unix := rootStat.Sys().(*syscall.Stat_t)
-	mounts, e := os.ReadFile("/proc/self/mountinfo")
-	if e != nil {
+	if e = validate(); e != nil {
+		directory.Close()
 		t.Fatal(e)
 	}
-	identity, e := originalRootIdentity(root, string(mounts), uint64(unix.Dev), unix.Ino)
-	if e != nil {
-		t.Fatal(e)
-	}
+	directory.Close()
 	hash := sha256.Sum256(data)
 	scanJobsSQL(t, ctx, s.pool, `DELETE FROM remote_assets`)
 	scanJobsSQL(t, ctx, s.pool, `UPDATE libraries SET root=$2,root_identity=$3 WHERE id=$1`, sourcePlaylistTestLibrary, root, identity)
