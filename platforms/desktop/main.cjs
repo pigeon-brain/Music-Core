@@ -65,8 +65,7 @@ else {
       profile:path.basename(app.getPath('userData')),pid:process.pid,parentPid:process.ppid});logStartup('profile-ready');
     if(profileError)throw profileError;
     app.setAppUserModelId('org.musiccore.desktop');
-    connections=new Connections(app.getPath('userData'),safeStorage);local=new LocalCore(app.getPath('userData'),process.env.MUSIC_DESKTOP_CORE_RUNTIME==='go'?{
-      runtime:'go',executable:process.env.MUSIC_DESKTOP_GO_BINARY,databaseURL:process.env.MUSIC_DESKTOP_DATABASE_URL,ffmpeg:process.env.MUSIC_DESKTOP_FFMPEG}:{});
+    connections=new Connections(app.getPath('userData'),safeStorage);local=new LocalCore(app.getPath('userData'),require('./local-core-config.cjs').options());
     localFiles=new LocalFiles(app.getPath('userData'));
     directMedia=new DirectMedia(app.getPath('userData'));
     installPlayerProtocol(protocol,net,path.join(__dirname,'controller'),()=>{

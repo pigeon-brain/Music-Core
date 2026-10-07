@@ -43,6 +43,7 @@ scripts/*
 !scripts/package.py
 !scripts/package_linux_archive.py
 !scripts/package_go_linux.py
+!scripts/package_desktop_go_candidate.py
 !scripts/export_desktop_sqlite.py
 !scripts/test_export_desktop_sqlite.py
 !scripts/cleanup_artifacts.py

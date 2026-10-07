@@ -1,0 +1,100 @@
+name: Go Windows Electron candidate
+
+on:
+  push:
+    paths:
+      - 'platforms/desktop/**'
+      - 'platforms/musicbee/**'
+      - 'controller/**'
+      - 'server-go/**'
+      - 'scripts/package_go_linux.py'
+      - 'scripts/package_desktop_go_candidate.py'
+      - '.github/workflows/desktop-go-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-go-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      CGO_ENABLED: '0'
+      MUSIC_GO_WINDOWS_PYTHON_TEST: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: server-go/go.mod
+          cache: false
+      - name: Install locked UI/application dependencies and test-only memory probe
+        shell: pwsh
+        run: |
+          npm --prefix controller ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm --prefix platforms/desktop ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --no-deps psutil==7.2.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify package admission and profile preservation
+        shell: pwsh
+        run: |
+          node --test platforms/desktop/tests/desktop-go-package.test.cjs platforms/desktop/tests/profile.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build native Windows adapters
+        shell: pwsh
+        run: |
+          python platforms/desktop/build-taskbar.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish platforms/desktop/native/windows/OutputProbe.csproj -c Release -o platforms/desktop/native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell -NoProfile -File platforms/musicbee/build.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build Go runtime and complete corresponding application sources
+        shell: pwsh
+        run: |
+          $sources = Join-Path $env:RUNNER_TEMP 'musiccore-electron-metadata-sources'
+          New-Item -ItemType Directory $sources | Out-Null
+          $bridge = Join-Path $sources 'go-taglib-1975cb12f59d86048b8d07d04f9d6b4c80623c31.tar.gz'
+          $taglib = Join-Path $sources 'taglib-1b94b93762636ebe5733180c3e825be4621e4c7f.tar.gz'
+          $utfcpp = Join-Path $sources 'utfcpp-63d64de49fd6b829f7c8694df5ab2ee625cb7134.tar.gz'
+          Invoke-WebRequest 'https://codeload.github.com/deluan/go-taglib/tar.gz/1975cb12f59d86048b8d07d04f9d6b4c80623c31' -OutFile $bridge
+          Invoke-WebRequest 'https://codeload.github.com/taglib/taglib/tar.gz/1b94b93762636ebe5733180c3e825be4621e4c7f' -OutFile $taglib
+          Invoke-WebRequest 'https://codeload.github.com/nemtrif/utfcpp/tar.gz/63d64de49fd6b829f7c8694df5ab2ee625cb7134' -OutFile $utfcpp
+          $output = Join-Path $env:RUNNER_TEMP 'musiccore-electron-go-archives'
+          python scripts/package_go_linux.py --target windows --ref $env:GITHUB_SHA --go (Get-Command go).Source --bridge-source $bridge --taglib-source $taglib --utfcpp-source $utfcpp --output-dir $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Get-ChildItem "$output/*-windows-amd64.zip"
+          Expand-Archive $archive.FullName "$env:RUNNER_TEMP/musiccore-electron-go-input"
+      - name: Build Electron candidate with bundled Go and one common Controller
+        shell: pwsh
+        run: |
+          node platforms/desktop/package.cjs win32 "--go-core-dir=$env:RUNNER_TEMP/musiccore-electron-go-input" "--out=$env:RUNNER_TEMP/musiccore-electron-package"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise real packaged Electron, migrated profile and Chromium playback
+        working-directory: server-go
+        shell: pwsh
+        run: |
+          $env:MUSIC_GO_ELECTRON_TEST_REPORT = "$env:RUNNER_TEMP/musiccore-electron-report.json"
+          python integration/standalone_windows_ci.py --desktop-package-directory "$env:RUNNER_TEMP/musiccore-electron-package/MusicCore-win32-x64"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package verified candidate with sources and checksums
+        shell: pwsh
+        run: |
+          $source = Get-ChildItem "$env:RUNNER_TEMP/musiccore-electron-go-archives/*-source.tar.gz"
+          python scripts/package_desktop_go_candidate.py --package-directory "$env:RUNNER_TEMP/musiccore-electron-package/MusicCore-win32-x64" --go-source-archive $source.FullName --report "$env:RUNNER_TEMP/musiccore-electron-report.json" --output-dir "$env:RUNNER_TEMP/musiccore-desktop-artifacts"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: musiccore-desktop-go-candidate
+          path: ${{ runner.temp }}/musiccore-desktop-artifacts
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

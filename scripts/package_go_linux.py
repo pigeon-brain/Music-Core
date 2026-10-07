@@ -80,7 +80,7 @@ def main():
     if 'go1.27.1 ' not in version: raise ValueError('Expected Go 1.27.1')
     tree = subprocess.check_output(['git', 'rev-parse', args.ref+'^{tree}'], cwd=ROOT, text=True).strip()
     # Only product source, build recipes and notices; no repository-wide archive.
-    selectors = ['server-go', 'controller', 'platforms/desktop/package.json', 'deploy/go-'+args.target, 'scripts/package_go_linux.py', 'scripts/export_desktop_sqlite.py', 'scripts/test_export_desktop_sqlite.py', 'core/scanner.py', 'docs/desktop-sqlite-transfer.ko.md', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
+    selectors = ['server-go', 'controller', 'platforms/desktop', 'platforms/musicbee', 'deploy/go-'+args.target, 'scripts/package_go_linux.py', 'scripts/package_desktop_go_candidate.py', 'scripts/export_desktop_sqlite.py', 'scripts/test_export_desktop_sqlite.py', 'core/scanner.py', 'docs/desktop-sqlite-transfer.ko.md', 'docs/desktop-go-package.ko.md', '.github/workflows/desktop-go-windows.yml', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
     snapshot = subprocess.check_output(['git', 'archive', '--format=tar', tree, '--', *selectors], cwd=ROOT)
     output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='.build-', dir=output) as tmp:

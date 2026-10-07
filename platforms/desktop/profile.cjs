@@ -10,7 +10,12 @@ function hasSavedConnection(directory){
 function configureProfile(app){
  // A release's package/product name must not choose a new configuration folder.
  // Explicit CLI profiles and development QA remain separate from real data.
- if(!app.isPackaged||app.commandLine.hasSwitch('user-data-dir'))return app.getPath('userData');
+ if(app.commandLine.hasSwitch('user-data-dir')){
+  const requested=app.commandLine.getSwitchValue?.('user-data-dir');
+  if(requested){if(!path.isAbsolute(requested))throw Error('QA 프로필에는 절대 경로를 사용하세요.');app.setPath('userData',path.resolve(requested));}
+  return app.getPath('userData');
+ }
+ if(!app.isPackaged)return app.getPath('userData');
  const original=app.getPath('userData'),directory=path.join(app.getPath('appData'),directoryName);
  app.setPath('userData',directory);
  if(hasSavedConnection(directory))return directory;

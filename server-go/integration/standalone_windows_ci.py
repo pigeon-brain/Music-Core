@@ -12,6 +12,7 @@ import tempfile
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--package-directory', type=Path)
+    parser.add_argument('--desktop-package-directory', type=Path)
     parser.add_argument('--initialize-probe', action='store_true')
     args = parser.parse_args()
     assert os.name == 'nt', 'Native Windows gate required'
@@ -64,6 +65,20 @@ def main():
             database = 'musiccore_go_probe_cache_native'
             pg('createdb', ['-h', '127.0.0.1', '-p', str(port), '-U', 'musiccore_test', database])
             env['MUSIC_GO_REMOTE_MEDIA_TEST_DSN'] = f'postgresql://musiccore_test:{password}@127.0.0.1:{port}/{database}'
+            if args.desktop_package_directory:
+                profile = work / 'electron-profile'
+                root = Path(__file__).resolve().parents[2]
+                desktop = root / 'platforms/desktop'
+                package = args.desktop_package_directory.resolve(strict=True)
+                subprocess.run([sys.executable, 'integration/desktop_sqlite_fixture.py', '--output-dir', str(profile)], env=env, timeout=45, check=True)
+                env.update(MUSIC_GO_ELECTRON_TEST_PROFILE=str(profile), MUSIC_GO_ELECTRON_TEST_PACKAGE=str(package))
+                source_electron = desktop / 'node_modules/electron/dist/electron.exe'
+                helper = desktop / 'tests/prepare-electron-profile.check.cjs'
+                arguments = [str(source_electron), str(helper), '--profile=' + str(profile), '--package=' + str(package)]
+                subprocess.run(arguments, env=env, timeout=45, check=True)
+                subprocess.run(['node', str(desktop / 'tests/electron-go-package.check.cjs')], env=env, timeout=150, check=True)
+                subprocess.run(arguments + ['--verify'], env=env, timeout=45, check=True)
+                return
             subprocess.run(['go', 'test', '-run', '^(TestStandaloneOwnerPostgres|TestSubsonicPostgresHTTP)$',
                             '-timeout', '90s', '-count=1', '-v', '.'], env=env, timeout=120, check=True)
             assert args.package_directory is not None, 'Package directory required'

@@ -8,6 +8,8 @@ test('packaged name change retains connection and local Core; explicit QA profil
  const paths={appData:dir,userData:old};const app={isPackaged:true,commandLine:{hasSwitch:()=>false},getPath:key=>paths[key],setPath:(key,value)=>paths[key]=value};
  const profile=configureProfile(app);assert.equal(profile,path.join(dir,'music-core-desktop'));assert.equal(new Connections(profile,{}).data.activeId,'saved');assert.equal(fs.readFileSync(path.join(profile,'local-core','marker'),'utf8'),'existing DB');
  app.commandLine.hasSwitch=()=>true;paths.userData=path.join(dir,'qa');assert.equal(configureProfile(app),paths.userData);
+ app.commandLine.getSwitchValue=()=>path.join(dir,'explicit-qa');assert.equal(configureProfile(app),path.join(dir,'explicit-qa'));
+ app.commandLine.getSwitchValue=()=> 'relative';assert.throws(()=>configureProfile(app),/절대 경로/);
 });
 test('incomplete or empty primary restores nonempty backup; unreadable settings fail without deletion',t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'music-profile-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
