@@ -74,7 +74,9 @@ func (stage *scanLocalStage) add(item scanLocalStaged) error {
 	return nil
 }
 
-func (s *server) localScanEnabled() bool { return runtime.GOOS == "linux" && s.metadata != nil }
+func (s *server) localScanEnabled() bool {
+	return (runtime.GOOS == "linux" || runtime.GOOS == "windows") && s.metadata != nil
+}
 
 func (s *server) scanLibrary(ctx context.Context, library, job string, progress func(map[string]any) error) (map[string]any, error) {
 	var kind string
