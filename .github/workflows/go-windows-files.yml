@@ -8,6 +8,9 @@ on:
       - 'platforms/desktop/local-core.cjs'
       - 'platforms/desktop/player-protocol.cjs'
       - 'platforms/desktop/tests/local-core*'
+      - 'platforms/desktop/tests/sqlite-migration*'
+      - 'scripts/export_desktop_sqlite.py'
+      - 'scripts/test_export_desktop_sqlite.py'
   workflow_dispatch:
 
 permissions:
@@ -43,9 +46,11 @@ jobs:
         run: go vet ./...
       - name: Check desktop lifecycle preservation and folder grants
         run: |
+          python ../scripts/test_export_desktop_sqlite.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --test ../platforms/desktop/tests/local-core.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go test -run '^TestDesktopFolderGrants$' -count=1 -v .
+          go test -run '^(TestDesktopFolderGrants|TestDesktopImportCanonical)$' -count=1 -v .
       - name: Prepare pinned FFmpeg test tools
         shell: pwsh
         run: |

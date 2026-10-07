@@ -73,6 +73,23 @@ def main():
             env['MUSIC_GO_DESKTOP_TEST_CONTROLLER'] = str(args.package_directory.resolve() / 'controller')
             subprocess.run(['node', '../platforms/desktop/tests/local-core-integration.check.cjs'],
                            env=env, timeout=120, check=True)
+            # Each migration requires a fresh, initialized target. Keep the
+            # rollback tests and the actual packaged child on separate DBs.
+            for suffix in ('unit', 'cli'):
+                database = 'musiccore_go_probe_sqlite_' + suffix
+                pg('createdb', ['-h', '127.0.0.1', '-p', str(port), '-U', 'musiccore_test', database])
+                env['MUSIC_GO_REMOTE_MEDIA_TEST_DSN'] = f'postgresql://musiccore_test:{password}@127.0.0.1:{port}/{database}'
+                profile = work / ('sqlite-' + suffix)
+                subprocess.run([sys.executable, 'integration/desktop_sqlite_fixture.py', '--output-dir', str(profile)],
+                               env=env, timeout=45, check=True)
+                if suffix == 'unit':
+                    env['MUSIC_GO_DESKTOP_IMPORT_FIXTURE'] = str(profile / 'snapshot/transfer.ndjson')
+                    subprocess.run(['go', 'test', '-run', '^TestDesktopImport', '-timeout', '90s', '-count=1', '-v', '.'],
+                                   env=env, timeout=120, check=True)
+                else:
+                    env['MUSIC_GO_SQLITE_TEST_PROFILE'] = str(profile)
+                    subprocess.run(['node', '../platforms/desktop/tests/sqlite-migration.check.cjs'],
+                                   env=env, timeout=120, check=True)
         finally:
             if (cluster / 'postmaster.pid').exists():
                 pg('pg_ctl', ['-D', str(cluster), '-m', 'fast', '-t', '30', '-w', 'stop'])

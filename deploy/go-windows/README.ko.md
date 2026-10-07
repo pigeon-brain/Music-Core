@@ -22,3 +22,7 @@ Core 데이터 이전과 설치본 교체는 별도 검증이 필요하다.
 
 동봉한 LICENSE와 licenses, BUILD.json의 고정 대응 소스 archive를 함께 보관한다.
 FFmpeg/PostgreSQL 실행 파일은 포함하지 않는다.
+
+기존 데스크톱 SQLite 이전 도구와 절차는 `tools/README.ko.md`에 포함한다.
+확인된 이전 receipt가 있어야 기존 SQLite 프로필에서 Go child를 시작할 수 있다.
+원본 SQLite/key를 자동 삭제하거나 사용자 앱을 자동 교체하지 않는다.

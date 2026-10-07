@@ -376,8 +376,13 @@ func runMain() error {
 	initializeDatabase := flag.Bool("initialize-database", false, "initialize an empty PostgreSQL schema, or check the supported revision; then exit")
 	upgradeDatabase := flag.Bool("upgrade-database", false, "upgrade a recognized Alembic PostgreSQL schema atomically without Python; then exit")
 	databasePlan := flag.Bool("database-plan", false, "inspect the known PostgreSQL revision and print pending migrations without applying them")
+	desktopImport := flag.String("import-desktop-snapshot", "", "import a verified legacy SQLite transfer into an initialized empty PostgreSQL database; then exit")
+	desktopImportSHA := flag.String("desktop-snapshot-sha256", "", "required SHA256 of the complete desktop transfer file")
 	flag.Parse()
-	maintenance := *initializeDatabase || *upgradeDatabase || *databasePlan
+	maintenance := *initializeDatabase || *upgradeDatabase || *databasePlan || *desktopImport != ""
+	if (*desktopImport != "" && (*initializeDatabase || *upgradeDatabase || *databasePlan)) || (*desktopImport == "" && *desktopImportSHA != "") {
+		return errors.New("choose one database maintenance operation; snapshot hash requires desktop import")
+	}
 	if *desktop && (!*standalone || maintenance) {
 		return errors.New("desktop requires standalone without database maintenance")
 	}
@@ -385,7 +390,7 @@ func runMain() error {
 		return errors.New("choose one database maintenance operation")
 	}
 	token := os.Getenv("MUSIC_CORE_TOKEN")
-	if !maintenance && len(token) < 24 {
+	if (!maintenance || *desktopImport != "") && len(token) < 24 {
 		return errors.New("MUSIC_CORE_TOKEN must be configured (24+ characters)")
 	}
 	dsn := strings.Replace(os.Getenv("MUSIC_DATABASE_URL"), "postgresql+psycopg://", "postgresql://", 1)
@@ -447,6 +452,13 @@ func runMain() error {
 		}
 		log.Printf("PostgreSQL schema ready at revision %s; no HTTP server started", standaloneSchemaHead)
 		return nil
+	}
+	if *desktopImport != "" {
+		receipt, err := importDesktopSnapshot(ctx, pool, *desktopImport, *desktopImportSHA, token, os.Getenv("MUSIC_DATABASE_URL"))
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(receipt)
 	}
 	if *upgradeDatabase || *databasePlan {
 		plan, e := upgradeStandaloneDatabase(ctx, pool, *upgradeDatabase)

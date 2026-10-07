@@ -80,7 +80,7 @@ def main():
     if 'go1.27.1 ' not in version: raise ValueError('Expected Go 1.27.1')
     tree = subprocess.check_output(['git', 'rev-parse', args.ref+'^{tree}'], cwd=ROOT, text=True).strip()
     # Only product source, build recipes and notices; no repository-wide archive.
-    selectors = ['server-go', 'controller', 'platforms/desktop/package.json', 'deploy/go-'+args.target, 'scripts/package_go_linux.py', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
+    selectors = ['server-go', 'controller', 'platforms/desktop/package.json', 'deploy/go-'+args.target, 'scripts/package_go_linux.py', 'scripts/export_desktop_sqlite.py', 'scripts/test_export_desktop_sqlite.py', 'core/scanner.py', 'docs/desktop-sqlite-transfer.ko.md', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
     snapshot = subprocess.check_output(['git', 'archive', '--format=tar', tree, '--', *selectors], cwd=ROOT)
     output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='.build-', dir=output) as tmp:
@@ -124,6 +124,10 @@ def main():
         finally: link.unlink()
         shutil.copytree(controller/'dist', runtime/'controller')
         shutil.rmtree(controller/'dist')
+        (runtime/'tools').mkdir()
+        shutil.copy2(source/'scripts/export_desktop_sqlite.py', runtime/'tools/export_desktop_sqlite.py')
+        shutil.copy2(source/'server-go/schema/bootstrap_c81925a30f62.sql', runtime/'tools/bootstrap_c81925a30f62.sql')
+        shutil.copy2(source/'docs/desktop-sqlite-transfer.ko.md', runtime/'tools/README.ko.md')
         shutil.copytree(source/'server-go/licenses', runtime/'licenses/go')
         shutil.copytree(source/'server-go/internal/metadatalib', runtime/'licenses/metadata', ignore=shutil.ignore_patterns('*.go','taglib.wasm'))
         copy_notice(bridge/'taglib', runtime/'licenses/taglib')
