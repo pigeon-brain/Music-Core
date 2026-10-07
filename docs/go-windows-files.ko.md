@@ -226,5 +226,12 @@ Linux의 실제 Go child+새 UTF8 PostgreSQL+합성 WAV에서 네이티브 proxy
 key 무변경 검사도 통과했다. 변경된 Desktop JS의 선별 lint를 실행했다. VM의
 Node 22는 TypeScript 기능 없이 빌드되어 로컬 시험 loader에서 이미 설치된
 TypeScript로 plugin만 변환했다. 검사 규칙·repository 설정은 바꾸지 않았다.
-Windows native CI에도 같은 실제 child/추출 ZIP 통합을 추가했다. 결과는 후속
-검증으로 기록하며 이 문서 작성 시 사용자 앱 설치나 PostgreSQL 번들은 없다.
+[Windows native CI 37687471409](https://github.com/kimwoo666/Music-Core/actions/runs/37687471409)는
+소스 `efcf77147e1a435ffd1134153c6c940e7ed92100`, tree
+`247d4eb41db38edd30739017830e020ed9e9f856`에서 빌드·vet·95개 Go 시험을
+skip 없이 통과했다. Windows가 직접 만든 ZIP과 실제 Node 실행기로 위 네
+데스크톱 통합 흐름도 모두 통과했다. 최초 Windows 시험의 raw 임시 경로 비교를
+OS 정규화 경로 비교로 수정했으며 제품의 경로 검증을 완화하지 않았다.
+Linux에서 별도로 만든 같은 소스 ZIP도 83개 manifest와 archive SHA를 검증했다.
+이 로컬 ZIP 자체를 Windows에서 실행한 결과와 native CI가 직접 만든 ZIP의
+실행 결과는 구분한다. 사용자 Electron 앱 설치나 PostgreSQL 번들은 아직 없다.
