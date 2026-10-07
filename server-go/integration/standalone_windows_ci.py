@@ -1,5 +1,6 @@
 """Own and clean one disposable loopback PostgreSQL cluster for Windows tests."""
 import argparse
+import json
 import os
 from pathlib import Path
 import secrets
@@ -80,9 +81,17 @@ def main():
                 assert source_electron.is_relative_to(desktop / 'node_modules') and source_electron.name == 'electron.exe'
                 helper = desktop / 'tests/prepare-electron-profile.check.cjs'
                 arguments = [str(source_electron), str(helper), '--profile=' + str(profile), '--package=' + str(package)]
-                subprocess.run(arguments, env=env, timeout=45, check=True)
+                def credential_probe(verify=False):
+                    result = subprocess.run(arguments + (['--verify'] if verify else []), env=env, timeout=45)
+                    receipt = json.loads((profile / ('native-credential-verify.json' if verify else 'native-credential-prepare.json')).read_text())
+                    # GUI Electron's console is not guaranteed to reach CI stdout.
+                    # Report only the fixture's sanitized completion, never a secret.
+                    print(('PASS' if receipt['ok'] else 'FAIL') + ' synthetic Windows credential probe: ' + receipt['phase'], flush=True)
+                    assert receipt['ok'], receipt.get('error', 'No completion')
+                    result.check_returncode()
+                credential_probe()
                 subprocess.run(['node', str(desktop / 'tests/electron-go-package.check.cjs')], env=env, timeout=150, check=True)
-                subprocess.run(arguments + ['--verify'], env=env, timeout=45, check=True)
+                credential_probe(True)
                 return
             subprocess.run(['go', 'test', '-run', '^(TestStandaloneOwnerPostgres|TestSubsonicPostgresHTTP)$',
                             '-timeout', '90s', '-count=1', '-v', '.'], env=env, timeout=120, check=True)
