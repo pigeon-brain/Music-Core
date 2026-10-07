@@ -5,7 +5,8 @@ async function main(){
  const databaseURL=process.env.MUSIC_GO_REMOTE_MEDIA_TEST_DSN;
  const parsed=new URL(databaseURL);
  assert.ok(parsed.pathname.startsWith('/musiccore_go_probe_'));
- assert.ok(['127.0.0.1','localhost',''].includes(parsed.hostname)||parsed.hostname==='tw858');
+ assert.ok(['127.0.0.1','localhost',''].includes(parsed.hostname));
+ if(!parsed.hostname)assert.ok(path.isAbsolute(parsed.searchParams.get('host')||''));
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'musiccore-go-desktop-'));
  const music=path.join(directory,'음악 🎵');fs.mkdirSync(music);
  const wav=Buffer.alloc(44+44100*4);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(2,22);wav.writeUInt32LE(44100,24);wav.writeUInt32LE(176400,28);wav.writeUInt16LE(4,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);

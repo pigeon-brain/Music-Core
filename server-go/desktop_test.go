@@ -16,6 +16,14 @@ func TestDesktopFolderGrants(t *testing.T) {
 	s := newServer(nil, token, nil)
 	s.lifecycle = &standaloneLifecycle{config: standaloneSettings{desktop: true}}
 	root := t.TempDir()
+	expected, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected, err = filepath.Abs(expected)
+	if err != nil {
+		t.Fatal(err)
+	}
 	file := filepath.Join(root, "song.wav")
 	if err := os.WriteFile(file, []byte("synthetic"), 0600); err != nil {
 		t.Fatal(err)
@@ -61,11 +69,11 @@ func TestDesktopFolderGrants(t *testing.T) {
 	}
 	workers.Wait()
 	roots := s.standaloneAllowedRoots()
-	if len(roots) != 1 || roots[0] != root {
+	if len(roots) != 1 || roots[0] != expected {
 		t.Fatal("grants were duplicated or changed")
 	}
 	roots[0] = "caller must not mutate policy"
-	if s.standaloneAllowedRoots()[0] != root {
+	if s.standaloneAllowedRoots()[0] != expected {
 		t.Fatal("policy snapshot aliases live roots")
 	}
 	s.lifecycle.config.desktop = false
