@@ -197,3 +197,18 @@ func TestTracksPostgresSourceCountRange(t *testing.T) {
 		t.Fatal("service maxima must be added without int32 overflow or counting aliases twice")
 	}
 }
+
+func TestTracksPostgresEscapedUnicodeMetadata(t *testing.T) {
+	ctx, tx := tracksTestTransaction(t)
+	_, err := tx.Exec(ctx, `UPDATE file_assets SET tags='{"title":"\ud55c\uae00 / \u65e5\u672c / \ud83c\udfb5"}'::json WHERE id='a';
+ UPDATE artist_indexes SET values='{"artist":["\u65e5\u672c"],"album_artist":["\ud55c\uae00"]}'::json WHERE asset_id='a';
+ UPDATE provider_user_state SET values='{"favorite":true,"rating":4,"unused":"\u65e5\u672c"}'::json WHERE asset_id='a';
+ UPDATE core_user_state SET values='{"favorite":true,"unused":"\ud55c\uae00"}'::json WHERE recording_id='ra' AND user_id='owner';`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	total, items := tracksTestPage(t, ctx, tx, principal{User: "owner", Libraries: []string{"public"}}, `{"asset_ids":["a"],"rule":{"kind":"condition","field":"favorite","op":"eq","value":true}}`)
+	if total != 1 || len(items) != 1 || items[0].Metadata["title"] != "한글 / 日本 / 🎵" {
+		t.Fatalf("Unicode page failed: %d %#v", total, items)
+	}
+}

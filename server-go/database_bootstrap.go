@@ -41,6 +41,9 @@ func bootstrapStandaloneDatabase(ctx context.Context, pool *pgxpool.Pool, bootst
 		defer cancel()
 		_ = tx.Rollback(cleanup)
 	}()
+	if err = requireDatabaseUTF8(ctx, tx); err != nil {
+		return err
+	}
 	var owned bool
 	if err = tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(714260102)`).Scan(&owned); err != nil || !owned {
 		return errors.New("database is owned by another Go process; initialization refused")

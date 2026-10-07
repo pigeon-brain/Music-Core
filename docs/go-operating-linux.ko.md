@@ -22,6 +22,18 @@ Tailscale 신원과 HTTPS 인증서를 서비스 중복 실행 없이 이전해 
 옵션과 서버용 DB 소유자를 명시한다. SQL_ASCII를 UTF8로 바꾼 것으로 가정하거나
 `pg_database` 카탈로그를 직접 수정하지 않는다.
 
+재발 방지 코드에서는 standalone 시작과 DB 초기화 전에 실제 `server_encoding`을
+조회해 UTF8을 요구한다. 지원하지 않는 문자셋이면 스키마 쓰기나 runtime worker
+시작 전에 설명과 함께 거부하며 DB는 수정하지 않는다. 이 검사를 추가한 새 바이너리는
+아직 SQL_ASCII인 운영 DB에 배포하지 않았다. 기존 운영 실행본은 유지한다.
+
+별도 PostgreSQL의 SQL_ASCII DB에서 Unicode JSON 변환의 `22P05` 오류를 재현하고,
+초기화·시작 거부 후 기존 테이블과 JSON 원문이 보존되는 것을 확인했다. UTF8 DB에서는
+실제 초기화/시작 검사와 좋아요 곡 조회에서 한글·일본어·이모지 메타데이터가 통과했다.
+같이 영향을 받는 초기화의 반복 실행·비어 있지 않은 스키마 거부·DDL rollback·소유권
+잠금 검사도 통과했다. 해당 검사는 실제 PostgreSQL에서 실행했으며 skip하지 않았다.
+`go build ./...`와 `go vet ./...`도 통과했다.
+
 ## 실제 적용한 실행본
 
 - 소스 커밋: `cceb8a512bbe068b986a55c3e5363af02060cc71`.

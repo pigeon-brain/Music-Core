@@ -135,6 +135,9 @@ func standaloneDatabaseReady(ctx context.Context, pool *pgxpool.Pool) error {
 	if err := pool.Ping(ctx); err != nil {
 		return err
 	}
+	if err := requireDatabaseUTF8(ctx, pool); err != nil {
+		return err
+	}
 	_, err := pool.Exec(ctx, `SELECT l.id,l.root,l.root_identity,l.catalog_revision,
         t.digest,t.user_id,t.library_ids,t.revoked,
         p.id,p.output_id,p.output_generation,p.queue,p.auto_dj,
