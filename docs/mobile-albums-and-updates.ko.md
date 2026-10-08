@@ -10,4 +10,6 @@
 
 웹은 접속한 서버의 `assets/player-update.json`을 확인한다. 설치형은 현재 또는 저장된 Music Core 연결의 같은 파일을 OS 어댑터에서 확인한다. 음악 공급자를 임의로 바꾸거나 토큰을 외부 GitHub로 보내지 않는다. 저장된 Core 연결이 전혀 없는 외부 서버 전용 플레이어에는 현재 자동 배포 정보 채널이 없다. 확인 실패는 재생을 막지 않고 수동 확인 때만 안내한다. 서버에는 실제 게시된 최신 버전과 해당 플랫폼만 등록한다. 소스의 기본 파일은 `published:false`이며 후보 빌드만으로 업데이트를 알리지 않는다.
 
-Windows는 기존 Go Electron 후보 workflow, Linux·Android는 Player batch release preparation workflow에서 같은 소스로 빌드한다. Linux 후보는 Go·Controller·라이선스·대응 소스·플레이어 manifest/SHA를 포함한다. Android는 compile 및 변경한 CoreHttp/ConnectionProfiles 기존 검사를 실행하고 **서명하지 않은 후보**만 보관한다. 원래0.3.107 서명 키가 이 VM에 없으므로 기존 설치에 덮어 설치되는 APK·정식 묶음 Release는 아직 준비되지 않았다. 후보 빌드와 GitHub Release 게시를 구분한다.
+Windows는 기존 Go Electron workflow, Linux·Android는 Player batch release preparation workflow에서 같은 소스로 빌드했다. Android compile 및 변경한 CoreHttp/ConnectionProfiles 기존 검사와 세 플랫폼 후보 빌드가 통과했다. 원래 서명 키를 승인된 비공개 경로로 수신하고 기존0.3.107 APK와 공개 인증서 일치를 확인한 뒤 VM에서 직접 서명했다. applicationId 유지·versionCode108·앱 내용과 Controller38개 파일 보존을 확인했다.
+
+[v0.4.0 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.0)에 Windows·Linux 플레이어, 각 OS의 Go Core 독립 패키지, Android APK, 대응 소스와 manifest/SHA256SUMS를 함께 게시했다. 첨부10개의 GitHub SHA256을 업로드 뒤 별도 조회로 확인했다. 서명 키·비밀번호는 GitHub·APK·공개 로그에 포함하지 않았다. 운영 웹의 배포 안내는 실제 게시된0.4.0으로 갱신했다. 기존 설치 앱에 자동 설치한 것은 아니며 휴대폰 실기기 검증은 보류 상태다.
