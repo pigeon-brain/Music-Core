@@ -222,6 +222,36 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
   },[state?.output.id,state?.output.connected]);
 
   return {
+    automaticRecommendation: (enabled: boolean) => exclusive(async () => {
+      let current=stateRef.current;
+      if(!current)throw new Error('재생 세션을 불러오는 중입니다.');
+      if(!enabled){
+        const result=await api<CommandResult>(`/playback/sessions/${current.id}/autodj`,'PUT',{
+          command_id:eventId(),expected_version:current.version,enabled:false});
+        if(stateRef.current?.id===result.session.id)ingest(result.session);
+        return;
+      }
+      const seed=current.current?.asset_id,session=current.id;
+      if(!seed)throw new Error('먼저 곡을 선택하세요.');
+      const recipe={sources:[{name:'음향 추천',kind:'sonic',weight:100,seed_asset_id:seed}],count:30,
+        artist_gap:2,album_gap:3,exclude_recent:30};
+      const preview=await api<{selected:number;warnings:string[]}>('/discovery/preview','POST',{recipe});
+      if(!preview.selected)throw new Error(preview.warnings.join(' ')||'현재 곡의 추천 후보가 없습니다.');
+      if(stateRef.current?.id!==session||stateRef.current.current?.asset_id!==seed)throw new Error('재생 곡이 바뀌었습니다. 현재 곡으로 다시 켜세요.');
+      const recipes=await api<{id:string;name:string;version:number}[]>('/mix/recipes');
+      const saved=recipes.find(value=>value.id===session);
+      if(saved&&!saved.name.startsWith('자동 추천 · '))throw new Error('기존 믹스를 보존하기 위해 자동 추천을 시작하지 않았습니다.');
+      await api('/mix/recipes/'+session,'PUT',{name:'자동 추천 · '+current.name,recipe,expected_version:saved?.version??0});
+      if(stateRef.current?.id!==session)throw new Error('재생 세션이 바뀌었습니다. 다시 켜세요.');
+      if(stateRef.current.repeat_mode!=='off')await issue('repeat',{repeat_mode:'off'});
+      if(stateRef.current?.shuffled)await issue('shuffle',{shuffled:false});
+      current=stateRef.current;
+      if(!current||current.id!==session)throw new Error('재생 세션을 확인하세요.');
+      const result=await api<CommandResult>(`/playback/sessions/${session}/autodj`,'PUT',{
+        command_id:eventId(),expected_version:current.version,enabled:true,recipe_id:session,
+        target:20,low_water:5,sonic_seed_mode:'current'});
+      if(stateRef.current?.id===result.session.id)ingest(result.session);
+    }),
     volume, tools, get state(){return stateRef.current;}, sessions, busy: busy || !connected, connected, audio, clientId: clientId.current, refresh,
     positionSnapshot:()=>({state:stateRef.current,receivedAt:receivedAt.current}),
     qualityProfileId: NativeEndpoint.present() ? clientId.current : browserProfileId(),

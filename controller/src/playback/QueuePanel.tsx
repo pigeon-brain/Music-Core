@@ -4,6 +4,7 @@ import {pageOffset} from '../listPage';
 import {useBackAction} from '../useBackAction';
 import type {PlaybackClient} from './usePlayback';
 import QueueList from './QueueList';
+import AutomaticRecommendation from './AutomaticRecommendation';
 import './queuePanel.css';
 
 const PAGE_SIZE = 100;
@@ -48,6 +49,7 @@ export default function QueuePanel({client, close, run}: {
   return <aside id="playback-queue-panel" className="queue-panel" aria-labelledby="queue-panel-title" ref={panel}>
     <header className="queue-panel-header"><div><h2 id="queue-panel-title">재생목록 <span>{entries.length.toLocaleString()}곡</span></h2></div>
       <button className="icon-button" aria-label="재생목록 닫기" onClick={close}><X size={20}/></button></header>
+    <AutomaticRecommendation client={client} run={run}/>
     <div className="queue-panel-tools"><span>끌어서 순서 변경</span><div>
       <button className="icon-button" aria-label="재생목록 한 단계 되돌리기" title="마지막 편집 되돌리기" disabled={client.busy||!client.canUndo} onClick={()=>run(client.undo)}><Undo2 size={17}/></button>
       <button className="icon-button" aria-label="현재 곡 위치" title="현재 곡 위치" disabled={currentIndex < 0} onClick={locateCurrent}><LocateFixed size={17}/></button>

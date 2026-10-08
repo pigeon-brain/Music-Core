@@ -1,0 +1,7 @@
+.automatic-recommendation{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex:none;color:inherit}
+.automatic-recommendation>svg{flex:none;color:var(--accent)}
+.automatic-recommendation>div{flex:1;min-width:0}
+.automatic-recommendation strong{font-size:13px}
+.automatic-recommendation p,.automatic-recommendation small{display:block;font-size:11px;line-height:1.5;margin:4px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.automatic-recommendation>button{flex:none;min-height:40px;min-width:56px;padding:8px 12px}
+.automatic-recommendation>button[aria-checked=true]{background:var(--accent);color:#fff;border-color:var(--accent)}

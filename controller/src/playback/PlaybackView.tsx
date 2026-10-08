@@ -6,6 +6,7 @@ import { stateLabel } from './types';
 import type { PlaybackClient } from './usePlayback';
 import Artwork from '../Artwork';
 import QueueList from './QueueList';
+import AutomaticRecommendation from './AutomaticRecommendation';
 import ListPagination, {usePageSize} from '../ListPagination';
 import { pageOffset } from '../listPage';
 import { SignalPath } from './StreamSettings';
@@ -66,6 +67,7 @@ export function PlaybackQueue({ client, run }: Props) {
     {state.auto_dj?.enabled&&<p role="status">AutoDJ · {state.auto_dj.recipe_name} · {state.auto_dj.message}</p>}
     {!entries.length && <div className="empty"><ListMusic size={38} /><h3>큐가 비어 있습니다</h3><p>곡·앨범·재생목록의 ‘큐에 추가’ 버튼으로 추가합니다.</p></div>}
     <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={entries.length} change={changePage} disabled={client.busy} label="재생 큐 페이지" />
+    <AutomaticRecommendation client={client} run={run}/>
     <QueueList client={client} offset={offset} size={pageSize} changePage={changePage}/>
     <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={entries.length} change={changePage} disabled={client.busy} label="재생 큐 아래 페이지" />
   </section>;
