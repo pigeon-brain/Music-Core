@@ -88,8 +88,11 @@ def main():
         verification = subprocess.run([str(tools[-1]), "verify", "--print-certs", str(previous)],
                                       capture_output=True, text=True)
         assert verification.returncode == 0, "Existing APK signature verification failed"
-        certificates = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)", verification.stdout)
-        actual_certificates = [c.lower() for c in certificates]
+        certificate_output = verification.stdout + verification.stderr
+        certificates = re.findall(r"certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", certificate_output)
+        actual_certificates = sorted(set(c.replace(":", "").lower() for c in certificates))
+        if not actual_certificates:
+            print("Public APK verification output: " + certificate_output)
         assert actual_certificates, "Existing APK certificate SHA256 not found"
         report = {"source_commit": SOURCE, "original_apk_signature_verified": True,
                   "original_apk_certificate_sha256": actual_certificates,
