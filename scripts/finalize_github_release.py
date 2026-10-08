@@ -106,7 +106,7 @@ def signed_apk(request, folder):
 
 def windows_core(desktop, source, output):
     """Repackage the very same verified Go binary with its original Controller."""
-    folder=output.parent/'windows-core';folder.mkdir()
+    folder=output.parent.parent/'windows-core';folder.mkdir()
     with zipfile.ZipFile(desktop) as archive:
         manifest=json.loads(archive.read('MANIFEST.json'))
         lookup={row['path']:row for row in manifest}
@@ -164,6 +164,7 @@ def main():
         feed={'version':'0.4.0','published':True,'platforms':['windows','linux','android','web'],
               'notes':['Go 독립 서버','검색 단일·전체 재생과 자동 추천','모바일 앨범 크기·표지 스크롤 개선']}
         (out/'player-update.json').write_text(json.dumps(feed,ensure_ascii=False,indent=2)+'\n')
+        assert all(p.is_file() for p in out.iterdir()), 'Only deliverable files may become release assets'
         rows=[dict(name=p.name,bytes=p.stat().st_size,sha256=digest(p)) for p in sorted(out.iterdir())]
         manifest={'version':'0.4.0','source_commit':request['source_commit'],'source_tree':request['source_tree'],
                   'files':rows,'android_certificate_sha256':request['android']['certificate_sha256'],
