@@ -50,6 +50,7 @@ scripts/*
 !scripts/install_windows_release.py
 !scripts/set-version.py
 !scripts/check-publication.py
+!scripts/github_release_transfer.py
 deploy/artist-resolution-remote.py
 deploy/update-controller.py
 platforms/desktop/native/*.node

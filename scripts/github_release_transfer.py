@@ -1,0 +1,100 @@
+"""Transfer already-built public APK bytes using Git data API, without any key.
+
+The private repository's scoped workflow token stays in Actions. Unreferenced
+blobs carry only existing APK/candidate bytes, never credentials, and are not
+added to a branch or source history. This bridges clients whose artifact file
+materialization fails; signing itself occurs on the development host.
+"""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import zipfile
+
+
+REPOSITORY = "kimwoo666/Music-Core"
+SOURCE = "6ddd860117283d2b528d8f83d279164b6c54eb12"
+ARTIFACT_ID = 11527602817
+ARTIFACT_SHA256 = "2b4b688bc3d7fdb89bf688d98f1549abe35203a99be3ba3c65acb7dbf4c3e367"
+PREVIOUS_ASSET = 612005322
+PREVIOUS_SHA256 = "1bb144690cec485cd003c11fe3708676fddf482606c32097f714019eca4d8f2a"
+CERTIFICATE = "3bb265cbc659a3372f01936101804e0d588cd30a890a22d8c31c58c8215c8c85"
+
+
+def gh_api(endpoint, payload=None, output=None, binary=False):
+    cmd = ["gh", "api", endpoint]
+    if binary:
+        cmd += ["-H", "Accept: application/octet-stream"]
+    if payload is not None:
+        cmd += ["--method", "POST", "--input", "-"]
+    data = None if payload is None else json.dumps(payload).encode()
+    if output is not None:
+        with output.open("xb") as stream:
+            result = subprocess.run(cmd, input=data, stdout=stream, stderr=subprocess.PIPE)
+    else:
+        result = subprocess.run(cmd, input=data, capture_output=True)
+    if result.returncode:
+        raise RuntimeError(f"GitHub API operation failed: {endpoint}")
+    return None if output is not None else json.loads(result.stdout)
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def stage(path):
+    rows = []
+    with path.open("rb") as stream:
+        while chunk := stream.read(512_000):
+            blob = gh_api(f"/repos/{REPOSITORY}/git/blobs", {
+                "content": base64.b64encode(chunk).decode(), "encoding": "base64",
+            })
+            expected = hashlib.sha1(f"blob {len(chunk)}\0".encode() + chunk).hexdigest()
+            assert blob["sha"] == expected
+            rows.append({"sha": expected, "bytes": len(chunk)})
+    return {"name": path.name, "bytes": path.stat().st_size,
+            "sha256": sha256(path), "chunks": rows}
+
+
+def main():
+    assert os.environ["GITHUB_REPOSITORY"] == REPOSITORY
+    with tempfile.TemporaryDirectory(prefix="musiccore-public-apk-") as folder:
+        root = Path(folder)
+        metadata = gh_api(f"/repos/{REPOSITORY}/actions/artifacts/{ARTIFACT_ID}")
+        assert metadata["workflow_run"]["head_sha"] == SOURCE
+        assert not metadata["expired"] and metadata["digest"] == "sha256:" + ARTIFACT_SHA256
+        candidate_zip = root / "candidate.zip"
+        gh_api(f"/repos/{REPOSITORY}/actions/artifacts/{ARTIFACT_ID}/zip", output=candidate_zip)
+        assert sha256(candidate_zip) == ARTIFACT_SHA256
+        candidate = root / "MusicCore-0.4.0-unsigned.apk"
+        with zipfile.ZipFile(candidate_zip) as archive:
+            build = json.loads(archive.read("BUILD.json"))
+            assert build["source_commit"] == SOURCE and build["signed"] is False
+            info = archive.getinfo(candidate.name)
+            assert info.file_size < 30_000_000
+            candidate.write_bytes(archive.read(info))
+            expected = next(row for row in build["files"] if row["name"] == candidate.name)
+            assert sha256(candidate) == expected["sha256"]
+        previous = root / "MusicCore-0.3.107-dev.apk"
+        gh_api(f"/repos/{REPOSITORY}/releases/assets/{PREVIOUS_ASSET}", output=previous, binary=True)
+        assert sha256(previous) == PREVIOUS_SHA256
+        tools = sorted((Path(os.environ["ANDROID_HOME"]) / "build-tools").glob("*/apksigner"))
+        assert tools
+        verification = subprocess.run([str(tools[-1]), "verify", "--print-certs", str(previous)],
+                                      capture_output=True, text=True)
+        assert verification.returncode == 0, "Existing APK signature verification failed"
+        certificates = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)", verification.stdout)
+        assert [c.lower() for c in certificates] == [CERTIFICATE]
+        report = {"source_commit": SOURCE, "original_apk_signature_verified": True,
+                  "original_apk_certificate_sha256": CERTIFICATE,
+                  "files": [stage(previous), stage(candidate)], "contains_signing_key": False}
+        print("MUSICCORE_APK_TRANSFER " + json.dumps(report, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()
