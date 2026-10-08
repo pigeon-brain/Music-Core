@@ -44,6 +44,15 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
         }.generateKey()
     }
     fun current()=prefs.getString("active","") ?: ""
+    suspend fun playerUpdates():JSONObject {
+        val rows=items();var selected:JSONObject?=null
+        for(i in 0 until rows.length()) {val row=rows.getJSONObject(i);if(row.optString("kind")=="core") {if(selected==null||row.getString("id")==current())selected=row}}
+        val row=selected ?: error("업데이트 정보를 제공하는 저장된 Music Core 연결이 없습니다.")
+        val target=CoreApi.origin(row.getString("url"))
+        val (status,text)=CoreHttp.shared.exchange(target+"/assets/player-update.json","/player-updates","GET",null,credential(row.getString("id")))
+        require(status==200&&text.length<=16384) {"업데이트 정보를 확인하지 못했습니다."}
+        return JSONObject(text)
+    }
     fun context():JSONObject? = current().takeIf {it.isNotBlank()}?.let {id->
         JSONObject(item(id).toString()).apply {remove("secret");remove("iv");remove("transportSecret");remove("transportIv")}
     }

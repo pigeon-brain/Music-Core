@@ -1,0 +1,111 @@
+name: Player batch release preparation
+
+on:
+  push:
+    paths:
+      - 'controller/**'
+      - 'platforms/android/**'
+      - 'platforms/desktop/**'
+      - 'VERSION'
+      - '.github/workflows/player-release-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: player-release-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the common Controller
+        run: npm --prefix controller ci && npm --prefix controller run build
+      - name: Compile Android adapters and affected transport/profile checks
+        working-directory: platforms/android
+        run: |
+          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*CoreHttpTest' --tests '*ConnectionProfilesTest'
+      - name: Preserve unsigned candidate without substituting a new identity
+        run: |
+          mkdir -p "$RUNNER_TEMP/musiccore-android-candidate"
+          cp platforms/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/musiccore-android-candidate/MusicCore-$(cat VERSION)-unsigned.apk"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'musiccore-android-candidate'
+          apk=next(root.glob('*.apk'))
+          rows=[dict(name=apk.name,bytes=apk.stat().st_size,sha256=hashlib.sha256(apk.read_bytes()).hexdigest())]
+          (root/'BUILD.json').write_text(json.dumps(dict(source_commit=os.environ['GITHUB_SHA'],files=rows,signed=False,existing_installation_upgrade=False,physical_phone_tested=False),indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: musiccore-android-unsigned-candidate
+          path: ${{ runner.temp }}/musiccore-android-candidate
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version-file: server-go/go.mod
+          cache: false
+      - name: Install locked common UI and player dependencies
+        run: npm --prefix controller ci && npm --prefix platforms/desktop ci
+      - name: Obtain pinned metadata sources and build Core package
+        run: |
+          go -C server-go mod download all
+          mkdir "$RUNNER_TEMP/musiccore-metadata-sources"
+          curl --fail --location 'https://codeload.github.com/deluan/go-taglib/tar.gz/1975cb12f59d86048b8d07d04f9d6b4c80623c31' -o "$RUNNER_TEMP/musiccore-metadata-sources/bridge.tar.gz"
+          curl --fail --location 'https://codeload.github.com/taglib/taglib/tar.gz/1b94b93762636ebe5733180c3e825be4621e4c7f' -o "$RUNNER_TEMP/musiccore-metadata-sources/taglib.tar.gz"
+          curl --fail --location 'https://codeload.github.com/nemtrif/utfcpp/tar.gz/63d64de49fd6b829f7c8694df5ab2ee625cb7134' -o "$RUNNER_TEMP/musiccore-metadata-sources/utfcpp.tar.gz"
+          python scripts/package_go_linux.py --ref "$GITHUB_SHA" --go "$(command -v go)" --bridge-source "$RUNNER_TEMP/musiccore-metadata-sources/bridge.tar.gz" --taglib-source "$RUNNER_TEMP/musiccore-metadata-sources/taglib.tar.gz" --utfcpp-source "$RUNNER_TEMP/musiccore-metadata-sources/utfcpp.tar.gz" --output-dir "$RUNNER_TEMP/musiccore-linux-core"
+          mkdir "$RUNNER_TEMP/musiccore-linux-input"
+          tar -xzf "$RUNNER_TEMP"/musiccore-linux-core/*-linux-amd64.tar.gz -C "$RUNNER_TEMP/musiccore-linux-input"
+          cp -r "$RUNNER_TEMP/musiccore-linux-input/controller" controller/dist
+      - name: Package Linux player with Go and the same Controller
+        run: |
+          node platforms/desktop/package.cjs linux "--go-core-dir=$RUNNER_TEMP/musiccore-linux-input" "--out=$RUNNER_TEMP/musiccore-linux-player"
+          python - <<'PY'
+          import hashlib,json,os,tarfile
+          from pathlib import Path
+          tmp=Path(os.environ['RUNNER_TEMP']);root=tmp/'musiccore-linux-core';player=tmp/'musiccore-linux-player/MusicCore-linux-x64'
+          assert (player/'MusicCore').is_file()
+          assert json.loads((player/'resources/app/core-runtime.json').read_text())['runtime']=='go'
+          assert not (player/'resources/app/native/core/MusicCoreLocal').exists()
+          rows=[dict(path=p.relative_to(player).as_posix(),bytes=p.stat().st_size,sha256=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()) for p in sorted(player.rglob('*')) if p.is_file()]
+          (player/'MANIFEST.json').write_text(json.dumps(rows,indent=2)+'\n')
+          version=Path('VERSION').read_text().strip();archive=root/f'MusicCore-{version}-linux-x64.tar.gz'
+          with tarfile.open(archive,'x:gz') as out:out.add(player,arcname='MusicCore-linux-x64')
+          (root/'PLAYER-BUILD.json').write_text(json.dumps(dict(source_commit=os.environ['GITHUB_SHA'],installed=False,packaged=True,physical_audio_tested=False),indent=2)+'\n')
+          sums=[]
+          for p in sorted(root.iterdir()):
+              if p.is_file() and p.name!='SHA256SUMS':
+                  with p.open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
+                  sums.append(digest+'  '+p.name+'\n')
+          (root/'SHA256SUMS').write_text(''.join(sums))
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: musiccore-linux-core-player-candidate
+          path: ${{ runner.temp }}/musiccore-linux-core
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

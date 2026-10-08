@@ -15,6 +15,7 @@ function Artwork({assetId, localUrl, label = '', className = '', size = 384}: {
   const url = localUrl || (assetId ? `/api/assets/${encodeURIComponent(assetId)}/artwork?size=${size}` : '');
   const key = artworkKey(url, token, user);
   const container = useRef<HTMLSpanElement>(null);
+  const leaseRef = useRef<ReturnType<typeof acquireArtwork>|null>(null);
   const [visibility, setVisibility] = useState({near:false,onScreen:false});
   const visible=visibility.near;
   const [image, setImage] = useState({key: '', source: '',settled:false});
@@ -31,10 +32,13 @@ function Artwork({assetId, localUrl, label = '', className = '', size = 384}: {
     }
     let active = true;
     const lease = acquireArtwork(url, token, user, size,visibility.onScreen);
+    leaseRef.current=lease;
     setImage({key, source: lease.source,settled:!!lease.source});
     void lease.loaded.then(source => { if (active) setImage({key, source,settled:true}); });
-    return () => { active = false; lease.release(); };
-  }, [key, url, token, user, visible,visibility.onScreen, enabled, size,revision]);
+    return () => { active = false; leaseRef.current=null;lease.release(); };
+  }, [key, url, token, user, visible, enabled, size,revision]);
+  // Crossing the screen edge changes request priority, not the image lease.
+  useLayoutEffect(()=>{leaseRef.current?.setVisible(visibility.onScreen);},[visibility.onScreen]);
   const source = visible && enabled && image.key === key ? image.source : '';
   const pending=!!url&&(!image.settled||image.key!==key);
   return <span ref={container} className={`artwork ${className}`} aria-busy={pending}>

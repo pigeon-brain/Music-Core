@@ -46,6 +46,7 @@ import {deferredView} from './DeferredView';
 import type {FolderLocation} from './FolderBrowser';
 const FolderBrowser = React.lazy(()=>import('./FolderBrowser'));
 import HomeMixes from './HomeMixes';
+import PlayerUpdates from './PlayerUpdates';
 import {albumTaste,tasteRule} from './homeMix';
 import ArtistBrowser, {type ArtistRef} from './ArtistBrowser';
 import ArtistCredits from './ArtistCredits';
@@ -657,6 +658,7 @@ export function App() {
     );
   return (
     <ArtworkAuth.Provider value={token}><ArtworkUser.Provider value={status.user_id}>
+    <PlayerUpdates/>
     <TaskbarPreview client={playback} run={work=>void run(async()=>{await work();})}/>
     <div className={`shell ${menuOpen ? 'menu-open' : ''} ${displayPreferences.collapsed ? 'sidebar-collapsed' : ''} ${queueOpen && !playerPresent && !detail && !(mobile && menuOpen) ? 'queue-panel-open' : ''}`}>
       {menuOpen && <button className="nav-backdrop" aria-label="메뉴 닫기" onClick={() => back()} />}

@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {memo,useEffect,useRef,useState} from 'react';
 import {CalendarDays,ChevronRight,Disc3,Heart,Music2,Play,SlidersHorizontal,Star,X} from 'lucide-react';
 import Artwork from './Artwork';
 import type {Album} from './AlbumBrowser';
@@ -10,12 +10,16 @@ import {installHomeAlbumScroll} from './homeAlbumScroll';
 import './homeMixes.css';
 
 const tabs:{key:Taste;label:string}[]=[{key:'favorite',label:'좋아요 곡'},{key:'rated',label:'높은 별점 곡'},{key:'favorite-albums',label:'좋아요 앨범'},{key:'rated-albums',label:'높은 별점 앨범'}];
+const HomeAlbumCovers=memo(function HomeAlbumCovers({albums,open}:{albums:Album[];open:React.RefObject<(album:Album)=>void>}){
+  return <>{albums.map(a=><button key={a.id} onClick={()=>open.current(a)}><Artwork assetId={a.cover_id} label={a.title}/><strong title={a.title}>{a.title}</strong><small title={display(a.artists)}>{display(a.artists)}</small></button>)}</>;
+});
 export default function HomeMixes({api,playback,direct,reload,openTrack,openAlbum,browseTaste,editMix}:{api:Api;playback:PlaybackClient;direct:boolean;reload:number;openTrack:(track:Track)=>void;openAlbum:(album:Album)=>void;browseTaste:(taste:Taste)=>void;editMix:()=>void}){
   const [taste,setTaste]=useState<Taste>('favorite'),[tracks,setTracks]=useState<Track[]>([]),[albums,setAlbums]=useState<Album[]>([]);
   const [total,setTotal]=useState(0),[loading,setLoading]=useState(true),[listError,setListError]=useState('');
   const [busy,setBusy]=useState(''),[error,setError]=useState(''),[message,setMessage]=useState('');
   const [picker,setPicker]=useState(false),[years,setYears]=useState<number[]|null>(null),[yearError,setYearError]=useState('');
   const lock=useRef(false),pickerRef=useRef<HTMLDialogElement>(null),albumRow=useRef<HTMLDivElement>(null);
+  const openAlbumRef=useRef(openAlbum);openAlbumRef.current=openAlbum;
   const isAlbums=taste.endsWith('albums');
   useEffect(()=>{const abort=new AbortController();setLoading(true);setListError('');setTracks([]);setAlbums([]);setTotal(0);
     const request=isAlbums?api<{items:Album[];total:number}>('/browse/albums?'+new URLSearchParams({sort:'rating',descending:'true',limit:'30',...albumTaste(taste)}),'GET',undefined,{signal:abort.signal}):
@@ -50,7 +54,7 @@ export default function HomeMixes({api,playback,direct,reload,openTrack,openAlbu
       <div className="home-taste-actions"><button disabled={disabled||loading||total===0} aria-label={`${tabs.find(t=>t.key===taste)!.label} 믹스 재생`} onClick={()=>void mix(tabs.find(t=>t.key===taste)!.label,isAlbums?()=>homeAlbumMix(api,albumTaste(taste)):()=>homeTrackMix(api,direct,tasteRule(taste)),isAlbums)}><Play size={15}/>믹스</button><button onClick={()=>browseTaste(taste)}>모두 보기<ChevronRight size={15}/></button></div>
     </div>
     <div className="home-taste-panel" id="home-taste-panel" role="tabpanel" aria-labelledby={`home-tab-${taste}`} aria-busy={loading}>
-      {loading?<p className="home-taste-empty">불러오는 중…</p>:listError?<p className="notice error" role="alert">{listError}</p>:total===0?<p className="home-taste-empty">{taste.startsWith('favorite')?'좋아요를 누른 음악이 여기에 표시됩니다.':'별점 4점 이상인 음악이 여기에 표시됩니다.'}</p>:isAlbums?<div key={taste} ref={albumRow} className="home-taste-albums" role="region" tabIndex={0} aria-label={`${tabs.find(t=>t.key===taste)!.label} 가로 목록`}>{albums.map(a=><button key={a.id} onClick={()=>openAlbum(a)}><Artwork assetId={a.cover_id} label={a.title}/><strong title={a.title}>{a.title}</strong><small>{display(a.artists)}</small></button>)}</div>:<div className="home-taste-tracks">{tracks.map(t=><button key={t.id} disabled={disabled} onClick={()=>openTrack(t)} aria-label={`${display(t.metadata.title)} 재생`}><Artwork assetId={String(t.metadata.cover_id||t.id)}/><span><strong>{display(t.metadata.title)}</strong><small>{display(t.metadata.artist)}{taste==='rated'?` · ${t.metadata.rating}점`:''}</small></span><small>{duration(t.metadata.duration)}</small><Play size={15}/></button>)}</div>}
+      {loading?<p className="home-taste-empty">불러오는 중…</p>:listError?<p className="notice error" role="alert">{listError}</p>:total===0?<p className="home-taste-empty">{taste.startsWith('favorite')?'좋아요를 누른 음악이 여기에 표시됩니다.':'별점 4점 이상인 음악이 여기에 표시됩니다.'}</p>:isAlbums?<div key={taste} ref={albumRow} className="home-taste-albums" role="region" tabIndex={0} aria-label={`${tabs.find(t=>t.key===taste)!.label} 가로 목록`}><HomeAlbumCovers albums={albums} open={openAlbumRef}/></div>:<div className="home-taste-tracks">{tracks.map(t=><button key={t.id} disabled={disabled} onClick={()=>openTrack(t)} aria-label={`${display(t.metadata.title)} 재생`}><Artwork assetId={String(t.metadata.cover_id||t.id)}/><span><strong>{display(t.metadata.title)}</strong><small>{display(t.metadata.artist)}{taste==='rated'?` · ${t.metadata.rating}점`:''}</small></span><small>{duration(t.metadata.duration)}</small><Play size={15}/></button>)}</div>}
     </div>
     {picker&&<dialog ref={pickerRef} className="home-decade-dialog" aria-labelledby="home-decade-title" onCancel={()=>setPicker(false)} onClick={e=>{if(e.target===e.currentTarget)setPicker(false);}}><div className="section-caption"><h2 id="home-decade-title">연대 믹스</h2><button aria-label="연대 선택 닫기" onClick={()=>setPicker(false)}><X size={20}/></button></div>
       {yearError?<p role="alert" className="notice error">{yearError}</p>:years===null?<p>연대를 불러오는 중…</p>:!years.length?<p>발매 연도가 등록된 음악이 없습니다.</p>:<div className="home-decades">{years.map(year=><button key={year} disabled={disabled} onClick={()=>void mix(`${year}년대 믹스`,()=>homeTrackMix(api,direct,decadeRule(year)))}><CalendarDays size={19}/>{year}년대<Play size={15}/></button>)}</div>}{busy&&<p role="status">믹스 불러오는 중…</p>}{error&&<p className="notice error" role="alert">{error}</p>}

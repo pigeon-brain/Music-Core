@@ -91,11 +91,14 @@ export function acquireArtwork(url: string, token: string, user: string, size = 
   chosen.users++;
   if(onScreen)chosen.visibleUsers++;
   entries.delete(key); entries.set(key, chosen);
-  let released = false;
-  return {source: chosen.url, loaded: chosen.pending || Promise.resolve(chosen.url), release: () => {
+  let released = false, visible = onScreen;
+  return {source: chosen.url, loaded: chosen.pending || Promise.resolve(chosen.url), setVisible: (value:boolean) => {
+    if(released||value===visible)return;
+    chosen.visibleUsers+=value?1:-1;visible=value;
+  }, release: () => {
     if (released) return;
     released = true; chosen.users--;
-    if(onScreen)chosen.visibleUsers--;
+    if(visible)chosen.visibleUsers--;
     // React remounts can immediately acquire the same request. Cancel only
     // after that turn when the old page has no remaining image consumers.
     if(!chosen.users&&chosen.pending)queueMicrotask(()=>{

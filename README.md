@@ -109,7 +109,7 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 
 ## 설치와 개발
 
-[GitHub Releases](https://github.com/kimwoo666/Music-Core/releases)에서 Core·Windows·Linux·Android 배포 파일과 SHA-256을 받습니다. 개발판이며 자동 업데이트는 아직 제공하지 않습니다. [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
+[GitHub Releases](https://github.com/kimwoo666/Music-Core/releases)에서 게시된 배포 파일과 SHA-256을 받습니다. 0.4.0 후보는 시작 시 새 버전을 확인하고 다운로드·나중에·닫기를 제공합니다. 설치는 사용자가 선택하며 현재 묶음 Release는 준비 중입니다. [모바일 앨범과 업데이트 범위](docs/mobile-albums-and-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
 
 - [시작하기](docs/getting-started.ko.md): 구성 선택과 첫 연결
 - [개발 환경·빌드](docs/development.ko.md): 의존성 설치, 개발 실행, Windows·Linux·Android 패키징

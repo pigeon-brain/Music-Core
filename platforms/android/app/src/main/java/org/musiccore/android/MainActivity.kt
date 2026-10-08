@@ -104,6 +104,7 @@ class MainActivity: Activity() {
                             try {
                                 when(body.getString("action")) {
                                     "list"->respond(profiles.list())
+                                    "player-updates"->{respond(profiles.playerUpdates())}
                                     "context"->respond(profiles.context() ?: JSONObject.NULL)
                                     "configuration"->respond(withContext(Dispatchers.IO) {profiles.configuration(body.getString("id"))})
                                     "certificate-select"->{val selected=kotlinx.coroutines.suspendCancellableCoroutine<String?> {waiter->

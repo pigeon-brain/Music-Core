@@ -44,7 +44,18 @@ class CoreHttp(private val client: OkHttpClient = defaultClient()) {
             call.enqueue(object: Callback {
                 override fun onFailure(call: Call, e: IOException) { continuation.resumeWithException(e) }
                 override fun onResponse(call: Call, response: Response) {
-                    val result = runCatching { response.use { it.code to (it.body?.string() ?: "{}") } }
+                    val result = runCatching { response.use {
+                        val text=if(path=="/player-updates"&&it.body!=null) {
+                            val output=java.io.ByteArrayOutputStream()
+                            it.body!!.byteStream().use {stream->val buffer=ByteArray(4096)
+                                while(true){val count=stream.read(buffer);if(count<0)break
+                                    if(output.size()+count>16384)throw IOException("업데이트 정보가 너무 큽니다.")
+                                    output.write(buffer,0,count)
+                                }
+                            };output.toString("UTF-8")
+                        } else it.body?.string() ?: "{}"
+                        it.code to text
+                    } }
                     result.fold({ continuation.resume(it) }, { continuation.resumeWithException(it) })
                 }
             })

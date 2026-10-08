@@ -17,6 +17,8 @@ function wheelStep(distance:number,elapsed:number) {
 }
 
 export function installHomeAlbumScroll(row:HTMLDivElement) {
+  // A phone needs only the browser's native, compositor-driven touch scrolling.
+  if(window.matchMedia('(hover: none) and (pointer: coarse)').matches)return()=>{};
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0,mode:'wheel'|'coast'|null=null,target=0,velocity=0,lastFrame=0,deadline=0;
   let drag:Drag|null=null,blockedClick:{id:number;time:number}|null=null;

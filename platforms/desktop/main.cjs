@@ -113,6 +113,16 @@ else {
     ipcMain.handle('music-core-connections',async(event,action,body={})=>{
       trusted(event);
       if(action==='screen-awake')return screenAwake.set(body.active);
+      if(action==='player-updates'){
+        const rows=connections.data.items;
+        const item=rows.find(p=>p.id===connections.data.activeId&&p.kind==='core')||rows.find(p=>p.kind==='core');
+        if(!item)throw Error('업데이트 정보를 제공하는 저장된 Music Core 연결이 없습니다.');
+        const row=connections.hydrated(item.id),secret=connections.credential(item.id);
+        const response=await require('./connection-http.cjs').request(row,secret,row.url+'/assets/player-update.json',{signal:AbortSignal.timeout(12000),headers:secret?{Authorization:'Bearer '+secret}:{}},net.fetch.bind(net));
+        if(!response.ok||Number(response.headers.get('content-length'))>16384)throw Error('업데이트 정보를 확인하지 못했습니다.');
+        const reader=response.body.getReader();let text='',bytes=0;const decoder=new TextDecoder();
+        try{while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.length;if(bytes>16384)throw Error('업데이트 정보가 너무 큽니다.');text+=decoder.decode(part.value,{stream:true});}text+=decoder.decode();return JSON.parse(text);}finally{await reader.cancel();}
+      }
       if(action==='open-external'){
         if(typeof body.url!=='string'||body.url.length>2048)throw Error('링크 주소를 확인하세요.');
         const url=new URL(body.url);if(url.protocol!=='https:'||url.username||url.password)throw Error('HTTPS 링크만 열 수 있습니다.');

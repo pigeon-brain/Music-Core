@@ -2,7 +2,18 @@
 .album-browser .recent-albums .album-grid.album-view-grid,.album-browser .recent-albums .album-grid.album-view-stack{grid-template-columns:none;grid-auto-columns:min(100%,var(--album-cover-size,200px))}
 
 @media(max-width:760px){
- .album-browser .album-grid.album-view-grid,.album-browser .album-grid.album-view-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
- .album-browser .album-grid.album-view-compact{grid-template-columns:repeat(2,minmax(0,1fr))}
- .album-browser .recent-albums .album-grid.album-view-grid,.album-browser .recent-albums .album-grid.album-view-stack{grid-template-columns:none;grid-auto-columns:min(65vw,220px)}
+ :root{--mobile-album-size:min(184px,calc((100vw - 52px)/2));--mobile-album-gap:12px}
+ .album-browser .album-grid.album-view-grid,.album-browser .album-grid.album-view-stack,.album-browser .album-grid.album-view-compact{grid-template-columns:repeat(2,minmax(0,184px));justify-content:space-between;gap:22px var(--mobile-album-gap)}
+ .album-browser .recent-albums .album-grid.album-view-grid,.album-browser .recent-albums .album-grid.album-view-stack,.album-browser .recent-albums .album-grid.album-view-compact{grid-template-columns:none;grid-auto-columns:var(--mobile-album-size);gap:var(--mobile-album-gap)}
+ .home-mixes .home-taste-albums{grid-auto-columns:var(--mobile-album-size);gap:var(--mobile-album-gap)}
+ .home-mixes .home-taste-albums strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:14px;line-height:1.4;min-height:2.8em;overflow-wrap:anywhere}
+ .home-mixes .home-taste-albums small{font-size:12px;line-height:1.45}
+}
+@media(min-width:600px) and (max-width:760px){
+ :root{--mobile-album-size:min(184px,calc((100vw - 64px)/3))}
+ .album-browser .album-grid.album-view-grid,.album-browser .album-grid.album-view-stack,.album-browser .album-grid.album-view-compact{grid-template-columns:repeat(3,minmax(0,184px))}
+}
+@media(hover:none) and (pointer:coarse){
+ .album-card .artwork,.home-taste-albums .artwork{box-shadow:none;transition:none}
+ .album-card:hover .artwork{transform:none}
 }

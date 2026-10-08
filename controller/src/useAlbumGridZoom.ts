@@ -10,6 +10,7 @@ export function albumCoverSizeAfterWheel(size: number, deltaY: number, deltaMode
 }
 
 export function attachAlbumGridZoom(element: HTMLElement) {
+  if(window.matchMedia('(hover: none) and (pointer: coarse)').matches)return()=>{};
   const zoom = (event: WheelEvent) => {
     if (!event.ctrlKey) return;
     event.preventDefault();

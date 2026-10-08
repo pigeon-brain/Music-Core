@@ -1,5 +1,9 @@
 # 버전과 배포 파일 관리
 
+## 0.4.0 · 묶음 배포 준비
+
+Go 운영 전환·UTF8 조회 복구와 검색/라디오·모바일 앨범·선택형 업데이트 알림을 포함한 소스 후보다. 정식 태그·Release·기존 앱 업데이트 APK는 아직 게시하지 않았다. 현재 CI는 Windows Go Electron, Linux Core/플레이어, Android unsigned 후보를 만든다. Android 원래 서명 키를 확보해 기존 설치와 같은 서명으로 APK를 만든 뒤 묶음 산출물·SHA를 고정한다. [모바일 화면·업데이트·검증 범위](mobile-albums-and-updates.ko.md).
+
 ## 0.3.107 · Android 다운로드
 
 [Android APK 다운로드](https://github.com/kimwoo666/Music-Core/releases/download/v0.3.107/MusicCore-0.3.107-dev.apk) · [릴리스](https://github.com/kimwoo666/Music-Core/releases/tag/v0.3.107). 이번 GitHub 산출물은 APK·manifest·SHA256SUMS다. 같은 개발 서명과 versionCode107을 확인했으며 최신 공통 Controller37개 파일을 포함한다. 휴대폰 검증은 보류다. 비공개 저장소 접근 계정으로 로그인해야 다운로드할 수 있다. [변경·검증·플랫폼 범위](android-release-0.3.107.ko.md).
