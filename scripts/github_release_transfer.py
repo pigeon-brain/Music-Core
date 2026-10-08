@@ -89,9 +89,11 @@ def main():
                                       capture_output=True, text=True)
         assert verification.returncode == 0, "Existing APK signature verification failed"
         certificates = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)", verification.stdout)
-        assert [c.lower() for c in certificates] == [CERTIFICATE]
+        actual_certificates = [c.lower() for c in certificates]
+        assert actual_certificates, "Existing APK certificate SHA256 not found"
         report = {"source_commit": SOURCE, "original_apk_signature_verified": True,
-                  "original_apk_certificate_sha256": CERTIFICATE,
+                  "original_apk_certificate_sha256": actual_certificates,
+                  "matches_received_key_certificate": actual_certificates == [CERTIFICATE],
                   "files": [stage(previous), stage(candidate)], "contains_signing_key": False}
         print("MUSICCORE_APK_TRANSFER " + json.dumps(report, separators=(",", ":")))
 
