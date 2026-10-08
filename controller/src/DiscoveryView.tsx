@@ -55,13 +55,34 @@ export default function DiscoveryView({api,userId,playlists,playback,seed,savedP
   const invalid=(recipe.rule&&ruleError(recipe.rule))||recipe.sources.map(s=>s.rule&&ruleError(s.rule)).find(Boolean);
   useEffect(()=>{setTarget(auto?.target??20);setLowWater(auto?.low_water??5);setSeedMode(auto?.sonic_seed_mode??'fixed');},
     [state?.id,auto?.target,auto?.low_water,auto?.sonic_seed_mode]);
+  async function continuous(){
+    await playback.allowAudio();
+    const preview=await api<Preview>('/discovery/preview','POST',{recipe});
+    setResult(preview);
+    if(!preview.items.length)throw new Error(preview.warnings.join(' ')||'조건에 맞는 다음 곡이 없습니다. 기준 곡과 연결을 확인하세요.');
+    if(dirty||!version){
+      const item=await api<Saved>('/mix/recipes/'+id,'PUT',{name,recipe,expected_version:version});
+      setVersion(item.version);setDirty(false);await load();
+    }
+    const seedAsset=recipe.sources.find(s=>s.kind==='sonic')?.seed_asset_id;
+    const ids=preview.items.map(v=>v.track.id);
+    await playback.replace({asset_ids:seedAsset?[seedAsset,...ids.filter(asset=>asset!==seedAsset)]:ids});
+    if(playback.state?.repeat_mode!=='off')await playback.act('repeat',{repeat_mode:'off'});
+    if(playback.state?.shuffled)await playback.act('shuffle',{shuffled:false});
+    const current=playback.state;
+    if(!current)throw new Error('재생 세션을 확인하세요.');
+    await api(`/playback/sessions/${current.id}/autodj`,'PUT',{command_id:eventId(),expected_version:current.version,
+      enabled:true,recipe_id:id,target:20,low_water:5,sonic_seed_mode:'fixed'});
+    await playback.refresh();
+    setMessage(hasSonic?'라디오 재생 중 · 다음 곡을 자동으로 이어갑니다.':'계속 재생 중 · 다음 곡을 자동으로 이어갑니다.');
+  }
   return <section className="discovery-view">
     <div className="mix-mode" role="group" aria-label="믹스 방식">
       <button aria-pressed={!hasSonic} disabled={busy} onClick={()=>fresh({...base(),rule:recipe.rule,count:recipe.count})}><Shuffle size={24}/><span><strong>조건으로 믹스</strong><small>라이브러리에서 조건에 맞는 곡 선택</small></span></button>
       <button aria-pressed={hasSonic} disabled={busy} onClick={()=>fresh({...base(),rule:recipe.rule,count:recipe.count,artist_gap:8,album_gap:15,sources:[{name:'음향 추천',kind:'sonic',weight:100,
         seed_asset_id:state?.current?.asset_id}]},'새 라디오')}><Radio size={24}/><span><strong>곡 기반 라디오</strong><small>기준 곡과 음향이 비슷한 곡 선택</small></span></button>
     </div>
-    <p className="mix-explanation">{hasSonic?'기준 곡을 고르고 제외 조건을 지정한 뒤 미리듣기 목록을 만드세요. 서버의 AudioMuse 음향 분석이 필요하며 연결되지 않으면 안내합니다.':'제외할 제목 단어와 곡 수를 정하고 ‘곡 미리 고르기’를 누르세요. 결과를 확인한 뒤 재생하거나 큐에 추가할 수 있습니다.'}</p>
+    <p className="mix-explanation">{hasSonic?'기준 곡을 고르고 ‘라디오 재생’을 누르면 그 곡부터 시작해 비슷한 곡을 자동으로 이어갑니다. AudioMuse 음향 추천 연결이 필요합니다.':'‘계속 재생’을 누르면 라이브러리에서 조건에 맞는 곡을 자동으로 이어갑니다. 제목 제외와 곡 수를 바꾸거나 미리 고른 뒤 재생할 수도 있습니다.'}</p>
     <div className="mix-saved row"><label>저장한 믹스 불러오기<select aria-label="저장한 믹스" disabled={busy} value={version?id:''} onChange={e=>{const item=saved.find(s=>s.id===e.target.value);if(item){setRecipe(item.recipe);setName(item.name);setId(item.id);setVersion(item.version);setResult(null);setDirty(false);setMessage('');}}}>
       <option value="">믹스 선택</option>{saved.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
     </div>
@@ -97,7 +118,8 @@ export default function DiscoveryView({api,userId,playlists,playback,seed,savedP
       <button disabled={recipe.sources.length>=16} onClick={()=>change({...recipe,sources:[...recipe.sources,{name:'소스 '+(recipe.sources.length+1),kind:'library',weight:10}]})}><Plus size={16}/>소스 추가</button>
       </details>
       {invalid&&<p className="error small" role="alert">{invalid}</p>}
-      <div className="row mix-actions"><button className="primary" disabled={!valid||!!invalid} onClick={()=>void run(async()=>{setResult(await api<Preview>('/discovery/preview','POST',{recipe}));})}>곡 미리 고르기</button>
+      <div className="row mix-actions"><button className="primary" disabled={!valid||!!invalid||playback.busy} onClick={()=>void run(continuous)}>{hasSonic?'라디오 재생':'계속 재생'}</button>
+        <button disabled={!valid||!!invalid} onClick={()=>void run(async()=>{setResult(await api<Preview>('/discovery/preview','POST',{recipe}));})}>곡 미리 고르기</button>
         <button disabled={!valid||!!invalid} onClick={()=>void run(async()=>{const item=await api<Saved>('/mix/recipes/'+id,'PUT',{name,recipe,expected_version:version});setVersion(item.version);setDirty(false);await load();setMessage('믹스를 저장했습니다.');})}>믹스 저장</button>
         {!!version&&<button onClick={()=>void run(async()=>{await api('/mix/recipes/'+id+'?expected_version='+version,'DELETE');await load();fresh();setMessage('저장한 믹스를 삭제했습니다.');})}>믹스 삭제</button>}
       </div>

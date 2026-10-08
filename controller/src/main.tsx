@@ -485,6 +485,10 @@ export function App() {
   }
   async function startTrack(t: Track, newQueue?: Track[], index?: number) {
     await run(async () => {
+      if (query.trim() && !fullCollection) {
+        await playback.replace({asset_ids:[t.id]});
+        return;
+      }
       if (['library','frequent','smart','artist','favorites','rated'].includes(page)) {
         await playback.act('replace', {source:{catalog_query:{query,
           sort_by:page==='frequent'?'total_play_count':sort,
@@ -929,6 +933,13 @@ export function App() {
                   />
                 </div>}
                 <span className="count">{total.toLocaleString()}곡</span>
+                {!!query.trim() && !fullCollection && <button disabled={playback.busy || !!busy || catalogLoading || !items.some(t=>t.available)} onClick={() => void run(async () => {
+                  await playback.replace({catalog_query:{query,sort_by:page==='frequent'?'total_play_count':sort,
+                    descending:page==='frequent'||sort==='total_play_count',
+                    artist_id:page==='artist'?artist?.id:undefined,
+                    artist_name:page==='artist'&&!artist?.id?artist?.name:undefined,
+                    rule:page==='favorites'?tasteRule('favorite'):page==='rated'?tasteRule('rated'):page==='smart'?appliedRule:page==='frequent'?{kind:'condition',field:'total_play_count',op:'gt',value:0}:null}});
+                })}><Play size={16}/>모두 재생</button>}
                 {page === 'library' && <button className="focus-button" onClick={() => navigate('smart')}><SlidersHorizontal size={16} />조건으로 찾기</button>}
                 {page !== "playlist" && page !== 'album' && page !== 'frequent' && (
                   <select
@@ -1079,7 +1090,8 @@ export function App() {
                             </button>
                             <button
                               className="track-name"
-                              onClick={() => void showDetail(t)}
+                              disabled={!!query.trim() && !fullCollection && (!t.available || playback.busy || !!busy || catalogLoading)}
+                              onClick={() => query.trim() && !fullCollection ? void startTrack(t) : void showDetail(t)}
                             >
                               <strong>{display(t.metadata.title)}</strong>
                               <span>
