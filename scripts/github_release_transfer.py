@@ -51,12 +51,13 @@ def stage(path):
     rows = []
     with path.open("rb") as stream:
         while chunk := stream.read(512_000):
+            encoded = base64.b64encode(chunk)
             blob = gh_api(f"/repos/{REPOSITORY}/git/blobs", {
-                "content": base64.b64encode(chunk).decode(), "encoding": "base64",
+                "content": encoded.decode(), "encoding": "utf-8",
             })
-            expected = hashlib.sha1(f"blob {len(chunk)}\0".encode() + chunk).hexdigest()
+            expected = hashlib.sha1(f"blob {len(encoded)}\0".encode() + encoded).hexdigest()
             assert blob["sha"] == expected
-            rows.append({"sha": expected, "bytes": len(chunk)})
+            rows.append({"sha": expected, "bytes": len(chunk), "encoding": "base64-text"})
     return {"name": path.name, "bytes": path.stat().st_size,
             "sha256": sha256(path), "chunks": rows}
 
