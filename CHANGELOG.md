@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 운영 적용 · PostgreSQL UTF8 전환
+
+- SQL_ASCII의 Unicode JSON 오류로 실패하던 곡·앨범 수록곡·좋아요·즐겨 듣는 곡 조회를 UTF8 DB로 교체해 복구했다. 기존 토큰과 운영 실행본은 유지한다.
+- 중지한 DB의 최종 백업을 복원하고 42개 테이블 전체 행 SHA-256·개수와 시퀀스 상태 일치를 확인했다. 원래 DB·덤프를 보존했으며 재시작 후 기존 HTTPS의 조회·Controller·실제 음원 SHA/Range가 통과했다. [적용 범위](docs/go-operating-linux.ko.md).
+
 ## 미배포 · 공통 Controller + Go Windows 앱 후보
 
 - 검증된 standalone Go 파일을 실제 Electron 앱에 묶는 경로를 추가했다. 공통 Controller는 한 번만 포함하며 기존 연결·토큰·SQLite는 패키지에 넣지 않는다.
