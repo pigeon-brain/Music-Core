@@ -109,6 +109,7 @@ class CoreStreamRecoveryTest {
     }
     private fun withOutput(status:Int=503,work:(Server,ExoPlayer,CorePlaybackService)->Unit) {
         val server=Server()
+        PreviousTrackPolicy(context).update(JSONObject().put("restartPrevious",false).put("restartPreviousSeconds",3))
         PlaybackCache.settings(context,JSONObject().put("max_bytes",0).put("prefetch",false))
         val controller=Robolectric.buildService(CorePlaybackService::class.java).create();val service=controller.get()
         val bytes=ByteBuffer.allocate(320044).order(ByteOrder.LITTLE_ENDIAN).apply {

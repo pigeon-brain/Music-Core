@@ -55,7 +55,7 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         val saved=OfflineWrites.read {
             store=OfflineStore(context,api)
             store.recoverHistory()
-            val value=continuation ?: if(planId==null) {
+            val value=continuation?.copy(planId=store.continuationPlan(continuation.tracks)) ?: if(planId==null) {
                 val previous=store.savedPlayback() ?: error("복원할 저장곡 재생 기록이 없습니다.")
                 resumeId?.let {OfflineResumption.validate(store,it,previous.id)}
                 resumedHistory=store.history.resume(previous)

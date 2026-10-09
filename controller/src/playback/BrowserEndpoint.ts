@@ -429,7 +429,7 @@ export class BrowserEndpoint {
   }
 
   stop() {
-    this.discardNext();this.preparedTicket=null;this.nextAttempt='';this.nextRetryAt=0;
+    this.discardNext();this.preparedTicket=null;this.returnTicket=null;this.nextAttempt='';this.nextRetryAt=0;
     this.resetRecovery();
     this.preparing=null;
     this.localCommand=null;

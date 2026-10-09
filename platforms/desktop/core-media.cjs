@@ -16,7 +16,7 @@ class CoreMedia {
    const stamp=[stat.dev,stat.ino,stat.size,stat.mtimeMs,stat.ctimeMs].join(':');
    if(this.verified.get(file)!==stamp){
     const hashValue=crypto.createHash('sha256');for await(const chunk of fd.createReadStream({autoClose:false}))hashValue.update(chunk);
-    if(hashValue.digest('hex')!==hash)throw Error('저장 음악이 손상됐습니다. 다시 다운로드하세요.');
+    if(hashValue.digest('hex')!==hash)throw Object.assign(Error('저장 음악이 손상됐습니다. 다시 다운로드하세요.'),{code:'MUSIC_MEDIA_CORRUPT'});
     this.verified.delete(file);this.verified.set(file,stamp);while(this.verified.size>512)this.verified.delete(this.verified.keys().next().value);
    }
    return file;
@@ -38,8 +38,8 @@ class CoreMedia {
   const expected='/api/offline/assets/'+spec.id+'/content?revision='+spec.sha256;
   if(spec.content_url!==expected)throw Error('원본 다운로드 경로를 확인하세요.');
   const folder=path.join(this.root,scope),file=this.file(scope,spec.sha256);await fs.mkdir(folder,{recursive:true,mode:0o700});
-  try{await this.verifiedFile(scope,spec.sha256,spec.bytes);return {bytes:spec.bytes,sha256:spec.sha256};}catch(e){if(e.code!=='ENOENT')throw e;}
-  const used=(await Promise.all((await fs.readdir(folder)).filter(n=>sha.test(n.slice(0,-6))&&n.endsWith('.audio')).map(n=>fs.stat(path.join(folder,n)).then(s=>s.size)))).reduce((a,b)=>a+b,0);
+  try{await this.verifiedFile(scope,spec.sha256,spec.bytes);return {bytes:spec.bytes,sha256:spec.sha256};}catch(e){if(!['ENOENT','MUSIC_MEDIA_CORRUPT'].includes(e.code))throw e;}
+  const used=(await Promise.all((await fs.readdir(folder)).filter(n=>sha.test(n.slice(0,-6))&&n.endsWith('.audio')&&n!==spec.sha256+'.audio').map(n=>fs.stat(path.join(folder,n)).then(s=>s.size)))).reduce((a,b)=>a+b,0);
   if(used+spec.bytes>maxBytes)throw Error('오프라인 저장 한도를 넘었습니다.');
   const response=await require('./connection-http.cjs').request(item,secret,item.url.replace(/\/$/,'')+expected,
     {headers:{Authorization:'Bearer '+secret},redirect:'error'},net.fetch.bind(net));

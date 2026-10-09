@@ -311,6 +311,23 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
             db.setTransactionSuccessful()
         } finally {db.endTransaction()}
     }
+    /** One account-local recovery snapshot, with a real browsable/resumable parent.
+     * Only this deterministic device-owned plan is replaced; user plans are untouched.
+     */
+    internal fun continuationPlan(rows:List<JSONObject>):String {
+        require(rows.isNotEmpty()&&rows.size<=5000&&rows.all(::hasFile))
+        val id=UUID.nameUUIDFromBytes(("music-core-continuity\n"+scope).toByteArray(Charsets.UTF_8)).toString()
+        val order=JSONArray(rows.map {it.getString("id")})
+        val source=JSONObject().put("asset_ids",order)
+        val manifest=JSONObject().put("items",JSONArray(rows.distinctBy {it.getString("id")})).put("order",order)
+            .put("unavailable",JSONArray()).put("pending_remote",JSONArray())
+        db.insertWithOnConflict("plans",null,ContentValues().apply {
+            put("id",id);put("name","연결 장애 이어 듣기");put("source",source.toString());put("manifest",manifest.toString())
+            put("status","ready");put("automatic",0);putNull("pending_manifest");putNull("error")
+        },SQLiteDatabase.CONFLICT_REPLACE)
+        libraryChanges.tryEmit(scope)
+        return id
+    }
     fun position(id:String,index:Int,positionMs:Long,repeat:Int,shuffled:Boolean) {
         require(index>=0 && positionMs>=0 && repeat in 0..2)
         db.update("playback",ContentValues().apply {put("item_index",index);put("position_ms",positionMs);put("repeat_mode",repeat);put("shuffled",if(shuffled) 1 else 0)},"queue_id=?",arrayOf(id))

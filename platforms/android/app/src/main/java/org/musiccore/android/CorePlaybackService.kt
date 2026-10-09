@@ -777,7 +777,14 @@ class CorePlaybackService: MediaLibraryService() {
         }
     }
     private suspend fun command(action: String, values: JSONObject = JSONObject()) {
-        offline?.let {if(action=="stop") stopOutput() else it.command(action,values);controls.refresh();return}
+        offline?.let {
+            ++continuityVersion
+            if(action=="repeat")continuityRepeatChanged=true
+            if(action=="shuffle")continuityBlocked=true
+            if(action in setOf("stop","release_output")){val alias=continuityId;stopOutput();continuityAlias=alias}
+            else it.command(action,values)
+            controls.refresh();return
+        }
         if(prepared?.pending==true) commitPrepared()
         ensureState()
         val current = state ?: return

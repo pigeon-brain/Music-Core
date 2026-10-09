@@ -28,13 +28,18 @@ export class CoreContinuity {
   private user='';
   private listen:{playback:string;event:Record<string,unknown>;seconds:number;wall:number;position:number;playing:boolean}|null=null;
   private historyWrites=Promise.resolve();
+  private storageWrites:Promise<unknown>=Promise.resolve();
   constructor(private remote:Api,connection:string,credential:string) {
     this.store=crypto.subtle.digest('SHA-256',new TextEncoder().encode(connection+'\n'+credential)).then(hash=>
       new PlayerStore('core:'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')));
     this.api=(async<T>(path:string,method='GET',body?:unknown,options?:{signal?:AbortSignal}):Promise<T>=>{
       if(options?.signal?.aborted)throw new DOMException('Aborted','AbortError');
       const url=new URL(path,'https://player.invalid');
-      if(url.pathname==='/player/offline')return await this.offline(method,body as Record<string,unknown>) as T;
+      if(url.pathname==='/player/offline') {
+        if(method==='GET')return await this.offline(method,body as Record<string,unknown>) as T;
+        const operation=this.storageWrites.then(()=>this.offline(method,body as Record<string,unknown>));
+        this.storageWrites=operation.catch(()=>{});return await operation as T;
+      }
       if(this.queue&&url.pathname.startsWith('/playback/'))return await this.local(url.pathname,body as Record<string,unknown>) as T;
       const value=await remote<T>(path,method,body,options);
       if(url.pathname==='/status')this.user=(value as {user_id?:string}).user_id||'';
@@ -152,10 +157,12 @@ export class CoreContinuity {
         start:position()??queue.state.position});
       if(ticket.playback_id!==current.playback_id||ticket.entry_id!==current.current_entry_id)throw Error('서버 재생 상태가 변경됐습니다.');
       if(!stable()||performance.now()-started>=claimed.lease_seconds*1000)throw Error('출력 연결이 만료됐습니다.');
-      this.queue=null;this.baseline=null;
+      this.queue=null;this.baseline=null;this.queueResources.clear();this.listen=null;
       return {claim:{...claimed,session:current},started,ticket};
     } catch(error) {
-      if([401,403,404].includes((error as {status?:number}).status||0))this.blockedReconnect=true;
+      if([401,403,404].includes((error as {status?:number}).status||0)) {
+        this.cancelDetach();throw error;
+      }
       if(claimed) {
         // A failed return never leaves a silent claimed output indefinitely.
         await this.remote(`/playback/sessions/${base.id}/commands`,'POST',{

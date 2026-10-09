@@ -156,6 +156,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
         }
       } catch (error) {
         if (!stopped) {
+          if(stateRef.current?.device_offline&&[401,403,404].includes((error as {status?:number}).status||0))adapter?.stop();
           setConnected(false);
           onError(error instanceof Error ? error.message : '재생 세션 연결을 확인하세요.');
         }
