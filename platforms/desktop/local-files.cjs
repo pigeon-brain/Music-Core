@@ -46,16 +46,17 @@ class LocalFiles {
    const file=path.join(folder,entry.name);if(entry.isSymbolicLink())continue;
    if(entry.isDirectory()){await visit(file);continue;}if(!entry.isFile()||!audio.test(entry.name))continue;
    const stat=await fs.stat(file),id=hash(path.relative(root,file)),saved=old.get(item.id,id);
-   if(saved&&saved.mtime===stat.mtimeMs&&saved.size===stat.size&&saved.artistSourceVersion===1){mark.run(seen,item.id,id);continue;}
+   if(saved&&saved.mtime===stat.mtimeMs&&saved.size===stat.size&&saved.artistSourceVersion===1&&saved.playbackTagVersion===1){mark.run(seen,item.id,id);continue;}
    try{
     const {common:c,format:f,artistTagSource}=await this.metadata.read(file);
     const album=c.album||path.basename(folder),artist=c.albumartist||artistTagSource?.structuredAlbumArtists?.join('、')||c.artist||'알 수 없는 아티스트',artistId=hash(artist);
     const albumId=saved&&saved.mtime===stat.mtimeMs&&saved.size===stat.size?saved.album:hash(JSON.stringify([path.relative(root,folder),album,artist]));
     const artists=artistReferences(c,false,artistTagSource),albumArtists=artistReferences(c,true,artistTagSource);
     const song={id,title:c.title||path.basename(file,path.extname(file)),album,albumId,artist:c.artist||c.artists?.join(', ')||artist,artistId:artists[0].id,
-     artists,albumArtists,artistTagSource,artistCreditsVersion:1,artistSourceVersion:1,
+     artists,albumArtists,artistTagSource,artistCreditsVersion:1,artistSourceVersion:1,playbackTagVersion:1,
      duration:f.duration||0,year:c.year,track:c.track.no,discNumber:c.disk.no,suffix:path.extname(file).slice(1),bitRate:f.bitrate?Math.round(f.bitrate/1000):0,
-     samplingRate:f.sampleRate,bitDepth:f.bitsPerSample,genre:c.genre?.join(', '),genres:c.genre?.map(name=>({name})),composer:c.composer,coverArt:id,path:file,created:stat.birthtime.toISOString()};
+     samplingRate:f.sampleRate,bitDepth:f.bitsPerSample,genre:c.genre?.join(', '),genres:c.genre?.map(name=>({name})),composer:c.composer,coverArt:id,path:file,created:stat.birthtime.toISOString(),
+     replayGain:{trackGain:c.replaygain_track_gain?.dB,albumGain:c.replaygain_album_gain?.dB,trackPeak:c.replaygain_track_peak?.ratio,albumPeak:c.replaygain_album_peak?.ratio}};
     this.db.exec('BEGIN');try{put.run(item.id,id,file,stat.mtimeMs,stat.size,seen,albumId,artistId,song.title.toLocaleLowerCase(),JSON.stringify(song));this.indexArtists(item.id,song);this.db.exec('COMMIT');}catch(error){this.db.exec('ROLLBACK');throw error;}
    }catch{this.errors.set(item.id,'일부 파일의 태그를 읽지 못했습니다. 원본 파일은 변경하지 않습니다.');mark.run(seen,item.id,id);}
   }};

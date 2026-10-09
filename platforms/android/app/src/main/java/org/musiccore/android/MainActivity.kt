@@ -31,6 +31,7 @@ class MainActivity: Activity() {
     private val controllerScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val controllerCalls = ControllerCalls(controllerScope)
     private lateinit var sharing:TrackSharing
+    private lateinit var playerUpdate:PlayerUpdate
     private lateinit var documents:PlaylistDocuments
     private var coverSelection:ValueCallback<Array<Uri>>?=null
     private var coverRequest=62000
@@ -40,6 +41,7 @@ class MainActivity: Activity() {
         api = CoreApi(this)
         documents=PlaylistDocuments(this,controllerScope,{"${api.base}|${api.userId}|${CoreApi.token}"}){intent,code->startActivityForResult(intent,code)}
         profiles=ConnectionProfiles(this,api)
+        playerUpdate=PlayerUpdate(this,profiles)
         sharing=TrackSharing(this,api,profiles)
         runCatching {CoreApi.token=if(profiles.direct())"" else profiles.credential()}
         openController()
@@ -105,6 +107,11 @@ class MainActivity: Activity() {
                                 when(body.getString("action")) {
                                     "list"->respond(profiles.list())
                                     "player-updates"->{respond(profiles.playerUpdates())}
+                                    "player-update-state"->respond(playerUpdate.snapshot())
+                                    "player-update-download"->respond(playerUpdate.download(body.getString("version")))
+                                    "player-update-install"->respond(playerUpdate.install())
+                                    "playback-preferences"->respond(PreviousTrackPolicy(this@MainActivity).update(body))
+                                    "replay-gain"->{val saved=PlaybackGain.update(this@MainActivity,body);CorePlaybackService.refreshGain();DirectPlaybackService.refreshGain();respond(saved)}
                                     "context"->respond(profiles.context() ?: JSONObject.NULL)
                                     "configuration"->respond(withContext(Dispatchers.IO) {profiles.configuration(body.getString("id"))})
                                     "certificate-select"->{val selected=kotlinx.coroutines.suspendCancellableCoroutine<String?> {waiter->
@@ -346,6 +353,7 @@ class MainActivity: Activity() {
         if(::web.isInitialized){web.onResume();web.evaluateJavascript("window.MusicCoreBackground=false;window.dispatchEvent(new Event('music-core-visibility'));",null)}
     }
     override fun onDestroy() {
+        if(::playerUpdate.isInitialized)playerUpdate.close()
         cancelCoverSelection()
         controllerBack?.dispose()
         if(::documents.isInitialized)documents.cancel()

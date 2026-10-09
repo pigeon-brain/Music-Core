@@ -7,7 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** OS effect attached only to this ExoPlayer session, never the global output mix. */
-internal class PlaybackEqualizer(context:Context,private val player:ExoPlayer):AutoCloseable {
+internal class PlaybackEqualizer(context:Context,private val player:ExoPlayer,private val headroomChanged:(Double)->Unit):AutoCloseable {
  private val prefs=context.getSharedPreferences("playback-equalizer",Context.MODE_PRIVATE)
  private var effect:Equalizer?=null
  private var session=-1
@@ -18,11 +18,11 @@ internal class PlaybackEqualizer(context:Context,private val player:ExoPlayer):A
    val e=Equalizer(0,id);effect=e
    for(i in 0 until e.numberOfBands.toInt())e.setBandLevel(i.toShort(),prefs.getInt("band-${e.getCenterFreq(i.toShort())}",0).coerceIn(maxOf(-600,e.bandLevelRange[0].toInt()),minOf(600,e.bandLevelRange[1].toInt())).toShort())
    e.enabled=prefs.getBoolean("enabled",false);headroom()
-  }.onFailure{effect?.release();effect=null;player.volume=1f}
+  }.onFailure{effect?.release();effect=null;headroomChanged(0.0)}
  }
  private fun headroom(){val e=effect;var boost=0
   if(e?.enabled==true)for(i in 0 until e.numberOfBands.toInt())boost+=e.getBandLevel(i.toShort()).toInt().coerceAtLeast(0)
-  player.volume=Math.pow(10.0,-boost/2000.0).toFloat()
+  headroomChanged(boost/100.0)
  }
  fun snapshot():JSONObject {
   ensure();val e=effect;val bands=JSONArray();val frequencies=JSONArray()
@@ -43,5 +43,5 @@ internal class PlaybackEqualizer(context:Context,private val player:ExoPlayer):A
    val edit=prefs.edit().putBoolean("enabled",e.enabled);for(i in 0 until bands.length())edit.putInt("band-${e.getCenterFreq(i.toShort())}",e.getBandLevel(i.toShort()).toInt());edit.apply()
   }catch(error:Exception){runCatching {e.properties=old;headroom()};throw error}
  }
- override fun close(){effect?.release();effect=null;player.volume=1f}
+ override fun close(){effect?.release();effect=null;headroomChanged(0.0)}
 }

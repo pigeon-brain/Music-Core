@@ -21,8 +21,8 @@ android {
         applicationId = "org.musiccore.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 109
-        versionName = "0.4.1-dev"
+        versionCode = 110
+        versionName = "0.4.2-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val coreUrl = providers.gradleProperty("coreUrl").getOrElse("")
         buildConfigField("String", "DEFAULT_CORE_URL", "\"${coreUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")

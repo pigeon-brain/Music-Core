@@ -33,6 +33,9 @@ class PlaybackToolsTest {
         val player=Proxy.newProxyInstance(ExoPlayer::class.java.classLoader,arrayOf(ExoPlayer::class.java)){_,method,args->when(method.name){
             "setPlaybackSpeed"->{parameters=PlaybackParameters(args!![0] as Float);null}
             "getPlaybackParameters"->parameters
+            "getMediaMetadata"->androidx.media3.common.MediaMetadata.EMPTY
+            "getAudioSessionId"->0
+            "setVolume"->null
             "isPlaying"->true
             "setPauseAtEndOfMediaItems"->{pauseAtEnd=args!![0] as Boolean;null}
             "addListener"->{listeners.add(args!![0] as Player.Listener);null}

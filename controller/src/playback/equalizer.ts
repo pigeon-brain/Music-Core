@@ -9,12 +9,14 @@ const graphs=new WeakMap<HTMLAudioElement,Graph>();
 /** Lazily creates five native biquads for the existing audio element; never decodes a second copy. */
 export class BrowserEqualizer {
  state=eqDefault();private graph?:Graph;
+ private normalization=1;
  constructor(private audio:HTMLAudioElement){
   try{const saved=JSON.parse(localStorage.getItem('music-core.equalizer')||'null');validateEq(saved);this.state={...this.state,...saved};}catch{}
   this.graph=graphs.get(audio);audio.addEventListener('play',this.resume);
   try{if(this.state.enabled||this.graph)this.apply();}catch{this.state.enabled=false;this.state.supported=false;}
  }
  private resume=()=>{if(this.graph)void this.graph.context.resume().catch(()=>{});};
+ normalize(multiplier:number){if(!Number.isFinite(multiplier)||multiplier<=0||multiplier>4096)throw Error('Invalid gain');if(multiplier===this.normalization)return;this.normalization=multiplier;this.apply();}
  async set(value:{enabled:boolean;bands:number[]}){
   validateEq(value);if(!this.state.supported)throw Error('이 기기에서는 이퀄라이저를 지원하지 않습니다.');
   const old=this.state;this.state={...old,...value,bands:[...value.bands]};
@@ -22,7 +24,7 @@ export class BrowserEqualizer {
   catch(e){this.state=old;this.apply();throw e;}return this.state;
  }
  private apply(){
-  if(!this.graph&&this.state.enabled){
+  if(!this.graph&&(this.state.enabled||this.normalization!==1)){
    const context=new AudioContext();let source:MediaElementAudioSourceNode;
    try{source=context.createMediaElementSource(this.audio);}catch(e){void context.close();throw e;}
    const gain=context.createGain(),filters=this.state.frequencies.map(f=>{const node=context.createBiquadFilter();node.type='peaking';node.frequency.value=f;node.Q.value=1;return node;});
@@ -30,11 +32,11 @@ export class BrowserEqualizer {
   }
   const g=this.graph;if(!g)return;
   g.source.disconnect();g.gain.disconnect();for(const f of g.filters)f.disconnect();
-  if(!this.state.enabled){g.source.connect(g.context.destination);return;}
+  if(!this.state.enabled&&this.normalization===1){g.source.connect(g.context.destination);return;}
   // Reserve headroom for the combined boosts; disabling EQ bypasses every filter.
-  g.gain.gain.setTargetAtTime(10**(-this.state.bands.reduce((s,n)=>s+Math.max(0,n),0)/20),g.context.currentTime,.02);
+  g.gain.gain.setTargetAtTime(this.normalization*10**(-(this.state.enabled?this.state.bands.reduce((s,n)=>s+Math.max(0,n),0):0)/20),g.context.currentTime,.02);
   g.source.connect(g.gain);let tail:AudioNode=g.gain;
-  g.filters.forEach((f,i)=>{f.gain.setTargetAtTime(this.state.bands[i],g.context.currentTime,.02);tail.connect(f);tail=f;});tail.connect(g.context.destination);
+  if(this.state.enabled)g.filters.forEach((f,i)=>{f.gain.setTargetAtTime(this.state.bands[i],g.context.currentTime,.02);tail.connect(f);tail=f;});tail.connect(g.context.destination);
  }
  dispose(){this.audio.removeEventListener('play',this.resume);if(this.graph)void this.graph.context.suspend().catch(()=>{});}
 }

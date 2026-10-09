@@ -11,7 +11,8 @@ import org.json.JSONObject
 /** Only native timing/audio parameters; shared Controller owns the settings UI. */
 class PlaybackTools(context:Context,private val player:ExoPlayer,private val sleep:()->Unit):AutoCloseable {
     private val prefs=context.getSharedPreferences("playback-tools",Context.MODE_PRIVATE)
-    private val equalizer=PlaybackEqualizer(context,player)
+    private val gain=PlaybackGain(context,player)
+    private val equalizer=PlaybackEqualizer(context,player,gain::eqHeadroom)
     private val handler=Handler(Looper.getMainLooper())
     private var due=0L
     private var finishTrack=false
@@ -27,13 +28,15 @@ class PlaybackTools(context:Context,private val player:ExoPlayer,private val sle
         override fun onPlayWhenReadyChanged(ready:Boolean,reason:Int){
             if(waiting&&!ready&&reason==Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM)end()
         }
-        override fun onAudioSessionIdChanged(id:Int){equalizer.snapshot()}
+        override fun onAudioSessionIdChanged(id:Int){equalizer.snapshot();gain.apply()}
+        override fun onMediaMetadataChanged(metadata:androidx.media3.common.MediaMetadata){gain.apply()}
         override fun onPlaybackStateChanged(state:Int){if(waiting&&state==Player.STATE_ENDED)end()}
     }
     init {player.setPlaybackSpeed(prefs.getFloat("speed",1f).coerceIn(.5f,2f));player.addListener(listener)}
     fun snapshot()=JSONObject().put("speed",player.playbackParameters.speed.toDouble()).put("ready",true)
         .put("deadline",if(due==0L)JSONObject.NULL else System.currentTimeMillis()+(due-SystemClock.elapsedRealtime()).coerceAtLeast(0))
-        .put("finishTrack",finishTrack).put("waiting",waiting).put("equalizer",equalizer.snapshot())
+        .put("finishTrack",finishTrack).put("waiting",waiting).put("equalizer",equalizer.snapshot()).put("replayGain",gain.snapshot())
+    fun refreshGain(){gain.apply()}
     fun update(body:JSONObject):JSONObject {
         // Validate all input before changing any playback setting.
         val speed=if(body.has("speed"))body.getDouble("speed") else null
@@ -48,5 +51,5 @@ class PlaybackTools(context:Context,private val player:ExoPlayer,private val sle
     private fun end(){cancel();blocked=true;player.pause();sleep()}
     fun resume(){blocked=false}
     fun cancel(){handler.removeCallbacks(alarm);due=0;finishTrack=false;waiting=false;player.pauseAtEndOfMediaItems=false}
-    override fun close(){equalizer.close();cancel();player.removeListener(listener)}
+    override fun close(){equalizer.close();gain.close();cancel();player.removeListener(listener)}
 }

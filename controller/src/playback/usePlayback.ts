@@ -42,6 +42,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
     if(previous?.output.id===clientId.current && next.output.id!==clientId.current)tools.cancel();
     if(previous?.id!==next.id||!pending.current&&!undo.current.canUndo(next))undo.current.clear();
     stateRef.current = next;
+    tools.track(next.current?.track.metadata??null);
     if(!previous||next.playback_id!==previous.playback_id||next.position!==previous.position||next.reported_sequence!==previous.reported_sequence||next.observed_state!==previous.observed_state||next.seek_revision!==previous.seek_revision)receivedAt.current=performance.now();
     // An unchanged poll must not rerender the entire music browser. Keep the
     // freshest lease/report snapshot for commands and the audio adapter.

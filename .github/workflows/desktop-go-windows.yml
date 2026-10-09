@@ -101,6 +101,17 @@ jobs:
           $source = Get-ChildItem "$env:RUNNER_TEMP/musiccore-electron-go-archives/*-source.tar.gz"
           python scripts/package_desktop_go_candidate.py --package-directory "$env:RUNNER_TEMP/musiccore-electron-package/MusicCore-win32-x64" --go-source-archive $source.FullName --report "$env:RUNNER_TEMP/musiccore-electron-report.json" --output-dir "$env:RUNNER_TEMP/musiccore-desktop-artifacts"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Installer wraps the exact Electron directory already exercised above.
+      - name: Build in-place Windows installer
+        shell: pwsh
+        run: |
+          node platforms/desktop/installer.cjs win32 "$env:RUNNER_TEMP/musiccore-electron-package/MusicCore-win32-x64" "$env:RUNNER_TEMP/musiccore-desktop-artifacts"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installer = Get-ChildItem "$env:RUNNER_TEMP/musiccore-desktop-artifacts/*-Setup-x64.exe"
+          python scripts/verify_windows_installer.py $installer.FullName "$env:RUNNER_TEMP/musiccore-electron-package/MusicCore-win32-x64" "$env:RUNNER_TEMP/musiccore-desktop-artifacts/INSTALLER-TEST.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/add_installer_checksums.py "$env:RUNNER_TEMP/musiccore-desktop-artifacts"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: musiccore-desktop-go-candidate

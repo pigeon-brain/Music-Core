@@ -24,6 +24,7 @@ export function songTrack(s:Record<string,any>):Track & {release_id:string} {
       codec:String(s.suffix||'').toUpperCase(),duration:s.duration,year:s.year,track_number:s.track,disc_number:s.discNumber,
       sample_rate:s.samplingRate,bit_depth:s.bitDepth,bitrate:s.bitRate?Number(s.bitRate)*1000:undefined,channels:s.channelCount,size_bytes:s.size,favorite:!!s.starred,rating:s.userRating||0,total_play_count:s.playCount||0,
       genre:s.genres?.map((g:any)=>g.name)||[s.genre].filter(Boolean),composer:s.composer||[],added_at:s.created,last_played:s.played,total_last_played:s.played,
+      replaygain_track_gain:s.replayGain?.trackGain,replaygain_album_gain:s.replayGain?.albumGain,replaygain_track_peak:s.replayGain?.trackPeak,replaygain_album_peak:s.replayGain?.albumPeak,
       cover_id:s.coverArt||s.id,provider_media:s.provider_media}};
 }
 export function albumValue(a:Record<string,any>):Album {

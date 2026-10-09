@@ -116,7 +116,7 @@ func scanLocalNormalize(relative, rootName string, raw *scanLocalRawTags, techni
 	if value := first("date", "year", "TDRC", "TYER", "©day"); value != nil && value != "" {
 		year = scanLocalTagNumber(lyricsBound(value.(string), 4), true)
 	}
-	return map[string]any{
+	result := map[string]any{
 		"title": title, "album": album,
 		"artist":       get("artist", "TPE1", "©ART"),
 		"album_artist": get("albumartist", "album artist", "TPE2", "aART"),
@@ -136,5 +136,12 @@ func scanLocalNormalize(relative, rootName string, raw *scanLocalRawTags, techni
 		"replaygain_track_gain":    first("replaygain_track_gain", "TXXX:replaygain_track_gain", "----:com.apple.iTunes:replaygain_track_gain"),
 		"replaygain_album_gain":    first("replaygain_album_gain", "TXXX:replaygain_album_gain", "----:com.apple.iTunes:replaygain_album_gain"),
 		"has_embedded_art":         raw.hasArt,
-	}, nil
+	}
+	for _, kind := range []string{"track", "album"} {
+		key := "replaygain_" + kind + "_peak"
+		if value := first(key, "TXXX:"+key, "----:com.apple.iTunes:"+key); value != nil {
+			result[key] = value
+		}
+	}
+	return result, nil
 }

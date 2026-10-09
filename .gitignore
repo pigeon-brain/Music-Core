@@ -52,6 +52,8 @@ scripts/*
 !scripts/check-publication.py
 !scripts/github_release_transfer.py
 !scripts/finalize_github_release.py
+!scripts/add_installer_checksums.py
+!scripts/verify_windows_installer.py
 deploy/artist-resolution-remote.py
 deploy/update-controller.py
 platforms/desktop/native/*.node

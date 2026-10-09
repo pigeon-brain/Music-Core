@@ -2,6 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {bui
 const bundle=await build({entryPoints:['src/playback/BrowserPlaybackTools.ts'],bundle:true,platform:'node',format:'esm',write:false});
 const {BrowserPlaybackTools}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+globalThis.window=new EventTarget();
 class Audio extends EventTarget{paused=false;ended=false;playbackRate=1;defaultPlaybackRate=1;preservesPitch=false;pause(){this.paused=true;}load(){this.playbackRate=this.defaultPlaybackRate;}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 test('speed affects the audio engine; invalid combined patch is atomic',async()=>{

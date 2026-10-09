@@ -68,7 +68,7 @@ Windows·Linux 로컬 Core는 앱을 종료하면 함께 종료됩니다. FFmpeg
 
 Linux x86_64 플레이어는 원격 Core·OpenSubsonic 연결과 독립 로컬 음악 폴더, 다운로드, 가사, 평점, 이퀄라이저, 미니 창을 사용합니다. 0.3.97 배포본은 Linux에서 빌드한 네이티브 로컬 Core를 포함하며 glibc 2.38 이상이 필요합니다. 출력 조회는 PipeWire 또는 PulseAudio를 사용합니다. 실행 검증은 Ubuntu 24.04 / WSLg이며 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 확인은 별도입니다. [Linux 실행·빌드·앱 메뉴 등록](linux/README.md).
 
-원격 Music Core 연결은 해당 서버 API를 사용합니다. 내장 Core에서는 Navidrome/OpenSubsonic 서버를 저장소로 등록해 인덱싱·탐색·원본/변환 재생할 수 있습니다. Core를 통해 등록한 원격 저장소의 지속적인 좋아요·목록 동기화와 오프라인 보관은 아직 없습니다. 플레이어에서 Subsonic 서버에 직접 연결하면 표준 좋아요·일반 목록 쓰기와 기기 오프라인 보관을 사용할 수 있습니다. 새 미디어 서버·클라우드·WebDAV 연결의 변경 기록과 사용자 목록은 기기에 저장합니다. 독점 WASAPI·직접 ALSA 디코더·자동 업데이트는 포함되지 않습니다. Android 최신 휴대폰 검증은 사용자 요청으로 보류 중입니다.
+원격 Music Core 연결은 해당 서버 API를 사용합니다. 내장 Core에서는 Navidrome/OpenSubsonic 서버를 저장소로 등록해 인덱싱·탐색·원본/변환 재생할 수 있습니다. Core를 통해 등록한 원격 저장소의 지속적인 좋아요·목록 동기화와 오프라인 보관은 아직 없습니다. 플레이어에서 Subsonic 서버에 직접 연결하면 표준 좋아요·일반 목록 쓰기와 기기 오프라인 보관을 사용할 수 있습니다. 새 미디어 서버·클라우드·WebDAV 연결의 변경 기록과 사용자 목록은 기기에 저장합니다. 독점 WASAPI·직접 ALSA 디코더는 포함되지 않습니다. Android 최신 휴대폰 검증은 사용자 요청으로 보류 중입니다.
 
 ## 빌드
 
@@ -133,3 +133,11 @@ Core 표준 API는 `/rest/*.view`, 확장 API는 `/api/*`입니다. 다른 OpenS
 검증된 Go Core를 포함하는 개발 후보는 `--go-core-dir=<해제한Go서버패키지>`로
 빌드한다. [패키징/DB/기존 설정 보존 계약](../../docs/desktop-go-package.ko.md)을
 따른다. Go candidate가 내장 Python과 사용자 DB/토큰을 함께 묶지는 않는다.
+
+## 설치형 업데이트
+
+새 설치 파일은 Windows NSIS와 Linux AppImage다. 저장된 Music Core HTTPS 연결에서 새 버전을 확인하고, 사용자가 다운로드와 적용을 선택한다. 나중에/닫기로 현재 버전을 계속 사용한다. 버전·파일 크기·배포 서명·해시를 검증한 뒤 Windows는 기존 설치를 교체하고 다시 시작하며 Linux는 현재 AppImage 파일을 교체한다. 프로필·연결·로컬 DB·오프라인 음악을 지우지 않는다. 이전 portable 버전에는 이 설치 코드가 없으므로 설치 파일로 한 번 설치해야 한다. 삭제 후 재설치할 필요는 없다. Linux의 이전 tar 설치는 자동 교체 대상이 아니며 AppImage로 한 번 전환한다. Core 없이 외부 서버만 등록한 플레이어에는 아직 기본 업데이트 공급 채널이 없다.
+
+Android는 같은 서명의 기존 앱 위에 업데이트하며 설치 허용/확인 화면은 Android가 표시한다. Core 관리자는 공개 다운로드를 열지 않고 `MUSIC_PLAYER_UPDATES_DIR`의 manifest·서명·현재 설치 파일을 준비한다. 서버 계정 인증과 기존 Tailscale 접속을 사용한다.
+
+ReplayGain은 재생 설정에서 곡/앨범/끄기와 추가 조정 -12~12dB를 선택한다. 파일 측정 태그가 필요하며 피크가 없으면 증폭하지 않는다. Android의 양수 증폭에는 출력 기기의 세션 LoudnessEnhancer 지원이 필요하다. 끄면 원래 수준으로 돌아가며 시스템 음량/이퀄라이저 설정과 별도로 적용한다.

@@ -21,6 +21,7 @@ import (
 // backend; the pilot constructor continues to serve the existing proxy mode.
 type standaloneSettings struct {
 	controllerDirectory                            string
+	playerUpdatesDirectory                         string
 	transcode                                      transcodeConfig
 	offlineBytes, artworkBytes                     int64
 	artworkDirectory, artworkNative                string
@@ -62,6 +63,7 @@ func loadStandaloneSettings() (standaloneSettings, error) {
 		}
 	}
 	c.controllerDirectory = env("MUSIC_CONTROLLER_DIR", standaloneControllerDefault())
+	c.playerUpdatesDirectory = env("MUSIC_PLAYER_UPDATES_DIR", "")
 	c.transcode.Directory = env("MUSIC_TRANSCODE_CACHE_DIR", ".local/transcodes")
 	c.transcode.Binary = env("MUSIC_FFMPEG", "ffmpeg")
 	c.artworkDirectory = env("MUSIC_ARTWORK_CACHE_DIR", ".local/artwork")
@@ -186,6 +188,7 @@ func acquireStandaloneOwner(ctx context.Context, pool *pgxpool.Pool) (*pgx.Conn,
 type standaloneLifecycle struct {
 	config       standaloneSettings
 	controller   *standaloneController
+	updates      *standaloneController
 	once         sync.Once
 	ctx          context.Context
 	cancel       context.CancelFunc
@@ -209,6 +212,9 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 	s := newServer(pool, token, nil)
 	s.trusted = config.trusted
 	s.lifecycle = &standaloneLifecycle{ctx: ctx, cancel: cancel, config: config, controller: newStandaloneController(config.controllerDirectory)}
+	if config.playerUpdatesDirectory != "" {
+		s.lifecycle.updates = newStandaloneController(config.playerUpdatesDirectory)
+	}
 	defer func() {
 		if err != nil {
 			s.closeRuntime()
@@ -318,6 +324,7 @@ func (s *server) closeRuntime() {
 		}
 		if s.lifecycle != nil {
 			s.lifecycle.controller.close()
+			s.lifecycle.updates.close()
 		}
 		if s.metadata != nil {
 			s.metadata.close()

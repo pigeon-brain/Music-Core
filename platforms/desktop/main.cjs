@@ -47,6 +47,8 @@ else {
     await navigationTimeout(window.loadURL(playerURL),()=>window.webContents.stop());
     if(window.webContents.getURL()!==playerURL)throw Object.assign(Error('ERR_ABORTED'),{code:'ERR_ABORTED'});
     logStartup('connected');
+    require('./appimage-install.cjs').confirmImage(process.env.APPIMAGE,app.getVersion());
+    require('./update-cleanup.cjs').confirmInstall(app);
     if(item.kind!=='local')local.stop();
   }
   app.on('second-instance',()=>{
@@ -97,6 +99,11 @@ else {
     ipcMain.handle('music-core-taskbar-reset',event=>{trusted(event);taskbarPlayer.reset();});
     ipcMain.on('music-core-taskbar-bitmap',(event,id,pixels)=>{try{trusted(event);taskbarPlayer.respond(id,pixels);}catch{/* Ignore stale/untrusted preview data. */}});
     const files=new FileActions(app.getPath('userData'),{dialog,shell,clipboard,nativeImage,ClipboardItem},window);
+    const updates=new (require('./player-updater.cjs').PlayerUpdater)(app,()=>{
+      const rows=connections.data.items,item=rows.find(p=>p.id===connections.data.activeId&&p.kind==='core')||rows.find(p=>p.kind==='core');
+      if(!item)throw Error('업데이트 정보를 제공하는 저장된 Music Core 연결이 없습니다.');
+      return {row:connections.hydrated(item.id),secret:connections.credential(item.id)};
+    },net.fetch.bind(net));
     ipcMain.handle('music-core-player-window',(event,value)=>{trusted(event);return playerWindow.set(value);});
     // Reload, server changes and renderer recovery all start at the normal window size.
     window.webContents.on('did-start-navigation',(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){playerWindow.set({mode:'full'});taskbarPlayer.reset();}});
@@ -113,16 +120,10 @@ else {
     ipcMain.handle('music-core-connections',async(event,action,body={})=>{
       trusted(event);
       if(action==='screen-awake')return screenAwake.set(body.active);
-      if(action==='player-updates'){
-        const rows=connections.data.items;
-        const item=rows.find(p=>p.id===connections.data.activeId&&p.kind==='core')||rows.find(p=>p.kind==='core');
-        if(!item)throw Error('업데이트 정보를 제공하는 저장된 Music Core 연결이 없습니다.');
-        const row=connections.hydrated(item.id),secret=connections.credential(item.id);
-        const response=await require('./connection-http.cjs').request(row,secret,row.url+'/assets/player-update.json',{signal:AbortSignal.timeout(12000),headers:secret?{Authorization:'Bearer '+secret}:{}},net.fetch.bind(net));
-        if(!response.ok||Number(response.headers.get('content-length'))>16384)throw Error('업데이트 정보를 확인하지 못했습니다.');
-        const reader=response.body.getReader();let text='',bytes=0;const decoder=new TextDecoder();
-        try{while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.length;if(bytes>16384)throw Error('업데이트 정보가 너무 큽니다.');text+=decoder.decode(part.value,{stream:true});}text+=decoder.decode();return JSON.parse(text);}finally{await reader.cancel();}
-      }
+      if(action==='player-updates')return updates.check();
+      if(action==='player-update-state')return updates.snapshot();
+      if(action==='player-update-download')return updates.download(body.version);
+      if(action==='player-update-install')return updates.install();
       if(action==='open-external'){
         if(typeof body.url!=='string'||body.url.length>2048)throw Error('링크 주소를 확인하세요.');
         const url=new URL(body.url);if(url.protocol!=='https:'||url.username||url.password)throw Error('HTTPS 링크만 열 수 있습니다.');

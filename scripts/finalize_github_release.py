@@ -187,8 +187,34 @@ def main():
         for original,name in mappings:shutil.copyfile(original,out/name)
         windows_core(windows/build['archive'],windows/source_name,out/f'MusicCore-{version}-Core-windows-amd64.zip')
         signed_apk(request,out)
+        installers={}
+        for platform,folder in [('windows',windows),('linux',linux)]:
+            descriptor=folder/(platform+'-installer.json')
+            if descriptor.is_file():
+                row=json.loads(descriptor.read_text());expected=f'MusicCore-{version}-Setup-x64.exe' if platform=='windows' else f'MusicCore-{version}-x64.AppImage'
+                assert row['name']==expected and row['bytes']==(folder/expected).stat().st_size
+                assert row['sha256']==digest(folder/expected)
+                assert row['sha512']==base64.b64encode(hashlib.file_digest((folder/expected).open('rb'),'sha512').digest()).decode()
+                if platform=='windows':
+                    proof=json.loads((folder/'INSTALLER-TEST.json').read_text())
+                    assert all(proof[key] is True for key in ['first_install','updated_install','settings_preserved','saved_music_preserved','packaged_files_restored'])
+                shutil.copyfile(folder/expected,out/expected);installers[platform]=row
+        if installers:
+            assert set(installers)=={'windows','linux'}
+            apk=out/f'MusicCore-{version}-dev.apk'
+            installers['android']=dict(name=apk.name,bytes=apk.stat().st_size,sha256=digest(apk),sha512=base64.b64encode(hashlib.file_digest(apk.open('rb'),'sha512').digest()).decode())
         feed={'version':version,'published':True,'platforms':['windows','linux','android','web'],
               'notes':request.get('update_notes',['Go 독립 서버','검색 단일·전체 재생과 자동 추천','모바일 앨범 크기·표지 스크롤 개선'])}
+        if installers:feed['installers']=installers
+        if installers:
+            assert request['update_feed']==feed,'Signed update feed differs from verified release files'
+            signature=base64.b64decode(request['update_signature'],validate=True)
+            assert len(signature)==64
+            raw=(json.dumps(feed,ensure_ascii=False,indent=2)+'\n').encode()
+            message=out.parent/'update-feed.bin';sig=out.parent/'update-feed.sig';message.write_bytes(raw);sig.write_bytes(signature)
+            result=subprocess.run(['openssl','pkeyutl','-verify','-pubin','-inkey','platforms/desktop/player-update-ed25519.pub','-rawin','-in',str(message),'-sigfile',str(sig)],capture_output=True)
+            assert result.returncode==0,'Update feed signature does not match bundled publisher key'
+            (out/'player-update.sig').write_text(request['update_signature']+'\n')
         (out/'player-update.json').write_text(json.dumps(feed,ensure_ascii=False,indent=2)+'\n')
         assert all(p.is_file() for p in out.iterdir()), 'Only deliverable files may become release assets'
         rows=[dict(name=p.name,bytes=p.stat().st_size,sha256=digest(p)) for p in sorted(out.iterdir())]

@@ -28,6 +28,7 @@ import java.lang.ref.WeakReference
 class CorePlaybackService: MediaLibraryService() {
     companion object {
         fun playbackOptions(body:JSONObject?):JSONObject {val service=active.get() ?: error("이 기기에서 먼저 재생하세요.");return if(body==null)service.tools.snapshot() else service.tools.update(body)}
+        fun refreshGain(){active.get()?.tools?.refreshGain()}
         @Volatile var offlineState:String="{\"active\":false}"; private set
         private var active=WeakReference<CorePlaybackService>(null)
         internal fun disconnectForServerChange() {
@@ -277,7 +278,7 @@ class CorePlaybackService: MediaLibraryService() {
         fun values(key: String): String = data.optJSONArray(key)?.let { (0 until it.length()).joinToString(" · ") { i -> it.optString(i) } } ?: data.optString(key, "")
         return MediaMetadata.Builder().setTitle(data.optString("title")).setArtist(values("artist")).setAlbumTitle(data.optString("album"))
             .setIsBrowsable(false).setIsPlayable(true).setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
-            .setArtworkUri(android.net.Uri.parse(api.base + "/api/assets/" + item.optString("id") + "/artwork?size=384")).build()
+            .setExtras(PlaybackGain.extras(data)).setArtworkUri(android.net.Uri.parse(api.base + "/api/assets/" + item.optString("id") + "/artwork?size=384")).build()
     }
 
     private fun discardPrepared() {
@@ -363,7 +364,7 @@ class CorePlaybackService: MediaLibraryService() {
                 for(i in 0 until received.length()) {
                     val entry=received.getJSONObject(i);val track=entry.getJSONObject("track");val data=track.getJSONObject("metadata")
                     val display=JSONObject()
-                    for(key in listOf("title","artist","album","duration")) if(data.has(key)) {
+                    for(key in listOf("title","artist","album","duration","replaygain_track_gain","replaygain_album_gain","replaygain_track_peak","replaygain_album_peak")) if(data.has(key)) {
                         val value=data.get(key)
                         // Artist arrays are small but mutable. A later caller edit
                         // must not alter a retained queue when a wire hint reuses it.
@@ -668,7 +669,10 @@ class CorePlaybackService: MediaLibraryService() {
         }) {
             when(seekCommand) {
                 Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> command("next")
-                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> command("previous")
+                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> {
+                    if(PreviousTrackPolicy(this@CorePlaybackService).restart(absolutePosition()))command("seek",JSONObject().put("position",0))
+                    else command("previous",JSONObject().put("previous_item",true))
+                }
                 else -> {
                     if(offline!=null) {
                         if(mediaItemIndex!=decoder.currentMediaItemIndex) command("select",JSONObject().put("index",mediaItemIndex).put("play_when_ready",decoder.playWhenReady))

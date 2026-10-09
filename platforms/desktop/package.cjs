@@ -24,7 +24,7 @@ void import('@electron/packager').then(async({packager})=>{
   // Keep the self-contained native helper on disk; execFile must not extract it from ASAR.
   const result=await packager({dir:__dirname,name:'MusicCore',platform,arch:'x64',out:process.argv.find(a=>a.startsWith('--out='))?.slice(6)||pathSync.join(__dirname,'dist'),overwrite:true,asar:false,
     electronZipDir:process.argv.find(a=>a.startsWith('--electron-zip-dir='))?.slice(19),
-    ignore:[/^\/(dist|tests|linux|native\/windows|native\/taskbar)(\/|$)/,/^\/(build-local-core\.py|build-taskbar\.py|build-connection-validator\.cjs|local_core\.py|package\.cjs|linux-package\.cjs|desktop-go-package\.cjs)$/,/\.pdb$/,checkedGo?/^\/native\/core(\/|$)/:/^never-match$/,platform==='linux'?(withLocalCore&&!suppliedCore?/^\/native\/(?!core\/)/:/^\/native(\/|$)/):/^never-match$/]});
+    ignore:[/^\/(dist|tests|linux|native\/windows|native\/taskbar)(\/|$)/,/^\/(build-local-core\.py|build-taskbar\.py|build-connection-validator\.cjs|local_core\.py|package\.cjs|installer\.cjs|linux-package\.cjs|desktop-go-package\.cjs)$/,/\.pdb$/,checkedGo?/^\/native\/core(\/|$)/:/^never-match$/,platform==='linux'?(withLocalCore&&!suppliedCore?/^\/native\/(?!core\/)/:/^\/native(\/|$)/):/^never-match$/]});
   const fs=require('node:fs/promises'),path=require('node:path');
   for(const folder of result){
     if(checkedGo)require('./desktop-go-package.cjs').copy(checkedGo,path.join(folder,'resources/app'));

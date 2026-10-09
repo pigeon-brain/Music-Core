@@ -34,7 +34,7 @@ jobs:
       - name: Compile Android adapters and affected artwork/settings checks
         working-directory: platforms/android
         run: |
-          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*ControllerArtworkRequestTest' --tests '*PlaylistDocumentsTest'
+          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*PlaybackGainTest' --tests '*PlaybackToolsTest' --tests '*ControllerArtworkRequestTest'
       - name: Preserve unsigned candidate without substituting a new identity
         run: |
           mkdir -p "$RUNNER_TEMP/musiccore-android-candidate"
@@ -102,6 +102,10 @@ jobs:
                   sums.append(digest+'  '+p.name+'\n')
           (root/'SHA256SUMS').write_text(''.join(sums))
           PY
+      - name: Build replaceable Linux AppImage from the checked player
+        run: |
+          node platforms/desktop/installer.cjs linux "$RUNNER_TEMP/musiccore-linux-player/MusicCore-linux-x64" "$RUNNER_TEMP/musiccore-linux-core"
+          python scripts/add_installer_checksums.py "$RUNNER_TEMP/musiccore-linux-core"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: musiccore-linux-core-player-candidate

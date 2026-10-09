@@ -28,6 +28,7 @@ class DirectPlaybackService:MediaSessionService() {
             service.apply(snapshot);return true
         }
         fun playbackOptions(body:JSONObject?):JSONObject {val service=active.get() ?: error("이 기기에서 먼저 재생하세요.");return if(body==null)service.tools.snapshot() else service.tools.update(body)}
+        fun refreshGain(){active.get()?.tools?.refreshGain()}
         private var active=WeakReference<DirectPlaybackService>(null)
         fun disconnect(){active.get()?.let {it.tools.cancel();it.tools.resume();it.sleepRevision=null;it.checkpoint();it.clearPlayback()}}
         fun snapshot(scope:String):JSONObject {
@@ -83,7 +84,12 @@ class DirectPlaybackService:MediaSessionService() {
             override fun onIsPlayingChanged(isPlaying:Boolean){if(!applying){beginListen();checkpoint()}}
             override fun onPlaybackStateChanged(value:Int){if(value==Player.STATE_ENDED)finishListen()}
         })
-        session=MediaSession.Builder(this,player).setId("direct-player")
+        val mediaControls=object:androidx.media3.common.ForwardingPlayer(player) {
+            override fun seekToPrevious(){previous()}
+            override fun seekToPreviousMediaItem(){previous()}
+            private fun previous(){if(PreviousTrackPolicy(this@DirectPlaybackService).restart(player.currentPosition))player.seekTo(0) else player.seekToPreviousMediaItem()}
+        }
+        session=MediaSession.Builder(this,mediaControls).setId("direct-player")
             .setSessionActivity(PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setCallback(object:MediaSession.Callback {
                 override fun onConnect(session:MediaSession,controller:MediaSession.ControllerInfo):MediaSession.ConnectionResult =
@@ -134,7 +140,7 @@ class DirectPlaybackService:MediaSessionService() {
                 if(profiles.source()){val spec=m.optJSONObject("provider_media") ?: error("소스 원본 주소가 없습니다.");require(spec.toString().length<=32768);uri.appendQueryParameter("spec",spec.toString())}
                 val artist=m.opt("artist");val display=if(artist is JSONArray)(0 until artist.length()).joinToString(", "){artist.optString(it)} else artist?.toString()
                 MediaItem.Builder().setMediaId(entry.getString("id")).setUri(uri.build())
-                    .setMediaMetadata(MediaMetadata.Builder().setTitle(m.optString("title")).setArtist(display).setAlbumTitle(m.optString("album")).build()).build()
+                    .setMediaMetadata(MediaMetadata.Builder().setTitle(m.optString("title")).setArtist(display).setAlbumTitle(m.optString("album")).setExtras(PlaybackGain.extras(m)).build()).build()
             }
             player.setMediaItems(items,index,position);player.prepare();queueRevision=snapshot.optInt("queue_version")
         }else if(player.currentMediaItem?.mediaId!=current || seekRevision!=snapshot.optInt("seek_revision"))player.seekTo(index,position)

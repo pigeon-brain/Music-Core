@@ -169,6 +169,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveStandaloneHealth(w, r) {
 		return
 	}
+	if s.servePlayerUpdates(w, r) {
+		return
+	}
 	if s.serveScanJobs(w, r) {
 		return
 	}
