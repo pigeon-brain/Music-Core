@@ -1,0 +1,13 @@
+{
+  "version": "0.4.1",
+  "source_commit": "0e19c42bb32af5eb7869d416b2539a2e11b76e12",
+  "artifact": {
+    "id": 11603753430,
+    "sha256": "f612b61db3f77783d5d90664161b52486d45533b7709e43acf65a127d0ab22c9"
+  },
+  "previous": {
+    "asset_id": 621289898,
+    "sha256": "65e2d128b024ec6d10c8eb8711fef2aee3a6cd9d6205d5aeffd782285ae8a0f4",
+    "version_code": 108
+  }
+}

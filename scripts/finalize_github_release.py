@@ -138,6 +138,23 @@ def windows_core(desktop, source, output):
             if p.is_file():archive.write(p,p.relative_to(folder).as_posix())
 
 
+def verify_controllers(request, windows, linux):
+    """All players must contain the same common Controller as the signed APK."""
+    expected=request['controller_files']
+    paths=[entry['path'] for entry in expected]
+    assert len(paths)==len(set(paths)) and 'index.html' in paths
+    assert all(not Path(p).is_absolute() and '..' not in Path(p).parts for p in paths)
+    with zipfile.ZipFile(windows) as archive:
+        for entry in expected:
+            data=archive.read('resources/app/controller/'+entry['path'])
+            assert len(data)==entry['bytes'] and hashlib.sha256(data).hexdigest()==entry['sha256']
+    with tarfile.open(linux,'r:gz') as archive:
+        for entry in expected:
+            member=archive.getmember('MusicCore-linux-x64/resources/app/controller/'+entry['path'])
+            assert member.isfile() and member.size==entry['bytes']
+            assert hashlib.sha256(archive.extractfile(member).read()).hexdigest()==entry['sha256']
+
+
 def main():
     request=json.loads(Path(sys.argv[1]).read_text())
     assert os.environ['GITHUB_REPOSITORY']==REPOSITORY and request['publish'] is True
@@ -159,6 +176,7 @@ def main():
         build=json.loads((windows/'BUILD.json').read_text())
         assert build['source_tree']==request['source_tree']
         assert json.loads((linux/'PLAYER-BUILD.json').read_text())['source_commit']==request['source_commit']
+        verify_controllers(request,windows/build['archive'],linux/f'MusicCore-{version}-linux-x64.tar.gz')
         source_name='music-core-go-'+request['source_tree'][:12]+'-source.tar.gz'
         mappings=[(windows/build['archive'],f'MusicCore-{version}-Windows-x64.zip'),
                   (windows/source_name,f'MusicCore-{version}-Windows-source.tar.gz'),

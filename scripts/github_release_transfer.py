@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -63,6 +64,21 @@ def stage(path):
 
 
 def main():
+    global SOURCE, ARTIFACT_ID, ARTIFACT_SHA256, PREVIOUS_ASSET, PREVIOUS_SHA256
+    version = "0.4.0"
+    if len(sys.argv) > 1:
+        request = json.loads(Path(sys.argv[1]).read_text())
+        version = request['version']
+        assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version)
+        assert Path(sys.argv[1]).name == version + '.json'
+        SOURCE = request['source_commit']
+        ARTIFACT_ID = request['artifact']['id']
+        ARTIFACT_SHA256 = request['artifact']['sha256']
+        PREVIOUS_ASSET = request['previous']['asset_id']
+        PREVIOUS_SHA256 = request['previous']['sha256']
+        assert re.fullmatch(r'[0-9a-f]{40}', SOURCE)
+        assert re.fullmatch(r'[0-9a-f]{64}', ARTIFACT_SHA256)
+        assert re.fullmatch(r'[0-9a-f]{64}', PREVIOUS_SHA256)
     assert os.environ["GITHUB_REPOSITORY"] == REPOSITORY
     with tempfile.TemporaryDirectory(prefix="musiccore-public-apk-") as folder:
         root = Path(folder)
@@ -72,7 +88,7 @@ def main():
         candidate_zip = root / "candidate.zip"
         gh_api(f"/repos/{REPOSITORY}/actions/artifacts/{ARTIFACT_ID}/zip", output=candidate_zip)
         assert sha256(candidate_zip) == ARTIFACT_SHA256
-        candidate = root / "MusicCore-0.4.0-unsigned.apk"
+        candidate = root / f"MusicCore-{version}-unsigned.apk"
         with zipfile.ZipFile(candidate_zip) as archive:
             build = json.loads(archive.read("BUILD.json"))
             assert build["source_commit"] == SOURCE and build["signed"] is False
@@ -81,7 +97,7 @@ def main():
             candidate.write_bytes(archive.read(info))
             expected = next(row for row in build["files"] if row["name"] == candidate.name)
             assert sha256(candidate) == expected["sha256"]
-        previous = root / "MusicCore-0.3.107-dev.apk"
+        previous = root / "previous.apk"
         gh_api(f"/repos/{REPOSITORY}/releases/assets/{PREVIOUS_ASSET}", output=previous, binary=True)
         assert sha256(previous) == PREVIOUS_SHA256
         tools = sorted((Path(os.environ["ANDROID_HOME"]) / "build-tools").glob("*/apksigner"))
@@ -95,7 +111,7 @@ def main():
         if not actual_certificates:
             print("Public APK verification output: " + certificate_output)
         assert actual_certificates, "Existing APK certificate SHA256 not found"
-        report = {"source_commit": SOURCE, "original_apk_signature_verified": True,
+        report = {"version": version, "source_commit": SOURCE, "original_apk_signature_verified": True,
                   "original_apk_certificate_sha256": actual_certificates,
                   "matches_received_key_certificate": actual_certificates == [CERTIFICATE],
                   "files": [stage(previous), stage(candidate)], "contains_signing_key": False}
