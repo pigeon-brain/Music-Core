@@ -17,7 +17,7 @@ Windows·Linux·Android·웹 음악 플레이어와 자체 음악 서버. Music 
 | 재생 | 반복·셔플, 다음 곡에 추가, 큐 드래그 정렬, 편집 한 단계 되돌리기, 앨범 수록곡 선택 |
 | 재생 화면 | [기본형·커버 집중형·스크롤 정보형](docs/player-scenes.ko.md) 아이콘 전환, 옆 재생목록, 실제 메타데이터 기반 정보 카드 |
 | 가사 | 동기 가사, 줄 선택으로 재생 위치 이동, 표시 시간 보정 |
-| 청취 설정 | 0.5~2배속, 취침 타이머, 이전 곡 버튼 동작 설정, 지원 출력의 기본 이퀄라이저 |
+| 청취 설정 | 0.5~2배속, 취침 타이머, 이전 곡 버튼 동작 설정, 곡·앨범 ReplayGain, 지원 출력의 기본 이퀄라이저 |
 | 기록 | 좋아요, 곡 목록에서 바로 지정하는 0.5점 별점, 청취 횟수, MusicBee·Navidrome 기록 가져오기 |
 | 앨범 빠른 작업 | [커버 호버 재생·다음·큐 끝](docs/album-quick-actions.ko.md), 길게 눌러 섞기, 점 3개 메뉴, 선택 후 실행하는 곡 미리보기 |
 | 목록 | 일반·스마트 재생목록, AND·OR·NOT 중첩 조건, 사용자 태그 |
@@ -29,7 +29,7 @@ Windows·Linux·Android·웹 음악 플레이어와 자체 음악 서버. Music 
 
 Core의 스마트 목록·기록 병합·공유 재생 세션은 자체 서버 기능입니다. 외부 서버 직접 연결에서는 해당 서버의 API와 별점·가사·변환 지원 범위를 따릅니다.
 
-[Go 서버 전환](docs/go-server-migration.ko.md)을 시작했습니다. PostgreSQL의 영속 요약을 사용하는 앨범 조회 후보를 구현·비교했으며, 운영 서버와 내장 Core는 아직 Python입니다. 전체 기능 이식과 운영 전환은 미완료입니다.
+[Go 서버 전환](docs/go-server-migration.ko.md)을 거쳐 독립 운영 서버와 배포한 데스크톱 내장 Core를 Go로 교체했습니다. PostgreSQL과 공통 Controller를 유지합니다. 각 OS 플레이어의 기본 완성도 보완과 보류한 실기기 검증은 계속 진행합니다.
 
 ## 기능 화면
 
@@ -109,7 +109,7 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 
 ## 설치와 개발
 
-[0.4.1 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.1)에서 Windows·Linux 플레이어와 Go Core, 기존 서명을 유지한 Android APK, 대응 소스와 SHA-256을 받습니다. 재생 복구·커버·모바일 설정 수정을 포함합니다. 0.4.0부터 시작 시 새 버전을 확인하고 다운로드·나중에·닫기를 제공합니다. 설치는 사용자가 선택합니다. [모바일 앨범과 업데이트 범위](docs/mobile-albums-and-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
+[0.4.2 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.2)에서 Windows 설치 파일·Linux AppImage·Go Core·기존 서명의 Android APK와 대응 소스를 받습니다. 기존 portable 앱은 설치형으로 한 번 전환하고 이후 앱에서 다운로드·검증·설치 및 재시작으로 파일을 교체합니다. Android는 기존 앱을 삭제하지 않고 시스템 업데이트 설치를 승인합니다. 설정과 저장한 음악을 유지하며 안내는 닫거나 나중으로 미룰 수 있습니다. [설치형 업데이트](docs/player-installer-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
 
 - [시작하기](docs/getting-started.ko.md): 구성 선택과 첫 연결
 - [개발 환경·빌드](docs/development.ko.md): 의존성 설치, 개발 실행, Windows·Linux·Android 패키징
@@ -123,11 +123,11 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 | Linux x86_64 | Core 서버, Electron 플레이어·내장 로컬 Core·원격 서버/독립 로컬 파일·미니 재생기·PipeWire/PulseAudio 출력 조회. 0.3.97 배포본은 glibc 2.38 이상 필요. [실행·빌드](platforms/desktop/linux/README.md) |
 | macOS·iOS | 미지원 |
 
-서버: Python·FastAPI·SQLAlchemy·Alembic, PostgreSQL 또는 SQLite. 공통 화면: React·TypeScript·Vite. 데스크톱: Electron·OS 어댑터. Android: Kotlin·Media3.
+서버: Go·PostgreSQL. 공통 화면: React·TypeScript·Vite. 데스크톱: Electron·OS 어댑터. Android: Kotlin·Media3. 기존 Python 코드는 호환성 검사와 참고를 위해 보존하며 현재 운영 서버와 배포한 내장 Core는 Python 서버 런타임을 사용하지 않습니다.
 
 ## 제한과 검증
 
-기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 고급 DSP·ReplayGain, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. Android 직접 SMB·독립 로컬 라이브러리, 클라우드 태그·커버 스캔과 OAuth 계정 로그인·자동 갱신은 아직 지원하지 않습니다. 새 외부 소스의 실계정 검증은 별도입니다. UI는 한국어 중심입니다.
+기본 이퀄라이저는 웹·Windows·Linux의 Web Audio와 지원되는 Android 오디오 세션에 적용됩니다. 곡·앨범 ReplayGain은 측정 태그가 있는 음악에 적용합니다. 고급 DSP, WASAPI 독점 모드·ASIO, 독립 오디오 Endpoint, 여러 출력의 동기 재생은 지원하지 않습니다. 모든 플랫폼의 gapless·크로스페이드를 보장하지 않습니다. Android 직접 SMB·독립 로컬 라이브러리, 클라우드 태그·커버 스캔과 OAuth 계정 로그인·자동 갱신은 아직 지원하지 않습니다. 새 외부 소스의 실계정 검증은 별도입니다. UI는 한국어 중심입니다.
 
 Linux 0.3.97의 실행 검증 환경은 Ubuntu 24.04 x86_64 / WSLg입니다. 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 지원 확인은 별도입니다. 내장 Core에도 FFmpeg를 포함하지 않으며, 원본 전송과 변환 재생의 의존성을 구분합니다.
 

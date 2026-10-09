@@ -1,5 +1,13 @@
 # 버전과 배포 파일 관리
 
+## 0.4.2 · 설치형 업데이트·ReplayGain
+
+[0.4.2 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.2). 소스 태그는 `463f0c87203ea3859bbf9022ced077487afbf3c0`, 트리는 `8252bad772b88f0204c64cdeb3c24b66fa442542`다. Windows NSIS 설치 파일·Linux AppImage와 기존 portable 파일, 두 OS Go Core·대응 소스·Android APK·서명된 업데이트 안내를 묶었다. 게시 후 첨부 13개의 크기·SHA256과 태그를 재확인했다. 이전 릴리스는 변경하지 않는다.
+
+Android는 기존 서명과 앱 ID를 유지하며 versionCode110/versionName0.4.2-dev다. APK SHA256은 `7b088579ac30cf9be7d48c06d7e86c4112aa7953afbcd761eba2996588a92f2d`다. 세 OS의 Controller 38개 파일은 같다. 실제 Windows 설치·업데이트 후 설정/저장 음악 보존, Electron의 인증·서명·해시 검증 다운로드, Linux AppImage 빌드/원자 교체/실패 보존, Android 관련 서비스 검사와 빌드가 통과했다. 휴대폰 실기기·Linux 물리 오디오는 미완료로 유지한다.
+
+운영 Go·웹·기존 인증을 사용하는 비공개 설치 파일 채널을 적용했다. DB 백업 후 내용·인증·카탈로그 개수를 유지하고 실제 Controller/설치 파일 전체 HTTP 해시·범위 요청·Tailscale HTTPS 서명 피드를 확인했다. 사용자 기기의 앱이 릴리스 게시로 자동 교체되지는 않는다. [설치 절차·검증 범위](player-installer-updates.ko.md).
+
 ## 0.4.1 · 플레이어 기본 동작 수정
 
 [0.4.1 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.1). 소스와 태그는 `0e19c42bb32af5eb7869d416b2539a2e11b76e12`로 고정했다. 일시적인 재생 실패·느린 곡 준비의 위치/연결 보존, 앨범 커버 복구, 모바일 가져오기·아이콘·이전 곡 설정 수정을 묶었다. Windows·Linux 플레이어, 각 OS Go Core, Android APK와 대응 소스를 포함한 첨부 10개의 서버 SHA256을 게시 후 다시 조회했다. 기존 0.4.0 태그·첨부 파일은 그대로다.

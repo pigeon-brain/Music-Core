@@ -98,7 +98,7 @@ See [THIRD_PARTY.md](THIRD_PARTY.md) for data attribution and dependencies, [mix
 
 ## Setup and development
 
-Download versioned Core, Windows, Linux, and Android development packages and SHA-256 checksums from [GitHub Releases](https://github.com/kimwoo666/Music-Core/releases). An automatic updater is not available yet. [Version management](docs/releases.ko.md) · [Changelog](CHANGELOG.md). Setup and build documentation is currently in Korean.
+Download [0.4.2 installers](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.2), Go Core packages, and Android APK from GitHub Releases. Switch an older portable desktop build to the Windows installer or Linux AppImage once; subsequent installer builds support download, verification, replacement, and restart from the app. Android updates the existing app through its system installation confirmation. Settings and saved music are retained, and update prompts can be dismissed. [Installer updates](docs/player-installer-updates.ko.md) · [Version management](docs/releases.ko.md) · [Changelog](CHANGELOG.md). Setup and build documentation is currently in Korean.
 
 - [Getting started](docs/getting-started.ko.md)
 - [Development and builds](docs/development.ko.md)
@@ -112,11 +112,11 @@ Download versioned Core, Windows, Linux, and Android development packages and SH
 | Linux x86_64 | Core server, Electron player, bundled local Core, remote servers/standalone local files, mini player, PipeWire/PulseAudio output inspection. The 0.3.91 release requires glibc 2.38 or newer. [Run and build](platforms/desktop/linux/README.md) |
 | macOS/iOS | Unsupported |
 
-Server: Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL or SQLite. Shared UI: React, TypeScript, Vite. Desktop: Electron and OS adapters. Android: Kotlin and Media3.
+Server: Go and PostgreSQL; the operating server and released desktop Core no longer require a Python server runtime. Shared UI: React, TypeScript, Vite. Desktop: Electron and OS adapters. Android: Kotlin and Media3. Legacy Python code remains for reference and compatibility checks.
 
 ## Limitations and measurements
 
-The basic equalizer uses Web Audio on web/Windows/Linux and supported Android audio sessions. Advanced DSP/ReplayGain, WASAPI exclusive mode, ASIO, standalone audio endpoints, and synchronized multi-output playback are unsupported. Gapless and crossfade are not guaranteed across all platforms. Direct SMB, WebDAV, Plex, and Jellyfin providers and an independent Android local library are not supported yet. The UI is primarily Korean.
+The basic equalizer uses Web Audio on web/Windows/Linux and supported Android audio sessions. Track/album ReplayGain is available for tagged music. Advanced DSP, WASAPI exclusive mode, ASIO, standalone audio endpoints, and synchronized multi-output playback are unsupported. Gapless and crossfade are not guaranteed across all platforms. Direct SMB and an independent Android local library are not supported yet. The UI is primarily Korean.
 
 Linux 0.3.91 execution is verified on Ubuntu 24.04 x86_64 / WSLg. Other distributions, native Wayland, Bluetooth, and physical DACs need separate verification. The bundled Core does not include FFmpeg; original streaming and transcoding have different requirements.
 
