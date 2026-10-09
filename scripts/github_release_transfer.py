@@ -1,4 +1,4 @@
-"""Transfer already-built public APK bytes using Git data API, without any key.
+"""Transfer already-built distributable bytes using Git data API, without any key.
 
 The private repository's scoped workflow token stays in Actions. Unreferenced
 blobs carry only existing APK/candidate bytes, never credentials, and are not
@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 
@@ -59,6 +60,8 @@ def stage(path):
             expected = hashlib.sha1(f"blob {len(encoded)}\0".encode() + encoded).hexdigest()
             assert blob["sha"] == expected
             rows.append({"sha": expected, "bytes": len(chunk), "encoding": "base64-text"})
+            # Keep content creation below GitHub's secondary rate limit.
+            time.sleep(.8)
     return {"name": path.name, "bytes": path.stat().st_size,
             "sha256": sha256(path), "chunks": rows}
 
@@ -66,6 +69,7 @@ def stage(path):
 def main():
     global SOURCE, ARTIFACT_ID, ARTIFACT_SHA256, PREVIOUS_ASSET, PREVIOUS_SHA256
     version = "0.4.0"
+    request = {}
     if len(sys.argv) > 1:
         request = json.loads(Path(sys.argv[1]).read_text())
         version = request['version']
@@ -111,10 +115,50 @@ def main():
         if not actual_certificates:
             print("Public APK verification output: " + certificate_output)
         assert actual_certificates, "Existing APK certificate SHA256 not found"
+        files = [stage(previous), stage(candidate)]
+        descriptors = {}
+        for spec in request.get('installers', []):
+            platform = spec['platform']
+            assert platform in ('windows', 'linux') and platform not in descriptors
+            artifact = gh_api(f"/repos/{REPOSITORY}/actions/artifacts/{spec['id']}")
+            run = gh_api(f"/repos/{REPOSITORY}/actions/runs/{spec['run']}")
+            assert run['conclusion'] == 'success' and run['head_sha'] == SOURCE
+            assert artifact['workflow_run']['head_sha'] == SOURCE and artifact['workflow_run']['id'] == spec['run']
+            assert not artifact['expired'] and artifact['digest'] == 'sha256:' + spec['sha256']
+            archive = root / (platform + '.zip')
+            gh_api(f"/repos/{REPOSITORY}/actions/artifacts/{spec['id']}/zip", output=archive)
+            assert sha256(archive) == spec['sha256']
+            with zipfile.ZipFile(archive) as incoming:
+                row = json.loads(incoming.read(platform + '-installer.json'))
+                expected = f'MusicCore-{version}-Setup-x64.exe' if platform == 'windows' else f'MusicCore-{version}-x64.AppImage'
+                assert row['name'] == expected and 0 < row['bytes'] <= 1_000_000_000
+                assert incoming.getinfo(expected).file_size == row['bytes']
+                if platform == 'windows':
+                    proof = json.loads(incoming.read('INSTALLER-TEST.json'))
+                    assert all(proof[k] is True for k in ['first_install', 'updated_install', 'settings_preserved', 'saved_music_preserved', 'packaged_files_restored'])
+                target = root / expected
+                with incoming.open(expected) as source, target.open('xb') as output:
+                    import shutil
+                    shutil.copyfileobj(source, output, 65536)
+                assert sha256(target) == row['sha256']
+                with target.open('rb') as stream:
+                    assert base64.b64encode(hashlib.file_digest(stream, 'sha512').digest()).decode() == row['sha512']
+                descriptors[platform] = row
+                files.append(stage(target))
+                if platform == 'linux' and request.get('source_tree'):
+                    tree = request['source_tree']
+                    assert re.fullmatch(r'[0-9a-f]{40}', tree)
+                    name = 'music-core-go-' + tree[:12] + '-linux-amd64.tar.gz'
+                    checksums = dict(line.split('  ', 1)[::-1] for line in incoming.read('SHA256SUMS').decode().splitlines())
+                    core = root / name
+                    with incoming.open(name) as source, core.open('xb') as output:
+                        shutil.copyfileobj(source, output, 65536)
+                    assert sha256(core) == checksums[name]
+                    files.append(stage(core))
         report = {"version": version, "source_commit": SOURCE, "original_apk_signature_verified": True,
                   "original_apk_certificate_sha256": actual_certificates,
                   "matches_received_key_certificate": actual_certificates == [CERTIFICATE],
-                  "files": [stage(previous), stage(candidate)], "contains_signing_key": False}
+                  "files": files, "installers": descriptors, "contains_signing_key": False}
         print("MUSICCORE_APK_TRANSFER " + json.dumps(report, separators=(",", ":")))
 
 
