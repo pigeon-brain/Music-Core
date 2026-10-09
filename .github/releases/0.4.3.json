@@ -1,0 +1,322 @@
+{
+  "version": "0.4.3",
+  "publish": true,
+  "source_commit": "7083437fa0f138dc3c884daa1e9b6234d4173651",
+  "source_tree": "e6c45c9cf572da278e545b6bfc2c0e4de10217cf",
+  "windows": {
+    "id": 11640117549,
+    "run": 37978842432,
+    "sha256": "e178b4d7537351fee073820befd2b1d27e3cafb500de3a173b74ae0a9f406260"
+  },
+  "linux": {
+    "id": 11639981394,
+    "run": 37978842518,
+    "sha256": "c976dcd8a93e78952181b8f4e0c4398e05d42e0d44487d85148f0b060ff182c8"
+  },
+  "android": {
+    "bytes": 5987367,
+    "sha256": "c26cc1f35c372253fe8f2d74f86504625cf61cddf44337668a345aa2ab601d92",
+    "certificate_sha256": "3bb265cbc659a3372f01936101804e0d588cd30a890a22d8c31c58c8215c8c85",
+    "version_code": 111,
+    "previous": {
+      "asset_id": 625131529,
+      "sha256": "7b088579ac30cf9be7d48c06d7e86c4112aa7953afbcd761eba2996588a92f2d",
+      "version_code": 110
+    },
+    "chunks": [
+      {
+        "bytes": 512000,
+        "sha": "19b0570a0b4ab20ef45c258166fdeb93493c1c2b",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "a5325857e39f5b594d55cba30943988070f268a4",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "949a8cb7ebed38c7e9d5e3578fd7e2ec90ea1af0",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "c1d0d206a2c7e9338176e2afa4e84342b8b5807a",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "731e945327d3a7fed6f81522f343d4c78193bf84",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "d694dd2aa9c26e8796b661078867eee2fba4a937",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "9bb849c7ba7cdc3e7263b3d1fdd9c6e54de420f7",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "4d5d2914c6101a53ef0352ced3f2354e1fecaa4f",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "d1391be438d33b0fa81799333d521933a90cb901",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "f78d89a30c11337dc39f8f0b46132f4f4460a9a9",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "c3ba6320f3d82346de3226ff0dfbca3e28996908",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 355367,
+        "sha": "d39bcd9a3f84e7f568103ac06908a8e0908a7a7d",
+        "encoding": "base64-text"
+      }
+    ]
+  },
+  "controller_files": [
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "bytes": 985,
+      "sha256": "cf79b4bf5a171d0d8c86ed8e86ae1856db127b01a7cd5e4b0b389234b58b7c01"
+    },
+    {
+      "path": "Unicode-LICENSE.txt",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "assets/AboutSettings-es0J7hZq.js",
+      "bytes": 51369,
+      "sha256": "9b7aed46d9f6eb55777e54d9e724342ace1a483fb3ff3c54bfead5d4bae4ca65"
+    },
+    {
+      "path": "assets/ArtistInfo-C7tPP9Y5.css",
+      "bytes": 3428,
+      "sha256": "c59afaecb8f17d5266a5249957ef2951819c74b040b37c09ce395bc72e251094"
+    },
+    {
+      "path": "assets/ArtistInfo-ohzNR7z2.js",
+      "bytes": 7722,
+      "sha256": "eaa224002441a18682c000430d1438f12451e24cdad5b46d50da4e519be7cbc0"
+    },
+    {
+      "path": "assets/ArtistResolve-B7PiZcx_.js",
+      "bytes": 8028,
+      "sha256": "9bf7effcf1b1361bd7835502f389e6993e1f527a24844a8e58a79a77b4d15472"
+    },
+    {
+      "path": "assets/ArtistResolve-DK01dVtA.css",
+      "bytes": 2192,
+      "sha256": "c065cfd1c5e536a7e502a294d6819206871fb266ce7bbc9895b91077d817730b"
+    },
+    {
+      "path": "assets/Connections-BTzcyT3i.css",
+      "bytes": 4571,
+      "sha256": "b0c2733e49050cb21b1813352d47862026b6d7a10d29c72c59247ce4a214abe1"
+    },
+    {
+      "path": "assets/Connections-CLCycTtU.js",
+      "bytes": 35496,
+      "sha256": "73e8ccf1406e3d29601da2f19f5b1cf67423f0aab54d5a80178ce334a2bc3649"
+    },
+    {
+      "path": "assets/DiscoveryView-CsPe-PWE.js",
+      "bytes": 16533,
+      "sha256": "89b664dd51afead4392cd615d8711a36f0c85de220c04536b9c41d327fbf3ba5"
+    },
+    {
+      "path": "assets/FolderBrowser-BgYZu8fY.css",
+      "bytes": 8237,
+      "sha256": "fc1bd197dca5f0b0173a548e86e9a46b923052e3f5c3a17c1fd474cf7528e722"
+    },
+    {
+      "path": "assets/FolderBrowser-CYWVFpOT.js",
+      "bytes": 15940,
+      "sha256": "807b9aebb23fb4c1cd7021a5e3868a7ba8f9ad40762510259b3acd397ff4f8ef"
+    },
+    {
+      "path": "assets/LibraryStorage-DUgC53dR.js",
+      "bytes": 3550,
+      "sha256": "a97d6bf0143e98f8b7d6fe27d3739ea76c154b0551d46af7fee3afacab175501"
+    },
+    {
+      "path": "assets/PlayerOfflineView-4P5wGwkH.js",
+      "bytes": 3265,
+      "sha256": "8e28d3fe0e177be38c69a33a783c73adb219d547057ede082e1251fab165979d"
+    },
+    {
+      "path": "assets/PlaylistFiles-BaB6nmlW.js",
+      "bytes": 12675,
+      "sha256": "8b066084fe616bb66b87881be5db82e3f84476844ae870333e06f0f5c24f4e35"
+    },
+    {
+      "path": "assets/RandomMixView-CB6ouJ2X.js",
+      "bytes": 8226,
+      "sha256": "14edb1d132cd50e1029fb5f8b828ffb4d193c9c5b3fcf7199f6e3ff7e12e7073"
+    },
+    {
+      "path": "assets/SettingsPage-BPi_oNlm.css",
+      "bytes": 4716,
+      "sha256": "292a544f9524351a96a6b22573a14b49d0c20153cd0c930cc30fa4982850994b"
+    },
+    {
+      "path": "assets/SettingsPage-CeMASx6F.js",
+      "bytes": 64076,
+      "sha256": "2ec98a3eb14431034b752f44579ea04b65cacef64366c9f7f53f0fcb120470ea"
+    },
+    {
+      "path": "assets/TitleExclusions-CMku_CZw.js",
+      "bytes": 2410,
+      "sha256": "5281716512e839780689015a7b6ef04309140bd37a5ce8e0fe32e0c076a35c4d"
+    },
+    {
+      "path": "assets/TitleExclusions-COCskU2l.css",
+      "bytes": 3111,
+      "sha256": "d03f0fd4c4c11080c39c922d3c9afee4d6cadc985a6b2486cba0daf70be2cdea"
+    },
+    {
+      "path": "assets/audiobookshelf-CrRaBsBc.png",
+      "bytes": 9231,
+      "sha256": "2463e4f96353d42e030b895231bd0ad18980313e4bbe648e78ed1047391cecb9"
+    },
+    {
+      "path": "assets/connect-DFePNkZu.js",
+      "bytes": 250,
+      "sha256": "d31e63be6cc0b3412f220c6ac08c9d26fcd262159d6d2e6aa3a65cbea1b9cea9"
+    },
+    {
+      "path": "assets/folder-plus-B2RLhjK5.js",
+      "bytes": 297,
+      "sha256": "8caaaa4d970b3a0bbdd68c0b1ea5ede33a773cb64c0d4c2ec8d9e37597259121"
+    },
+    {
+      "path": "assets/main-CF6yUavh.js",
+      "bytes": 452952,
+      "sha256": "2ae66fcfd209efd428edb871117b4a56b35a6b81d39056f0b56c615e3eb13153"
+    },
+    {
+      "path": "assets/main-tyOqddnK.css",
+      "bytes": 105414,
+      "sha256": "5a6a2978034cb6cbf0507874d5553acec276e3ed6cd92de49658e2bd5c9bf4c7"
+    },
+    {
+      "path": "assets/player-update.json",
+      "bytes": 202,
+      "sha256": "de2a5f942ae105e3d63357da67a3e730224f3db7f3c361ea0c30185589b539f5"
+    },
+    {
+      "path": "assets/source-logos/NOTICE.txt",
+      "bytes": 1624,
+      "sha256": "09b0919894497951b7a69d5d5bb3975ac5cd812a6f1462158a140f90875e4496"
+    },
+    {
+      "path": "assets/source-logos/audiobookshelf-LICENSE.txt",
+      "bytes": 35104,
+      "sha256": "67bc57299ed0387354c5d421e1dd052c568457f6e834ba3be6b979827a0161b7"
+    },
+    {
+      "path": "assets/source-logos/jellyfin-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "6d4e2239c9605f95e1031309e8bd156dec62c55817427655003c57baceafb1e2"
+    },
+    {
+      "path": "assets/source-logos/opensubsonic-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "assets/source-logos/provenance.json",
+      "bytes": 5483,
+      "sha256": "f97126931d8d103295028b210a21b954382b0f932ec5c990c4d14735e5f13bdc"
+    },
+    {
+      "path": "assets/source-logos/simple-icons-LICENSE.txt",
+      "bytes": 6569,
+      "sha256": "9046848b63a5c92bff14e4accca80bd987e0623b74adf9226ce5198d312b79d5"
+    },
+    {
+      "path": "assets/sourceProtocol-DBSspuHJ.js",
+      "bytes": 33844,
+      "sha256": "9b44d7f10f5c2f4592a86432a77e70eee2e148e75e51bca2a745a6abb8cf1ddf"
+    },
+    {
+      "path": "assets/style-B-8BK0XW.css",
+      "bytes": 40107,
+      "sha256": "c34672dd649b0bc81ec36aea4ffaddbb352fe5ea957e5a7e2dfaa351fc5fc762"
+    },
+    {
+      "path": "assets/style-B4j-hA_6.js",
+      "bytes": 231563,
+      "sha256": "21a7abf329e4cf5cae62575e417b15d5286e4587172910f907f9263000f439e6"
+    },
+    {
+      "path": "assets/third-party-notices.txt",
+      "bytes": 1168,
+      "sha256": "2a42d93dc5dcafb3bd7cdfda27145681940b7115664c60df8666387d93bb11e6"
+    },
+    {
+      "path": "connect.html",
+      "bytes": 700,
+      "sha256": "0f927f439c9252b56a2a37cbb58e7158f5f36ad09216f8cbaee9528959f47813"
+    },
+    {
+      "path": "index.html",
+      "bytes": 883,
+      "sha256": "da6a4d1e6466aff83270b3af3e933e6f401149713166501bf3d13d1ef0b1ef41"
+    }
+  ],
+  "update_notes": [
+    "현재 곡이 끝나기 전 다음 곡 준비와 중복 전환 방지",
+    "저장한 원본으로 연결 장애 시 같은 위치에서 이어 듣기",
+    "다른 기기의 재생을 보존하는 안전한 Core 복귀"
+  ],
+  "update_feed": {
+    "version": "0.4.3",
+    "published": true,
+    "platforms": [
+      "windows",
+      "linux",
+      "android",
+      "web"
+    ],
+    "notes": [
+      "현재 곡이 끝나기 전 다음 곡 준비와 중복 전환 방지",
+      "저장한 원본으로 연결 장애 시 같은 위치에서 이어 듣기",
+      "다른 기기의 재생을 보존하는 안전한 Core 복귀"
+    ],
+    "installers": {
+      "windows": {
+        "name": "MusicCore-0.4.3-Setup-x64.exe",
+        "bytes": 146189482,
+        "sha256": "ab392150f628061a625bd6290a9fe417b5e1e142c2c08c1790ff9444dff4409d",
+        "sha512": "L0bBLqs0U7PNWWyLaU/rykJKAXYVlnTaBn3UB4+xGEu7dMItcFPUnVzkBa3HLs3ngDMclV18U4kraclbSk78aQ=="
+      },
+      "linux": {
+        "name": "MusicCore-0.4.3-x64.AppImage",
+        "bytes": 140357777,
+        "sha256": "6ad6dc3e40fd7cea6ec52eb5c0ed2a13fadb10169450d8a03813f9bca3deefb5",
+        "sha512": "YXXzqkmgfdegnrgJPj5HsBjzesemEQ2YOH9bNEWXxDdduK3Lj1baZeifZQRWzy25I/8ojpfC0+a1zIWOeQWl5g=="
+      },
+      "android": {
+        "name": "MusicCore-0.4.3-dev.apk",
+        "bytes": 5987367,
+        "sha256": "c26cc1f35c372253fe8f2d74f86504625cf61cddf44337668a345aa2ab601d92",
+        "sha512": "wcOuegnovQyQ6FE6LmHBtvZEY2+GST1TWiHu4b5NShs0SSmcAGDAhfN3YgU7dMKv1vzYRlCyfOzp/cU/6rPZ0A=="
+      }
+    }
+  },
+  "update_signature": "bhaQZEqGGdU9Y11nqUX/kq1Kal3am9SONSeKrFe8nf3z9X3zzIDra/6xFnpoVJ2Gck73mxtLYR9Z4q5f+SQ4Dw=="
+}
