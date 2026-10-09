@@ -109,7 +109,9 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 
 ## 설치와 개발
 
-[0.4.2 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.2)에서 Windows 설치 파일·Linux AppImage·Go Core·기존 서명의 Android APK와 대응 소스를 받습니다. 기존 portable 앱은 설치형으로 한 번 전환하고 이후 앱에서 다운로드·검증·설치 및 재시작으로 파일을 교체합니다. Android는 기존 앱을 삭제하지 않고 시스템 업데이트 설치를 승인합니다. 설정과 저장한 음악을 유지하며 안내는 닫거나 나중으로 미룰 수 있습니다. [설치형 업데이트](docs/player-installer-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
+[0.4.3 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.3)에서 Windows 설치 파일·Linux AppImage·Go Core·기존 서명의 Android APK와 대응 소스를 받습니다. 기존 portable 앱은 설치형으로 한 번 전환하고 이후 앱에서 다운로드·검증·설치 및 재시작으로 파일을 교체합니다. Android는 기존 앱을 삭제하지 않고 시스템 업데이트 설치를 승인합니다. 설정과 저장한 음악을 유지하며 안내는 닫거나 나중으로 미룰 수 있습니다. [설치형 업데이트](docs/player-installer-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
+
+곡 전환 준비와 저장 원본을 사용하는 자동 온라인·오프라인 이어 듣기의 동작·검증 범위는 [플레이어 이어 듣기](docs/player-continuity.ko.md)에 정리했습니다.
 
 - [시작하기](docs/getting-started.ko.md): 구성 선택과 첫 연결
 - [개발 환경·빌드](docs/development.ko.md): 의존성 설치, 개발 실행, Windows·Linux·Android 패키징

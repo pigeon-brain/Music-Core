@@ -1,5 +1,13 @@
 # 버전과 배포 파일 관리
 
+## 0.4.3 · 곡 전환·저장 원본 이어 듣기
+
+[0.4.3 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.3). 소스 태그는 `7083437fa0f138dc3c884daa1e9b6234d4173651`, 트리는 `e6c45c9cf572da278e545b6bfc2c0e4de10217cf`다. 세 OS 설치 파일·portable·Go Core·대응 소스·서명된 업데이트 안내 13개를 게시한 뒤 크기·SHA256과 태그를 재확인했다.
+
+Android의 기존 서명·앱 ID를 유지하며 versionCode111/versionName0.4.3-dev다. APK SHA256은 `c26cc1f35c372253fe8f2d74f86504625cf61cddf44337668a345aa2ab601d92`다. 세 OS의 공통 Controller 38개 파일이 일치한다. 최종 Windows 실제 Chromium 재생·설정 보존·설치/업데이트 검사, Linux 패키징·AppImage 교체 검사, Android release 빌드와 관련 32개 검사를 통과했다. 휴대폰 실기기·Bluetooth·장기 백그라운드 검증은 사용자 보류 상태로 유지한다.
+
+운영 Go·Controller·비공개 업데이트 채널을 적용했다. DB 백업을 검증하고 인증·DB·카탈로그를 유지했으며 Controller 38개 HTTP 해시, 설치 파일 전체 SHA/Range, Tailscale HTTPS 서명 피드를 확인했다. 사용자 앱은 업데이트 설치를 선택해야 반영된다. [동작·범위](player-continuity.ko.md).
+
 ## 0.4.2 · 설치형 업데이트·ReplayGain
 
 [0.4.2 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.2). 소스 태그는 `463f0c87203ea3859bbf9022ced077487afbf3c0`, 트리는 `8252bad772b88f0204c64cdeb3c24b66fa442542`다. Windows NSIS 설치 파일·Linux AppImage와 기존 portable 파일, 두 OS Go Core·대응 소스·Android APK·서명된 업데이트 안내를 묶었다. 게시 후 첨부 13개의 크기·SHA256과 태그를 재확인했다. 이전 릴리스는 변경하지 않는다.
