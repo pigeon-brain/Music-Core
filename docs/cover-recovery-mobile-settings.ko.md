@@ -10,6 +10,8 @@ Android ControllerResources의 정적 파일 allowlist가 JS·CSS·SVG만 허용
 
 확인: 실제 React Firefox에서 상세 화면 진입 없이 5xx·네트워크·decode 실패 복구, 최대 재시도, 204/403 비재시도, 화면 해제 취소, 재연결 복구를 통과했다. 320·360·390·412px에서 완료 기록 넘침 없음, 기본 접힘·사용자 펼침 보존, 아이콘 왼쪽 정렬, 5초 저장과 꺼짐 연동, 삭제 문구 부재를 확인했다. 기존 빠른 여섯 화면 스크롤·최근 커버 재요청 없음·사용자 분리도 통과했다. 관련 캐시·취소·응답·재생 설정·백업 검사 및 TypeScript/Vite 빌드를 통과했다. 고정 lint 네 규칙은 기존 경고 14개와 오류 0개다. VM Node의 TypeScript loader 부재는 임시 esbuild loader로 원래 규칙 코드를 변환해 검사했으며 규칙·설정 파일은 변경하지 않았다.
 
-Android 빌드와 ControllerArtworkRequestTest·PlaylistDocumentsTest는 CI에서 확인한다. 휴대폰 설치·물리 조작 검증과 새 설치 파일 배포는 따로 구분한다. 게시된 v0.4.0 파일은 덮어쓰지 않는다.
+소스 `866f0e52017c4bdb03d99ddacc1c7359f2452213`의 [Android·Linux CI](https://github.com/kimwoo666/Music-Core/actions/runs/37882419638)가 통과했다. Android assembleRelease와 ControllerArtworkRequestTest·PlaylistDocumentsTest, Linux 후보 패키지를 확인했다. [Windows 후보 CI](https://github.com/kimwoo666/Music-Core/actions/runs/37882419615)도 패키징과 실제 Electron 재생·설정 보존 검사를 통과했다. CI 후보는 새 정식 설치 파일 배포와 구분한다.
+
+운영 환경  운영 웹에 적용해 제공 파일 38개 SHA와 서비스 상태를 확인했다. 기존 v0.4.0 업데이트 피드는 유지했다. 로컬 운영 문서 운영 설명서와 `Music Core 소개와 비교.md`도 갱신했다. 소개 문서의 이전 Python 성능 비교는 날짜·버전을 붙인 과거 기록으로 보존했다. 기존 설치 앱·휴대폰 물리 조작 검증은 이번에 적용하거나 완료 처리하지 않았으며 게시된 v0.4.0 파일은 덮어쓰지 않는다.
 
 참고: Navidrome 고정 커밋 `be10f89c117925fabf10394b8d2962a370108b97`의 [useImageUrl.js](https://github.com/navidrome/navidrome/blob/be10f89c117925fabf10394b8d2962a370108b97/ui/src/common/useImageUrl.js) 요청·캐시·취소·실패 처리를 다시 읽었다. 오류를 캐시에 남기는 방식은 일시 장애 뒤 화면 복구 요구를 만족하지 않아 채택하지 않았다. 기존 Music Core 캐시와 공통 컴포넌트의 제한 재시도로 수정했다. GPL 코드를 편입하지 않았다.
