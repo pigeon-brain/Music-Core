@@ -1,0 +1,27 @@
+{
+  "version": "0.4.3",
+  "source_commit": "7083437fa0f138dc3c884daa1e9b6234d4173651",
+  "source_tree": "e6c45c9cf572da278e545b6bfc2c0e4de10217cf",
+  "artifact": {
+    "id": 11641275305,
+    "sha256": "f5c7b5828fa5c3cf71122a7960b59d6355670d45a41d7f8d76c2bbd033087505"
+  },
+  "previous": {
+    "asset_id": 625131529,
+    "sha256": "7b088579ac30cf9be7d48c06d7e86c4112aa7953afbcd761eba2996588a92f2d"
+  },
+  "installers": [
+    {
+      "platform": "windows",
+      "id": 11640117549,
+      "run": 37978842432,
+      "sha256": "e178b4d7537351fee073820befd2b1d27e3cafb500de3a173b74ae0a9f406260"
+    },
+    {
+      "platform": "linux",
+      "id": 11639981394,
+      "run": 37978842518,
+      "sha256": "c976dcd8a93e78952181b8f4e0c4398e05d42e0d44487d85148f0b060ff182c8"
+    }
+  ]
+}
