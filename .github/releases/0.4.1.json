@@ -1,0 +1,286 @@
+{
+  "version": "0.4.1",
+  "publish": true,
+  "source_commit": "0e19c42bb32af5eb7869d416b2539a2e11b76e12",
+  "source_tree": "f24f54d5e6313a2929147e00a227a99e1517716d",
+  "windows": {
+    "id": 11603848264,
+    "run": 37904007515,
+    "sha256": "3cc37208e2f5ae726158274b31276b9a841853f831b93e775837750bf7bccb1e"
+  },
+  "linux": {
+    "id": 11604016861,
+    "run": 37904007479,
+    "sha256": "fe18313c6cebc7a8d0a31a0a183a35c74a29a00a413e048c4a188a44bf93de1e"
+  },
+  "android": {
+    "bytes": 5954543,
+    "sha256": "d2ed8e7ebc1e685df5a8641065a459ab8192f1616a71562bac7a6f83e3ea2d6d",
+    "certificate_sha256": "3bb265cbc659a3372f01936101804e0d588cd30a890a22d8c31c58c8215c8c85",
+    "version_code": 109,
+    "previous": {
+      "asset_id": 621289898,
+      "sha256": "65e2d128b024ec6d10c8eb8711fef2aee3a6cd9d6205d5aeffd782285ae8a0f4",
+      "version_code": 108
+    },
+    "chunks": [
+      {
+        "bytes": 512000,
+        "sha": "a3c1a928d24ff4cf3c56088f88eaa79ff7ed0cf3",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "1641fac049e905a5d68a650bde448e307fd77e39",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "ef21ecc0f5a7be6f181262abd03fc6fc5ec3cb76",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "172f6f03b25929c52fa639a1c59f2696cfebfb90",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "d24efd16b217f0b326d52119c7f55729db3aef60",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "97631d1a16221a632bc1a6885fab46d92c20e652",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "d28a8629e16ba864fae19907dad0743f291d3cfb",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "e577a3c3807442d55c2d299b9c3da86b641b04eb",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "670ed6ba9afa9e878935d0b422ce21007478e2a2",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "99d606b4f32e1df1958a571f0d5000fab2679986",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "4ed283fbc35baa02daecc3a10fb5c1b480e0bfe1",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 322543,
+        "sha": "e648a01a03dde17ec5e64654464c1d243cfbfb9a",
+        "encoding": "base64-text"
+      }
+    ]
+  },
+  "controller_files": [
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "bytes": 985,
+      "sha256": "cf79b4bf5a171d0d8c86ed8e86ae1856db127b01a7cd5e4b0b389234b58b7c01"
+    },
+    {
+      "path": "Unicode-LICENSE.txt",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "assets/AboutSettings-CXmNYr2y.js",
+      "bytes": 51369,
+      "sha256": "b58e0c22376073f74b15d8eccf7ff2e0545993c75d7f64df6edb0aab033c513d"
+    },
+    {
+      "path": "assets/ArtistInfo-C7tPP9Y5.css",
+      "bytes": 3428,
+      "sha256": "c59afaecb8f17d5266a5249957ef2951819c74b040b37c09ce395bc72e251094"
+    },
+    {
+      "path": "assets/ArtistInfo-CqLqgDTX.js",
+      "bytes": 7722,
+      "sha256": "2d6a6a58dfc02ccd2bd0ab661a98ee91b9c9551dcf85725ba6f3c2fa18a3f3c1"
+    },
+    {
+      "path": "assets/ArtistResolve-DK01dVtA.css",
+      "bytes": 2192,
+      "sha256": "c065cfd1c5e536a7e502a294d6819206871fb266ce7bbc9895b91077d817730b"
+    },
+    {
+      "path": "assets/ArtistResolve-xWNhUEum.js",
+      "bytes": 8028,
+      "sha256": "01424019210fa3e3ff1fcec20a6f895a1f0d9e58b927840071a923bb2931b297"
+    },
+    {
+      "path": "assets/Connections-BTzcyT3i.css",
+      "bytes": 4571,
+      "sha256": "b0c2733e49050cb21b1813352d47862026b6d7a10d29c72c59247ce4a214abe1"
+    },
+    {
+      "path": "assets/Connections-X35lcmte.js",
+      "bytes": 35496,
+      "sha256": "93490da2e79a51d68b29c62f36ac817ecd94f5a5af97acc7fd483867ad0d631f"
+    },
+    {
+      "path": "assets/DiscoveryView-D_Tid_AR.js",
+      "bytes": 16533,
+      "sha256": "bab850f2a06cf0a8d46652ecedd39e4c8329b53fd2ad7520b2358d3f266a3b7e"
+    },
+    {
+      "path": "assets/FolderBrowser-BgYZu8fY.css",
+      "bytes": 8237,
+      "sha256": "fc1bd197dca5f0b0173a548e86e9a46b923052e3f5c3a17c1fd474cf7528e722"
+    },
+    {
+      "path": "assets/FolderBrowser-DYP4GLDh.js",
+      "bytes": 15940,
+      "sha256": "3f87a498dde01a215ebecbbc69edfaf9d451c355181c74c35cdd244356e67892"
+    },
+    {
+      "path": "assets/LibraryStorage-DPhUaHMN.js",
+      "bytes": 3550,
+      "sha256": "fd963d60d5b4ff83068ec40794f50ee3db9c148de9ee5e39bbecf383d67e2640"
+    },
+    {
+      "path": "assets/PlayerOfflineView-B2J_nXm7.js",
+      "bytes": 2928,
+      "sha256": "e7a296a2af2a9898b7e08372becc382091d8419068ca61ed3af6f6d9a6df0865"
+    },
+    {
+      "path": "assets/PlaylistFiles-CLfleC4r.js",
+      "bytes": 12675,
+      "sha256": "fbdf7d3202e7e4e85fbe7729562b726909a3c8ad9d8fb402dae27d576f70a9ea"
+    },
+    {
+      "path": "assets/RandomMixView-DASsmXar.js",
+      "bytes": 8226,
+      "sha256": "24b6aaaf1f9055b1b8ceec99fd8e32726a01c68061a2c5686518a8224bf8a3de"
+    },
+    {
+      "path": "assets/SettingsPage-BPi_oNlm.css",
+      "bytes": 4716,
+      "sha256": "292a544f9524351a96a6b22573a14b49d0c20153cd0c930cc30fa4982850994b"
+    },
+    {
+      "path": "assets/SettingsPage-uLfpmqyk.js",
+      "bytes": 62641,
+      "sha256": "5a98a0cc4f5f84207f13462b6b20df2f395021e4adffe31846ed5a4e85807155"
+    },
+    {
+      "path": "assets/TitleExclusions-COCskU2l.css",
+      "bytes": 3111,
+      "sha256": "d03f0fd4c4c11080c39c922d3c9afee4d6cadc985a6b2486cba0daf70be2cdea"
+    },
+    {
+      "path": "assets/TitleExclusions-M5C2IqFd.js",
+      "bytes": 2410,
+      "sha256": "7dd3c07fae032ce58db6239bb19784c03d4c01b8354ab1bb46f5f43de5a76c58"
+    },
+    {
+      "path": "assets/audiobookshelf-CrRaBsBc.png",
+      "bytes": 9231,
+      "sha256": "2463e4f96353d42e030b895231bd0ad18980313e4bbe648e78ed1047391cecb9"
+    },
+    {
+      "path": "assets/connect-CBeqTH4S.js",
+      "bytes": 250,
+      "sha256": "f2751fe3e4daed01390a695564e134349a0d6b4c465b87feba4ac3a1a7aa227b"
+    },
+    {
+      "path": "assets/folder-plus-rwUahsM4.js",
+      "bytes": 297,
+      "sha256": "0e9f768cf817f0617ebfc43af028ab337e322236d0a277316d35129d260b487b"
+    },
+    {
+      "path": "assets/main-fsJ6gpsb.js",
+      "bytes": 429154,
+      "sha256": "b639df69e59aab7859502d4cde75d8018ea2d7751894e1c08956f0a46ce5a2a2"
+    },
+    {
+      "path": "assets/main-tyOqddnK.css",
+      "bytes": 105414,
+      "sha256": "5a6a2978034cb6cbf0507874d5553acec276e3ed6cd92de49658e2bd5c9bf4c7"
+    },
+    {
+      "path": "assets/player-update.json",
+      "bytes": 202,
+      "sha256": "de2a5f942ae105e3d63357da67a3e730224f3db7f3c361ea0c30185589b539f5"
+    },
+    {
+      "path": "assets/source-logos/NOTICE.txt",
+      "bytes": 1624,
+      "sha256": "09b0919894497951b7a69d5d5bb3975ac5cd812a6f1462158a140f90875e4496"
+    },
+    {
+      "path": "assets/source-logos/audiobookshelf-LICENSE.txt",
+      "bytes": 35104,
+      "sha256": "67bc57299ed0387354c5d421e1dd052c568457f6e834ba3be6b979827a0161b7"
+    },
+    {
+      "path": "assets/source-logos/jellyfin-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "6d4e2239c9605f95e1031309e8bd156dec62c55817427655003c57baceafb1e2"
+    },
+    {
+      "path": "assets/source-logos/opensubsonic-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "assets/source-logos/provenance.json",
+      "bytes": 5483,
+      "sha256": "f97126931d8d103295028b210a21b954382b0f932ec5c990c4d14735e5f13bdc"
+    },
+    {
+      "path": "assets/source-logos/simple-icons-LICENSE.txt",
+      "bytes": 6569,
+      "sha256": "9046848b63a5c92bff14e4accca80bd987e0623b74adf9226ce5198d312b79d5"
+    },
+    {
+      "path": "assets/sourceProtocol-DBSspuHJ.js",
+      "bytes": 33844,
+      "sha256": "9b44d7f10f5c2f4592a86432a77e70eee2e148e75e51bca2a745a6abb8cf1ddf"
+    },
+    {
+      "path": "assets/style-B-8BK0XW.css",
+      "bytes": 40107,
+      "sha256": "c34672dd649b0bc81ec36aea4ffaddbb352fe5ea957e5a7e2dfaa351fc5fc762"
+    },
+    {
+      "path": "assets/style-BYqsntRm.js",
+      "bytes": 231407,
+      "sha256": "e82f16a742081900db264348dc1e0e58ec3c6befea8fb29a2b0871e3935754c2"
+    },
+    {
+      "path": "assets/third-party-notices.txt",
+      "bytes": 1168,
+      "sha256": "2a42d93dc5dcafb3bd7cdfda27145681940b7115664c60df8666387d93bb11e6"
+    },
+    {
+      "path": "connect.html",
+      "bytes": 700,
+      "sha256": "2ccfbc427663c1d297801895fc0cd39f39b28bc3a58aa996f5be98c0a26f5366"
+    },
+    {
+      "path": "index.html",
+      "bytes": 883,
+      "sha256": "7428271beee4e01f4060a6bc1cdf7f3fe7f4cd17ee6f5ed054cca480483e745e"
+    }
+  ],
+  "update_notes": [
+    "재생 연결 실패 후 같은 곡·위치 복구",
+    "커버 표시·모바일 가져오기·아이콘 수정",
+    "이전 곡 다시 시작 기준 시간 설정"
+  ]
+}
