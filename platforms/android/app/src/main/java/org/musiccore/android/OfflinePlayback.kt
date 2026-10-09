@@ -49,13 +49,13 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
             savePosition()
         }
     }
-    suspend fun start(planId:String?,index:Int=0,reference:OfflineMediaId?=null,playWhenReady:Boolean=true,resumeId:String?=null) {
+    suspend fun start(planId:String?,index:Int=0,reference:OfflineMediaId?=null,playWhenReady:Boolean=true,resumeId:String?=null,continuation:SavedPlayback?=null) {
         check(!closed) {"종료된 저장곡 어댑터는 다시 사용할 수 없습니다."}
         var resumedHistory:JSONObject?=null
         val saved=OfflineWrites.read {
             store=OfflineStore(context,api)
             store.recoverHistory()
-            val value=if(planId==null) {
+            val value=continuation ?: if(planId==null) {
                 val previous=store.savedPlayback() ?: error("복원할 저장곡 재생 기록이 없습니다.")
                 resumeId?.let {OfflineResumption.validate(store,it,previous.id)}
                 resumedHistory=store.history.resume(previous)
@@ -165,6 +165,8 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         .put("repeat_mode",when(decoder.repeatMode){Player.REPEAT_MODE_ONE->"one";Player.REPEAT_MODE_ALL->"all";else->"off"})
         .put("shuffled",decoder.shuffleModeEnabled).put("error",decoder.playerError?.errorCodeName ?: if(journalFailed) "기기 저장소에 재생 기록을 쓰지 못했습니다. 저장 공간을 확인하세요." else JSONObject.NULL)
     fun snapshot():JSONObject=playbackStatus().put("track",rows.getOrNull(decoder.currentMediaItemIndex) ?: JSONObject.NULL)
+    internal fun tracks()=rows
+    internal fun playbackId()=history?.body?.optString("event_id") ?: queueId
     fun snapshotJson():String {
         // Rows are a fixed saved queue. Encode only its current occurrence once;
         // transport/position/error fields still refresh on every service tick.

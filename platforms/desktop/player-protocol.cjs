@@ -11,7 +11,10 @@ function install(protocol,net,root,active){
    const url=new URL(request.url),current=active();
    if(url.hostname!=='player'||url.pathname!=='/stream'||!current||url.searchParams.get('scope')!==current.item.id||!['GET','HEAD'].includes(request.method))throw Error('Invalid media request');
    const id=url.searchParams.get('id');
-   const file=current.item.kind==='files'?await current.files.file(current.item,id):(current.item.kind==='subsonic'||sources.kinds.has(current.item.kind))&&url.searchParams.get('offline')==='1'?current.media.file(current.item.id,id):null;
+   const coreScope=url.searchParams.get('core_scope');
+   const file=coreScope&&['core','local'].includes(current.item.kind)&&coreScope===current.coreMedia?.scope({...current.item,url:current.origin},current.secret)
+     ?await current.coreMedia.verifiedFile(coreScope,url.searchParams.get('revision'))
+     :current.item.kind==='files'?await current.files.file(current.item,id):(current.item.kind==='subsonic'||sources.kinds.has(current.item.kind))&&url.searchParams.get('offline')==='1'?current.media.file(current.item.id,id):null;
    if(!file)throw Error('Unavailable media');
    const headers=new Headers(request.headers);headers.delete('if-range');
    const descriptor=await require('./file-stream.cjs').fileResponse(file,new Request(url,{method:'HEAD',headers}));

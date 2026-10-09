@@ -4,7 +4,7 @@ import type {PlaybackClient} from './usePlayback';
 import './automaticRecommendation.css';
 
 export default function AutomaticRecommendation({client,run}:{client:PlaybackClient;run:(work:()=>Promise<unknown>)=>void}){
-  if(isDirectConnection())return null;
+  if(isDirectConnection()||client.state?.device_offline)return null;
   const state=client.state,enabled=!!state?.auto_dj?.enabled;
   return <section className="automatic-recommendation" aria-label="자동 추천 설정">
     <Radio size={20} aria-hidden="true"/>

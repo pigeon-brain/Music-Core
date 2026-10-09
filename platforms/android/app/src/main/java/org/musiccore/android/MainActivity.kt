@@ -204,6 +204,7 @@ class MainActivity: Activity() {
                     "document-import" -> documents.start(id,null,{respond(it)},{failure->reply.postMessage(JSONObject().put("id",id).put("error",failure).toString())},16*1024*1024)
                     "document-settings-open" -> documents.start(id,null,{respond(it)},{failure->reply.postMessage(JSONObject().put("id",id).put("error",failure).toString())},16384)
                     "cancel-document" -> documents.cancel(request.getJSONObject("body").getString("request_id"))
+                    "continuity-exit" -> controllerScope.launch {try{respond(CorePlaybackService.exitContinuity())}catch(failure:Exception){reply.postMessage(JSONObject().put("id",id).put("error",failure.message ?: "Core 상태를 확인할 수 없습니다.").toString())}}
                     "api" -> {
                         require(!profiles.direct()) {"직접 연결에서는 Core API를 사용하지 않습니다."}
                         val body = request.getJSONObject("body")
@@ -212,7 +213,9 @@ class MainActivity: Activity() {
                         val transport=CorePlaybackService.controllerCommand(body.getString("path"),body.optString("method","GET"),body.optJSONObject("body"))
                         controllerCalls.start(id, body.getString("path"), body.optString("method", "GET")) {
                             try {
-                                val result=api.exchange(body.getString("path"), body.optString("method", "GET"), body.optJSONObject("body"))
+                                val local=CorePlaybackService.continuityRequest(body.getString("path"),body.optString("method","GET"),body.optJSONObject("body"))
+                                val result=if(local!=null&&body.getString("path").substringBefore("?")=="/playback/sessions")local.getJSONArray("items")
+                                    else local ?: api.exchange(body.getString("path"), body.optString("method", "GET"), body.optJSONObject("body"))
                                 transport?.invoke((result as? JSONObject)?.optJSONObject("session"))
                                 respond(result)
                             }

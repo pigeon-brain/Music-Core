@@ -49,7 +49,7 @@ jobs:
       - name: Verify package admission and profile preservation
         shell: pwsh
         run: |
-          node --test platforms/desktop/tests/desktop-go-package.test.cjs platforms/desktop/tests/profile.test.cjs platforms/desktop/tests/player-updater.test.cjs
+          node --test platforms/desktop/tests/desktop-go-package.test.cjs platforms/desktop/tests/profile.test.cjs platforms/desktop/tests/player-updater.test.cjs platforms/desktop/tests/core-media.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build native Windows adapters
         shell: pwsh
