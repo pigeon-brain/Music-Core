@@ -1,0 +1,322 @@
+{
+  "version": "0.4.2",
+  "publish": true,
+  "source_commit": "463f0c87203ea3859bbf9022ced077487afbf3c0",
+  "source_tree": "8252bad772b88f0204c64cdeb3c24b66fa442542",
+  "windows": {
+    "id": 11618675116,
+    "run": 37934082295,
+    "sha256": "868ed5ecb3fd5dd2f76d4686cb2b6fbe421b658bbfdf1c82048285abf70a1d8d"
+  },
+  "linux": {
+    "id": 11617691104,
+    "run": 37934082324,
+    "sha256": "691ab9132f00ac96e17a9305bbfb16030bc7b87734e75501a0a08f7219cc6ac8"
+  },
+  "android": {
+    "bytes": 5962791,
+    "sha256": "7b088579ac30cf9be7d48c06d7e86c4112aa7953afbcd761eba2996588a92f2d",
+    "certificate_sha256": "3bb265cbc659a3372f01936101804e0d588cd30a890a22d8c31c58c8215c8c85",
+    "version_code": 110,
+    "previous": {
+      "asset_id": 624394603,
+      "sha256": "d2ed8e7ebc1e685df5a8641065a459ab8192f1616a71562bac7a6f83e3ea2d6d",
+      "version_code": 109
+    },
+    "chunks": [
+      {
+        "bytes": 512000,
+        "sha": "d5099c06b0c88eb80af4cf37808cdf9b2d5fab72",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "a16da04db287d90745ddf59f3af19bfc120edec8",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "64aa5362e0c97f797fc358f34307dd35da6b04ec",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "b97636a87b5227b7c8043dd88523c2f07cd7815f",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "e4d0928f446783b08d293b3b2553de0dc34f8eb8",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "7f0ec50190f03e46107758477ea201ee83d847fd",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "02e76defbc88b20c640d610c637fee9ecc103040",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "0589d5880d54453d687c38370ad5807c0afe8555",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "8388d6aa3e107da59b76feee55224ee9c9c55e53",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "a15b5dbd190741221ebdb4f5ef57b0b37cf6613d",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 512000,
+        "sha": "7a2398370718fba5ae1ba767148a8e7f2e6f3ec7",
+        "encoding": "base64-text"
+      },
+      {
+        "bytes": 330791,
+        "sha": "2884130b59448cd4be26ad934847bc5ebb12c956",
+        "encoding": "base64-text"
+      }
+    ]
+  },
+  "controller_files": [
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "bytes": 985,
+      "sha256": "cf79b4bf5a171d0d8c86ed8e86ae1856db127b01a7cd5e4b0b389234b58b7c01"
+    },
+    {
+      "path": "Unicode-LICENSE.txt",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "assets/AboutSettings-C0BCnwnp.js",
+      "bytes": 51369,
+      "sha256": "1d534ed646bfcce195739f181ae77d5670008e9b6a8269fe3fc9e98c9ba3df8c"
+    },
+    {
+      "path": "assets/ArtistInfo-C4JNaeaq.js",
+      "bytes": 7722,
+      "sha256": "211e16567fe6fb14c8f29d8d815999591085b649a99a8cec3e7282126613a01d"
+    },
+    {
+      "path": "assets/ArtistInfo-C7tPP9Y5.css",
+      "bytes": 3428,
+      "sha256": "c59afaecb8f17d5266a5249957ef2951819c74b040b37c09ce395bc72e251094"
+    },
+    {
+      "path": "assets/ArtistResolve-DK01dVtA.css",
+      "bytes": 2192,
+      "sha256": "c065cfd1c5e536a7e502a294d6819206871fb266ce7bbc9895b91077d817730b"
+    },
+    {
+      "path": "assets/ArtistResolve-jswnOGQL.js",
+      "bytes": 8028,
+      "sha256": "01eb2f0086137402aa6790f6798a777982e2d0a7f2f5a518f58d65812ecbd89d"
+    },
+    {
+      "path": "assets/Connections-BTzcyT3i.css",
+      "bytes": 4571,
+      "sha256": "b0c2733e49050cb21b1813352d47862026b6d7a10d29c72c59247ce4a214abe1"
+    },
+    {
+      "path": "assets/Connections-X35lcmte.js",
+      "bytes": 35496,
+      "sha256": "93490da2e79a51d68b29c62f36ac817ecd94f5a5af97acc7fd483867ad0d631f"
+    },
+    {
+      "path": "assets/DiscoveryView-BtLJZNRV.js",
+      "bytes": 16533,
+      "sha256": "05b8f75b21adad6c949f64b2d4d7f99b604c456275b8c06cf71483aa7449f884"
+    },
+    {
+      "path": "assets/FolderBrowser-BgYZu8fY.css",
+      "bytes": 8237,
+      "sha256": "fc1bd197dca5f0b0173a548e86e9a46b923052e3f5c3a17c1fd474cf7528e722"
+    },
+    {
+      "path": "assets/FolderBrowser-vzSCRliD.js",
+      "bytes": 15940,
+      "sha256": "ea9fe83db6bb6df4b04af4b1239b1c74e6ecc4f672bcdbc2c519c03c470ab930"
+    },
+    {
+      "path": "assets/LibraryStorage-D7ItMOym.js",
+      "bytes": 3550,
+      "sha256": "6399d3dec63bc67c7308eddbfd4cfa8d927997c25e75b05c64d9f6e04a30cedf"
+    },
+    {
+      "path": "assets/PlayerOfflineView-BWKOiuSW.js",
+      "bytes": 2928,
+      "sha256": "784da61ac8d2ba709c726c24f779c1f361cc51f7b79f380e3aa636585dc2e2e7"
+    },
+    {
+      "path": "assets/PlaylistFiles-Dx1M2GTj.js",
+      "bytes": 12675,
+      "sha256": "f419061589ef8d3aeec064413281dc5740af64c6aeb71638ddbd4866bbbf99da"
+    },
+    {
+      "path": "assets/RandomMixView-CVLdhoWs.js",
+      "bytes": 8226,
+      "sha256": "ec582ae34688b9262c2a5cbd04ed217e833e909e793731b8800511e3e7bde9fc"
+    },
+    {
+      "path": "assets/SettingsPage-BPi_oNlm.css",
+      "bytes": 4716,
+      "sha256": "292a544f9524351a96a6b22573a14b49d0c20153cd0c930cc30fa4982850994b"
+    },
+    {
+      "path": "assets/SettingsPage-DzrZEouE.js",
+      "bytes": 64076,
+      "sha256": "634fceee47c755d25a68531a1d17c678d76b73c8c7eefb4036704d7266eb3a14"
+    },
+    {
+      "path": "assets/TitleExclusions-COCskU2l.css",
+      "bytes": 3111,
+      "sha256": "d03f0fd4c4c11080c39c922d3c9afee4d6cadc985a6b2486cba0daf70be2cdea"
+    },
+    {
+      "path": "assets/TitleExclusions-DNdpZRmH.js",
+      "bytes": 2410,
+      "sha256": "43bebcfe64eab0f7db359e8ecb6d411d46202ae33fe29ed5a056e0f0bb6ed92c"
+    },
+    {
+      "path": "assets/audiobookshelf-CrRaBsBc.png",
+      "bytes": 9231,
+      "sha256": "2463e4f96353d42e030b895231bd0ad18980313e4bbe648e78ed1047391cecb9"
+    },
+    {
+      "path": "assets/connect-CBeqTH4S.js",
+      "bytes": 250,
+      "sha256": "f2751fe3e4daed01390a695564e134349a0d6b4c465b87feba4ac3a1a7aa227b"
+    },
+    {
+      "path": "assets/folder-plus-rwUahsM4.js",
+      "bytes": 297,
+      "sha256": "0e9f768cf817f0617ebfc43af028ab337e322236d0a277316d35129d260b487b"
+    },
+    {
+      "path": "assets/main-BjvKe7Ry.js",
+      "bytes": 432929,
+      "sha256": "ffb4a5501a57da6dede7401c772530e3571386a2a41708b180b1b040c2f3f236"
+    },
+    {
+      "path": "assets/main-tyOqddnK.css",
+      "bytes": 105414,
+      "sha256": "5a6a2978034cb6cbf0507874d5553acec276e3ed6cd92de49658e2bd5c9bf4c7"
+    },
+    {
+      "path": "assets/player-update.json",
+      "bytes": 202,
+      "sha256": "de2a5f942ae105e3d63357da67a3e730224f3db7f3c361ea0c30185589b539f5"
+    },
+    {
+      "path": "assets/source-logos/NOTICE.txt",
+      "bytes": 1624,
+      "sha256": "09b0919894497951b7a69d5d5bb3975ac5cd812a6f1462158a140f90875e4496"
+    },
+    {
+      "path": "assets/source-logos/audiobookshelf-LICENSE.txt",
+      "bytes": 35104,
+      "sha256": "67bc57299ed0387354c5d421e1dd052c568457f6e834ba3be6b979827a0161b7"
+    },
+    {
+      "path": "assets/source-logos/jellyfin-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "6d4e2239c9605f95e1031309e8bd156dec62c55817427655003c57baceafb1e2"
+    },
+    {
+      "path": "assets/source-logos/opensubsonic-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "assets/source-logos/provenance.json",
+      "bytes": 5483,
+      "sha256": "f97126931d8d103295028b210a21b954382b0f932ec5c990c4d14735e5f13bdc"
+    },
+    {
+      "path": "assets/source-logos/simple-icons-LICENSE.txt",
+      "bytes": 6569,
+      "sha256": "9046848b63a5c92bff14e4accca80bd987e0623b74adf9226ce5198d312b79d5"
+    },
+    {
+      "path": "assets/sourceProtocol-DBSspuHJ.js",
+      "bytes": 33844,
+      "sha256": "9b44d7f10f5c2f4592a86432a77e70eee2e148e75e51bca2a745a6abb8cf1ddf"
+    },
+    {
+      "path": "assets/style-B-8BK0XW.css",
+      "bytes": 40107,
+      "sha256": "c34672dd649b0bc81ec36aea4ffaddbb352fe5ea957e5a7e2dfaa351fc5fc762"
+    },
+    {
+      "path": "assets/style-BYqsntRm.js",
+      "bytes": 231407,
+      "sha256": "e82f16a742081900db264348dc1e0e58ec3c6befea8fb29a2b0871e3935754c2"
+    },
+    {
+      "path": "assets/third-party-notices.txt",
+      "bytes": 1168,
+      "sha256": "2a42d93dc5dcafb3bd7cdfda27145681940b7115664c60df8666387d93bb11e6"
+    },
+    {
+      "path": "connect.html",
+      "bytes": 700,
+      "sha256": "2ccfbc427663c1d297801895fc0cd39f39b28bc3a58aa996f5be98c0a26f5366"
+    },
+    {
+      "path": "index.html",
+      "bytes": 883,
+      "sha256": "4132cde616e75c2d3c606c90b07c5fcf623961618d4156d4067328fdd5a4929f"
+    }
+  ],
+  "update_notes": [
+    "앱에서 다운로드·검증·설치하는 업데이트",
+    "헤드셋·알림의 이전 곡 다시 시작 설정 통일",
+    "곡·앨범 ReplayGain 음량 설정"
+  ],
+  "update_feed": {
+    "version": "0.4.2",
+    "published": true,
+    "platforms": [
+      "windows",
+      "linux",
+      "android",
+      "web"
+    ],
+    "notes": [
+      "앱에서 다운로드·검증·설치하는 업데이트",
+      "헤드셋·알림의 이전 곡 다시 시작 설정 통일",
+      "곡·앨범 ReplayGain 음량 설정"
+    ],
+    "installers": {
+      "windows": {
+        "name": "MusicCore-0.4.2-Setup-x64.exe",
+        "bytes": 146167235,
+        "sha256": "4c20f6ffd55e8c331632fc1efbf14684f1653bae6b99874020432494b8e55b0f",
+        "sha512": "KqUwsJszpVxSTJ83CAWI0/RZ6oSGrCaOwJ8ApGPMy8f4TH6txh8D//nSB7UJSOGNtqQ4noK2/k8Sm+eBIfwxCg=="
+      },
+      "linux": {
+        "name": "MusicCore-0.4.2-x64.AppImage",
+        "bytes": 140350047,
+        "sha256": "32ee906a0bf2bf8972e521dd7ed19afa51c1f45f4a710ef7c3462c2a18f18cd5",
+        "sha512": "6hyg24Hnk1GZu7VZS8rOi10oEurKM32uU6NmompgVbJTGaHa7QZtpd98uuoI+0HENqHDvJRutPcJJA0x7/sHhA=="
+      },
+      "android": {
+        "name": "MusicCore-0.4.2-dev.apk",
+        "bytes": 5962791,
+        "sha256": "7b088579ac30cf9be7d48c06d7e86c4112aa7953afbcd761eba2996588a92f2d",
+        "sha512": "r9lIP8e1RZW0rj8Kn+uWXCVrgfqX3auZ1vryuPOMfp2tPFdf6W+Ie1DqPQZ3bOSWm+fnmKVod3+eXZ0jRMinDg=="
+      }
+    }
+  },
+  "update_signature": "8jSimbYT414scjbHuiXOYCayAhqWGsSO51tDe7i1DO86KkHPBIwUqc34erCn+iFq4etSKPd0RXDclqnl5gmSBQ=="
+}
