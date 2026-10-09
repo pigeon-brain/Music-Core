@@ -21,4 +21,4 @@ jobs:
       - name: Verify pinned packages, Android identity and immutable release assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/finalize_github_release.py .github/releases/0.4.0.json
+        run: python scripts/finalize_github_release.py ".github/releases/$(cat VERSION).json"
