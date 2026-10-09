@@ -1,7 +1,7 @@
 package org.musiccore.android
 
 import android.os.Bundle
-import androidx.test.core.app.ApplicationProvider
+import org.robolectric.RuntimeEnvironment
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -22,7 +22,7 @@ class PlaybackGainTest {
         assertEquals(1.0,PlaybackGain.multiplier(tags,"track",0.0),0.0)
     }
     @Test fun previousPolicyUsesSavedThresholdAndExplicitDisable(){
-        val context=ApplicationProvider.getApplicationContext<android.content.Context>()
+        val context=RuntimeEnvironment.getApplication()
         val policy=PreviousTrackPolicy(context)
         policy.update(JSONObject().put("restartPrevious",true).put("restartPreviousSeconds",5))
         assertFalse(policy.restart(4999));assertTrue(policy.restart(5000));assertFalse(policy.restart(0))

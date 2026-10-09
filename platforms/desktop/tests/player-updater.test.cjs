@@ -18,7 +18,7 @@ test('manifest signatures reject modified versions, digests, unsigned bytes and 
  assert.throws(()=>verifyManifest(Buffer.from(JSON.stringify({...feed(),version:'9.0.0'})),sig,key.publicKey));
  assert.throws(()=>verifyManifest(raw,sig,other.publicKey));assert.throws(()=>verifyManifest(raw,null,key.publicKey));
 });
-test('AppImage replacement preserves settings and old image until confirmed; failures keep executable',()=>{
+test('AppImage replacement preserves settings and old image until confirmed; failures keep executable',{skip:process.platform!=='linux'},()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'musiccore-image-update-'));
  try{
   const current=path.join(root,'MusicCore.AppImage'),incoming=path.join(root,'incoming'),settings=path.join(root,'connections.json');
