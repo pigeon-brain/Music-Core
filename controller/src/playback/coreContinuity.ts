@@ -28,6 +28,7 @@ export class CoreContinuity {
   private user='';
   private listen:{playback:string;event:Record<string,unknown>;seconds:number;wall:number;position:number;playing:boolean}|null=null;
   private historyWrites=Promise.resolve();
+  private historyError:string|null=null;
   private storageWrites:Promise<unknown>=Promise.resolve();
   constructor(private remote:Api,connection:string,credential:string) {
     this.store=crypto.subtle.digest('SHA-256',new TextEncoder().encode(connection+'\n'+credential)).then(hash=>
@@ -53,7 +54,7 @@ export class CoreContinuity {
   }
   get active(){return !!this.queue;}
   open(){this.closing=false;++this.epoch;}
-  cancelDetach(){this.queue=null;this.baseline=null;this.queueResources.clear();this.receipts.clear();}
+  cancelDetach(){this.queue=null;this.baseline=null;this.queueResources.clear();this.receipts.clear();this.listen=null;}
   remember(resource:Resource) {
     this.resources.delete(resource.id);this.resources.set(resource.id,resource);
     while(this.resources.size>512)this.resources.delete(this.resources.keys().next().value!);
@@ -61,7 +62,7 @@ export class CoreContinuity {
   private async saved(id:string,expected?:Resource) {
     const store=await this.store,selected=expected??this.queueResources.get(id)??this.resources.get(id);
     if(!selected)return null;
-    const resource=await store.get<Resource>('revision:'+selected.sha256);
+    const resource=await store.get<Resource>('revision:'+id+':'+selected.sha256)??await store.get<Resource>('revision:'+selected.sha256);
     if(!resource||resource.id!==id||resource.sha256!==selected.sha256||resource.bytes!==selected.bytes)return null;
     const {url}=await connectionRequest<{url:string|null}>('core-media-ticket',{sha256:resource.sha256,bytes:resource.bytes});
     return url?{url,resource}:null;
@@ -71,8 +72,14 @@ export class CoreContinuity {
     const epoch=this.epoch,resource=this.resources.get(state.current.asset_id);
     if(!resource||!await this.saved(state.current.asset_id,resource))return null;
     if(this.closing||epoch!==this.epoch)return null;
+    const store=await this.store;
+    const ids=[...new Set(state.queue.map(e=>e.asset_id))];
+    const saved=await store.getMany<Resource>(ids.map(id=>'asset:'+id));
+    if(this.closing||epoch!==this.epoch)return null;
     this.baseline=state;this.blockedReconnect=false;
-    this.queueResources=new Map(this.resources);this.receipts.clear();
+    this.queueResources=new Map(saved.flatMap((r,index)=>r?[[ids[index],r] as const]:[]));
+    for(const [id,r] of this.resources)this.queueResources.set(id,r);
+    this.receipts.clear();
     this.queue=new LocalQueue('offline:'+crypto.randomUUID());
     // Keep occurrence IDs, duplicates, full order and repeat/shuffle selection intact.
     this.queue.restore({...state,id:this.queue.connection,prepared_transitions:false},state.queue.map(e=>e.id));
@@ -132,8 +139,11 @@ export class CoreContinuity {
       const remote=await this.remote<PlaybackState>(`/playback/sessions/${base.id}`);
       await this.syncHistory();
       // Any remote transport/queue edit or another output makes automatic return unsafe.
-      if(remote.version!==base.version||remote.playback_id!==base.playback_id||remote.transport_revision!==base.transport_revision||
-        remote.queue_version!==base.queue_version||remote.output.connected||remote.output.generation!==base.output.generation) {
+      const restarted=remote.version===base.version+1&&remote.transport_revision===base.transport_revision+1&&
+        remote.seek_revision===base.seek_revision+1&&remote.output.generation===base.output.generation+1&&
+        remote.output.id===base.output.id&&remote.desired_state==='paused'&&remote.observed_state==='offline';
+      if(remote.playback_id!==base.playback_id||remote.current_entry_id!==base.current_entry_id||remote.queue_version!==base.queue_version||
+        remote.output.connected||!restarted&&(remote.version!==base.version||remote.transport_revision!==base.transport_revision||remote.output.generation!==base.output.generation)) {
         this.blockedReconnect=true;return null;
       }
       if(!stable()||queue.state.queue_version!==base.queue_version)return null;
@@ -157,6 +167,8 @@ export class CoreContinuity {
         start:position()??queue.state.position});
       if(ticket.playback_id!==current.playback_id||ticket.entry_id!==current.current_entry_id)throw Error('서버 재생 상태가 변경됐습니다.');
       if(!stable()||performance.now()-started>=claimed.lease_seconds*1000)throw Error('출력 연결이 만료됐습니다.');
+      await this.historyWrites;
+      if(this.historyError)throw Error(this.historyError);
       this.queue=null;this.baseline=null;this.queueResources.clear();this.listen=null;
       return {claim:{...claimed,session:current},started,ticket};
     } catch(error) {
@@ -185,37 +197,53 @@ export class CoreContinuity {
     if(value.seconds<=0)return;
     const body:Record<string,unknown>={...value.event,listened_seconds:value.seconds};
     this.historyWrites=this.historyWrites.then(async()=>{const store=await this.store;await store.enqueue({
-      id:String(body.event_id),endpoint:'/offline/history',params:body,created:Date.now()});}).catch(()=>{});
+      id:String(body.event_id),endpoint:'/offline/history',params:body,created:Date.now()});this.historyError=null;}).catch(error=>{
+      this.historyError=error instanceof Error?error.message:'재생 기록 저장에 실패했습니다.';
+      window.dispatchEvent(new Event('music-core-offline-changed'));
+    });
   }
   private async syncHistory(){await this.historyWrites;await (await this.store).flush((endpoint,body)=>this.remote(endpoint,'POST',body));}
   private async offline(method:string,body:Record<string,unknown>={}) {
     const store=await this.store;
     if(method==='POST') {
       if(body.action==='save') {
-        const manifest=await this.remote<Manifest>('/offline/manifest','POST',body.source);
-        if(manifest.pending_remote?.length)throw Error('원격 음악 원본 확인이 필요합니다. Core에서 다운로드를 준비한 후 다시 보관하세요.');
+        const epoch=this.epoch;
+        let manifest=await this.remote<Manifest>('/offline/manifest','POST',body.source);
+        for(const id of manifest.pending_remote??[]) {
+          if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+          await this.remote('/offline/assets/'+encodeURIComponent(id)+'/prepare','POST',{});
+        }
+        if(manifest.pending_remote?.length)manifest=await this.remote<Manifest>('/offline/manifest','POST',body.source);
+        if(manifest.pending_remote?.length)throw Error('원격 음악 원본이 바뀌었습니다. 목록을 다시 확인하세요.');
         if(manifest.unavailable?.length)throw Error('연결되지 않은 곡이 있습니다. 목록을 확인하세요.');
         const max=await store.get<number>('offline-limit')||2*1024**3;
         const map=new Map(manifest.items.map(t=>[t.id,t]));
         await store.set('download-state',{name:body.name,total:manifest.items.length,done:0,error:null});
         try {
           for(const [index,track] of manifest.items.entries()) {
+            if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
             const resource={id:track.id,sha256:track.sha256,bytes:track.bytes,content_url:track.content_url};
             const result=await connectionRequest<{bytes:number;sha256:string}>('core-media-download',{spec:resource,max_bytes:max});
+            if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
             if(result.bytes!==resource.bytes||result.sha256!==resource.sha256)throw Error('저장 파일 확인에 실패했습니다.');
             await store.saveNativeMedia(track,result.bytes,resource.sha256);await store.set('revision:'+resource.sha256,resource);
+            await store.set('revision:'+track.id+':'+resource.sha256,resource);
+            await store.set('core-track:'+track.id+':'+resource.sha256,track);
+            await store.set('asset:'+track.id,resource);
             await store.set('download-state',{name:body.name,total:manifest.items.length,done:index+1,error:null});
           }
           const hashes=manifest.order.map(id=>{const track=map.get(id);if(!track)throw Error('보관 목록이 변경됐습니다.');return track.sha256;});
-          await store.savePlan({id:crypto.randomUUID(),name:String(body.name),trackIds:hashes,bytes:[...new Set(hashes)].reduce((sum,h)=>sum+(manifest.items.find(t=>t.sha256===h)?.bytes||0),0),updated:Date.now()});
+          await store.savePlan({id:crypto.randomUUID(),name:String(body.name),trackIds:hashes,coreAssetIds:manifest.order,bytes:[...new Set(hashes)].reduce((sum,h)=>sum+(manifest.items.find(t=>t.sha256===h)?.bytes||0),0),updated:Date.now()});
           await store.set('download-state',null);
         } catch(error) {await store.set('download-state',{name:body.name,error:error instanceof Error?error.message:'저장 실패'});throw error;}
       } else if(body.action==='play') {
         const plan=(await store.plans()).find(p=>p.id===body.id);
         if(!plan)throw Error('저장 목록을 찾을 수 없습니다.');
-        const tracks=await Promise.all(plan.trackIds.map(id=>store.track(id)));
+        const tracks=await Promise.all(plan.trackIds.map((hash,index)=>plan.coreAssetIds?.[index]?
+          store.get<Track>('core-track:'+plan.coreAssetIds[index]+':'+hash):store.track(hash)));
         if(tracks.some(t=>!t))throw Error('저장곡 정보가 없습니다. 다시 보관하세요.');
-        const resources=await Promise.all(plan.trackIds.map(hash=>store.get<Resource>('revision:'+hash)));
+        const resources=await Promise.all(plan.trackIds.map((hash,index)=>plan.coreAssetIds?.[index]?
+          store.get<Resource>('revision:'+plan.coreAssetIds[index]+':'+hash):store.get<Resource>('revision:'+hash)));
         for(const resource of resources)if(!resource||!await this.saved(resource.id,resource))throw Error('저장 파일이 없습니다. 다시 보관하세요.');
         this.baseline=null;this.blockedReconnect=true;
         this.queue=new LocalQueue('offline:'+crypto.randomUUID());this.queue.command('replace',{},tracks as Track[]);
@@ -238,6 +266,6 @@ export class CoreContinuity {
     }
     await this.historyWrites;
     return {plans:await store.plans(),used_bytes:(await store.mediaInfo()).reduce((sum,t)=>sum+t.bytes,0),
-      max_bytes:await store.get<number>('offline-limit')||2*1024**3,pending:(await store.scoped('outbox')).length,download:await store.get('download-state')};
+      max_bytes:await store.get<number>('offline-limit')||2*1024**3,pending:(await store.scoped('outbox')).length,history_error:this.historyError,download:await store.get('download-state')};
   }
 }

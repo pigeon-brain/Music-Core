@@ -3,7 +3,7 @@ import type {Track} from '../types';
 import {rulePredicate} from './localRules';
 
 export type PendingWrite={id:string;endpoint:string;params:Record<string,unknown>;created:number;revision?:string;error?:string};
-export type OfflinePlan={id:string;name:string;trackIds:string[];bytes:number;updated:number};
+export type OfflinePlan={id:string;name:string;trackIds:string[];bytes:number;updated:number;coreAssetIds?:string[]};
 let database:Promise<IDBPDatabase>|undefined;
 function db(){
   return database??=openDB('music-core.player',2,{upgrade(value){

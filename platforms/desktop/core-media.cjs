@@ -5,14 +5,15 @@ const sha=/^[a-f0-9]{64}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4
 /** Only completed originals enter the account-isolated store; prefix stream cache is never eligible. */
 class CoreMedia {
  constructor(directory){this.root=path.join(directory,'core-media');this.locks=new Map();this.verified=new Map();}
- scope(item,secret){if(!['core','local'].includes(item.kind)||!secret)throw Error('Core 연결을 확인하세요.');return digest(item.id+'\n'+item.url+'\n'+secret);}
+ scope(item,secret){if(!['core','local'].includes(item.kind)||!secret)throw Error('Core 연결을 확인하세요.');return digest(item.id+'\n'+(item.kind==='local'?'local':item.url)+'\n'+secret);}
  file(scope,hash){if(!sha.test(scope)||!sha.test(hash))throw Error('저장 파일 식별 오류');return path.join(this.root,scope,hash+'.audio');}
  async verifiedFile(scope,hash,bytes){
   const file=this.file(scope,hash),before=await fs.lstat(file);
   if(!before.isFile()||before.isSymbolicLink())throw Error('저장 파일 경로가 변경됐습니다.');
   const fd=await fs.open(file,constants.O_RDONLY|(constants.O_NOFOLLOW||0));
   try {
-   const stat=await fd.stat();if(stat.dev!==before.dev||stat.ino!==before.ino||!stat.isFile()||stat.size<=0||(bytes!==undefined&&stat.size!==bytes))throw Error('저장 파일 크기가 변경됐습니다.');
+   const stat=await fd.stat();if(stat.dev!==before.dev||stat.ino!==before.ino||!stat.isFile())throw Error('저장 파일 경로가 변경됐습니다.');
+   if(stat.size<=0||(bytes!==undefined&&stat.size!==bytes))throw Object.assign(Error('저장 파일 크기가 변경됐습니다. 다시 다운로드하세요.'),{code:'MUSIC_MEDIA_CORRUPT'});
    const stamp=[stat.dev,stat.ino,stat.size,stat.mtimeMs,stat.ctimeMs].join(':');
    if(this.verified.get(file)!==stamp){
     const hashValue=crypto.createHash('sha256');for await(const chunk of fd.createReadStream({autoClose:false}))hashValue.update(chunk);

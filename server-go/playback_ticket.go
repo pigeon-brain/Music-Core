@@ -248,6 +248,16 @@ func (s *server) playbackCurrentTicket(ctx context.Context, authorization, sessi
 				return nil, resourceErr
 			}
 			result["offline_current"] = resource
+		} else if asset.Media.Remote {
+			state, stateErr := s.offlineState(ctx, tx, authorization, asset.Asset.ID, false)
+			if stateErr != nil {
+				return nil, stateErr
+			}
+			if offlineValid(state.verified, state.asset.Revision, state.generation, float64(now.Unix()), true) {
+				original := state.verified
+				result["offline_current"] = map[string]any{"asset_id": original.Asset, "sha256": original.Digest,
+					"bytes": original.Size, "content_url": "/api/offline/assets/" + original.Asset + "/content?revision=" + original.Digest}
+			}
 		}
 	}
 	output, _ := row["output_id"].(string)

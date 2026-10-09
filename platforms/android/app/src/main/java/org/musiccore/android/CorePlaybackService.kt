@@ -319,10 +319,11 @@ class CorePlaybackService: MediaLibraryService() {
         try {
             val saved=withContext(Dispatchers.IO) {OfflineStore(this@CorePlaybackService,api).use {store->
                 val selected=CoreOfflineSelection.create(base,position,resource,store::cached) ?: return@use null
-                for(row in selected.tracks.distinctBy {it.getString("sha256")}) {
-                    val file=store.file(row.getString("sha256"))
-                    require(VerifiedDownload.digest(file)==row.getString("sha256")) {"저장 음악이 손상됐습니다. 다시 보관하세요."}
-                }
+                // Completed downloads already verified every original. Recheck the
+                // current file before switching, rather than hashing a whole library
+                // before the user can hear the first song.
+                val row=selected.tracks[selected.index]
+                require(VerifiedDownload.digest(store.file(row.getString("sha256")))==row.getString("sha256")) {"저장 음악이 손상됐습니다. 다시 보관하세요."}
                 selected
             }} ?: return
             if(!unchanged())return
@@ -416,9 +417,12 @@ class CorePlaybackService: MediaLibraryService() {
         try {
             val fresh=api.request("/playback/sessions/${base.getString("id")}")
             val output=fresh.getJSONObject("output")
-            if(fresh.optInt("version")!=base.optInt("version") || fresh.optString("playback_id")!=base.optString("playback_id") ||
-                fresh.optInt("transport_revision")!=base.optInt("transport_revision") || fresh.optInt("queue_version")!=base.optInt("queue_version") ||
-                output.optBoolean("connected") || output.optInt("generation")!=base.getJSONObject("output").optInt("generation")) {continuityBlocked=true;return}
+            val restarted=fresh.optInt("version")==base.optInt("version")+1 && fresh.optInt("transport_revision")==base.optInt("transport_revision")+1 &&
+                fresh.optInt("seek_revision")==base.optInt("seek_revision")+1 && output.optInt("generation")==base.getJSONObject("output").optInt("generation")+1 &&
+                output.optString("id")==base.getJSONObject("output").optString("id") && fresh.optString("desired_state")=="paused" && fresh.optString("observed_state")=="offline"
+            if(fresh.optString("playback_id")!=base.optString("playback_id") || fresh.optString("current_entry_id")!=base.optString("current_entry_id") || fresh.optInt("queue_version")!=base.optInt("queue_version") ||
+                output.optBoolean("connected") || !restarted&&(fresh.optInt("version")!=base.optInt("version") || fresh.optInt("transport_revision")!=base.optInt("transport_revision") ||
+                output.optInt("generation")!=base.getJSONObject("output").optInt("generation"))) {continuityBlocked=true;return}
             if(!unchanged())return
             val started=SystemClock.elapsedRealtime()
             claimed=api.request("/playback/sessions/${base.getString("id")}/output/claim","POST",JSONObject()

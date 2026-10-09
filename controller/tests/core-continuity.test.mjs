@@ -12,7 +12,7 @@ function state(){const entries=['first','duplicate'].map(id=>({id,asset_id:asset
   transport_revision:7,seek_revision:6,playback_id:'current',current_entry_id:'first',current:entries[0],queue:entries,queue_count:2,
   repeat_mode:'all',shuffled:false,desired_state:'playing',observed_state:'playing',desired_position:0,position:0,
   output:{id:'browser',label:'Windows',generation:2,connected:true},server_time:1};}
-async function setup({claimedDelay,changed}={}) {
+async function setup({claimedDelay,changed,manifest}={}) {
   const calls=[],files=new Set();let remoteState=state();
   globalThis.window=new EventTarget();window.MusicCoreHost={request:async(action,body)=>{
     if(action==='core-media-download'){files.add(body.spec.sha256);return {bytes:400,sha256:body.spec.sha256};}
@@ -22,7 +22,7 @@ async function setup({claimedDelay,changed}={}) {
   }};
   const remote=async(path,method,body)=>{
     calls.push({path,method,body});
-    if(path==='/offline/manifest')return {items:[track],order:[asset,asset],unavailable:[],pending_remote:[]};
+    if(path==='/offline/manifest')return manifest??{items:[track],order:[asset,asset],unavailable:[],pending_remote:[]};
     if(path.endsWith('/output/ticket'))return {url:'/api/media/fixture',entry_id:remoteState.current_entry_id,playback_id:remoteState.playback_id};
     if(path.endsWith('/output/claim')) {
       assert.equal(body.takeover,false);assert.equal(body.expected_version,remoteState.version);
@@ -100,4 +100,30 @@ test('retrying a local next command does not advance twice and conflicting recei
  const once=await x.c.api(path,'POST',body),twice=await x.c.api(path,'POST',body);
  assert.equal(twice.duplicate,true);assert.equal(twice.session.current_entry_id,once.session.current_entry_id);
  await assert.rejects(x.c.api(path,'POST',{...body,action:'pause'}),/같은 명령/);
+});
+test('Core startup recovery returns the unchanged occurrence without treating a competing edit as recovery',async()=>{
+ for(const competing of [false,true]) {
+  const x=await setup();await x.c.detach(x.original,37,false);
+  x.setRemote({...x.original,version:x.original.version+1,transport_revision:x.original.transport_revision+1,
+    seek_revision:x.original.seek_revision+(competing?2:1),desired_state:'paused',observed_state:'offline',
+    output:{...x.original.output,connected:false,generation:x.original.output.generation+1}});
+  assert.equal(!!await x.c.reconnect(()=>37,()=>false),!competing);
+  assert.equal(x.calls.some(c=>c.path.endsWith('/output/claim')),!competing);
+ }
+});
+test('identical original bytes retain separate asset metadata and old plans retain their saved revision',async()=>{
+ const other='02020202-0202-4202-8202-020202020202';
+ const second={...track,id:other,metadata:{...track.metadata,title:'different metadata'}};
+ const x=await setup({manifest:{items:[track,second],order:[asset,other],pending_remote:[],unavailable:[]}});
+ const plan=(await x.c.api('/player/offline')).plans[0];
+ const manual=await x.c.api('/player/offline','POST',{action:'play',id:plan.id,client_id:'browser'});
+ assert.deepEqual(manual.session.queue.map(e=>e.asset_id),[asset,other]);
+ assert.deepEqual(manual.session.queue.map(e=>e.track.metadata.title),['fixture','different metadata']);
+ x.c.cancelDetach();
+ const original={...x.original,queue:[x.original.queue[0],{...x.original.queue[1],asset_id:other,track:second}]};
+ x.c.remember(resource);assert.ok(await x.c.detach(original,37,true));
+ const local=await x.c.api('/playback/current');
+ const next=await x.c.api('/playback/sessions/'+local.id+'/commands','POST',{action:'next',expected_version:local.version,command_id:'next-other'});
+ assert.ok((await x.c.api('/playback/sessions/'+local.id+'/output/ticket','POST',{})).url);
+ assert.equal(next.session.current.asset_id,other);
 });
