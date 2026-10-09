@@ -123,3 +123,23 @@ test('thirty seconds of sustained playback restores the recovery budget',async t
   now+=1000;t.mock.timers.tick(1000);await turn();
   assert.equal(x.tickets.length,5);assert.equal(x.tickets.at(-1).start,40);assert.equal(x.audio.paused,false);
 });
+
+test('slow metadata loading renews the lease without reporting playback or losing the requested position',async t=>{
+  let now=0;t.mock.method(performance,'now',()=>now);
+  const x=setup(t);x.audio.readyState=0;await turn();
+  for(let n=0;n<16;n++){now+=1000;t.mock.timers.tick(1000);await turn();}
+  assert.equal(x.endpoint.owns(),true);assert.equal(x.audio.paused,true);
+  assert.ok(x.reports.some(r=>r.state==='loading'&&r.position===5));
+  x.audio.readyState=4;x.audio.dispatchEvent(new Event('loadedmetadata'));await turn();
+  assert.equal(x.audio.paused,false);assert.equal(x.audio.currentTime,5);
+});
+
+test('a slow ticket response keeps the output lease while Core reports still succeed',async t=>{
+  let now=0;t.mock.method(performance,'now',()=>now);
+  let release;const pending=new Promise(resolve=>{release=resolve;});
+  const x=setup(t,{ticketFailure:async n=>{if(n===1)await pending;}});await turn();
+  for(let n=0;n<20;n++){now+=1000;t.mock.timers.tick(1000);await turn();}
+  assert.equal(x.endpoint.owns(),true);assert.equal(x.audio.paused,true);
+  assert.ok(x.reports.length>=3&&x.reports.every(r=>r.state==='loading'&&r.position===5));
+  release();await turn();assert.equal(x.audio.paused,false);assert.equal(x.audio.currentTime,5);
+});

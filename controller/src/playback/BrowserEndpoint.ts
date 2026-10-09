@@ -32,6 +32,7 @@ export class BrowserEndpoint {
   private playingSince: number | null = null;
   private retryReload = false;
   private recoveryPosition: number | null = null;
+  private preparing: {generation:number;position:number} | null = null;
   private timer: ReturnType<typeof setInterval>;
   private watchdog: ReturnType<typeof setInterval>;
   private listeners: Array<[string, EventListener]> = [];
@@ -225,7 +226,10 @@ export class BrowserEndpoint {
       if (reload) {
         const position=this.retryReload&&this.recoveryPosition!==null ? this.recoveryPosition :
           this.loadedKey===key && this.appliedSeek===state.seek_revision ? this.streamOffset + (this.audio.currentTime || 0) : state.desired_position;
+        this.preparing={generation,position};
+        this.appliedRevision=state.transport_revision;
         this.pauseAudio();
+        void this.report();
         const ticket = await this.api<{ url: string; entry_id: string; playback_id: string; stream?:StreamDecision; quality_version?:number }>(
           `/playback/sessions/${state.id}/output/ticket`, 'POST', { generation: lease.generation, lease_token: lease.token, context, start:position });
         if (!this.valid(generation)) return;
@@ -257,11 +261,13 @@ export class BrowserEndpoint {
         this.appliedSeek = state.seek_revision;
       }
       this.appliedRevision = state.transport_revision;
+      this.preparing=null;
       if (state.desired_state === 'playing' && !this.sleepBlocked()) await this.audio.play();
       else this.pauseAudio();
       if (this.valid(generation)) void this.report();
     } catch (error) {
       if (!this.valid(generation)) return;
+      this.preparing=null;
       this.appliedRevision = state.transport_revision;
       const status=(error as { status?: number }).status;
       this.failure = error instanceof DOMException && error.name === 'NotAllowedError' ? 'autoplay' :
@@ -294,8 +300,10 @@ export class BrowserEndpoint {
     this.lastReport = performance.now();
     this.reportAgain = false;
     const started = performance.now();
+    const preparing=this.preparing?.generation===this.generation ? this.preparing : null;
     const observed = this.failure ? this.failure === 'autoplay' ? 'blocked' : this.recoveryTimer!==null ? 'loading' : 'error' :
       state.desired_state === 'stopped' || !state.current ? 'stopped' :
+      preparing ? 'loading' :
       this.audio.ended && state.desired_state === 'playing' && !this.sleepBlocked() ? 'ended' :
       this.retryReload ? 'loading' : this.audio.paused ? 'paused' : this.audio.readyState < 3 ? 'loading' : 'playing';
     try {
@@ -303,7 +311,7 @@ export class BrowserEndpoint {
         generation: lease.generation, lease_token: lease.token, sequence: ++lease.sequence,
         transport_revision: this.appliedRevision, entry_id: state.current_entry_id,
         state: observed, position: Math.min(Number(state.current?.track.metadata.duration) || Infinity,
-          this.streamOffset + (Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0)), error: this.failure,
+          preparing?.position ?? this.streamOffset + (Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0)), error: this.failure,
         context:browserContext(),
       });
       if (this.disposed || this.lease !== lease) return;
@@ -323,6 +331,7 @@ export class BrowserEndpoint {
 
   stop() {
     this.resetRecovery();
+    this.preparing=null;
     this.localCommand=null;
     this.lease = null;
     ++this.generation;
