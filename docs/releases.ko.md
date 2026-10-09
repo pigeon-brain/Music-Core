@@ -1,5 +1,13 @@
 # 버전과 배포 파일 관리
 
+## 0.4.1 · 플레이어 기본 동작 수정
+
+[0.4.1 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.1). 소스와 태그는 `0e19c42bb32af5eb7869d416b2539a2e11b76e12`로 고정했다. 일시적인 재생 실패·느린 곡 준비의 위치/연결 보존, 앨범 커버 복구, 모바일 가져오기·아이콘·이전 곡 설정 수정을 묶었다. Windows·Linux 플레이어, 각 OS Go Core, Android APK와 대응 소스를 포함한 첨부 10개의 서버 SHA256을 게시 후 다시 조회했다. 기존 0.4.0 태그·첨부 파일은 그대로다.
+
+Android는 기존 0.4.0과 같은 서명·applicationId이고 versionCode109/versionName0.4.1-dev다. APK SHA256은 `d2ed8e7ebc1e685df5a8641065a459ab8192f1616a71562bac7a6f83e3ea2d6d`다. 서명 전후 앱 내용 보존과 세 OS의 공통 Controller 38개 파일 일치를 확인했다. Windows의 실제 패키지 재생·종료/재시작·설정 보존, Linux/Android 빌드와 영향받는 검사는 통과했다. 설치는 사용자 선택이며 휴대폰·Linux 물리 오디오 확인은 미완료로 유지한다.
+
+운영 웹과 시작 시 업데이트 안내를 0.4.1로 적용했다. 운영 Go·DB·인증은 이번 Controller 배포의 변경 대상이 아니며 전체 제품 목표는 계속 진행 중이다. [재생 복구와 확인 범위](player-foundation-recovery.ko.md) · [커버·모바일 수정](cover-recovery-mobile-settings.ko.md).
+
 ## 0.4.0 · Go Core와 플레이어 묶음 배포
 
 [0.4.0 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.0). 제품 소스는 `6ddd860117283d2b528d8f83d279164b6c54eb12`로 고정했다. Windows·Linux 플레이어, 두 OS의 Go Core 독립 패키지, Android APK, 대응 소스, manifest와 SHA256SUMS를 함께 게시했다. 첨부10개 모두 GitHub 서버의 SHA256과 업로드 후 별도 조회가 일치했다.
