@@ -176,7 +176,7 @@ export class CoreContinuity {
     if(value.playing&&delta>0&&delta<=wall+1)value.seconds=Math.min(86400,value.seconds+Math.min(delta,wall));
     value.wall=now;value.position=position;value.playing=playing;
     if(value.seconds<=0)return;
-    const body={...value.event,listened_seconds:value.seconds};
+    const body:Record<string,unknown>={...value.event,listened_seconds:value.seconds};
     this.historyWrites=this.historyWrites.then(async()=>{const store=await this.store;await store.enqueue({
       id:String(body.event_id),endpoint:'/offline/history',params:body,created:Date.now()});}).catch(()=>{});
   }
