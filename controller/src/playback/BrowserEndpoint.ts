@@ -27,6 +27,11 @@ export class BrowserEndpoint {
   private reportAgain = false;
   private expectedPause = false;
   private failure: Failure | null = null;
+  private recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+  private recoveryAttempts = 0;
+  private playingSince: number | null = null;
+  private retryReload = false;
+  private recoveryPosition: number | null = null;
   private timer: ReturnType<typeof setInterval>;
   private watchdog: ReturnType<typeof setInterval>;
   private listeners: Array<[string, EventListener]> = [];
@@ -35,21 +40,30 @@ export class BrowserEndpoint {
     private ingest: (state: PlaybackState) => void, private refresh: () => Promise<void>,
     private onError: (message: string) => void, private onPause: () => void,private sleepBlocked:()=>boolean=()=>false) {
     this.listen('ended', () => void this.report());
-    this.listen('playing', () => { this.failure = null; void this.report(); });
-    this.listen('waiting', () => void this.report());
+    this.listen('playing', () => {
+      this.failure = null;
+      if(this.playingSince===null)this.playingSince=performance.now();
+      this.cancelRecovery();
+      void this.report();
+    });
+    this.listen('waiting', () => { this.playingSince=null; void this.report(); });
     this.listen('pause', () => {
       const expected = this.expectedPause;
       this.expectedPause = false;
+      this.playingSince=null;
       if (!expected && !this.localCommand && !audio.ended && this.owns() && this.appliedRevision === this.state?.transport_revision && this.state?.desired_state === 'playing') this.onPause();
       void this.report();
     });
     this.listen('error', () => {
       const code = audio.error?.code;
       this.failure = code === 2 ? 'network' : code === 3 ? 'decode' : code === 4 ? 'media_unsupported' : 'unknown';
+      this.playingSince=null;
+      this.scheduleRecovery();
       void this.report();
     });
     this.timer = setInterval(() => {
       const active=!this.audio.paused&&!this.audio.ended;
+      if(active&&!this.failure&&this.audio.readyState>=3&&this.playingSince!==null&&performance.now()-this.playingSince>=30000)this.recoveryAttempts=0;
       if(performance.now()-this.lastReport>=(active?5000:7000))void this.report();
     },1000);
     this.watchdog = setInterval(() => {
@@ -85,6 +99,8 @@ export class BrowserEndpoint {
   }
 
   update(state: PlaybackState) {
+    const previous=this.state;
+    if(previous&&(previous.id!==state.id||previous.playback_id!==state.playback_id||previous.transport_revision!==state.transport_revision))this.resetRecovery();
     this.state = state;
     if (!this.owns()) {
       if (this.lease) this.stop();
@@ -101,9 +117,39 @@ export class BrowserEndpoint {
 
   private valid(generation: number) { return generation === this.generation && this.owns(); }
 
+  private cancelRecovery() {
+    if(this.recoveryTimer!==null)clearTimeout(this.recoveryTimer);
+    this.recoveryTimer=null;
+  }
+
+  private resetRecovery() {
+    this.cancelRecovery();
+    this.recoveryAttempts=0;
+    this.playingSince=null;
+    this.retryReload=false;
+    this.recoveryPosition=null;
+  }
+
+  private scheduleRecovery() {
+    if(this.recoveryTimer!==null||this.failure!=='network'||this.state?.desired_state!=='playing'||
+      !this.owns()||this.localCommand||this.sleepBlocked()||this.recoveryAttempts>=3)return;
+    if(this.loadedKey&&this.appliedSeek===this.state.seek_revision)this.recoveryPosition=this.streamOffset+(Number.isFinite(this.audio.currentTime)?this.audio.currentTime:0);
+    else if(this.recoveryPosition===null)this.recoveryPosition=this.state.desired_position;
+    const generation=this.generation;
+    const delay=[1000,2000,4000][this.recoveryAttempts++];
+    this.recoveryTimer=setTimeout(()=>{
+      this.recoveryTimer=null;
+      if(!this.valid(generation)||this.failure!=='network'||this.localCommand||this.sleepBlocked()||this.state?.desired_state!=='playing')return;
+      this.retryReload=true;
+      this.targetRevision=-1;
+      this.update(this.state);
+    },delay);
+  }
+
   beginCommand(id:string, action:Action) {
     if(!this.owns() || !['pause','stop','next','previous','select','replace','clear','release_output'].includes(action))return;
     this.localCommand=id;
+    this.resetRecovery();
     ++this.generation; // An older ticket/metadata callback cannot undo this click.
     this.targetRevision=-1;
     this.pauseAudio();
@@ -156,7 +202,7 @@ export class BrowserEndpoint {
       const context=browserContext();
       const contextKey=qualityContextKey(context,this.policyContext);
       let qualityChanged=this.qualityKey!==this.targetQuality;
-      if (qualityChanged && this.loadedKey===key && !this.audio.error && this.appliedSeek===state.seek_revision) {
+      if (qualityChanged && !this.retryReload && this.loadedKey===key && !this.audio.error && this.appliedSeek===state.seek_revision) {
         // Keep decoding while Core checks whether this observation changes bytes.
         // A name, verification flag or telemetry update must not restart audio.
         let proposal:{playback_id:string;quality_version:number;stream:StreamDecision};
@@ -175,9 +221,10 @@ export class BrowserEndpoint {
           if(context.route_verified || !this.policyContext)this.policyContext=context;
         }
       }
-      const reload=this.loadedKey!==key || !!this.audio.error || qualityChanged || (this.converted && this.appliedSeek!==state.seek_revision);
+      const reload=this.retryReload || this.loadedKey!==key || !!this.audio.error || qualityChanged || (this.converted && this.appliedSeek!==state.seek_revision);
       if (reload) {
-        const position=this.loadedKey===key && this.appliedSeek===state.seek_revision ? this.streamOffset + (this.audio.currentTime || 0) : state.desired_position;
+        const position=this.retryReload&&this.recoveryPosition!==null ? this.recoveryPosition :
+          this.loadedKey===key && this.appliedSeek===state.seek_revision ? this.streamOffset + (this.audio.currentTime || 0) : state.desired_position;
         this.pauseAudio();
         const ticket = await this.api<{ url: string; entry_id: string; playback_id: string; stream?:StreamDecision; quality_version?:number }>(
           `/playback/sessions/${state.id}/output/ticket`, 'POST', { generation: lease.generation, lease_token: lease.token, context, start:position });
@@ -200,6 +247,7 @@ export class BrowserEndpoint {
         if (!this.valid(generation)) return;
         if(!this.converted) this.audio.currentTime=position;
         this.appliedSeek=state.seek_revision;
+        this.retryReload=false;
       }
       await this.metadata();
       if (!this.valid(generation)) return;
@@ -215,8 +263,12 @@ export class BrowserEndpoint {
     } catch (error) {
       if (!this.valid(generation)) return;
       this.appliedRevision = state.transport_revision;
+      const status=(error as { status?: number }).status;
       this.failure = error instanceof DOMException && error.name === 'NotAllowedError' ? 'autoplay' :
-        (error as { status?: number }).status === 409 ? 'file_unavailable' : this.failure || 'network';
+        status&&status!==408&&status!==429&&status<500 ? 'file_unavailable' : this.failure || 'network';
+      this.retryReload=false;
+      this.playingSince=null;
+      this.scheduleRecovery();
       void this.report();
     }
   }
@@ -242,10 +294,10 @@ export class BrowserEndpoint {
     this.lastReport = performance.now();
     this.reportAgain = false;
     const started = performance.now();
-    const observed = this.failure ? this.failure === 'autoplay' ? 'blocked' : 'error' :
+    const observed = this.failure ? this.failure === 'autoplay' ? 'blocked' : this.recoveryTimer!==null ? 'loading' : 'error' :
       state.desired_state === 'stopped' || !state.current ? 'stopped' :
       this.audio.ended && state.desired_state === 'playing' && !this.sleepBlocked() ? 'ended' :
-      this.audio.paused ? 'paused' : this.audio.readyState < 3 ? 'loading' : 'playing';
+      this.retryReload ? 'loading' : this.audio.paused ? 'paused' : this.audio.readyState < 3 ? 'loading' : 'playing';
     try {
       const response = await this.api<ReportResult>(`/playback/sessions/${state.id}/output/report?known_version=${state.version}&${queueHint(state)}`, 'POST', {
         generation: lease.generation, lease_token: lease.token, sequence: ++lease.sequence,
@@ -270,6 +322,7 @@ export class BrowserEndpoint {
   }
 
   stop() {
+    this.resetRecovery();
     this.localCommand=null;
     this.lease = null;
     ++this.generation;
