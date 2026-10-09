@@ -17,7 +17,7 @@ test('restore only touches display keys and rolls back a failed storage write',(
   applyDisplayBackup(valid,storage);assert.equal(data.get('core-token'),'private');assert.equal(data.get('music-core-page-size'),'50');assert.equal(data.get('music-core.album-view'),'list');
 });
 test('v2 restores bounded playback preferences; old backups preserve them; invalid playback is rejected before writing',()=>{
-  const playback={restartPrevious:false,mixCount:200,keepScreenAwake:true};
+  const playback={restartPrevious:false,restartPreviousSeconds:5,mixCount:200,keepScreenAwake:true};
   const value=parseDisplayBackup(JSON.stringify({...valid,version:2,preferences:{...valid.preferences,playback:{...playback,password:'private'}}}));assert.deepEqual(value.preferences.playback,playback);
   const data=new Map([['core-token','private']]),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
   applyDisplayBackup(value,storage);applyDisplayBackup(valid,storage);assert.deepEqual(JSON.parse(data.get('music-core.playback-preferences')),playback);assert.equal(data.get('core-token'),'private');
@@ -32,7 +32,7 @@ test('legacy compact imports as grid and preserves current cover size; v3 round 
   const old=parseDisplayBackup(JSON.stringify({...valid,preferences:{...valid.preferences,albumView:'compact'}}));
   assert.equal(old.preferences.albumView,'grid');applyDisplayBackup(old,storage);
   assert.equal(data.get('music-core.album-view'),'grid');assert.equal(data.get('music-core.album-cover-size'),'240');
-  const playback={restartPrevious:true,mixCount:50,keepScreenAwake:false};
+  const playback={restartPrevious:true,restartPreviousSeconds:3,mixCount:50,keepScreenAwake:false};
   const current={...valid,version:3,preferences:{...valid.preferences,albumView:'stack',coverSize:180,playback}};
   const parsed=parseDisplayBackup(JSON.stringify({...current,preferences:{...current.preferences,token:'private'}}));assert.deepEqual(parsed,current);
   applyDisplayBackup(parsed,storage);assert.equal(data.get('music-core.album-view'),'stack');assert.equal(data.get('music-core.album-cover-size'),'180');assert.equal(data.get('core-token'),'private');

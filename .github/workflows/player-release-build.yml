@@ -31,10 +31,10 @@ jobs:
           java-version: '21'
       - name: Build the common Controller
         run: npm --prefix controller ci && npm --prefix controller run build
-      - name: Compile Android adapters and affected transport/profile checks
+      - name: Compile Android adapters and affected artwork/settings checks
         working-directory: platforms/android
         run: |
-          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*CoreHttpTest' --tests '*ConnectionProfilesTest'
+          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*ControllerArtworkRequestTest' --tests '*PlaylistDocumentsTest'
       - name: Preserve unsigned candidate without substituting a new identity
         run: |
           mkdir -p "$RUNNER_TEMP/musiccore-android-candidate"

@@ -72,7 +72,7 @@ export default function StateImport({api}:{api:Api}) {
     {busy&&<p role="status">기록을 읽고 병합하는 중…</p>}
     {helperNeeded&&<div className="settings-notice"><p>MusicBee 직접 읽기에는 읽기 전용 도우미가 한 번 필요합니다. 설치하면 MusicBee를 정상 종료 후 다시 실행합니다.</p><button disabled={busy} onClick={()=>void installHelper()}>MusicBee 도우미 설치</button></div>}
     <form onSubmit={e=>{e.preventDefault();void run(makePreview);}}><fieldset disabled={busy} onChange={()=>{setPreview(null);setResult('');}}>
-      <details className="import-help" open={!musicbeeDirect&&source==='musicbee'||source==='navidrome'&&!useConfigured}><summary>다른 저장소·파일에서 불러오기</summary>
+      <details className="import-help"><summary>다른 저장소·파일에서 불러오기</summary>
       <div className="import-fields">
       <label>Core 저장소<select value={library} onChange={e=>{const id=e.target.value;setLibrary(id);setUseConfigured(admin&&(libraries.find(item=>item.id===id)?.kind==='navidrome'||configured));setPreview(null);}} required><option value="">선택</option>{selectableLibraries.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       {!registered&&<label className="import-wide">원본의 음악 최상위 폴더<input value={root} onChange={e=>{setRoot(e.target.value);setPreview(null);}} placeholder="예: D:\Music 또는 /music"/><small>원본 경로 D:\Music\Artist\song.flac과 Core 경로 Artist/song.flac을 연결하려면 D:\Music을 입력합니다. 원본이 상대 경로이면 비워 두세요.</small></label>}{registered&&<p className="settings-note import-wide">이 저장소는 등록된 Navidrome 서버의 곡 ID로 연결합니다. 원본 폴더 경로는 필요하지 않습니다.</p>}</div>

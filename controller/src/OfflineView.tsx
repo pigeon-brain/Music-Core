@@ -75,7 +75,8 @@ export default function OfflineView({back}:{back?:()=>void}) {
   useScreenAwake(!!playback?.active&&!!playback.playing);
   const command=(action:string,values:Record<string,unknown>={})=>{
     if(action==='previous'&&playback){
-      const resolved=previousAction(readPlaybackPreferences().restartPrevious,!!playback.track,playback.position||0);
+      const preferences=readPlaybackPreferences();
+      const resolved=previousAction(preferences.restartPrevious,!!playback.track,playback.position||0,preferences.restartPreviousSeconds);
       if(resolved==='seek')return nativeRequest('offline-command',{action:'seek',position:0});
       // Explicit item navigation lets the common preference choose restart semantics.
       values={...values,previous_item:true};

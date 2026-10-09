@@ -24,6 +24,29 @@ test('negative covers are cached, but auth and network errors can retry',async()
   for(let i=0;i<3;i++){const item=cache.acquireArtwork('/missing','','a');assert.equal(await item.loaded,'');item.release();}
   assert.equal(calls,2);
 });
+test('temporary failures are distinguished from absent artwork, access denial and invalid content',async()=>{
+  cache.clearArtworkCache();
+  for(const [status,expected] of [[204,false],[401,false],[403,false],[404,false],[408,true],[429,true],[500,true],[503,true]]){
+    globalThis.fetch=async()=>new Response(null,{status});
+    const lease=cache.acquireArtwork('/status/'+status,'','a');
+    assert.equal(await lease.loaded,'');assert.equal(lease.retryable(),expected,`HTTP ${status}`);lease.release();
+  }
+  globalThis.fetch=async()=>{throw new TypeError('Network unavailable');};
+  const network=cache.acquireArtwork('/network','','a');await network.loaded;assert.equal(network.retryable(),true);network.release();
+  globalThis.fetch=async()=>new Response('not an image',{headers:{'Content-Type':'text/html'}});
+  const invalid=cache.acquireArtwork('/invalid','','a');await invalid.loaded;assert.equal(invalid.retryable(),false);invalid.release();
+  cache.clearArtworkCache();
+});
+test('a failed image decode removes only that blob and preserves other consumers until release',async()=>{
+  cache.clearArtworkCache();let calls=0;globalThis.fetch=async()=>{calls++;return response();};
+  const first=cache.acquireArtwork('/decode','','a'),shared=cache.acquireArtwork('/decode','','a');
+  const source=await first.loaded;await shared.loaded;
+  cache.invalidateArtwork(cache.artworkKey('/decode','','a'),'different-blob');
+  assert.equal(cache.cachedArtwork(cache.artworkKey('/decode','','a')),source);
+  cache.invalidateArtwork(cache.artworkKey('/decode','','a'),source);
+  const retry=cache.acquireArtwork('/decode','','a');assert.notEqual(await retry.loaded,source);assert.equal(calls,2);
+  first.release();shared.release();retry.release();cache.clearArtworkCache();
+});
 test('a cache clear during an in-flight request cannot repopulate the old identity',async()=>{
   cache.clearArtworkCache();let resolve;
   globalThis.fetch=()=>new Promise(r=>resolve=r);

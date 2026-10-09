@@ -19,14 +19,21 @@ internal class PlaylistDocuments(private val activity:Activity, private val scop
             require(text.toByteArray(Charsets.UTF_8).size<=16384){"화면 설정 파일은 16KiB까지 저장할 수 있습니다."}
             val value=JSONObject(text);val p=value.getJSONObject("preferences")
             val version=value.get("version")
-            require(value.getString("format")=="music-core-display-settings"&&version in setOf(1,2))
+            require(value.getString("format")=="music-core-display-settings"&&version in setOf(1,2,3))
             require(value.get("created") is String&&value.keys().asSequence().toSet()==setOf("format","version","created","preferences"))
-            require(p.keys().asSequence().toSet()==if(version==2)setOf("pageSize","collapsed","albumView","playback") else setOf("pageSize","collapsed","albumView"))
-            require(p.get("pageSize") in setOf(20,50,100)&&p.get("collapsed") is Boolean&&p.get("albumView") in setOf("grid","compact","list"))
-            if(version==2){
+            val fields=mutableSetOf("pageSize","collapsed","albumView")
+            if(version in setOf(2,3))fields.add("playback")
+            if(version==3)fields.add("coverSize")
+            require(p.keys().asSequence().toSet()==fields)
+            require(p.get("pageSize") in setOf(20,50,100)&&p.get("collapsed") is Boolean&&p.get("albumView") in if(version==3)setOf("grid","stack","list") else setOf("grid","compact","list"))
+            if(version==3)require(p.get("coverSize") is Int&&p.getInt("coverSize") in 120..300)
+            if(version in setOf(2,3)){
                 val playback=p.getJSONObject("playback")
-                require(playback.keys().asSequence().toSet()==setOf("restartPrevious","mixCount","keepScreenAwake"))
+                val keys=playback.keys().asSequence().toSet()
+                val base=setOf("restartPrevious","mixCount","keepScreenAwake")
+                require(keys==base||keys==base+"restartPreviousSeconds")
                 require(playback.get("restartPrevious") is Boolean&&playback.get("keepScreenAwake") is Boolean&&playback.get("mixCount") in setOf(20,30,50,100,200))
+                if(playback.has("restartPreviousSeconds"))require(playback.get("restartPreviousSeconds") is Int&&playback.getInt("restartPreviousSeconds") in 1..30)
             }
         }
         private val requestCodes=AtomicInteger(4200)

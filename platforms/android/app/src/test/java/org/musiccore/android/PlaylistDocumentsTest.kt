@@ -20,6 +20,18 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34])
 class PlaylistDocumentsTest {
+    @Test fun currentSettingsBackupPreservesRestartSecondsAndCoverSizeWithoutAllowingSecrets() {
+        val playback=JSONObject().put("restartPrevious",true).put("restartPreviousSeconds",5).put("mixCount",30).put("keepScreenAwake",false)
+        val prefs=JSONObject().put("pageSize",100).put("collapsed",false).put("albumView","stack").put("coverSize",180).put("playback",playback)
+        val value=JSONObject().put("format","music-core-display-settings").put("version",3).put("created","2026-10-09").put("preferences",prefs)
+        PlaylistDocuments.validateDisplaySettings(value.toString())
+        for(seconds in listOf(0,31,1.5,"3")){
+            playback.put("restartPreviousSeconds",seconds)
+            try{PlaylistDocuments.validateDisplaySettings(value.toString());fail("invalid threshold accepted")}catch(_:IllegalArgumentException){}
+        }
+        playback.put("restartPreviousSeconds",3).put("token","private")
+        try{PlaylistDocuments.validateDisplaySettings(value.toString());fail("private data accepted")}catch(_:IllegalArgumentException){}
+    }
     @Test fun playbackSettingsBackupAcceptsV2AndRejectsUnboundedOrPrivateData() {
         val playback=JSONObject().put("restartPrevious",false).put("mixCount",200).put("keepScreenAwake",true)
         val value=JSONObject().put("format","music-core-display-settings").put("version",2).put("created","2026-10-03")

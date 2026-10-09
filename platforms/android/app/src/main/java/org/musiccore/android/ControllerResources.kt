@@ -80,11 +80,11 @@ class ControllerResources(private val context: Context, private val api: CoreApi
                 }
             } catch(_:Exception) {empty(404)}
         }
-        if (path == "/" || Regex("^/assets/[A-Za-z0-9._-]+\\.(js|css|svg)$").matches(path)) {
+        if (path == "/" || Regex("^/assets/[A-Za-z0-9._-]+\\.(js|css|svg|png|jpg|jpeg|webp)$").matches(path)) {
             val asset = "controller/" + if (path == "/") (if(setup) "connect.html" else "index.html") else path.removePrefix("/")
-            val mime = when {path.endsWith(".js")->"text/javascript"; path.endsWith(".css")->"text/css"; path.endsWith(".svg")->"image/svg+xml"; else->"text/html"}
+            val mime = when {path.endsWith(".js")->"text/javascript"; path.endsWith(".css")->"text/css"; path.endsWith(".svg")->"image/svg+xml"; path.endsWith(".png")->"image/png"; path.endsWith(".jpg")||path.endsWith(".jpeg")->"image/jpeg"; path.endsWith(".webp")->"image/webp"; else->"text/html"}
             return try {
-                WebResourceResponse(mime, "UTF-8", 200, "OK", mapOf("Cache-Control" to "no-store", "Content-Security-Policy" to
+                WebResourceResponse(mime, if(mime.startsWith("image/")) null else "UTF-8", 200, "OK", mapOf("Cache-Control" to "no-store", "X-Content-Type-Options" to "nosniff", "Content-Security-Policy" to
                     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; media-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'"), context.assets.open(asset))
             } catch (_: Exception) { empty(404) }
         }

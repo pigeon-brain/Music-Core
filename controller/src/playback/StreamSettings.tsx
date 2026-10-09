@@ -58,13 +58,11 @@ export default function StreamSettings({api,profileId,userId='local'}:{api:Api;p
           <div className="setting-row"><Wifi size={20}/><div><strong>Wi-Fi·유선·비종량제</strong><p>데이터 사용량에 제한이 없는 연결</p></div>{bitrate('unmetered_kbps','Wi-Fi·유선·비종량제 상한')}</div>
           <div className="setting-row"><Bluetooth size={20}/><div><strong>Bluetooth</strong><p>Bluetooth 출력이 확인됐을 때 적용</p></div>{bitrate('bluetooth_kbps','Bluetooth 연결 시 전송 상한')}</div>
           <div className="setting-row network-override"><Info size={20}/><div><strong>네트워크 판정</strong><p>{window.MusicCoreDesktop?.platform==='win32'?'Windows의 종량제 설정을 자동으로 읽습니다.':'연결 정보를 자동으로 읽고, 필요하면 직접 지정합니다.'}</p></div><select aria-label="네트워크 판정" value={draft.network_mode} onChange={e=>set('network_mode',e.target.value as StreamPreferences['network_mode'])}><option value="auto">자동 감지</option><option value="metered">항상 종량제</option><option value="unmetered">항상 비종량제</option></select></div>
-          <p className="settings-note">자동 판정이 불가능하면 종량제 상한을 사용합니다. Bluetooth 256 kbps는 데이터 절약 기본값이며 이어폰의 측정 한도가 아닙니다.</p>
         </div>}
         {draft.mode==='custom'&&<div className="settings-group"><div className="setting-row"><SlidersHorizontal size={20}/><div><strong>전송 상한</strong><p>모든 연결에서 이 상한을 사용</p></div>{bitrate('custom_kbps','전송 상한')}</div></div>}
         {draft.mode==='original'&&<div className="settings-notice"><Info size={20}/><p>네트워크·기기 제한과 관계없이 원본 파일을 전송합니다. 파일 크기에 따라 데이터 사용량이 늘어납니다.</p></div>}
       </fieldset>
-      <details className="settings-help"><summary>변환 방식과 적용 시점</summary><p>상한을 넘으면 MP3로 변환합니다. 자동 모드에서 샘플레이트 제한만 필요하면 FLAC으로 변환합니다. 저장 후 실제 전송 형식이 바뀌는 경우 현재 곡부터 다시 연결됩니다. 오프라인 보관은 원본을 유지합니다.</p></details>
-      <div className="settings-savebar"><span role="status">{busy?'저장 중…':dirty?'저장하지 않은 변경':message||'저장된 설정'}</span><div>
+      <div className="settings-savebar"><span role="status">{busy?'저장 중…':dirty?'저장하지 않은 변경':message}</span><div>
         <button type="button" disabled={busy||conflict} onClick={()=>change({...defaults})}><RotateCcw size={15}/>기본값</button>
         <button type="button" disabled={!dirty||busy||conflict} onClick={()=>{change({...saved.preferences});setError('');}}>변경 취소</button>
         <button className="primary" type="submit" disabled={!dirty||busy||conflict}><Save size={16}/>{busy?'저장 중…':'저장'}</button>

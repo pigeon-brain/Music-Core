@@ -2,10 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/playback/preferences';export * from './src/playback/ScreenAwake';export * from './src/playback/localQueue';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const {previousAction,readPlaybackPreferences,playbackDefaults,ScreenAwake,LocalQueue}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const {previousAction,readPlaybackPreferences,validatePlaybackPreferences,playbackDefaults,ScreenAwake,LocalQueue}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 test('previous restarts at three seconds, second press goes back, disabled preference always changes item',()=>{
   assert.equal(previousAction(true,true,3),'seek');assert.equal(previousAction(true,true,0),'previous');assert.equal(previousAction(false,true,90),'previous');assert.equal(previousAction(true,false,90),'previous');
+});
+test('custom restart thresholds keep the boundary and migrate old preferences without resetting them',()=>{
+  assert.equal(previousAction(true,true,4.9,5),'previous');assert.equal(previousAction(true,true,5,5),'seek');
+  assert.equal(previousAction(true,true,0,5),'previous');assert.equal(previousAction(false,true,99,5),'previous');
+  const legacy={restartPrevious:false,mixCount:200,keepScreenAwake:true};
+  assert.deepEqual(validatePlaybackPreferences(legacy),{...legacy,restartPreviousSeconds:3});
+  assert.equal(validatePlaybackPreferences({...legacy,restartPreviousSeconds:10}).restartPreviousSeconds,10);
+  for(const seconds of [0,31,1.5,'5',null,Infinity])assert.throws(()=>validatePlaybackPreferences({...legacy,restartPreviousSeconds:seconds}));
 });
 test('invalid or inaccessible preferences safely use defaults',()=>{
   globalThis.localStorage={getItem:()=>'{"mixCount":999999}'};assert.deepEqual(readPlaybackPreferences(),playbackDefaults);

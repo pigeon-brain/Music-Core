@@ -1,5 +1,5 @@
 import {readArtworkBlob} from './artworkResponse';
-type Entry = {url: string; bytes: number; pixels: number; expires: number; users: number; visibleUsers:number; pending?: Promise<string>; abort?: AbortController};
+type Entry = {url: string; bytes: number; pixels: number; expires: number; users: number; visibleUsers:number; retryable?:boolean; pending?: Promise<string>; abort?: AbortController};
 export const artworkCacheLimits={entries:96,compressedBytes:12*1024*1024,rgbaEstimateBytes:24*1024*1024};
 const entries = new Map<string, Entry>();
 let idleTimer:ReturnType<typeof setTimeout>|undefined;
@@ -43,6 +43,10 @@ export function cachedArtwork(key: string) {
   const entry = entries.get(key);
   return entry && (entry.users > 0 || entry.expires > Date.now()) ? entry.url : '';
 }
+export function invalidateArtwork(key:string, source:string) {
+  const entry=entries.get(key);
+  if(entry?.url===source)discard(key,entry);
+}
 export function recordArtworkDimensions(key: string, width: number, height: number) {
   const entry = entries.get(key);
   if (entry && width > 0 && height > 0 && Number.isFinite(width * height)) {
@@ -67,19 +71,25 @@ export function acquireArtwork(url: string, token: string, user: string, size = 
       await slot(created);
       const abort = created.abort!;
       const timeout = setTimeout(() => abort.abort(), 15000);
+      let retryable=true;
       try {
         if(abort.signal.aborted || !created.users) return '';
         const response = await fetch(url, {signal: abort.signal, redirect: 'error', headers: {
           ...(token ? {Authorization: `Bearer ${token}`} : {}), 'X-Music-User': user,
         }});
         if (response.status === 204) { created.pixels = 0; created.expires = Date.now() + 60000; return ''; }
-        const blob = await readArtworkBlob(response);
+        retryable=response.ok||response.status===408||response.status===429||response.status>=500;
+        if(!response.ok){await response.body?.cancel();throw new Error('Artwork request failed');}
+        const blob = await readArtworkBlob(response,{signal:abort.signal});
         if (abort.signal.aborted || !created.users || entries.get(key) !== created) return '';
         created.bytes = blob.size;
         created.url = URL.createObjectURL(blob);
         created.expires = Date.now() + 5 * 60000;
         return created.url;
-      } catch { discard(key, created); return ''; }
+      } catch(error) {
+        created.retryable=retryable&&created.users>0&&entries.get(key)===created&&!(error instanceof Error&&error.message==='Invalid artwork');
+        discard(key, created); return '';
+      }
       finally {
         clearTimeout(timeout); freeSlot(); created.pending = undefined;
         if (entries.get(key) !== created && !created.users) discard(key, created);
@@ -92,7 +102,7 @@ export function acquireArtwork(url: string, token: string, user: string, size = 
   if(onScreen)chosen.visibleUsers++;
   entries.delete(key); entries.set(key, chosen);
   let released = false, visible = onScreen;
-  return {source: chosen.url, loaded: chosen.pending || Promise.resolve(chosen.url), setVisible: (value:boolean) => {
+  return {source: chosen.url, loaded: chosen.pending || Promise.resolve(chosen.url), retryable:()=>!!chosen.retryable, setVisible: (value:boolean) => {
     if(released||value===visible)return;
     chosen.visibleUsers+=value?1:-1;visible=value;
   }, release: () => {

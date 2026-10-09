@@ -208,7 +208,8 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
     const current=stateRef.current;
     if(action==='previous'&&current){
       const position=(endpoint.current instanceof BrowserEndpoint?endpoint.current.position():null)??current.position;
-      if(previousAction(readPlaybackPreferences().restartPrevious,!!current.current_entry_id,position)==='seek'){action='seek';values={position:0};}
+      const preferences=readPlaybackPreferences();
+      if(previousAction(preferences.restartPrevious,!!current.current_entry_id,position,preferences.restartPreviousSeconds)==='seek'){action='seek';values={position:0};}
     }
     const position=(endpoint.current instanceof BrowserEndpoint?endpoint.current.position():null)??current?.position??0;
     const next = await issue(action, values);

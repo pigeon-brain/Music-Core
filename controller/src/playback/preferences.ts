@@ -1,14 +1,16 @@
 import {useSyncExternalStore} from 'react';
 
-export type PlaybackPreferences={restartPrevious:boolean;mixCount:number;keepScreenAwake:boolean};
-export const playbackDefaults:PlaybackPreferences={restartPrevious:true,mixCount:30,keepScreenAwake:false};
+export type PlaybackPreferences={restartPrevious:boolean;restartPreviousSeconds:number;mixCount:number;keepScreenAwake:boolean};
+export const playbackDefaults:PlaybackPreferences={restartPrevious:true,restartPreviousSeconds:3,mixCount:30,keepScreenAwake:false};
 export const mixSizes=[20,30,50,100,200] as const;
 export const playbackPreferenceKey='music-core.playback-preferences';
 export const playbackPreferenceEvent='music-core.playback-preferences';
 export function validatePlaybackPreferences(value:unknown):PlaybackPreferences {
   const p=value as PlaybackPreferences;
   if(!p||typeof p.restartPrevious!=='boolean'||typeof p.keepScreenAwake!=='boolean'||!mixSizes.includes(p.mixCount as typeof mixSizes[number]))throw Error('재생 설정 값을 확인하세요.');
-  return {restartPrevious:p.restartPrevious,mixCount:p.mixCount,keepScreenAwake:p.keepScreenAwake};
+  const seconds=p.restartPreviousSeconds===undefined?playbackDefaults.restartPreviousSeconds:p.restartPreviousSeconds;
+  if(!Number.isInteger(seconds)||seconds<1||seconds>30)throw Error('다시 시작 기준은 1~30초로 설정하세요.');
+  return {restartPrevious:p.restartPrevious,restartPreviousSeconds:seconds,mixCount:p.mixCount,keepScreenAwake:p.keepScreenAwake};
 }
 export function readPlaybackPreferences():PlaybackPreferences {
   try{return validatePlaybackPreferences(JSON.parse(localStorage.getItem(playbackPreferenceKey)||'null'));}catch{return {...playbackDefaults};}
@@ -25,4 +27,4 @@ export function usePlaybackPreferences(){
 }
 
 /** Only the common player's previous button restarts; queue row selection stays explicit. */
-export function previousAction(restart:boolean,current:boolean,position:number):'seek'|'previous'{return restart&&current&&Number.isFinite(position)&&position>=3?'seek':'previous';}
+export function previousAction(restart:boolean,current:boolean,position:number,seconds=3):'seek'|'previous'{return restart&&current&&Number.isFinite(position)&&position>=seconds?'seek':'previous';}
