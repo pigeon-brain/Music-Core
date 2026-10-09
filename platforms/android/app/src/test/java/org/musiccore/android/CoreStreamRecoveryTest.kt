@@ -46,6 +46,11 @@ class CoreStreamRecoveryTest {
         var onReport:(JSONObject)->Unit={}
         var onCommand:suspend ()->Unit={}
         var commands=0
+        var networkDown=false
+        var denial=0
+        var claims=0
+        lateinit var fixtureBytes:ByteArray
+        val offlineResource get()=JSONObject().put("asset_id",asset).put("sha256",OfflineStore.sha256(fixtureBytes)).put("bytes",fixtureBytes.size)
         val reports=mutableListOf<JSONObject>()
         init {
             configure("https://stream-recovery.invalid");userId="recovery";sessionId=id
@@ -56,19 +61,30 @@ class CoreStreamRecoveryTest {
         }
         override suspend fun request(path:String,method:String,body:JSONObject?,expectedOrigin:String?):JSONObject {
             check(expectedOrigin==null || expectedOrigin==base)
+            if(denial!=0)throw Failure(denial,"fixture authorization denied")
+            if(networkDown)throw Failure(503,"fixture disconnected")
             return when {
+                path.substringBefore("?").endsWith("/output/claim")-> {
+                    claims++;assertFalse(body!!.optBoolean("takeover"));assertFalse(state.getJSONObject("output").optBoolean("connected"))
+                    assertEquals(state.getInt("version"),body.getInt("expected_version"))
+                    state.put("version",state.getInt("version")+1)
+                    state.getJSONObject("output").put("id",clientId).put("generation",state.getJSONObject("output").getInt("generation")+1).put("connected",true)
+                    JSONObject().put("session",JSONObject(state.toString())).put("lease_token","a".repeat(64)).put("lease_seconds",15)
+                }
                 path.substringBefore("?").endsWith("/commands")-> {
                     commands++;onCommand()
                     val action=body!!.getString("action")
                     state.put("version",state.getInt("version")+1).put("transport_revision",state.getInt("transport_revision")+1)
-                        .put("desired_state",when(action){"pause"->"paused";"stop"->"stopped";else->"playing"})
+                        .put("desired_state",when(action){"pause"->"paused";"stop"->"stopped";"select"->if(body.optBoolean("play_when_ready",true))"playing" else "paused";"seek"->state.getString("desired_state");else->"playing"})
+                    if(action=="seek")state.put("desired_position",body.getDouble("position")).put("seek_revision",state.getInt("seek_revision")+1)
                     if(action in listOf("next","previous"))state.put("playback_id",UUID.randomUUID().toString())
                         .put("seek_revision",state.getInt("seek_revision")+1).put("desired_position",0)
                     JSONObject().put("session",JSONObject(state.toString()))
                 }
                 path.substringBefore("?").endsWith("/output/ticket")-> {
                     tickets++;if(tickets>1) onRefresh()
-                    JSONObject().put("playback_id",state.getString("playback_id")).put("url","/api/media/$asset?ticket=$tickets")
+                    JSONObject().put("playback_id",state.getString("playback_id")).put("entry_id",state.getString("current_entry_id")).put("url","/api/media/$asset?ticket=$tickets")
+                        .put("offline_current",offlineResource)
                         .put("stream",JSONObject().put("profile",profile ?: JSONObject.NULL).put("start",body?.optDouble("start",0.0) ?: 0.0))
                 }
                 path.substringBefore("?").endsWith("/output/quality")-> {
@@ -81,7 +97,7 @@ class CoreStreamRecoveryTest {
                     onReport(body!!)
                     JSONObject().put("lease_seconds",15).put("session",JSONObject(state.toString()))
                 }
-                path.startsWith("/playback/sessions/$id?")->JSONObject(state.toString())
+                path.substringBefore("?")=="/playback/sessions/$id"->JSONObject(state.toString())
                 else->error("Unexpected request: $path") // No command, queue change or output takeover is allowed.
             }
         }
@@ -93,16 +109,19 @@ class CoreStreamRecoveryTest {
     }
     private fun withOutput(status:Int=503,work:(Server,ExoPlayer,CorePlaybackService)->Unit) {
         val server=Server()
+        PreviousTrackPolicy(context).update(JSONObject().put("restartPrevious",false).put("restartPreviousSeconds",3))
         PlaybackCache.settings(context,JSONObject().put("max_bytes",0).put("prefetch",false))
         val controller=Robolectric.buildService(CorePlaybackService::class.java).create();val service=controller.get()
         val bytes=ByteBuffer.allocate(320044).order(ByteOrder.LITTLE_ENDIAN).apply {
             put("RIFF".toByteArray());putInt(320036);put("WAVEfmt ".toByteArray());putInt(16);putShort(1);putShort(1)
             putInt(8000);putInt(16000);putShort(2);putShort(16);put("data".toByteArray());putInt(320000)
         }.array()
+        server.fixtureBytes=bytes
         val factory=DataSource.Factory {object:DataSource {
-            private val source=ByteArrayDataSource(bytes)
+            private var source:DataSource=ByteArrayDataSource(bytes)
             override fun addTransferListener(listener:TransferListener) {}
             override fun open(spec:DataSpec):Long {
+                source=if(spec.uri.scheme=="file")FileDataSource() else ByteArrayDataSource(bytes)
                 if(status!=0 && spec.uri.getQueryParameter("ticket")=="1") throw HttpDataSource.InvalidResponseCodeException(status,"unavailable",null,emptyMap(),spec,ByteArray(0))
                 return source.open(spec)
             }
@@ -117,6 +136,49 @@ class CoreStreamRecoveryTest {
         val claim=JSONObject().put("session",JSONObject(server.state.toString())).put("lease_token","a".repeat(64)).put("lease_seconds",15)
         service.onStartCommand(Intent().putExtra("command_key",ServiceCommands.put("claim",JSONObject().put("result",claim).put("elapsedMs",0))),0,1)
         try {work(server,player,service)} finally {controller.destroy();PlaybackCache.resetForTest()}
+    }
+    private fun saveCurrent(server:Server,corrupt:Boolean=false) {
+        OfflineStore(context,server).use {store->
+            val resource=server.offlineResource
+            store.file(resource.getString("sha256")).writeBytes(if(corrupt)ByteArray(server.fixtureBytes.size) else server.fixtureBytes)
+            store.remember(JSONObject().put("id",server.asset).put("sha256",resource.getString("sha256")).put("bytes",server.fixtureBytes.size)
+                .put("metadata",server.entry.getJSONObject("track").getJSONObject("metadata")))
+        }
+    }
+    private fun disconnect(server:Server,service:CorePlaybackService) {
+        server.networkDown=true
+        pump {ReflectionHelpers.getField<Boolean>(service,"networkLost")}
+        val held=ReflectionHelpers.getField<Any>(service,"lease")
+        ReflectionHelpers.setField(held,"deadline",android.os.SystemClock.elapsedRealtime()-1)
+    }
+    @Test fun networkDisconnectionUsesRealSavedOriginalAtTheSamePositionAndReturnsPaused()=withOutput(0) {server,player,service->
+        saveCurrent(server);pump {player.playbackState==Player.STATE_READY}
+        player.seekTo(9000);disconnect(server,service)
+        pump {JSONObject(CorePlaybackService.offlineState).optBoolean("active")&&player.playbackState==Player.STATE_READY}
+        assertEquals("file",player.currentMediaItem!!.localConfiguration!!.uri.scheme);assertTrue(player.currentPosition>=9000)
+        service.sessions.single().player.pause();pump {!player.playWhenReady}
+        server.state.getJSONObject("output").put("connected",false);server.networkDown=false
+        pump {server.claims==1 && player.currentMediaItem?.localConfiguration?.uri?.scheme=="https" && player.playbackState==Player.STATE_READY}
+        assertFalse(player.playWhenReady);assertTrue(player.currentPosition>=9000)
+        assertFalse(JSONObject(CorePlaybackService.offlineState).optBoolean("active"))
+    }
+    @Test fun anotherOutputAfterDisconnectionDoesNotGetClaimedOrChanged()=withOutput(0) {server,player,service->
+        saveCurrent(server);pump {player.playbackState==Player.STATE_READY};disconnect(server,service)
+        pump {JSONObject(CorePlaybackService.offlineState).optBoolean("active")}
+        server.state.getJSONObject("output").put("id","other-player").put("generation",3).put("connected",true);server.networkDown=false
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(8))
+        assertEquals(0,server.claims);assertEquals(0,server.commands);assertEquals("file",player.currentMediaItem!!.localConfiguration!!.uri.scheme)
+        assertTrue(JSONObject(CorePlaybackService.offlineState).optBoolean("active"))
+    }
+    @Test fun sameSizeCorruptSavedFileCannotBecomeAutomaticPlayback()=withOutput(0) {server,player,service->
+        saveCurrent(server,true);pump {player.playbackState==Player.STATE_READY};disconnect(server,service)
+        pump {JSONObject(CorePlaybackService.offlineState).has("error")}
+        assertFalse(JSONObject(CorePlaybackService.offlineState).optBoolean("active"));assertEquals(0,player.mediaItemCount)
+    }
+    @Test fun knownAuthorizationDenialStopsWithoutAutomaticSavedPlayback()=withOutput(0) {server,player,_->
+        saveCurrent(server);pump {player.playbackState==Player.STATE_READY};server.denial=401
+        pump {player.mediaItemCount==0}
+        assertFalse(JSONObject(CorePlaybackService.offlineState).optBoolean("active"));assertEquals(0,server.claims)
     }
     @Test fun serviceRefreshesTicketKeepsPositionAndReportsLoadingBeforeRecovery()=withOutput {server,player,_->
         val original=server.state.toString()

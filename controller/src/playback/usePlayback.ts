@@ -11,6 +11,7 @@ import { BrowserEndpoint } from './BrowserEndpoint';
 import { NativeEndpoint } from './NativeEndpoint';
 import {browserProfileId,refreshDesktopContext} from './streamQuality';
 import {sessionEvents} from './sessionEvents';
+import {continuityFor} from './coreContinuity';
 import {isDirectConnection} from '../connectionBridge';
 import { mergeState, queueHint } from './types';
 import { assertQueueGuard, type QueueGuard } from './queueMove';
@@ -22,6 +23,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
   const [busy, setBusy] = useState(false);
   const [connected, setConnected] = useState(false);
   const stateRef = useRef<PlaybackState | null>(null);
+  const coreSession=useRef<string|null>(null);
   const receivedAt = useRef(performance.now());
   const endpoint = useRef<BrowserEndpoint | NativeEndpoint | null>(null);
   const audio = useRef<HTMLAudioElement>(null);
@@ -38,6 +40,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       try { sessionStorage.setItem('music-core.playback-session', incoming.id); } catch { /* Storage can be disabled. */ }
     }
     const next = mergeState(stateRef.current, incoming);
+    if(!next.device_offline&&!isDirectConnection())coreSession.current=next.id;
     const previous=stateRef.current;
     if(previous?.output.id===clientId.current && next.output.id!==clientId.current)tools.cancel();
     if(previous?.id!==next.id||!pending.current&&!undo.current.canUndo(next))undo.current.clear();
@@ -54,7 +57,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
     const current = stateRef.current, epoch = generation.current;
     if (!current) return;
     const value = await api<PlaybackState>(`/playback/sessions/${current.id}?${current.queue !== null ? `known_version=${current.version}&${queueHint(current)}` : ""}`);
-    if (epoch === generation.current && stateRef.current?.id === value.id) ingest(value);
+    if (epoch === generation.current && (stateRef.current?.id === value.id||NativeEndpoint.present()&&(current.device_offline||value.device_offline))) ingest(value);
   }, [api, ingest]);
 
   async function retry<T>(request: () => Promise<T>): Promise<T> {
@@ -113,6 +116,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
   useEffect(() => {
     if (!enabled || (!NativeEndpoint.present() && !audio.current)) return;
     const epoch = ++generation.current;
+    continuityFor(api)?.open();
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     let listUpdated = 0;
@@ -125,6 +129,13 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       try {
         if(!NativeEndpoint.present())void refreshDesktopContext();
         if(stopped)return;
+        const continuity=continuityFor(api);
+        if(continuity?.active&&adapter instanceof BrowserEndpoint) {
+          const local=adapter;
+          const result=await continuity.reconnect(()=>local.position(),()=>tools.blocked());
+          if(stopped)return;
+          if(result){ingest(result.claim.session);local.acceptClaim(result.claim,result.started,result.ticket);}
+        }
         if (!stateRef.current) {
           let selected: string | null = null;
           try { selected = sessionStorage.getItem('music-core.playback-session'); } catch { /* Use the default session. */ }
@@ -145,6 +156,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
         }
       } catch (error) {
         if (!stopped) {
+          if(stateRef.current?.device_offline&&[401,403,404].includes((error as {status?:number}).status||0))adapter?.stop();
           setConnected(false);
           onError(error instanceof Error ? error.message : '재생 세션 연결을 확인하세요.');
         }
@@ -179,7 +191,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
           clientId.current = adapter.clientId;
         } else {
           adapter = new BrowserEndpoint(audio.current!, api, clientId.current, incoming => {
-            if (!stopped && stateRef.current?.id === incoming.id) ingest(incoming);
+            if (!stopped && (stateRef.current?.id === incoming.id||continuityFor(api)?.active&&incoming.id.startsWith('offline:'))) ingest(incoming);
           }, refresh, message => { setConnected(false); onError(message); }, () => {
             void exclusive(() => issue('pause')).catch(error => onError(error.message));
           },()=>tools.blocked());
@@ -197,6 +209,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       stopVisibility();
       tools.cancel();
       adapter?.dispose();
+      continuityFor(api)?.close();
       endpoint.current = null;
       stateRef.current = null;
       undo.current.clear();
@@ -224,6 +237,21 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
   },[state?.output.id,state?.output.connected]);
 
   return {
+    returnToCore: () => exclusive(async()=>{
+      tools.cancel();
+      if(NativeEndpoint.present())await import('./NativeEndpoint').then(({nativeRequest})=>nativeRequest('continuity-exit'));
+      else {continuityFor(api)?.cancelDetach();endpoint.current?.stop();}
+      const current=coreSession.current;
+      const value=await api<PlaybackState>(current?`/playback/sessions/${current}`:'/playback/current',current?'GET':'PUT');
+      ingest(value);
+    }),
+    savedPlan: (id:string) => exclusive(async()=>{
+      const adapter=endpoint.current;
+      if(!(adapter instanceof BrowserEndpoint)||!continuityFor(api))throw Error('저장 음악 재생 어댑터가 없습니다.');
+      if(adapter.owns())await issue('release_output').catch(()=>{});
+      const result=await api<ClaimResult>('/player/offline','POST',{action:'play',id,client_id:clientId.current});
+      tools.resume();ingest(result.session);adapter.acceptClaim(result,performance.now());
+    }),
     automaticRecommendation: (enabled: boolean) => exclusive(async () => {
       let current=stateRef.current;
       if(!current)throw new Error('재생 세션을 불러오는 중입니다.');

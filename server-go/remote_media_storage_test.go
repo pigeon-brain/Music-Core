@@ -58,6 +58,7 @@ ALTER TABLE file_assets ADD size varchar DEFAULT '4', ADD mtime_ns varchar DEFAU
 CREATE TEMP TABLE remote_assets(asset_id varchar PRIMARY KEY,source_id varchar,external_id varchar,revision varchar) ON COMMIT PRESERVE ROWS;
 CREATE TEMP TABLE remote_sources(library_id varchar PRIMARY KEY,kind varchar,url text,username varchar,credential text,enabled boolean,generation integer) ON COMMIT PRESERVE ROWS;
 CREATE TEMP TABLE stream_preferences(owner_id varchar,profile_id varchar,version integer,preferences json) ON COMMIT PRESERVE ROWS;
+CREATE TEMP TABLE remote_originals(asset_id varchar PRIMARY KEY,source_revision varchar,source_generation bigint,sha256 varchar,size bigint,verified_at double precision) ON COMMIT PRESERVE ROWS;
 UPDATE file_assets SET tags=tags || '{"codec":"FLAC","duration":2.5,"remote_original":true}'::jsonb WHERE id='a';`)
 	const token = "synthetic-remote-media-token"
 	const password = "synthetic-password-only"
@@ -179,6 +180,24 @@ UPDATE file_assets SET tags=tags || '{"codec":"FLAC","duration":2.5,"remote_orig
 	if err != nil {
 		t.Fatalf("native remote current ticket failed: %T", err)
 	}
+	if current["offline_current"] != nil {
+		t.Fatal("unverified remote bytes became eligible for automatic offline playback")
+	}
+	verifiedHash := strings.Repeat("a", 64)
+	exec(`INSERT INTO remote_originals SELECT remote.asset_id,remote.revision,source.generation,$1,4,$2 FROM remote_assets remote JOIN remote_sources source ON source.library_id=remote.source_id WHERE remote.asset_id='a'`, verifiedHash, float64(time.Now().Unix()))
+	verified, err := s.playbackCurrentTicket(ctx, "Bearer "+token, session, body, &runtime.quality, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resource, ok := verified["offline_current"].(map[string]any); !ok || resource["sha256"] != verifiedHash {
+		t.Fatal("verified remote original identity was lost")
+	}
+	exec(`UPDATE remote_originals SET source_generation=source_generation+1 WHERE asset_id='a'`)
+	stale, err := s.playbackCurrentTicket(ctx, "Bearer "+token, session, body, &runtime.quality, true)
+	if err != nil || stale["offline_current"] != nil {
+		t.Fatal("stale remote original was accepted", err)
+	}
+	exec(`DELETE FROM remote_originals`)
 	currentURL, ok := current["url"].(string)
 	if !ok || current["cache_current"] != nil || len(current["cache_next"].([]any)) != 0 {
 		t.Fatal("remote current ticket/cache contract changed")

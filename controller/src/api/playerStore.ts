@@ -3,7 +3,7 @@ import type {Track} from '../types';
 import {rulePredicate} from './localRules';
 
 export type PendingWrite={id:string;endpoint:string;params:Record<string,unknown>;created:number;revision?:string;error?:string};
-export type OfflinePlan={id:string;name:string;trackIds:string[];bytes:number;updated:number};
+export type OfflinePlan={id:string;name:string;trackIds:string[];bytes:number;updated:number;coreAssetIds?:string[]};
 let database:Promise<IDBPDatabase>|undefined;
 function db(){
   return database??=openDB('music-core.player',2,{upgrade(value){
@@ -100,21 +100,21 @@ export class PlayerStore {
     void tx.objectStore('media').put(blob,this.key(track.id));void info.put({id:track.id,bytes:blob.size},this.key(track.id));
     void tx.objectStore('tracks').put(track,this.key(track.id));await tx.done;
   }
-  async saveNativeMedia(track:Track,bytes:number){
+  async saveNativeMedia(track:Track,bytes:number,key=track.id){
     const tx=(await db()).transaction(['mediaInfo','tracks'],'readwrite');
-    void tx.objectStore('mediaInfo').put({id:track.id,bytes,native:true},this.key(track.id));
-    void tx.objectStore('tracks').put(track,this.key(track.id));await tx.done;
+    void tx.objectStore('mediaInfo').put({id:key,bytes,native:true},this.key(key));
+    void tx.objectStore('tracks').put(track,this.key(key));await tx.done;
   }
   async savePlan(value:OfflinePlan){return (await db()).put('plans',value,this.key(value.id));}
-  async removePlan(id:string){
+  async removePlan(id:string,pinned:string[]=[]){
     const value=await (await db()).get('plans',this.key(id)) as OfflinePlan|undefined;if(!value)return;
-    const retained=new Set((await this.plans()).filter(p=>p.id!==id).flatMap(p=>p.trackIds));
+    const retained=new Set([...pinned,...(await this.plans()).filter(p=>p.id!==id).flatMap(p=>p.trackIds)]);
     const tx=(await db()).transaction(['plans','media','mediaInfo'],'readwrite');void tx.objectStore('plans').delete(this.key(id));
     for(const track of value.trackIds)if(!retained.has(track)){void tx.objectStore('media').delete(this.key(track));void tx.objectStore('mediaInfo').delete(this.key(track));}
     await tx.done;
   }
-  async trim(){
-    const retained=new Set((await this.plans()).flatMap(p=>p.trackIds));
+  async trim(pinned:string[]=[]){
+    const retained=new Set([...pinned,...(await this.plans()).flatMap(p=>p.trackIds)]);
     const unused=(await this.mediaInfo()).filter(t=>!retained.has(t.id));
     const tx=(await db()).transaction(['media','mediaInfo'],'readwrite');
     for(const item of unused){void tx.objectStore('media').delete(this.key(item.id));void tx.objectStore('mediaInfo').delete(this.key(item.id));}await tx.done;

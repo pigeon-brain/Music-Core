@@ -25,7 +25,7 @@ try{require('./profile.cjs').configureProfile(app);}catch{profileError=Error('�
 const requested=process.argv.find(v=>v.startsWith('--core-url='))?.slice(11);
 if(!app.requestSingleInstanceLock())app.quit();
 else {
-  let window,connections,local,localFiles,directMedia,recovery,core=null,cache={...unknown('출력 정보 확인 중')},at=0,pending;
+  let window,connections,local,localFiles,directMedia,coreMedia,recovery,core=null,cache={...unknown('출력 정보 확인 중')},at=0,pending;
   let startupLog;
   const credential=(id=connections.data.activeId)=>connections.get(id).kind==='local'?local.token:connections.credential(id);
   const logStartup=(phase,extra={})=>{if(!startupLog)return;let state={};try{const data=connections?.data;if(data)state={source:connections.settings.source,connections:data.items.length,selected:!!data.activeId};}catch{state={code:'SETTINGS_UNREADABLE'};}
@@ -70,9 +70,10 @@ else {
     connections=new Connections(app.getPath('userData'),safeStorage);local=new LocalCore(app.getPath('userData'),require('./local-core-config.cjs').options());
     localFiles=new LocalFiles(app.getPath('userData'));
     directMedia=new DirectMedia(app.getPath('userData'));
+    coreMedia=new (require('./core-media.cjs').CoreMedia)(app.getPath('userData'));
     installPlayerProtocol(protocol,net,path.join(__dirname,'controller'),()=>{
       const item=connections.data.items.find(i=>i.id===connections.data.activeId);
-      return item&&core?{item:connections.hydrated(item.id),origin:core,secret:credential(item.id),files:localFiles,media:directMedia,nativeImage}:null;
+      return item&&core?{item:connections.hydrated(item.id),origin:core,secret:credential(item.id),files:localFiles,media:directMedia,coreMedia,nativeImage}:null;
     });
     logStartup('loaded');
     session.defaultSession.setPermissionRequestHandler((_web,_permission,callback)=>callback(false));
@@ -161,6 +162,9 @@ else {
       if(action==='subsonic-request'){const item=connections.hydrated(connections.data.activeId);if(item.kind!=='subsonic')throw Error('OpenSubsonic 직접 연결을 선택하세요.');return subsonic.jsonRequest(item,connections.credential(),body.endpoint,body.params);}
       if(action==='files-request'){const item=connections.get(connections.data.activeId);if(item.kind!=='files')throw Error('로컬 음악 폴더를 선택하세요.');return localFiles.request(item,body.endpoint,body.params);}
       if(action==='media-ticket')return {url:await directMedia.ticket(connections.data.activeId,body.id)};
+      if(action==='core-media-ticket'){const item=connections.hydrated(connections.data.activeId);return {url:await coreMedia.ticket({...item,url:core},credential(),body.sha256,body.bytes)};}
+      if(action==='core-media-download'){const item=connections.hydrated(connections.data.activeId);return coreMedia.download({...item,url:core},credential(),body.spec,body.max_bytes,net);}
+      if(action==='core-media-trim'){const item=connections.hydrated(connections.data.activeId);await coreMedia.trim({...item,url:core},credential(),body.retained);return {trimmed:true};}
       if(action==='media-download'){const item=connections.hydrated(connections.data.activeId);return directMedia.download(item,connections.credential(),body.id,body.max_bytes,net,body.spec);}
       if(action==='media-trim'){await directMedia.trim(connections.data.activeId,body.retained);return {trimmed:true};}
       if(action==='files-add'){const chosen=await dialog.showOpenDialog(window,{title:'플레이어에서 사용할 음악 폴더',properties:['openDirectory']});if(chosen.canceled)return {cancelled:true};const item=await connections.folder(chosen.filePaths[0]);return recovery.select(item.id);}

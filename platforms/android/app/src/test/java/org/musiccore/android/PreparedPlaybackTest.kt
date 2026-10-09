@@ -112,6 +112,8 @@ class PreparedPlaybackTest {
     private class Capture {
         val pcm=ByteArrayOutputStream()
         @Volatile var flushes=0
+        val flushTrace=mutableListOf<String>()
+        @Synchronized fun flushed() {flushes++;flushTrace.add(Throwable().stackTrace.take(16).joinToString {it.methodName})}
         @Synchronized fun add(bytes:ByteArray)=pcm.write(bytes)
         @Synchronized fun bytes()=pcm.toByteArray()
     }
@@ -150,7 +152,7 @@ class PreparedPlaybackTest {
                         if(accepted>0) capture.add(ByteArray(accepted).also {duplicate.get(it)})
                         return result
                     }
-                    override fun flush() {capture.flushes++;super.flush()}
+                    override fun flush() {capture.flushed();super.flush()}
                 }
             }
         }
@@ -164,13 +166,15 @@ class PreparedPlaybackTest {
         try {work(server,player,service,capture)} finally {controller.destroy();PlaybackCache.resetForTest()}
     }
     @Test fun realMedia3CrossesDuplicateOccurrencesWithoutReprepareOrPcmLoss()=withOutput {server,player,_,capture->
-        pump {player.mediaItemCount==2 && player.isPlaying}
+        // Record the boundary baseline after initial sink configuration and PCM
+        // output, rather than racing startup flushes on the decoder thread.
+        pump {player.mediaItemCount==2 && player.isPlaying && player.currentPosition>=1000 && capture.bytes().isNotEmpty()}
         val flushes=capture.flushes
         val discontinuities=mutableListOf<Int>()
         player.addListener(object:Player.Listener {override fun onPositionDiscontinuity(old:Player.PositionInfo,new:Player.PositionInfo,reason:Int) {discontinuities.add(reason)}})
         pump {server.commits==1 && player.currentPosition>=2000 && player.currentMediaItem?.mediaId==server.nextId}
         assertEquals(1,server.tickets);assertEquals(1,player.mediaItemCount)
-        assertEquals(flushes,capture.flushes)
+        assertEquals("${diagnostic()}; audio flushes=${capture.flushTrace}",flushes,capture.flushes)
         assertFalse(discontinuities.contains(Player.DISCONTINUITY_REASON_SEEK))
         assertEquals(1,discontinuities.count {it==Player.DISCONTINUITY_REASON_AUTO_TRANSITION})
         pump {capture.bytes().size>=640000}

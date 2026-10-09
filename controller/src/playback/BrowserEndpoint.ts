@@ -1,9 +1,12 @@
 import {queueHint} from './types';
 import type { Action, Api, ClaimResult, PlaybackState, ReportResult } from './types';
 import {browserContext, qualityContextKey, streamProfileKey, type StreamContext, type StreamDecision} from './streamQuality';
+import {PreparedTransition,type PreparedNext} from './preparedTransition';
+import {continuityFor} from './coreContinuity';
 
 type Lease = { token: string; generation: number; deadline: number; sequence: number; session: string };
 type Failure = 'autoplay' | 'media_unsupported' | 'network' | 'file_unavailable' | 'decode' | 'unknown';
+export type PlaybackTicket={url:string;entry_id:string;playback_id:string;stream?:StreamDecision;quality_version?:number};
 
 /** Only browser-specific audio belongs here; queue and session decisions belong to Core. */
 export class BrowserEndpoint {
@@ -33,6 +36,15 @@ export class BrowserEndpoint {
   private retryReload = false;
   private recoveryPosition: number | null = null;
   private preparing: {generation:number;position:number} | null = null;
+  private next:PreparedTransition|null=null;
+  private nextAbort:AbortController|null=null;
+  private nextAttempt='';
+  private nextRetryAt=0;
+  private transitioning=false;
+  private preparedTicket:PreparedNext|null=null;
+  private returnTicket:PlaybackTicket|null=null;
+  private networkLost=false;
+  private detaching=false;
   private timer: ReturnType<typeof setInterval>;
   private watchdog: ReturnType<typeof setInterval>;
   private listeners: Array<[string, EventListener]> = [];
@@ -66,10 +78,15 @@ export class BrowserEndpoint {
       const active=!this.audio.paused&&!this.audio.ended;
       if(active&&!this.failure&&this.audio.readyState>=3&&this.playingSince!==null&&performance.now()-this.playingSince>=30000)this.recoveryAttempts=0;
       if(performance.now()-this.lastReport>=(active?5000:7000))void this.report();
+      void this.prepareNext();
     },1000);
     this.watchdog = setInterval(() => {
       if (this.lease && performance.now() >= this.lease.deadline) {
+        const state=this.state,position=this.streamOffset+(Number.isFinite(this.audio.currentTime)?this.audio.currentTime:0);
+        const canContinue=this.networkLost&&state&&this.loadedKey&&this.appliedSeek===state.seek_revision&&!this.localCommand&&!this.next?.request;
+        const playing=state?.desired_state==='playing'&&!this.audio.paused&&!this.sleepBlocked()||state?.desired_state==='playing'&&this.failure==='network'&&!this.sleepBlocked();
         this.stop();
+        if(canContinue&&continuityFor(this.api)) {void this.continueSaved(state,position,playing);return;}
         this.onError('출력 연결이 만료되어 이 브라우저의 재생을 멈췄습니다. 연결을 확인하고 여기서 다시 재생하세요.');
       }
     }, 500);
@@ -91,11 +108,12 @@ export class BrowserEndpoint {
     return this.streamOffset + (Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0);
   }
 
-  acceptClaim(result: ClaimResult, requestStarted: number) {
+  acceptClaim(result: ClaimResult, requestStarted: number,ticket?:PlaybackTicket) {
     this.stop();
     if (!result.lease_token || result.lease_seconds <= 0) throw new Error('출력 연결이 만료됐습니다. 다시 연결하세요.');
     this.lease = { token: result.lease_token, generation: result.session.output.generation,
       deadline: requestStarted + result.lease_seconds * 1000, sequence: 0, session: result.session.id };
+    this.returnTicket=ticket??null;
     this.update(result.session);
   }
 
@@ -103,12 +121,17 @@ export class BrowserEndpoint {
     const previous=this.state;
     if(previous&&(previous.id!==state.id||previous.playback_id!==state.playback_id||previous.transport_revision!==state.transport_revision))this.resetRecovery();
     this.state = state;
+    if(this.next&&!this.next.valid(state)) {
+      if(this.next.request&&this.next.adopted(state)&&this.owns()&&!this.localCommand&&!this.sleepBlocked())this.preparedTicket=this.next.next;
+      this.discardNext();
+    }
     if (!this.owns()) {
       if (this.lease) this.stop();
       return;
     }
     if(this.localCommand)return;
     const quality=`${state.output.quality?.version ?? 0}:${qualityContextKey(browserContext(),this.policyContext)}`;
+    if(this.targetQuality&&quality!==this.targetQuality)this.discardNext();
     if (state.transport_revision === this.targetRevision && quality === this.targetQuality) return;
     this.targetQuality = quality;
     this.targetRevision = state.transport_revision;
@@ -117,6 +140,72 @@ export class BrowserEndpoint {
   }
 
   private valid(generation: number) { return generation === this.generation && this.owns(); }
+
+  private async continueSaved(state:PlaybackState,position:number,playing:boolean) {
+    const continuity=continuityFor(this.api),generation=this.generation;
+    this.detaching=true;
+    try {
+      const result=await continuity?.detach(state,position,playing);
+      if(this.disposed||generation!==this.generation){continuity?.cancelDetach();return;}
+      if(!result){this.onError('연결이 끊겼고 이 곡의 확인된 저장 파일이 없습니다. 연결 후 다시 재생하세요.');return;}
+      result.session.desired_state=this.sleepBlocked()?'paused':result.session.desired_state;
+      this.ingest(result.session);this.acceptClaim(result,performance.now());
+    } catch {if(!this.disposed&&generation===this.generation)this.onError('저장 파일을 확인하지 못했습니다. 저장 공간과 보관 상태를 확인하세요.');}
+    finally {this.detaching=false;}
+  }
+
+  private discardNext() {
+    this.nextAbort?.abort();this.nextAbort=null;this.next=null;
+  }
+
+  private async prepareNext() {
+    const state=this.state,lease=this.lease;
+    if(!state||!lease||!this.owns()||!state.prepared_transitions||this.converted||this.failure||this.preparing||
+      this.localCommand||this.sleepBlocked()||state.desired_state!=='playing'||this.audio.paused||this.audio.ended||
+      this.appliedSeek!==state.seek_revision||this.next||this.nextAbort||this.transitioning)return;
+    const duration=Number(state.current?.track.metadata.duration)||this.audio.duration;
+    if(!Number.isFinite(duration)||duration<=0||duration-this.audio.currentTime>60)return;
+    const key=`${lease.generation}:${state.version}:${state.transport_revision}:${state.playback_id}:${this.targetQuality}`;
+    if(this.nextAttempt===key&&performance.now()<this.nextRetryAt)return;
+    this.nextAttempt=key;this.nextRetryAt=performance.now()+10000;
+    const abort=new AbortController();this.nextAbort=abort;
+    const started=performance.now(),generation=this.generation;
+    try {
+      const value=await this.api<{next:PreparedNext|null}>(`/playback/sessions/${state.id}/output/prepare-next`,'POST',
+        {generation:lease.generation,lease_token:lease.token,expected_version:state.version},{signal:abort.signal});
+      if(abort.signal.aborted||!this.valid(generation)||this.localCommand||this.sleepBlocked()||!value.next||!this.state)return;
+      const candidate=new PreparedTransition(value.next,lease.generation,started);
+      if(candidate.valid(this.state)&&value.next.url.startsWith('/api/media/')&&!value.next.url.includes('://'))this.next=candidate;
+    } catch(error) {
+      if(this.lease===lease&&[401,403].includes((error as {status?:number}).status||0))this.stop();
+      // Optional preparation must never interrupt the current decoder on network/file failure.
+    } finally {if(this.nextAbort===abort)this.nextAbort=null;}
+  }
+
+  private async transition() {
+    const prepared=this.next,state=this.state,lease=this.lease;
+    if(!prepared||!state||!lease||!this.owns()||this.localCommand||this.sleepBlocked()||
+      (!prepared.request&&!prepared.valid(state)))return false;
+    if(this.transitioning)return true;
+    this.transitioning=true;
+    const body=prepared.body(lease.token,()=>++lease.sequence,this.streamOffset+this.audio.currentTime);
+    const started=performance.now();
+    this.lastReport=started;
+    try {
+      const result=await this.api<ReportResult>(`/playback/sessions/${state.id}/output/transition?${queueHint(state)}`,'POST',body);
+      if(this.disposed||this.lease!==lease)return true;
+      lease.deadline=started+result.lease_seconds*1000;
+      if(!this.localCommand&&!this.sleepBlocked()&&prepared.adopted(result.session))this.preparedTicket=prepared.next;
+      this.discardNext();this.ingest(result.session);
+    } catch(error) {
+      if(this.disposed||this.lease!==lease)return true;
+      const status=(error as {status?:number}).status;
+      if(status===401||status===403||status===404)this.stop();
+      else if(status&&status<500&&status!==408&&status!==429){this.discardNext();await this.refresh().catch(()=>{});}
+      // Keep the exact pending request after an ambiguous transport failure.
+    } finally {this.transitioning=false;}
+    return true;
+  }
 
   private cancelRecovery() {
     if(this.recoveryTimer!==null)clearTimeout(this.recoveryTimer);
@@ -148,8 +237,10 @@ export class BrowserEndpoint {
   }
 
   beginCommand(id:string, action:Action) {
+    if(this.detaching){++this.generation;continuityFor(this.api)?.cancelDetach();}
     if(!this.owns() || !['pause','stop','next','previous','select','replace','clear','release_output'].includes(action))return;
     this.localCommand=id;
+    this.discardNext();this.preparedTicket=null;
     this.resetRecovery();
     ++this.generation; // An older ticket/metadata callback cannot undo this click.
     this.targetRevision=-1;
@@ -230,7 +321,11 @@ export class BrowserEndpoint {
         this.appliedRevision=state.transport_revision;
         this.pauseAudio();
         void this.report();
-        const ticket = await this.api<{ url: string; entry_id: string; playback_id: string; stream?:StreamDecision; quality_version?:number }>(
+        const prepared=this.preparedTicket?.playback_id===state.playback_id&&this.preparedTicket.entry_id===state.current_entry_id?this.preparedTicket:null;
+        this.preparedTicket=null;
+        const returning=this.returnTicket?.playback_id===state.playback_id&&this.returnTicket.entry_id===state.current_entry_id?this.returnTicket:null;
+        this.returnTicket=null;
+        const ticket:PlaybackTicket = prepared ?? returning ?? await this.api(
           `/playback/sessions/${state.id}/output/ticket`, 'POST', { generation: lease.generation, lease_token: lease.token, context, start:position });
         if (!this.valid(generation)) return;
         if (ticket.entry_id !== state.current_entry_id || ticket.playback_id !== state.playback_id) {
@@ -270,6 +365,7 @@ export class BrowserEndpoint {
       this.preparing=null;
       this.appliedRevision = state.transport_revision;
       const status=(error as { status?: number }).status;
+      if(!status||status>=500||status===408||status===429)this.networkLost=true;
       this.failure = error instanceof DOMException && error.name === 'NotAllowedError' ? 'autoplay' :
         status&&status!==408&&status!==429&&status<500 ? 'file_unavailable' : this.failure || 'network';
       this.retryReload=false;
@@ -293,6 +389,8 @@ export class BrowserEndpoint {
   }
 
   private async report() {
+    if(this.transitioning)return;
+    if(this.audio.ended&&this.next&&!this.localCommand&&!this.sleepBlocked()&&await this.transition())return;
     if (this.reporting) { this.reportAgain = true; return; }
     const state = this.state, lease = this.lease;
     if (!state || !lease || !this.owns() || this.appliedRevision !== state.transport_revision) return;
@@ -323,6 +421,7 @@ export class BrowserEndpoint {
       else if ((error as { status?: number }).status === 409) {
         try { await this.refresh(); } catch { /* The lease watchdog stops audio if Core stays unreachable. */ }
       }
+      else this.networkLost=true;
     } finally {
       this.reporting = false;
       if (this.reportAgain && !this.disposed) { this.reportAgain = false; void this.report(); }
@@ -330,10 +429,12 @@ export class BrowserEndpoint {
   }
 
   stop() {
+    this.discardNext();this.preparedTicket=null;this.returnTicket=null;this.nextAttempt='';this.nextRetryAt=0;
     this.resetRecovery();
     this.preparing=null;
     this.localCommand=null;
     this.lease = null;
+    this.networkLost=false;
     ++this.generation;
     this.targetRevision = this.appliedRevision = this.appliedSeek = -1;
     this.loadedKey = '';

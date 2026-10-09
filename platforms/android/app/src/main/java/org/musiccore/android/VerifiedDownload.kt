@@ -55,7 +55,7 @@ object VerifiedDownload {
         require(partial.renameTo(destination)) {"다운로드 파일을 저장하지 못했습니다."}
         store.remember(track)
     }
-    private suspend fun digest(file:File):String {
+    internal suspend fun digest(file:File):String {
         val digest=MessageDigest.getInstance("SHA-256")
         file.inputStream().use {input->val buffer=ByteArray(65536);while(true) {currentCoroutineContext().ensureActive();val count=input.read(buffer);if(count<0) break;digest.update(buffer,0,count)}}
         return digest.digest().joinToString("") {"%02x".format(it.toInt() and 255)}

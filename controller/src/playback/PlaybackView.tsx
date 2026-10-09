@@ -23,10 +23,11 @@ export function OutputControls({ client, run }: Props) {
   const state = client.state;
   if (!state) return <p>출력을 불러오는 중입니다…</p>;
   return <div className="output-controls">
+    {state.device_offline&&<p role="status">저장 음악을 이 기기에서 듣고 있습니다. <button onClick={()=>run(client.returnToCore)} disabled={client.busy}>Core 상태 보기</button></p>}
     <div className="output-heading"><MonitorSpeaker size={24} /><div><strong>{state.output.label || '출력 기기 없음'}</strong>
       <span role="status">{client.connected ? stateLabel[state.observed_state] : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가'}</span></div></div>
     <div className="output-actions">
-      <button className="primary" disabled={client.busy || !state.queue_count} onClick={() => run(client.claimHere)}>
+      <button className="primary" disabled={client.busy || !state.queue_count||state.device_offline} onClick={() => run(client.claimHere)}>
         {state.output.connected && state.output.id !== client.clientId ? '이 기기로 출력 전환' : '여기서 재생'}</button>
       {state.output.id === client.clientId && state.observed_state === 'blocked' && <button onClick={() => run(client.allowAudio)}>브라우저 재생 허용</button>}
       <button disabled={client.busy || !state.output.connected} onClick={() => run(() => client.act('release_output'))}>연결 해제</button>
@@ -88,7 +89,7 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
   }, []);
   useEffect(()=>{if(closeWhen&&picker.current)picker.current.open=false;},[closeWhen]);
   return (<details className="output-picker" ref={picker} onToggle={e=>{if(e.currentTarget.open)onOpen?.();}}><summary aria-label="출력 기기 선택">{format&&<span className="output-track-format" title={format}>{format}</span>}<MonitorSpeaker size={22} /><span className="output-device-status"><strong>{state?.output.label || '출력 기기'}</strong>
-      <small role="status">{state ? client.connected ? stateLabel[state.observed_state] : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중'}</small></span></summary>
+      <small role="status">{state?.device_offline?'저장 음악 · ':''}{state ? client.connected ? stateLabel[state.observed_state] : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중'}</small></span></summary>
       <div className="output-popover"><div className="row between"><h2>출력 기기</h2><button className="icon-button" aria-label="출력 창 닫기" onClick={() => { if (picker.current) { picker.current.open = false; picker.current.querySelector('summary')?.focus(); } }}><X size={18} /></button></div><OutputControls client={client} run={run} />{openSettings&&<button className="settings-link" onClick={()=>{if(picker.current)picker.current.open=false;openSettings();}}><Settings size={18}/><span>전송 품질·기기 설정</span><ChevronRight size={18}/></button>}</div>
     </details>);
 }

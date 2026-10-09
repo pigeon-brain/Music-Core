@@ -240,6 +240,25 @@ func (s *server) playbackCurrentTicket(ctx context.Context, authorization, sessi
 		result["url"] = "/api/media/" + asset.Asset.ID + "?ticket=" + encoded
 		result["transport_revision"], result["stream"] = row["transport_revision"], actual
 		result["cache_current"], result["cache_next"] = current, upcoming
+		// Original identity also permits resuming a converted stream from an
+		// already saved original. It does not enable original-byte prefetch.
+		if !asset.Media.Remote && asset.Hash != "" {
+			resource, resourceErr := playbackOfflineResource(asset)
+			if resourceErr != nil {
+				return nil, resourceErr
+			}
+			result["offline_current"] = resource
+		} else if asset.Media.Remote {
+			state, stateErr := s.offlineState(ctx, tx, authorization, asset.Asset.ID, false)
+			if stateErr != nil {
+				return nil, stateErr
+			}
+			if offlineValid(state.verified, state.asset.Revision, state.generation, float64(now.Unix()), true) {
+				original := state.verified
+				result["offline_current"] = map[string]any{"asset_id": original.Asset, "sha256": original.Digest,
+					"bytes": original.Size, "content_url": "/api/offline/assets/" + original.Asset + "/content?revision=" + original.Digest}
+			}
+		}
 	}
 	output, _ := row["output_id"].(string)
 	quality, err := playbackQualityView(ctx, tx, actor.User, &output, runtime.runtime(sessionID, playbackInteger(row["output_generation"]), row["playback_id"].(string), now))

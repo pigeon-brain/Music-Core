@@ -45,9 +45,9 @@ function SavedExtras({track,position,seek}:{track:SavedTrack;position?:number;se
 export function SaveOffline({name,source,done,api}:{name:string;source:{asset_ids:string[]}|{playlist_id:string};done:()=>void;api?:Api}) {
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const direct=isDirectConnection();
-  if(!NativeEndpoint.present()&&!direct) return null;
+  if(!NativeEndpoint.present()&&!direct&&!window.MusicCoreHost) return null;
   return <span className="offline-save"><button disabled={busy || ('asset_ids' in source && !source.asset_ids.length)} onClick={()=>{
-    setBusy(true);setError('');void (direct&&api?api('/player/offline','POST',{action:'save',name,source}):call('save',{name,source,automatic:'playlist_id' in source})).then(done).catch(e=>setError(e.message)).finally(()=>setBusy(false));
+    setBusy(true);setError('');void ((direct||!!window.MusicCoreHost)&&api?api('/player/offline','POST',{action:'save',name,source}):call('save',{name,source,automatic:'playlist_id' in source})).then(done).catch(e=>setError(e.message)).finally(()=>setBusy(false));
   }}><Download size={16}/>{busy?'등록 중…':'오프라인 보관'}</button>{error&&<small role="alert">{error}</small>}</span>;
 }
 

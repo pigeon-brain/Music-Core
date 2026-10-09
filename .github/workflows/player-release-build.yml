@@ -34,7 +34,7 @@ jobs:
       - name: Compile Android adapters and affected artwork/settings checks
         working-directory: platforms/android
         run: |
-          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*PlaybackGainTest' --tests '*PlaybackToolsTest' --tests '*ControllerArtworkRequestTest'
+          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*CoreOfflineSelectionTest' --tests '*CoreStreamRecoveryTest' --tests '*PreparedPlaybackTest' --tests '*OfflinePlaybackTest'
       - name: Preserve unsigned candidate without substituting a new identity
         run: |
           mkdir -p "$RUNNER_TEMP/musiccore-android-candidate"
@@ -70,7 +70,7 @@ jobs:
       - name: Install locked common UI and player dependencies
         run: npm --prefix controller ci && npm --prefix platforms/desktop ci
       - name: Verify signed update contract and Linux replacement
-        run: node --test platforms/desktop/tests/player-updater.test.cjs
+        run: node --test platforms/desktop/tests/player-updater.test.cjs platforms/desktop/tests/core-media.test.cjs
       - name: Obtain pinned metadata sources and build Core package
         run: |
           go -C server-go mod download all

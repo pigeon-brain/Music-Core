@@ -1,11 +1,15 @@
 import {createCoreApi,type CoreApiOptions} from './client';
 import type {MusicProvider} from './musicProvider';
+import {CoreContinuity} from '../playback/coreContinuity';
 /** Core extensions are one provider, not the required runtime of the player. */
 export class CoreProvider implements MusicProvider {
   readonly kind='core';
   readonly capabilities={sharedQueue:true,advancedLists:true,offline:true,transcoding:true,localFiles:false};
   readonly api;
-  constructor(readonly id:string,options:CoreApiOptions={}){this.api=createCoreApi(options);}
+  constructor(readonly id:string,options:CoreApiOptions={}) {
+    const remote=createCoreApi(options);
+    this.api=typeof window!=='undefined'&&window.MusicCoreHost?new CoreContinuity(remote,id,options.token?.()||'').api:remote;
+  }
   tracks(query:Record<string,any>,signal?:AbortSignal){return this.api<{total:number;items:import('../types').Track[]}>('/catalog/query','POST',query,{signal});}
   albums(query:URLSearchParams,signal?:AbortSignal){return this.api<{total:number;items:import('../AlbumBrowser').Album[]}>('/browse/albums?'+query,'GET',undefined,{signal});}
   stream(id:string,_download=false){return `/api/assets/${encodeURIComponent(id)}/stream`;}

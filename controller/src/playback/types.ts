@@ -14,6 +14,8 @@ export type QueueEntry = {
   track: { id: string; library_id: string; metadata: Record<string, unknown>; available: boolean };
 };
 export type PlaybackState = {
+  prepared_transitions?: boolean;
+  device_offline?: boolean;
   id: string; name: string; version: number;
   repeat_mode: 'off' | 'all' | 'one'; shuffled: boolean;
   auto_dj?: {enabled:boolean;recipe_id?:string;recipe_name?:string;recipe_version?:number;target?:number;low_water?:number;message?:string;added?:number;

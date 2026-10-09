@@ -142,7 +142,7 @@ func parseHistoryInput(raw []byte, offline bool, now time.Time) (historyInput, e
 			return input, errors.New("missing history field")
 		}
 	}
-	if input.Source == "" || offline && (input.User == "" || input.Source != "android-offline-v2") {
+	if input.Source == "" || offline && (input.User == "" || input.Source != "android-offline-v2" && input.Source != "desktop-offline-v2") {
 		return input, errors.New("invalid history source or user")
 	}
 	return input, nil

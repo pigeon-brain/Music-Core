@@ -35,9 +35,23 @@ class CorePlaybackService: MediaLibraryService() {
             active.get()?.let {service->service.stopOutput();service.scope.cancel()}
             active.clear()
         }
+        internal suspend fun continuityRequest(path:String,method:String,body:JSONObject?):JSONObject? {
+            val service=active.get() ?: return null
+            if(!path.startsWith("/playback/") || service.continuityBase==null && service.continuityAlias.isEmpty())return null
+            return service.gate.withLock {service.localContinuity(path,method,body)}
+        }
+        internal suspend fun exitContinuity():JSONObject {
+            val service=active.get() ?: return JSONObject()
+            ++service.operationEpoch;service.decoder.pause()
+            return service.gate.withLock {
+                val id=service.continuityBase?.optString("id") ?: service.api.sessionId
+                service.stopOutput();JSONObject().put("session_id",id)
+            }
+        }
         /** Called on the WebView/main looper before its HTTP request is launched. */
         internal fun controllerCommand(path:String,method:String,body:JSONObject?):((JSONObject?)->Unit)? {
             val service=active.get() ?: return null
+            if(service.offline!=null&&method=="POST"&&path.substringBefore("?").endsWith("/commands")&&body!=null)service.beginImmediate(body.optString("action"))
             val held=service.lease ?: return null
             if(method!="POST" || path.substringBefore("?")!="/playback/sessions/${held.session}/commands" || body==null || !service.validLease(held))return null
             val marker=service.beginImmediate(body.optString("action"),body.optString("command_id"))
@@ -87,7 +101,7 @@ class CorePlaybackService: MediaLibraryService() {
     private var prepareKey=""
     private var prepareRetryAt=0L
     private var reloadPosition:Pair<String,Long>?=null
-    private data class Lease(val token: String, val generation: Int, val session: String, val origin:String,val user:String,@Volatile var deadline: Long, var sequence: Int = 0)
+    private data class Lease(val token: String, val generation: Int, val session: String, val origin:String,val user:String,@Volatile var deadline: Long, val credential:String, var sequence: Int = 0)
     @Volatile private var lease: Lease? = null
     private var offline:OfflinePlayback?=null
     private lateinit var offlineLibrary:OfflineMediaLibrary
@@ -97,6 +111,23 @@ class CorePlaybackService: MediaLibraryService() {
     private val offlineSubscriptions=linkedSetOf<String>()
     private var mediaButtonStart=false
     private var resumeFailurePending=false
+    private var networkLost=false
+    private var operationEpoch=0L
+    private val offlineResources=linkedMapOf<String,JSONObject>()
+    private var continuityBase:JSONObject?=null
+    private var continuityId=""
+    private var continuityVersion=0
+    private var continuityBlocked=false
+    private var continuityAlias=""
+    private var continuityOrigin=""
+    private var continuityUser=""
+    private var continuityCredential=""
+    private val continuityReceipts=linkedMapOf<String,JSONObject>()
+    private val continuityBodies=linkedMapOf<String,String>()
+    private var continuityEntries=JSONArray()
+    private var continuityTemplate=JSONObject()
+    private var returnTicket:JSONObject?=null
+    private var continuityRepeatChanged=false
 
     override fun onCreate() {
         super.onCreate()
@@ -146,23 +177,26 @@ class CorePlaybackService: MediaLibraryService() {
                         try {
                             val current = state ?: return@withLock
                             val held=lease ?: return@withLock
-                            if(!validLease(held)) {stopOutput();return@withLock}
+                            if(!validLease(held)) {expireOutput(held);return@withLock}
                             apply(api.request("/playback/sessions/${current.getString("id")}?known_version=${current.getInt("version")}&${QueueSync.hint(current)}",expectedOrigin=held.origin))
                             report()
                         } catch (failure: CoreApi.Failure) {
                             if (failure.status in listOf(401, 403, 404)) stopOutput()
+                            else if(failure.status>=500 || failure.status in listOf(408,429))networkLost=true
                             // A conflicting command is reconciled by the next poll. The watchdog is independent.
-                        } catch (_: Exception) { /* Watchdog stops playback if the lease cannot be renewed. */ }
+                        } catch (_: Exception) {networkLost=true}
                     }
+                    else if(offline!=null && continuityBase!=null) returnOnline()
                 }
                 delay(2000)
             }
         }
         scope.launch {
             while (isActive) {
-                if (lease?.let { !validLease(it) } == true) stopOutput()
+                lease?.let {held->if(!validLease(held))expireOutput(held)}
                 prepared?.let {if(!it.pending && (!it.valid() || !StreamPrefetch.allowed(this@CorePlaybackService))) discardPrepared()}
                 offline?.let {it.tick();offlineState=it.snapshotJson()}
+                if(continuityBase!=null&&!continuityAccount())stopOutput()
                 delay(500)
             }
         }
@@ -178,6 +212,7 @@ class CorePlaybackService: MediaLibraryService() {
                 }}
             }
             override fun onPositionDiscontinuity(oldPosition:Player.PositionInfo,newPosition:Player.PositionInfo,reason:Int) {
+                if(offline!=null)++continuityVersion
                 val next=prepared ?: return
                 if(offline==null && next.crossed(oldPosition,newPosition,reason)) {
                     // Mark synchronously: a polling report must never attribute new audio to the old entry.
@@ -214,10 +249,10 @@ class CorePlaybackService: MediaLibraryService() {
                     startOffline(if(internal.first=="offline-resume") null else UUID.fromString(body.getString("plan_id")).toString(),body.optInt("index",0),reference)
                 } catch(failure:Exception) {offlineState=JSONObject(offlineState).put("error",failure.message ?: "저장곡 재생 실패").toString()}
             }}
-            "offline-command" -> scope.launch {gate.withLock {
+            "offline-command" -> {beginImmediate(internal.second?.optString("action") ?: "");scope.launch {gate.withLock {
                 try {val body=checkNotNull(internal.second);require(offline!=null);if(body.optString("action") in setOf("play","next","previous","select"))tools.resume();command(body.getString("action"),body);offline?.let {offlineState=it.snapshotJson()};controls.refresh()}
                 catch(failure:Exception) {offlineState=JSONObject(offlineState).put("error",failure.message ?: "재생 명령 실패").toString()}
-            }}
+            }}}
         }
         super.onStartCommand(intent, flags, startId)
         return START_NOT_STICKY
@@ -240,14 +275,19 @@ class CorePlaybackService: MediaLibraryService() {
         } catch(failure:Exception) {stopOutput();throw failure}
     }
 
-    private fun stopOutput() {
-        tools.cancel();tools.resume();sleepRevision=null
+    private fun stopOutput(preserveTools:Boolean=false) {
+        ++operationEpoch
+        if(!preserveTools){tools.cancel();tools.resume();sleepRevision=null}
         localIntent=null
         streamOffsetMs=0;converted=false;qualityVersion=-1;routeKey="";policyContext=null;profileKey="original"
         prepared=null;prepareKey="";prepareRetryAt=0;reloadPosition=null
         prefetch.cancel()
         recovery.reset()
         lease = null
+        networkLost=false;offlineResources.clear();continuityBase=null;continuityId="";continuityBlocked=false;continuityAlias="";continuityReceipts.clear()
+        continuityBodies.clear();continuityEntries=JSONArray();continuityTemplate=JSONObject();returnTicket=null
+        continuityRepeatChanged=false
+        continuityOrigin="";continuityUser="";continuityCredential=""
         offline?.close();offline=null;offlineState="{\"active\":false}"
         loadedKey = ""; appliedRevision = -1; appliedSeek = -1
         decoder.pause();decoder.stop(); decoder.clearMediaItems()
@@ -258,16 +298,178 @@ class CorePlaybackService: MediaLibraryService() {
         controls.refresh()
     }
 
-    private suspend fun acceptClaim(result: JSONObject, started: Long) {
-        stopOutput()
+    private fun expireOutput(held:Lease) {
+        if(lease!==held)return
+        val base=state?.takeIf {networkLost && api.base==held.origin && api.userId==held.user && CoreApi.token==held.credential && localIntent==null && prepared?.pending!=true && appliedSeek==it.optInt("seek_revision")}
+        val resource=base?.optJSONObject("current")?.optString("asset_id")?.let(offlineResources::get)
+        val position=absolutePosition();val playing=base?.optString("desired_state")=="playing"&&!tools.blocked
+        val credential=CoreApi.token
+        stopOutput(preserveTools=base!=null&&resource!=null)
+        if(base!=null&&resource!=null) {
+            val epoch=operationEpoch
+            scope.launch {gate.withLock {
+                if(CoreApi.token==credential)startContinuation(base,held.origin,held.user,credential,resource,position,playing,epoch)
+            }}
+        }
+    }
+
+    private suspend fun startContinuation(base:JSONObject,origin:String,user:String,credential:String,resource:JSONObject,position:Long,playing:Boolean,epoch:Long) {
+        fun unchanged()=operationEpoch==epoch && api.base==origin && api.userId==user && CoreApi.token==credential && lease==null && offline==null
+        if(!unchanged())return
+        try {
+            val saved=withContext(Dispatchers.IO) {OfflineStore(this@CorePlaybackService,api).use {store->
+                val selected=CoreOfflineSelection.create(base,position,resource,store::cached) ?: return@use null
+                // Completed downloads already verified every original. Recheck the
+                // current file before switching, rather than hashing a whole library
+                // before the user can hear the first song.
+                val row=selected.tracks[selected.index]
+                require(VerifiedDownload.digest(store.file(row.getString("sha256")))==row.getString("sha256")) {"저장 음악이 손상됐습니다. 다시 보관하세요."}
+                selected
+            }} ?: return
+            if(!unchanged())return
+            val adapter=OfflinePlayback(this,api,decoder,::metadata);offline=adapter
+            adapter.start(null,playWhenReady=playing&&!tools.blocked,continuation=saved)
+            continuityBase=base;continuityId="offline:${UUID.randomUUID()}";continuityVersion=base.optInt("version")+1
+            continuityTemplate=JSONObject().apply {base.keys().forEach {key->if(key!="queue"&&key!="current")put(key,base.get(key))}}
+            continuityEntries=JSONArray(adapter.tracks().map {row->JSONObject().put("id",row.getString("core_entry_id")).put("asset_id",row.getString("id"))
+                .put("origin",JSONObject().put("kind","offline").put("evaluated_at",base.optString("updated_at")))
+                .put("track",JSONObject().put("id",row.getString("id")).put("library_id",row.optString("library_id"))
+                    .put("available",true).put("metadata",row.getJSONObject("metadata")))})
+            continuityOrigin=origin;continuityUser=user;continuityCredential=credential
+            continuityBlocked=false;playlist=adapter.playlist;offlineState=adapter.snapshotJson();controls.refresh()
+        } catch(failure:Exception) {
+            if(operationEpoch==epoch) {stopOutput(preserveTools=true);offlineState=JSONObject().put("active",false).put("error",failure.message ?: "저장곡 이어 듣기 실패").toString()}
+        }
+    }
+
+    private fun continuationState():JSONObject? {
+        val adapter=offline ?: return null
+        val base=continuityBase ?: return null
+        val snapshot=adapter.snapshot();val entries=continuityEntries
+        val index=snapshot.getInt("index");val current=entries.optJSONObject(index)
+        return JSONObject(continuityTemplate.toString()).put("id",continuityId).put("name","저장 음악 · ${base.optString("name")}")
+            .put("device_offline",true).put("prepared_transitions",false).put("version",continuityVersion).put("transport_revision",continuityVersion)
+            .put("seek_revision",continuityVersion).put("queue_version",1).put("queue",entries).put("queue_count",entries.length())
+            .put("current",current ?: JSONObject.NULL).put("current_entry_id",current?.optString("id") ?: JSONObject.NULL)
+            .put("playback_id",adapter.playbackId()).put("desired_state",if(decoder.playbackState==Player.STATE_ENDED)"stopped" else if(decoder.playWhenReady&&!tools.blocked)"playing" else "paused")
+            .put("observed_state",if(decoder.playbackState==Player.STATE_ENDED)"ended" else if(decoder.isPlaying)"playing" else if(decoder.playbackState==Player.STATE_BUFFERING)"loading" else "paused")
+            .put("desired_position",snapshot.getDouble("position")).put("position",snapshot.getDouble("position"))
+            .put("repeat_mode",snapshot.getString("repeat_mode")).put("shuffled",snapshot.getBoolean("shuffled")).put("auto_dj",JSONObject.NULL)
+            .put("reported_at",System.currentTimeMillis()/1000.0).put("reported_error",snapshot.opt("error")).put("server_time",System.currentTimeMillis()/1000.0)
+            .put("output",JSONObject().put("id",api.clientId).put("label","Android · 저장 음악").put("generation",1).put("connected",true).put("expires_at",JSONObject.NULL))
+    }
+
+    private suspend fun localContinuity(path:String,method:String,body:JSONObject?):JSONObject? {
+        val route=path.substringBefore("?")
+        if(continuityBase==null&&continuityAlias.isNotEmpty()&&route=="/playback/sessions/$continuityAlias"&&method=="GET")return api.request("/playback/sessions/${api.sessionId}")
+        val base=continuityBase ?: return null
+        if(!continuityAccount()){stopOutput();throw CoreApi.Failure(401,"Core 연결 계정이 변경됐습니다.")}
+        if(route=="/playback/sessions"&&method=="GET")return JSONObject().put("items",JSONArray().put(JSONObject().put("id",continuityId).put("name","저장 음악").put("version",continuityVersion)))
+        val sessions=setOf("/playback/sessions/$continuityId","/playback/sessions/${base.getString("id")}","/playback/current")
+        if(route in sessions)return continuationState()?.also {
+            if(route=="/playback/sessions/$continuityId"&&android.net.Uri.parse("https://device.invalid$path").getQueryParameter("known_queue_version")=="1")it.put("queue",JSONObject.NULL)
+        }
+        if(route !in sessions.map {"$it/commands"})return null
+        require(method=="POST"&&body!=null)
+        val commandId=body.getString("command_id")
+        continuityReceipts[commandId]?.let {
+            if(continuityBodies[commandId]!=body.toString())throw CoreApi.Failure(409,"같은 명령 ID의 내용이 다릅니다.")
+            return JSONObject(it.toString()).put("duplicate",true)
+        }
+        if(body.getInt("expected_version")!=continuityVersion)throw CoreApi.Failure(409,"저장곡 재생 상태가 변경됐습니다.")
+        val action=body.getString("action")
+        if(action=="repeat")continuityRepeatChanged=true
+        if(action=="shuffle")continuityBlocked=true
+        if(action !in setOf("play","pause","stop","release_output","next","previous","select","seek","repeat","shuffle"))throw CoreApi.Failure(409,"저장곡 이어 듣기에서는 재생·곡 선택을 사용하세요.")
+        val values=JSONObject(body.toString())
+        if(action=="select") {
+            val index=offline!!.tracks().indexOfFirst {it.optString("core_entry_id")==body.optString("entry_id")}
+            require(index>=0);values.put("index",index)
+        }
+        ++continuityVersion
+        if(action in setOf("stop","release_output")) {
+            val alias=continuityId;val stopped=checkNotNull(continuationState()).put("desired_state","stopped").put("observed_state","stopped")
+            stopped.getJSONObject("output").put("connected",false)
+            stopOutput();continuityAlias=alias
+            return JSONObject().put("session",stopped).put("duplicate",false)
+                .put("receipt",JSONObject().put("command_id",commandId).put("action",action).put("applied_version",continuityVersion))
+        }
+        if(action in setOf("play","next","previous","select"))tools.resume()
+        offline!!.command(action,values);controls.refresh()
+        val result=JSONObject().put("session",continuationState()).put("duplicate",false)
+            .put("receipt",JSONObject().put("command_id",commandId).put("action",action).put("applied_version",continuityVersion))
+        continuityReceipts[commandId]=result
+        continuityBodies[commandId]=body.toString()
+        while(continuityReceipts.size>64){val old=continuityReceipts.keys.first();continuityReceipts.remove(old);continuityBodies.remove(old)}
+        return result
+    }
+
+    private suspend fun returnOnline() {
+        val adapter=offline ?: return
+        val base=continuityBase ?: return
+        if(!continuityAccount()){stopOutput();return}
+        if(continuityBlocked)return
+        // A locally reordered queue remains device-owned until explicitly returned.
+        if(decoder.shuffleModeEnabled!=base.optBoolean("shuffled"))return
+        val epoch=operationEpoch;val version=continuityVersion;val index=decoder.currentMediaItemIndex
+        fun unchanged()=continuityAccount() && operationEpoch==epoch && offline===adapter && continuityVersion==version && decoder.currentMediaItemIndex==index
+        var claimed:JSONObject?=null;var last:JSONObject?=null
+        try {
+            val fresh=api.request("/playback/sessions/${base.getString("id")}")
+            val output=fresh.getJSONObject("output")
+            val restarted=fresh.optInt("version")==base.optInt("version")+1 && fresh.optInt("transport_revision")==base.optInt("transport_revision")+1 &&
+                fresh.optInt("seek_revision")==base.optInt("seek_revision")+1 && output.optInt("generation")==base.getJSONObject("output").optInt("generation")+1 &&
+                output.optString("id")==base.getJSONObject("output").optString("id") && fresh.optString("desired_state")=="paused" && fresh.optString("observed_state")=="offline"
+            if(fresh.optString("playback_id")!=base.optString("playback_id") || fresh.optString("current_entry_id")!=base.optString("current_entry_id") || fresh.optInt("queue_version")!=base.optInt("queue_version") ||
+                output.optBoolean("connected") || !restarted&&(fresh.optInt("version")!=base.optInt("version") || fresh.optInt("transport_revision")!=base.optInt("transport_revision") ||
+                output.optInt("generation")!=base.getJSONObject("output").optInt("generation"))) {continuityBlocked=true;return}
+            if(!unchanged())return
+            val started=SystemClock.elapsedRealtime()
+            claimed=api.request("/playback/sessions/${base.getString("id")}/output/claim","POST",JSONObject()
+                .put("command_id",UUID.randomUUID().toString()).put("expected_version",fresh.getInt("version"))
+                .put("client_id",api.clientId).put("label","Android 네이티브").put("takeover",false))
+            last=claimed.getJSONObject("session")
+            suspend fun send(action:String,values:JSONObject=JSONObject()) {
+                check(unchanged())
+                val body=JSONObject(values.toString()).put("action",action).put("command_id",UUID.randomUUID().toString()).put("expected_version",last!!.getInt("version"))
+                last=api.request("/playback/sessions/${base.getString("id")}/commands","POST",body).getJSONObject("session")
+            }
+            send("select",JSONObject().put("entry_id",adapter.tracks()[index].getString("core_entry_id")).put("play_when_ready",false))
+            val repeat=when(decoder.repeatMode){Player.REPEAT_MODE_ONE->"one";Player.REPEAT_MODE_ALL->"all";else->"off"}
+            if(continuityRepeatChanged&&repeat!=base.optString("repeat_mode"))send("repeat",JSONObject().put("repeat_mode",repeat))
+            send("seek",JSONObject().put("position",decoder.currentPosition.coerceAtLeast(0)/1000.0))
+            if(decoder.playbackState!=Player.STATE_ENDED&&decoder.playWhenReady&&!tools.blocked)send("play")
+            check(unchanged())
+            val incoming=checkNotNull(last)
+            val ticket=api.request("/playback/sessions/${base.getString("id")}/output/ticket","POST",JSONObject()
+                .put("generation",incoming.getJSONObject("output").getInt("generation")).put("lease_token",claimed.getString("lease_token"))
+                .put("context",route.snapshot(api.clientId)).put("start",decoder.currentPosition.coerceAtLeast(0)/1000.0))
+            check(unchanged()&&ticket.getString("playback_id")==incoming.getString("playback_id")&&ticket.getString("entry_id")==incoming.getString("current_entry_id"))
+            check(SystemClock.elapsedRealtime()<started+(claimed.getDouble("lease_seconds")*1000).toLong())
+            val alias=continuityId
+            claimed.put("session",last);acceptClaim(claimed,started,preserveTools=true,ticket=ticket);continuityAlias=alias
+        } catch(failure:Exception) {
+            if((failure as? CoreApi.Failure)?.status in listOf(401,403,404)) {stopOutput();return}
+            if(claimed!=null) {
+                runCatching {api.request("/playback/sessions/${base.getString("id")}/commands","POST",JSONObject()
+                    .put("command_id",UUID.randomUUID().toString()).put("expected_version",last!!.getInt("version")).put("action","release_output"))}
+                continuityBlocked=true
+            }
+        }
+    }
+
+    private suspend fun acceptClaim(result: JSONObject, started: Long,preserveTools:Boolean=false,ticket:JSONObject?=null) {
+        stopOutput(preserveTools)
         val incoming = result.getJSONObject("session")
+        if(preserveTools&&tools.blocked)sleepRevision=incoming.optInt("transport_revision")
         val output = incoming.getJSONObject("output")
         require(output.getString("id") == api.clientId)
         val token = result.getString("lease_token")
         require(token.length >= 32)
         withContext(Dispatchers.IO) {api.resumeScope=""}
         resumeFailurePending=false
-        lease = Lease(token, output.getInt("generation"), incoming.getString("id"), api.base,api.userId,started + (result.getDouble("lease_seconds") * 1000).toLong())
+        lease = Lease(token, output.getInt("generation"), incoming.getString("id"), api.base,api.userId,started + (result.getDouble("lease_seconds") * 1000).toLong(),CoreApi.token)
+        returnTicket=ticket
         api.sessionId = incoming.getString("id")
         playlistVersion = ""
         apply(if (incoming.has("queue")) incoming else api.request("/playback/sessions/${UUID.fromString(incoming.getString("id"))}"))
@@ -458,10 +660,12 @@ class CorePlaybackService: MediaLibraryService() {
             discardPrepared();prefetch.cancel()
             recovery.reset()
             decoder.pause()
-            val ticket = api.request("/playback/sessions/${held.session}/output/ticket", "POST",
+            val ticket = returnTicket?.takeIf {it.optString("playback_id")==incoming.getString("playback_id")} ?: api.request("/playback/sessions/${held.session}/output/ticket", "POST",
                 leaseBody(held).put("context",context).put("start",position/1000.0),held.origin)
+            returnTicket=null
             if (!validLease(held)) return
             if (ticket.getString("playback_id") != incoming.getString("playback_id")) return
+            rememberOfflineResources(ticket)
             val url = ticket.getString("url")
             require(url.startsWith("/api/media/") && !url.startsWith("//"))
             val selection=ticket.optJSONObject("stream")
@@ -493,6 +697,7 @@ class CorePlaybackService: MediaLibraryService() {
             val ticket=api.request("/playback/sessions/${held.session}/output/ticket","POST",
                 leaseBody(held).put("context",context).put("start",absolutePosition()/1000.0),held.origin)
             if(!validLease(held)) return@recover null
+            rememberOfflineResources(ticket)
             latest=api.request("/playback/sessions/${held.session}?known_version=${incoming.getInt("version")}&${QueueSync.hint(incoming)}",expectedOrigin=held.origin)
             val fresh=checkNotNull(latest)
             val output=fresh.getJSONObject("output")
@@ -526,8 +731,18 @@ class CorePlaybackService: MediaLibraryService() {
         controls.refresh()
     }
 
-    private fun validLease(held:Lease)=lease===held && api.base==held.origin && api.userId==held.user && SystemClock.elapsedRealtime()<held.deadline
+    private fun validLease(held:Lease)=lease===held && api.base==held.origin && api.userId==held.user && CoreApi.token==held.credential && SystemClock.elapsedRealtime()<held.deadline
+    private fun continuityAccount()=api.base==continuityOrigin&&api.userId==continuityUser&&CoreApi.token==continuityCredential
     private fun leaseBody(held: Lease) = JSONObject().put("generation", held.generation).put("lease_token", held.token)
+    private fun rememberOfflineResources(ticket:JSONObject) {
+        val items=mutableListOf<JSONObject>()
+        (ticket.optJSONObject("offline_current") ?: ticket.optJSONObject("cache_current"))?.let(items::add)
+        ticket.optJSONArray("cache_next")?.let {array->for(i in 0 until array.length())items.add(array.getJSONObject(i))}
+        for(item in items)if(item.optString("sha256").matches(Regex("^[a-f0-9]{64}$"))) {
+            val asset=item.getString("asset_id");offlineResources.remove(asset);offlineResources[asset]=item
+            while(offlineResources.size>512)offlineResources.remove(offlineResources.keys.first())
+        }
+    }
     private fun absolutePosition()=streamOffsetMs+decoder.currentPosition.coerceAtLeast(0)
     private suspend fun report() {
         if(prepared?.pending==true) {commitPrepared();return}
@@ -554,6 +769,7 @@ class CorePlaybackService: MediaLibraryService() {
         val result = api.request("/playback/sessions/${held.session}/output/report?known_version=${current.getInt("version")}&${QueueSync.hint(current)}", "POST", body,held.origin)
         if (!validLease(held)) return
         held.deadline = started + (result.getDouble("lease_seconds") * 1000).toLong()
+        networkLost=false
         apply(result.getJSONObject("session"))
     }
 
@@ -565,7 +781,14 @@ class CorePlaybackService: MediaLibraryService() {
         }
     }
     private suspend fun command(action: String, values: JSONObject = JSONObject()) {
-        offline?.let {if(action=="stop") stopOutput() else it.command(action,values);controls.refresh();return}
+        offline?.let {
+            ++continuityVersion
+            if(action=="repeat")continuityRepeatChanged=true
+            if(action=="shuffle")continuityBlocked=true
+            if(action in setOf("stop","release_output")){val alias=continuityId;stopOutput();continuityAlias=alias}
+            else it.command(action,values)
+            controls.refresh();return
+        }
         if(prepared?.pending==true) commitPrepared()
         ensureState()
         val current = state ?: return
@@ -593,6 +816,11 @@ class CorePlaybackService: MediaLibraryService() {
     }
 
     private fun beginImmediate(action:String,id:String=UUID.randomUUID().toString()):String? {
+        if(offline!=null) {
+            ++operationEpoch
+            if(action in setOf("pause","stop","release_output"))decoder.pause()
+            return null
+        }
         if(action !in setOf("pause","stop","next","previous","select","replace","clear","release_output") ||
             lease?.let {validLease(it)}!=true || id.isBlank())return null
         localIntent=LocalIntent(id,localIntent?.wasPlaying ?: decoder.playWhenReady)
@@ -614,7 +842,7 @@ class CorePlaybackService: MediaLibraryService() {
 
     private fun future(action:String?=null,work: suspend () -> Unit): ListenableFuture<*> {
         val result = SettableFuture.create<Void>()
-        val marker=action?.let {beginImmediate(it)}
+        val marker=if(offline!=null)beginImmediate(action ?: "playback") else action?.let {beginImmediate(it)}
         scope.launch {
             try { gate.withLock { try {work()} finally {finishImmediate(marker)} }; result.set(null) }
             catch (failure: Exception) { result.setException(failure) }
