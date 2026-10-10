@@ -1,5 +1,4 @@
 .shell{--queue-panel-width:360px}
-.shell.queue-panel-open>.main{margin-right:var(--queue-panel-width)}
 .queue-panel{position:fixed;inset:0 0 var(--player) auto;width:var(--queue-panel-width);z-index:35;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px #30254109;display:flex;flex-direction:column;min-height:0}
 .queue-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px 10px;flex:none}
 .queue-panel-header h2{font-size:17px;margin:0}.queue-panel-header h2 span{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
@@ -22,5 +21,14 @@
 .queue-panel-empty{padding:35px 14px;text-align:center;color:var(--muted)}.queue-panel-empty>svg{margin-bottom:10px}.queue-panel-empty p{margin-bottom:8px}.queue-panel-empty small{font-size:11px}
 .queue-panel-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--line);flex:none;font-size:11px;color:var(--muted)}
 .core-player .queue-open[aria-expanded=true]{color:var(--accent);background:#eeeaff}
-@media(max-width:1100px) and (min-width:761px){.shell{--queue-panel-width:320px}.shell.queue-panel-open>.main{padding-left:24px;padding-right:24px}}
-@media(max-width:760px){.shell{--queue-panel-width:min(360px,100vw)}.shell.queue-panel-open>.main{margin-right:0}.queue-panel{box-shadow:-10px 0 35px #30254118}.core-player .queue-open{display:inline-flex!important;position:static}}
+/* The queue overlays the page; opening it never changes content width. */
+.playback-queue-toggle{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;z-index:3;color:var(--muted)}
+.playback-queue-toggle[aria-expanded=true]{color:var(--accent);background:#eee8fb}
+.core-player,.now-playing-sheet.layout-full .playing-controls{padding-right:max(72px,calc(60px + env(safe-area-inset-right,0px)))}
+@media(max-width:1100px) and (min-width:761px){.shell{--queue-panel-width:320px}}
+@media(max-width:760px){
+ .shell{--queue-panel-width:min(360px,100vw)}
+ .queue-panel{box-shadow:-10px 0 35px #30254118}
+ .core-player{padding-right:16px}
+ .core-player .player-volume-lyrics{margin-right:56px;width:min(calc(100% - 56px),280px)}
+}

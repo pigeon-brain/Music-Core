@@ -3,13 +3,12 @@
 .now-playing-workspace { position:relative;display:flex;flex:1;min-width:0;min-height:0;overflow:hidden; }
 .now-playing-workspace[hidden] { display:none; }
 .now-playing-workspace>.now-playing-scroll { min-width:0;width:0;container-name:player-scroll;container-type:inline-size;overflow-x:clip; }
-.now-playing-workspace>.queue-panel { position:relative;inset:auto;flex:0 0 var(--queue-panel-width);width:var(--queue-panel-width);height:100%;z-index:2;animation:scene-queue-enter .2s ease-out both; }
+.now-playing-workspace>.queue-panel { position:absolute;inset:0 0 0 auto;width:min(var(--queue-panel-width),100%);height:100%;z-index:2;animation:scene-queue-enter .2s ease-out both; }
 .player-scene-toolbar { display:flex;align-items:center;gap:2px;margin-right:8px;padding:3px;border:1px solid #e5e0eb;border-radius:12px;background:#f1edf5; }
 .now-playing-header .player-scene-toolbar .icon-button { min-width:38px;min-height:38px;padding:9px;border-radius:8px;color:#817888;transition:color .15s,background-color .15s; }
 .player-scene-toolbar .icon-button[aria-pressed=true] { color:#6551b0;background:#fff;box-shadow:0 1px 4px #30254113; }
 .player-scene-toolbar .icon-button:hover { color:#544663; }
 .player-scene-toolbar .icon-button:focus-visible { outline:2px solid #8572ca;outline-offset:2px; }
-.now-playing-header .player-queue-toggle[aria-expanded=true] { color:#6551b0;background:#eee8fb; }
 
 /* Global action buttons are nowrap. Metadata links must be able to shrink and wrap. */
 .now-playing-sheet .player-metadata-link { min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere; }

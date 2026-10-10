@@ -660,7 +660,7 @@ export function App() {
     <ArtworkAuth.Provider value={token}><ArtworkUser.Provider value={status.user_id}>
     <PlayerUpdates/>
     <TaskbarPreview client={playback} run={work=>void run(async()=>{await work();})}/>
-    <div className={`shell ${menuOpen ? 'menu-open' : ''} ${displayPreferences.collapsed ? 'sidebar-collapsed' : ''} ${queueOpen && !playerPresent && !detail && !(mobile && menuOpen) ? 'queue-panel-open' : ''}`}>
+    <div className={`shell ${menuOpen ? 'menu-open' : ''} ${displayPreferences.collapsed ? 'sidebar-collapsed' : ''}`}>
       {menuOpen && <button className="nav-backdrop" aria-label="메뉴 닫기" onClick={() => back()} />}
       <aside className="sidebar" aria-label="음악 탐색" ref={sidebarRef} inert={playerPresent || !!detail || mobile && !menuOpen} role={mobile && menuOpen ? 'dialog' : undefined} aria-modal={mobile && menuOpen ? true : undefined}>
         <div className="sidebar-top">

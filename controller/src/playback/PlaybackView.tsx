@@ -104,13 +104,18 @@ export function PlaybackFooter({ client, run, openPlayer, openQueue, queueOpen, 
     </button>
     {track&&<TrackPreferences key={track.id} api={api} assetId={track.id} showRating={false} changed={preferencesChanged}/>}
     </div>
-    <PlaybackTransport client={client} run={run} openQueue={openQueue} queueOpen={queueOpen}/>
+    <PlaybackTransport client={client} run={run}/>
     <div className="player-volume-lyrics"><VolumeControl client={client}/><LyricsButton api={api} client={client} run={run}/><PlaybackToolsButton client={client} api={api}/></div>
     <OutputPicker client={client} run={run} openSettings={openSettings} onOpen={onOutputOpen} closeWhen={queueOpen}/>
+    <QueueToggle open={queueOpen} toggle={openQueue}/>
   </footer>;
 }
 
-export function PlaybackTransport({client, run, openQueue, queueOpen}: Props & {openQueue?: () => void; queueOpen?: boolean}) {
+export function QueueToggle({open, toggle}: {open: boolean; toggle: () => void}) {
+  return <button className="icon-button playback-queue-toggle" aria-label="재생목록" title="재생목록" aria-expanded={open} aria-controls="playback-queue-panel" onClick={toggle}><ListMusic size={20}/></button>;
+}
+
+export function PlaybackTransport({client, run}: Props) {
   const state = client.state;
   const playing = state?.desired_state === 'playing' && state.output.connected;
   return <div className="player-center"><div className="transport-buttons">
@@ -120,7 +125,6 @@ export function PlaybackTransport({client, run, openQueue, queueOpen}: Props & {
       <button className="transport-play" aria-label={playing ? '일시 정지' : '재생'} disabled={client.busy || !state?.queue_count}
         onClick={() => run(() => client.act(playing ? 'pause' : 'play'))}>{playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
       <button className="icon-button" aria-label="다음 곡" disabled={client.busy || !state?.queue_count} onClick={() => run(() => client.act('next'))}><SkipForward size={18} /></button>
-      {openQueue && <button className="icon-button queue-open" aria-label="재생목록" title="재생목록" aria-expanded={queueOpen} aria-controls="playback-queue-panel" onClick={openQueue}><ListMusic size={19} /></button>}
       <button className={`icon-button ${state?.repeat_mode && state.repeat_mode !== 'off' ? 'selected-control' : ''}`} aria-label={`반복: ${state?.repeat_mode === 'one' ? '한 곡' : state?.repeat_mode === 'all' ? '전체' : '끔'}`}
         title="반복 끔 → 전체 → 한 곡" disabled={!state || client.busy} onClick={() => run(() => client.act('repeat', { repeat_mode: state?.repeat_mode === 'off' ? 'all' : state?.repeat_mode === 'all' ? 'one' : 'off' }))}>
         {state?.repeat_mode === 'one' ? <Repeat1 size={17} /> : <Repeat size={17} />}</button>
