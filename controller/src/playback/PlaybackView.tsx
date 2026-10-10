@@ -16,6 +16,7 @@ import {TrackPreferences} from '../TrackExtras';
 import PlaybackToolsButton from './PlaybackToolsButton';
 import {usePlaybackPosition} from './usePlaybackPosition';
 import './outputSummary.css';
+import './playbackControls.css';
 
 type Props = { client: PlaybackClient; run: (work: () => Promise<unknown>) => void };
 
@@ -80,6 +81,9 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
   const format=[typeof metadata?.codec==='string'?metadata.codec.toUpperCase():'',
     Number(metadata?.sample_rate)>0?`${Number(metadata?.sample_rate)/1000} kHz`:'',
     Number(metadata?.bit_depth)>0?`${metadata?.bit_depth} bit`:''].filter(Boolean).join(' · ');
+  const status = state ? client.connected ? stateLabel[state.observed_state] : isDirectConnection() ? '음악 소스 연결 끊김 · 재생 상태 확인 불가' : 'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중';
+  const attention = !!state && (!client.connected || state.device_offline || state.observed_state === 'blocked');
+  const statusText = `${state?.device_offline ? '저장 음악 · ' : ''}${status}`;
   const picker = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const dismiss = (e: PointerEvent) => { if (picker.current && !picker.current.contains(e.target as Node)) picker.current.open = false; };
@@ -88,8 +92,9 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
     return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', escape); };
   }, []);
   useEffect(()=>{if(closeWhen&&picker.current)picker.current.open=false;},[closeWhen]);
-  return (<details className="output-picker" ref={picker} onToggle={e=>{if(e.currentTarget.open)onOpen?.();}}><summary aria-label="출력 기기 선택">{format&&<span className="output-track-format" title={format}>{format}</span>}<MonitorSpeaker size={22} /><span className="output-device-status"><strong>{state?.output.label || '출력 기기'}</strong>
-      <small role="status">{state?.device_offline?'저장 음악 · ':''}{state ? client.connected ? stateLabel[state.observed_state] : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중'}</small></span></summary>
+  return (<details className="output-picker" ref={picker} onToggle={e=>{if(e.currentTarget.open)onOpen?.();}}><summary aria-label="출력 기기 선택" title={[state?.output.label || '출력 기기', statusText, format].filter(Boolean).join(' · ')}>
+      {(format || attention) && <span className={`output-track-format ${attention ? 'output-attention' : ''}`} role={attention ? 'status' : undefined}>{attention ? statusText : format}</span>}
+      <MonitorSpeaker size={22}/><span className="output-device-status"><strong>{state?.output.label || '출력 기기'}</strong><small>{statusText}</small></span></summary>
       <div className="output-popover"><div className="row between"><h2>출력 기기</h2><button className="icon-button" aria-label="출력 창 닫기" onClick={() => { if (picker.current) { picker.current.open = false; picker.current.querySelector('summary')?.focus(); } }}><X size={18} /></button></div><OutputControls client={client} run={run} />{openSettings&&<button className="settings-link" onClick={()=>{if(picker.current)picker.current.open=false;openSettings();}}><Settings size={18}/><span>전송 품질·기기 설정</span><ChevronRight size={18}/></button>}</div>
     </details>);
 }
@@ -97,7 +102,7 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
 export function PlaybackFooter({ client, run, openPlayer, openQueue, queueOpen, openSettings, onOutputOpen, api,preferencesChanged }: Props & { api: Api; preferencesChanged?:()=>void; openPlayer: () => void; openQueue: () => void; queueOpen: boolean; openSettings?: () => void; onOutputOpen:()=>void }) {
   const state = client.state;
   const track = state?.current?.track;
-  return <footer className="player core-player">
+  return <footer className="player core-player playback-controls">
     <div className="player-track-cell"><button className="player-track" onClick={openPlayer} aria-label="재생 화면 열기" aria-haspopup="dialog">
       <Artwork assetId={track?.id} /><span><strong>{track ? display(track.metadata.title) : '선택된 곡 없음'}</strong>
         <small>{track ? display(track.metadata.artist) : '재생 큐 보기'}</small></span>
@@ -105,10 +110,24 @@ export function PlaybackFooter({ client, run, openPlayer, openQueue, queueOpen, 
     {track&&<TrackPreferences key={track.id} api={api} assetId={track.id} showRating={false} changed={preferencesChanged}/>}
     </div>
     <PlaybackTransport client={client} run={run}/>
-    <div className="player-volume-lyrics"><VolumeControl client={client}/><LyricsButton api={api} client={client} run={run}/><PlaybackToolsButton client={client} api={api}/></div>
-    <OutputPicker client={client} run={run} openSettings={openSettings} onOpen={onOutputOpen} closeWhen={queueOpen}/>
+    <PlaybackActions api={api} client={client} run={run} openSettings={openSettings} onOutputOpen={onOutputOpen} queueOpen={queueOpen}/>
     <QueueToggle open={queueOpen} toggle={openQueue}/>
   </footer>;
+}
+
+/** The footer, full player and mini player keep the same utility order. */
+export function PlaybackActions({client, run, api, lyricData, openSettings, onOutputOpen, queueOpen = false, layoutAction, mini = false}: Props & {
+  api: Api; lyricData?: React.ComponentProps<typeof LyricsButton>['data']; openSettings?: () => void;
+  onOutputOpen?: () => void; queueOpen?: boolean; layoutAction?: () => void; mini?: boolean;
+}) {
+  return <div className="playback-actions" role="group" aria-label="음량 및 재생 도구">
+    <VolumeControl client={client}/>
+    <div className="playback-action-buttons">
+      <LyricsButton api={api} client={client} run={run} data={lyricData}/>
+      {!mini && <OutputPicker client={client} run={run} openSettings={openSettings} onOpen={onOutputOpen} closeWhen={queueOpen}/>}
+      <PlaybackToolsButton client={client} api={api} layoutAction={layoutAction}/>
+    </div>
+  </div>;
 }
 
 export function QueueToggle({open, toggle}: {open: boolean; toggle: () => void}) {
@@ -118,7 +137,7 @@ export function QueueToggle({open, toggle}: {open: boolean; toggle: () => void})
 export function PlaybackTransport({client, run}: Props) {
   const state = client.state;
   const playing = state?.desired_state === 'playing' && state.output.connected;
-  return <div className="player-center"><div className="transport-buttons">
+  return <div className="player-center"><PlaybackSeek client={client} run={run}/><div className="transport-buttons" role="group" aria-label="재생 조작">
       <button className={`icon-button ${state?.shuffled ? 'selected-control' : ''}`} aria-label="셔플" aria-pressed={state?.shuffled ?? false} disabled={!state || client.busy}
         onClick={() => run(() => client.act('shuffle', { shuffled: !state?.shuffled }))}><Shuffle size={17} /></button>
       <button className="icon-button" aria-label="이전 곡" disabled={client.busy || !state?.queue_count} onClick={() => run(() => client.act('previous'))}><SkipBack size={18} /></button>
@@ -128,8 +147,7 @@ export function PlaybackTransport({client, run}: Props) {
       <button className={`icon-button ${state?.repeat_mode && state.repeat_mode !== 'off' ? 'selected-control' : ''}`} aria-label={`반복: ${state?.repeat_mode === 'one' ? '한 곡' : state?.repeat_mode === 'all' ? '전체' : '끔'}`}
         title="반복 끔 → 전체 → 한 곡" disabled={!state || client.busy} onClick={() => run(() => client.act('repeat', { repeat_mode: state?.repeat_mode === 'off' ? 'all' : state?.repeat_mode === 'all' ? 'one' : 'off' }))}>
         {state?.repeat_mode === 'one' ? <Repeat1 size={17} /> : <Repeat size={17} />}</button>
-    </div>
-    <PlaybackSeek client={client} run={run}/></div>;
+    </div></div>;
 }
 
 function PlaybackSeek({client, run}: Props) {

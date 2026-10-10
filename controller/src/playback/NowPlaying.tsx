@@ -4,11 +4,10 @@ import AlbumArtwork from '../AlbumActions';
 import {TrackPreferences, useTrackLyrics} from '../TrackExtras';
 import type {Album} from '../AlbumBrowser';
 import type {ArtistRef} from '../ArtistBrowser';
-import LyricsButton from './LyricsButton';
 import {display} from '../types';
 import {type Api} from './types';
 import type {PlaybackClient} from './usePlayback';
-import {OutputPicker, PlaybackTransport, QueueToggle, VolumeControl} from './PlaybackView';
+import {PlaybackActions, PlaybackTransport, QueueToggle} from './PlaybackView';
 import QueuePanel from './QueuePanel';
 import NowPlayingDetails from './NowPlayingDetails';
 import AlbumTracks from './AlbumTracks';
@@ -17,7 +16,6 @@ import CoverLightbox from './CoverLightbox';
 import {miniLayouts, savedPlayerPreferences, type PlayerLayout} from './playerWindow';
 import './nowPlaying.css';
 import PlaybackLyrics from './PlaybackLyrics';
-import PlaybackToolsButton from './PlaybackToolsButton';
 import './playerScenes.css';
 
 type Scene = 'basic' | 'cover' | 'flow';
@@ -47,7 +45,6 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
   const [menu, setMenu] = useState<{x: number; y: number} | null>(null), [windowError, setWindowError] = useState(''), [changing, setChanging] = useState(false);
   const transition = useRef(false), mounted = useRef(true);
   const pendingJump = useRef<RefObject<HTMLDivElement | null> | null>(null);
-  const [toolsRequest,setToolsRequest]=useState(0);
   const [coverOpen,setCoverOpen]=useState(false);
   const mini = layout !== 'full', desktop = !!window.MusicCorePlayerWindow;
   const state = client.state, track = state?.current?.track;
@@ -132,10 +129,10 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     <header className="now-playing-header">
       <button className="icon-button" aria-label={mini ? '전체 재생 화면으로' : '재생 화면 닫기'} disabled={changing} onClick={() => mini ? void switchLayout('full') : close()}>{mini ? <Maximize2 size={20}/> : <ChevronDown size={26}/>}</button>
       <h1 id="now-playing-title">{mini ? '미니 재생기' : '지금 재생'}</h1>
+      {!mini && <div className="player-scene-toolbar" role="group" aria-label="재생 화면 보기">{scenes.map(({id,label,icon:Icon})=><button key={id} className="icon-button" aria-label={label} title={label} aria-pressed={scene===id} onClick={()=>setScene(id)}><Icon size={19}/><span>{label}</span></button>)}</div>}
       <div className="now-playing-shortcuts">
-        {!mini && <><div className="player-scene-toolbar" role="group" aria-label="재생 화면 보기">{scenes.map(({id,label,icon:Icon})=><button key={id} className="icon-button" aria-label={label} title={label} aria-pressed={scene===id} onClick={()=>setScene(id)}><Icon size={19}/></button>)}</div><button className="icon-button" aria-label="가사로 이동" disabled={!track} onClick={() => void jump(lyrics)}><AlignLeft size={20}/></button>
-        <button className="icon-button" aria-label="미니 재생기로" disabled={changing} onClick={() => void switchLayout(preferences.mini)}><Minimize2 size={20}/></button></>}
-        <button className="icon-button" aria-label="재생 중 추가 작업" aria-haspopup="dialog" onClick={()=>setToolsRequest(v=>v+1)}><MoreHorizontal size={22}/></button>
+        {!mini && <button className="icon-button" aria-label="미니 재생기로" disabled={changing} onClick={() => void switchLayout(preferences.mini)}><Minimize2 size={20}/></button>}
+        <button className="icon-button" aria-label="재생 화면 메뉴" title="재생 화면 메뉴" aria-haspopup="menu" onClick={event=>{const box=event.currentTarget.getBoundingClientRect();setMenu({x:box.right-248,y:box.bottom+8});}}><MoreHorizontal size={22}/></button>
       </div>
     </header>
     {(error || windowError) && <p className="error player-error" role="alert">{windowError || error}</p>}
@@ -149,7 +146,7 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     {!mini&&queueOpen&&<QueuePanel client={client} close={closeQueue} run={run}/>}
     </div>}
     {mini && <div className="mini-body">{layout !== 'compact' && <div className="mini-cover">{cover}</div>}<div className="mini-details">{info}{preference}</div></div>}
-    <div className="playing-controls"><PlaybackTransport client={client} run={run}/><div className="playing-volume"><VolumeControl client={client}/><LyricsButton api={api} client={client} run={run} data={mini ? undefined : lyricData}/><PlaybackToolsButton client={client} api={api} openAction={toolsRequest} layoutAction={()=>setMenu({x:innerWidth-268,y:70})}/>{mini && <button className="icon-button" aria-label="앨범 곡 보기" onClick={() => void jump(album)}><Disc3 size={20}/></button>}</div>{!mini&&<OutputPicker client={client} run={run} openSettings={openSettings} onOpen={closeQueue} closeWhen={queueOpen}/>}</div>
+    <div className="playing-controls playback-controls"><PlaybackTransport client={client} run={run}/><PlaybackActions client={client} api={api} run={run} lyricData={mini ? undefined : lyricData} layoutAction={()=>setMenu({x:innerWidth-268,y:70})} mini={mini} openSettings={openSettings} onOutputOpen={closeQueue} queueOpen={queueOpen}/></div>
     {!mini&&<QueueToggle open={queueOpen} toggle={openQueue}/>}
     {menu && <PlayerMenu point={menu} close={dismissMenu}>
       <p>레이아웃</p>

@@ -15,7 +15,7 @@ export default function PlaybackToolsButton({client,api,openAction=0,layoutActio
  const panel=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null);
  const [eqBands,setEqBands]=useState(client.tools.state.equalizer?.bands||[]);
  const value=client.tools.state,local=client.state?.output.id===client.clientId&&client.state.output.connected;
- const close=useCallback(()=>{setOpen(false);setView('list');trigger.current?.focus({preventScroll:true});},[]);
+ const close=useCallback(()=>{panel.current?.close();setOpen(false);setView('list');trigger.current?.focus({preventScroll:true});},[]);
  useBackAction(open,close,true);
  useEffect(()=>{if(openAction){setView('list');setOpen(true);}},[openAction]);
  useEffect(()=>setSpeed(value.speed),[value.speed]);

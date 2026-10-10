@@ -24,11 +24,8 @@
 /* The queue overlays the page; opening it never changes content width. */
 .playback-queue-toggle{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;z-index:3;color:var(--muted)}
 .playback-queue-toggle[aria-expanded=true]{color:var(--accent);background:#eee8fb}
-.core-player,.now-playing-sheet.layout-full .playing-controls{padding-right:max(72px,calc(60px + env(safe-area-inset-right,0px)))}
 @media(max-width:1100px) and (min-width:761px){.shell{--queue-panel-width:320px}}
 @media(max-width:760px){
  .shell{--queue-panel-width:min(360px,100vw)}
  .queue-panel{box-shadow:-10px 0 35px #30254118}
- .core-player{padding-right:16px}
- .core-player .player-volume-lyrics{margin-right:56px;width:min(calc(100% - 56px),280px)}
 }
