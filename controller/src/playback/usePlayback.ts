@@ -263,7 +263,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       }
       const seed=current.current?.asset_id,session=current.id;
       if(!seed)throw new Error('먼저 곡을 선택하세요.');
-      const recipe={sources:[{name:'음향 추천',kind:'sonic',weight:100,seed_asset_id:seed}],count:30,
+      const recipe={sources:[{name:'곡 기반 추천',kind:'sonic',weight:100,seed_asset_id:seed,fallback:'metadata'}],count:30,
         artist_gap:2,album_gap:3,exclude_recent:30};
       const preview=await api<{selected:number;warnings:string[]}>('/discovery/preview','POST',{recipe});
       if(!preview.selected)throw new Error(preview.warnings.join(' ')||'현재 곡의 추천 후보가 없습니다.');

@@ -82,3 +82,5 @@ API: `POST /api/discovery/preview`, `GET/PUT/DELETE /api/mix/recipes`, `PUT /api
 - 최대 16소스·미리보기 500곡·후보 1,000곡/음향 소스. 전체 접근 가능 카탈로그를 메모리에서 필터링한다. 합성 1만/10만 곡과 두 AutoDJ 세션의 지연 격리를 검사했다. [측정 환경·한계](performance.ko.md).
 - 원본 전송 방식은 동일하다. 선곡은 재인코딩/DSP/음량 정규화를 적용하지 않으며 DAC/Bluetooth 출력 품질을 보증하는 기능이 아니다.
 
+
+재생 화면의 단순 자동 추천과 음향 연결이 없을 때의 선택형 아티스트·장르 후보는 [자동 추천](automatic-recommendation.ko.md)에 정리했다. 기존 음향 전용 믹스에는 자동으로 적용하지 않는다.

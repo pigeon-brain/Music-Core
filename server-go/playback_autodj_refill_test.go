@@ -189,6 +189,35 @@ func TestPlaybackAutoDJRefillPostgres(t *testing.T) {
 			t.Fatal("stale/no-op refill altered stored session")
 		}
 	}
+	t.Run("unmapped_current_song_metadata_continuation", func(t *testing.T) {
+		before := reset("sonic", true)
+		calls, during = 0, nil
+		exec(`DELETE FROM provider_mappings`)
+		exec(`UPDATE file_assets SET tags=(tags::jsonb || '{"genre":"J-Pop"}'::jsonb)::json WHERE id IN ($1,'b','c','p','d','m')`, seedID)
+		defer exec(`UPDATE file_assets SET tags=(tags::jsonb - 'genre')::json WHERE id IN ('b','c','p','d','m')`)
+		exec(`UPDATE playback_sessions SET auto_dj=jsonb_set(jsonb_set(auto_dj::jsonb,'{recipe,sources,0,fallback}','"metadata"'),'{sonic_seed_mode}','"current"')::json WHERE id=$1`, sessionID)
+		row := refill(2 * time.Second)
+		queue, err := playbackQueue(row["queue"])
+		if err != nil || len(queue) != 3 || calls != 0 || !playbackJSONEqual(queue[0], before["queue"].([]any)[0]) {
+			t.Fatal("metadata continuation changed original entry or required Navidrome")
+		}
+		for _, entry := range queue[1:] {
+			origin := entry["origin"].(map[string]any)
+			if origin["method"] != "metadata" || origin["similarity"] != nil || origin["seed_asset_id"] != seedID || origin["seed_mode"] != "current" {
+				t.Fatal("metadata origin or current seed provenance missing")
+			}
+			if entry["asset_id"] != "b" && entry["asset_id"] != "c" {
+				t.Fatal("unavailable/duplicate/private/unrelated candidate selected")
+			}
+		}
+		if row["desired_state"] != "playing" || row["current_entry_id"] == entryID || !strings.Contains(row["auto_dj"].(map[string]any)["message"].(string), "아티스트·장르") {
+			t.Fatal("waiting continuation did not resume or concealed recommendation method")
+		}
+		// Existing queue exclusions still apply, including metadata fallback.
+		if got := refill(0); !playbackJSONEqual(row, got) {
+			t.Fatal("refill repeated existing queue music")
+		}
+	})
 	for _, kind := range []string{"library", "sonic"} {
 		t.Run("successful_"+kind+"_fill", func(t *testing.T) {
 			before := reset(kind, false)

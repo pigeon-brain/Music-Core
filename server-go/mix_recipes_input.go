@@ -70,6 +70,10 @@ func normalizeMixSource(value any) (map[string]any, error) {
 			if value != nil {
 				value, err = normalizedRuleDocument(value)
 			}
+		case "fallback":
+			if value != "metadata" {
+				err = errors.New("invalid mix fallback")
+			}
 		default:
 			err = fmt.Errorf("unknown mix source field %s", key)
 		}
@@ -83,6 +87,9 @@ func normalizeMixSource(value any) (map[string]any, error) {
 	}
 	if (source["playlist_id"] != nil) != (source["kind"] == "playlist") || (source["seed_asset_id"] != nil) != (source["kind"] == "sonic") {
 		return nil, errors.New("mix source reference does not match kind")
+	}
+	if source["fallback"] != nil && source["kind"] != "sonic" {
+		return nil, errors.New("fallback requires sonic source")
 	}
 	return source, nil
 }

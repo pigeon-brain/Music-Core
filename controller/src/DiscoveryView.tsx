@@ -10,7 +10,7 @@ import type {Api} from './playback/types';
 import type {PlaybackClient} from './playback/usePlayback';
 import {eventId} from './listening';
 
-type Source={name:string;kind:'library'|'playlist'|'sonic';weight:number;playlist_id?:string;seed_asset_id?:string;rule?:Rule|null};
+type Source={name:string;kind:'library'|'playlist'|'sonic';weight:number;playlist_id?:string;seed_asset_id?:string;fallback?:'metadata';rule?:Rule|null};
 type Recipe={sources:Source[];count:number;artist_gap:number;album_gap:number;exclude_recent:number;rule?:Rule|null};
 type Saved={id:string;name:string;version:number;recipe:Recipe};
 type Preview={items:{track:Track;reason:string;method:string;similarity:number|null}[];selected:number;requested:number;shortfall:number;
@@ -52,6 +52,7 @@ export default function DiscoveryView({api,userId,playlists,playback,seed,savedP
   const state=playback.state,auto=state?.auto_dj;
   const seedModes={fixed:'저장한 기준 곡',current:'현재 재생 곡',queue_tail:'큐 마지막 곡'};
   const hasSonic=recipe.sources.some(s=>s.kind==='sonic');
+  const hasFallback=recipe.sources.some(s=>s.kind==='sonic'&&s.fallback==='metadata');
   const invalid=(recipe.rule&&ruleError(recipe.rule))||recipe.sources.map(s=>s.rule&&ruleError(s.rule)).find(Boolean);
   useEffect(()=>{setTarget(auto?.target??20);setLowWater(auto?.low_water??5);setSeedMode(auto?.sonic_seed_mode??'fixed');},
     [state?.id,auto?.target,auto?.low_water,auto?.sonic_seed_mode]);
@@ -82,7 +83,7 @@ export default function DiscoveryView({api,userId,playlists,playback,seed,savedP
       <button aria-pressed={hasSonic} disabled={busy} onClick={()=>fresh({...base(),rule:recipe.rule,count:recipe.count,artist_gap:8,album_gap:15,sources:[{name:'음향 추천',kind:'sonic',weight:100,
         seed_asset_id:state?.current?.asset_id}]},'새 라디오')}><Radio size={24}/><span><strong>곡 기반 라디오</strong><small>기준 곡과 음향이 비슷한 곡 선택</small></span></button>
     </div>
-    <p className="mix-explanation">{hasSonic?'기준 곡을 고르고 ‘라디오 재생’을 누르면 그 곡부터 시작해 비슷한 곡을 자동으로 이어갑니다. AudioMuse 음향 추천 연결이 필요합니다.':'‘계속 재생’을 누르면 라이브러리에서 조건에 맞는 곡을 자동으로 이어갑니다. 제목 제외와 곡 수를 바꾸거나 미리 고른 뒤 재생할 수도 있습니다.'}</p>
+    <p className="mix-explanation">{hasSonic?`기준 곡을 고르고 ‘라디오 재생’을 누르면 그 곡부터 시작해 비슷한 곡을 자동으로 이어갑니다. ${hasFallback?'음향 분석을 사용할 수 없으면 아티스트·장르 후보를 사용합니다.':'AudioMuse 음향 추천 연결이 필요합니다.'}`:'‘계속 재생’을 누르면 라이브러리에서 조건에 맞는 곡을 자동으로 이어갑니다. 제목 제외와 곡 수를 바꾸거나 미리 고른 뒤 재생할 수도 있습니다.'}</p>
     <div className="mix-saved row"><label>저장한 믹스 불러오기<select aria-label="저장한 믹스" disabled={busy} value={version?id:''} onChange={e=>{const item=saved.find(s=>s.id===e.target.value);if(item){setRecipe(item.recipe);setName(item.name);setId(item.id);setVersion(item.version);setResult(null);setDirty(false);setMessage('');}}}>
       <option value="">믹스 선택</option>{saved.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
     </div>
@@ -111,6 +112,9 @@ export default function DiscoveryView({api,userId,playlists,playback,seed,savedP
           <label>비중<input type="number" min={1} max={1000} value={s.weight} onChange={e=>source(i,{...s,weight:Number(e.target.value)})}/></label></div>
         {s.kind==='playlist'&&<label>재생목록<select value={s.playlist_id||''} onChange={e=>source(i,{...s,playlist_id:e.target.value})}>
           <option value="">목록 선택</option>{playlists.map(p=><option key={p.id} value={p.id}>{p.name}{p.kind==='SMART'?' · 스마트':''}</option>)}</select></label>}
+        {s.kind==='sonic'&&<label className="mix-check"><input type="checkbox" checked={s.fallback==='metadata'} onChange={e=>{
+          const next={...s};if(e.target.checked)next.fallback='metadata';else delete next.fallback;source(i,next);
+        }}/>음향 분석이 없으면 아티스트·장르로 추천</label>}
         <label className="mix-check"><input type="checkbox" checked={!!s.rule} onChange={e=>source(i,{...s,rule:e.target.checked?defaultRule():null})}/>이 소스에 조건 적용</label>
         {s.rule&&<><RuleEditor rule={s.rule} onChange={rule=>source(i,{...s,rule})}/>
           <FilterPresets api={api} userId={userId} rule={s.rule} onChange={rule=>source(i,{...s,rule})}/></>}

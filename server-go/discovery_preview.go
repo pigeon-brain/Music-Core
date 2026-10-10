@@ -14,8 +14,8 @@ const discoveryInstance = "navidrome-primary"
 
 type discoverySource struct {
 	discoveryChooseSource
-	Playlist, Seed string
-	Rule           *tracksRule
+	Playlist, Seed, Fallback string
+	Rule                     *tracksRule
 }
 
 func discoverySettings(recipe map[string]any) (discoveryChooseRecipe, []discoverySource, *tracksRule, error) {
@@ -46,6 +46,7 @@ func discoverySettings(recipe map[string]any) (discoveryChooseRecipe, []discover
 		sources[i].Weight = int(playbackInteger(source["weight"]))
 		sources[i].Playlist, _ = source["playlist_id"].(string)
 		sources[i].Seed, _ = source["seed_asset_id"].(string)
+		sources[i].Fallback, _ = source["fallback"].(string)
 		sources[i].Rule, err = parseRule(source["rule"])
 		if err != nil {
 			return choose, nil, nil, err
@@ -256,6 +257,9 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 		fields["artist"], fields["artist_ids"] = true, true
 	}
 	for _, source := range sources {
+		if source.Fallback == "metadata" {
+			fields["artist"], fields["artist_ids"], fields["genre"] = true, true, true
+		}
 		for key := range discoveryRuleFields(source.Rule) {
 			fields[key] = true
 		}
@@ -269,6 +273,7 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 			continue
 		}
 		var subset []string
+		method := source.Kind
 		scores := map[string]float64{}
 		switch source.Kind {
 		case "playlist":
@@ -287,10 +292,13 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 				return nil, err
 			}
 			if !current.Found {
-				warnings = append(warnings, source.Name+": 기준 곡이 Navidrome에 연결되지 않았습니다.")
-				continue
+				if source.Fallback != "metadata" || current != seeds[i] {
+					warnings = append(warnings, source.Name+": 기준 곡이 Navidrome에 연결되지 않았습니다.")
+					continue
+				}
+				break
 			}
-			if current != seeds[i] || failed[current.External] {
+			if current != seeds[i] || (failed[current.External] && source.Fallback != "metadata") {
 				warnings = append(warnings, source.Name+": 음향 추천 연결을 확인하세요. 이 소스는 채우지 않았습니다.")
 				continue
 			}
@@ -350,7 +358,31 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 			}
 		}
 		if source.Kind == "sonic" && len(pool) == 0 {
-			warnings = append(warnings, source.Name+": 분석된 추천 후보가 없거나 Core의 접근 가능한 곡과 연결되지 않았습니다.")
+			if source.Fallback == "metadata" {
+				if libraryPool == nil {
+					libraryPool, err = discoveryMetadataPool(ctx, tx, actor, nil, nil, fields, now)
+					if err != nil {
+						return nil, err
+					}
+				}
+				seedPool, err := discoveryMetadataPool(ctx, tx, actor, []string{source.Seed}, nil, fields, now)
+				if err != nil {
+					return nil, err
+				}
+				pool, err = discoveryMetadataAffinity(seedPool, libraryPool, body.Seed)
+				if err != nil {
+					return nil, err
+				}
+				method = "metadata"
+				scores = map[string]float64{}
+				if len(pool) > 0 {
+					warnings = append(warnings, source.Name+": 음향 분석 대신 아티스트·장르 후보를 사용합니다.")
+				} else {
+					warnings = append(warnings, source.Name+": 비슷한 아티스트·장르의 접근 가능한 곡이 없습니다.")
+				}
+			} else {
+				warnings = append(warnings, source.Name+": 분석된 추천 후보가 없거나 Core의 접근 가능한 곡과 연결되지 않았습니다.")
+			}
 		}
 		for _, candidate := range pool {
 			track := candidate["track"].(map[string]any)
@@ -375,7 +407,10 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 			if score, ok := scores[track["id"].(string)]; ok {
 				similarity = score
 			}
-			pools[i] = append(pools[i], map[string]any{"track": track, "similarity": similarity, "method": source.Kind})
+			pools[i] = append(pools[i], map[string]any{"track": track, "similarity": similarity, "method": method})
+			if method == "metadata" && len(pools[i]) == 1000 {
+				break
+			}
 		}
 	}
 	result, err := chooseDiscovery(choose, pools, body.Seed, history, excludedRecordings, targets)

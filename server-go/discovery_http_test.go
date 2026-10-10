@@ -108,6 +108,9 @@ CREATE TEMP TABLE playlists(id varchar PRIMARY KEY,owner_id varchar,name varchar
 	reset()
 	upstream, _ := url.Parse("http://synthetic.invalid")
 	s := newServer(pool, "synthetic-discovery-http-admin", upstream)
+	// Exercise the production standalone validator. Retain only a proxy trap
+	// to detect accidental dispatch to the historical compatibility transport.
+	s.upstream = nil
 	trap := &discoveryHTTPProxyTrap{}
 	s.proxy.Transport = trap
 	s.discovery = &discoveryRuntime{}
@@ -204,7 +207,7 @@ CREATE TEMP TABLE playlists(id varchar PRIMARY KEY,owner_id varchar,name varchar
 			{"invalid_uuid", "POST", authorization, "application/json", []byte(`{"recipe":{},"seed":"not-uuid"}`), 422},
 			{"invalid_count", "POST", authorization, "application/json", []byte(`{"recipe":{"count":0}}`), 422},
 			{"unsupported_media_type", "POST", authorization, "text/plain", body(false), 422},
-			{"oversized_body", "POST", authorization, "application/json", []byte(strings.Repeat(" ", (1<<20)+1)), 422},
+			{"oversized_body", "POST", authorization, "application/json", []byte(strings.Repeat(" ", (1<<20)+1)), 413},
 		} {
 			t.Run(test.name, func(t *testing.T) {
 				status, result := request(test.method, test.auth, test.content, test.raw)
@@ -264,6 +267,98 @@ CREATE TEMP TABLE playlists(id varchar PRIMARY KEY,owner_id varchar,name varchar
 		status, result := request(http.MethodPost, authorization, "application/json", body(false))
 		if status != 200 || calls != 1 || playbackInteger(result["selected"]) != 0 || len(result["warnings"].([]any)) != 1 {
 			t.Fatal("provider failure did not produce native shortfall warning")
+		}
+	})
+	t.Run("explicit_metadata_fallback", func(t *testing.T) {
+		fallbackBody := func(extra map[string]any) []byte {
+			var input map[string]any
+			if tracksDecode(body(false), &input) != nil {
+				t.Fatal("fallback input")
+			}
+			recipe := input["recipe"].(map[string]any)
+			recipe["sources"].([]any)[0].(map[string]any)["fallback"] = "metadata"
+			for key, value := range extra {
+				recipe[key] = value
+			}
+			raw, err := json.Marshal(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return raw
+		}
+		for _, mode := range []string{"unmapped", "no_provider", "provider_failure", "no_candidates", "strict", "duplicate", "rule", "no_metadata", "revoked", "mapping_changed"} {
+			t.Run(mode, func(t *testing.T) {
+				reset()
+				calls, during = 0, nil
+				provider := s.discovery.provider
+				defer func() { s.discovery.provider = provider }()
+				// Only Beta is available, accessible and nonduplicate. Neither
+				// index text nor a private/duplicate/missing file grants a match.
+				exec(`UPDATE file_assets SET tags=(tags::jsonb || '{"genre":[" Ｊ-Pop "]}'::jsonb)::json WHERE id IN ($1,'b','p','d','m')`, seedID)
+				defer exec(`UPDATE file_assets SET tags=(tags::jsonb - 'genre')::json WHERE id IN ('b','p','d','m')`)
+				extra := map[string]any{}
+				want, statusWant := int64(1), 200
+				switch mode {
+				case "unmapped", "strict", "duplicate", "rule", "no_metadata":
+					exec(`DELETE FROM provider_mappings WHERE asset_id=$1`, seedID)
+					if mode == "strict" {
+						want = 0
+					}
+					if mode == "duplicate" {
+						exec(`UPDATE file_assets SET catalog_duplicate=true WHERE id='b'`)
+						defer exec(`UPDATE file_assets SET catalog_duplicate=false WHERE id='b'`)
+						want = 0
+					}
+					if mode == "rule" {
+						extra["rule"] = map[string]any{"kind": "condition", "field": "title", "op": "eq", "value": "no match"}
+						want = 0
+					}
+					if mode == "no_metadata" {
+						exec(`UPDATE file_assets SET tags='{}'::json WHERE id=$1`, seedID)
+						exec(`DELETE FROM artist_indexes WHERE asset_id=$1`, seedID)
+						want = 0
+					}
+				case "no_provider":
+					s.discovery.provider = nil
+				case "provider_failure":
+					during = func(context.Context, *pgxpool.Conn) error { return errors.New("synthetic unavailable") }
+				case "no_candidates":
+					s.discovery.provider = discoveryHTTPProviderFunc(func(context.Context, string, int) ([]sonicCandidate, error) { return nil, nil })
+				case "revoked", "mapping_changed":
+					want = 0
+					if mode == "revoked" {
+						statusWant = 401
+					}
+					during = func(ctx context.Context, conn *pgxpool.Conn) error {
+						query := `UPDATE api_tokens SET revoked=true`
+						if mode == "mapping_changed" {
+							query = `UPDATE provider_mappings SET external_id='seed-after' WHERE external_id='seed-before'`
+						}
+						_, err := conn.Exec(ctx, query)
+						return err
+					}
+				}
+				raw := fallbackBody(extra)
+				if mode == "strict" {
+					raw = body(false)
+				}
+				status, result := request(http.MethodPost, authorization, "application/json", raw)
+				if status != statusWant {
+					t.Fatalf("status=%d want=%d", status, statusWant)
+				}
+				if status != 200 {
+					return
+				}
+				if playbackInteger(result["selected"]) != want {
+					t.Fatalf("selected=%v want=%d", result["selected"], want)
+				}
+				for _, value := range result["items"].([]any) {
+					item := value.(map[string]any)
+					if item["method"] != "metadata" || item["similarity"] != nil || item["track"].(map[string]any)["id"] != "b" {
+						t.Fatal("fallback leaked a forbidden/unrelated track or invented an acoustic score")
+					}
+				}
+			})
 		}
 	})
 	t.Run("cancellation_reaches_provider_and_releases_pool", func(t *testing.T) {

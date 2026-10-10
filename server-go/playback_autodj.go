@@ -405,7 +405,7 @@ func playbackAutoDJRefillState(row map[string]any, plan *playbackAutoDJRefillPla
 		}
 		index := int(n.Int64())
 		var seedID, seedMode any
-		if item["method"] == "sonic" {
+		if item["method"] == "sonic" || item["method"] == "metadata" {
 			seedID = sources[index].(map[string]any)["seed_asset_id"]
 			if seedID == nil {
 				seedID = "None"
@@ -439,6 +439,12 @@ func playbackAutoDJRefillState(row map[string]any, plan *playbackAutoDJRefillPla
 	}
 	config["distribution"] = map[string]any{"version": 1, "counts": counts, "since": since}
 	config["message"] = strconv.Itoa(len(added)) + "곡 추가"
+	for _, entry := range added {
+		if entry["origin"].(map[string]any)["method"] == "metadata" {
+			config["message"] = config["message"].(string) + " · 아티스트·장르 추천"
+			break
+		}
+	}
 	if tracksTruth(preview["shortfall"]) {
 		config["message"] = config["message"].(string) + " · 부족 소스: " + deficits
 	}
