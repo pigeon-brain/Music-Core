@@ -1,5 +1,7 @@
 name: Player batch release preparation
 
+# Android fixture corrections also require packages from the same source commit.
+
 on:
   push:
     paths:

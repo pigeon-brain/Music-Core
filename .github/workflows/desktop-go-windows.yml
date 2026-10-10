@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'platforms/desktop/**'
+      # Releases pin every platform package to one tested source commit.
+      - 'platforms/android/**'
       - 'platforms/musicbee/**'
       - 'controller/**'
       - 'server-go/**'
