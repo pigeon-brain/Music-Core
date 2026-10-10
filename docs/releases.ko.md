@@ -1,5 +1,14 @@
 # 버전과 배포 파일 관리
 
+## 0.4.4 · 자동 추천의 연결 누락 처리
+
+[0.4.4 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.4). 소스 태그는 `259ef2bb133986e0ddf40b10a00776ef032b4394`, 트리는 `bc1292f007f3e22c8b482c76584ddcc4a8588b90`다. Windows 설치형·Linux AppImage·기존 서명 Android APK·Go Core·대응 소스·서명된 업데이트 안내를 게시한 뒤 첨부 13개의 크기·SHA256과 태그를 재확인했다. 기존 게시한 버전의 파일은 변경하지 않았다.
+
+Android는 같은 앱 ID·기존 인증서로 versionCode112/versionName0.4.4-dev이며 APK SHA256은 `b7fb63cca5cbbb4a2b5bf6e8f1dc7cf379056eb7246adc8d166182b69a64c191`다. 세 OS의 공통 Controller 파일 전체가 일치한다. [Windows 빌드](https://github.com/kimwoo666/Music-Core/actions/runs/38041789739), [Linux·Android 빌드](https://github.com/kimwoo666/Music-Core/actions/runs/38041789733), 관련 PostgreSQL·실제 Controller 브라우저 검사를 통과했다.
+
+운영 Go·Controller·비공개 업데이트 채널을 적용했고 오류가 났던 미연결 기준 곡에서도 메타데이터 추천을 확인했다. 이 확인은 추천 조회이며 사용자의 실제 큐를 수정하거나 실기기 청취로 세지 않는다. DB·인증·저장 음악을 보존하며 설치형 앱에는 사용자가 새 업데이트를 설치해야 반영된다. [동작·검증·범위](automatic-recommendation.ko.md).
+
+
 ## 0.4.3 · 곡 전환·저장 원본 이어 듣기
 
 [0.4.3 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.3). 소스 태그는 `7083437fa0f138dc3c884daa1e9b6234d4173651`, 트리는 `e6c45c9cf572da278e545b6bfc2c0e4de10217cf`다. 세 OS 설치 파일·portable·Go Core·대응 소스·서명된 업데이트 안내 13개를 게시한 뒤 크기·SHA256과 태그를 재확인했다.
