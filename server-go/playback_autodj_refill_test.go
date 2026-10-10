@@ -193,8 +193,9 @@ func TestPlaybackAutoDJRefillPostgres(t *testing.T) {
 		before := reset("sonic", true)
 		calls, during = 0, nil
 		exec(`DELETE FROM provider_mappings`)
-		exec(`UPDATE file_assets SET tags=(tags::jsonb || '{"genre":"J-Pop"}'::jsonb)::json WHERE id IN ($1,'b','c','p','d','m')`, seedID)
-		defer exec(`UPDATE file_assets SET tags=(tags::jsonb - 'genre')::json WHERE id IN ('b','c','p','d','m')`)
+		// Real failure shape: no genre tag, only canonical artist matches.
+		exec(`INSERT INTO artist_indexes SELECT id,'{"artist":["Synthetic"],"artist_ids":["same-artist"]}'::json FROM file_assets WHERE id IN ($1,'b','c','p','d','m')`, seedID)
+		defer exec(`DELETE FROM artist_indexes WHERE asset_id IN ($1,'b','c','p','d','m')`, seedID)
 		exec(`UPDATE playback_sessions SET auto_dj=jsonb_set(jsonb_set(auto_dj::jsonb,'{recipe,sources,0,fallback}','"metadata"'),'{sonic_seed_mode}','"current"')::json WHERE id=$1`, sessionID)
 		row := refill(2 * time.Second)
 		queue, err := playbackQueue(row["queue"])

@@ -264,7 +264,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       const seed=current.current?.asset_id,session=current.id;
       if(!seed)throw new Error('먼저 곡을 선택하세요.');
       const recipe={sources:[{name:'곡 기반 추천',kind:'sonic',weight:100,seed_asset_id:seed,fallback:'metadata'}],count:30,
-        artist_gap:2,album_gap:3,exclude_recent:30};
+        artist_gap:0,album_gap:0,exclude_recent:30};
       const preview=await api<{selected:number;warnings:string[]}>('/discovery/preview','POST',{recipe});
       if(!preview.selected)throw new Error(preview.warnings.join(' ')||'현재 곡의 추천 후보가 없습니다.');
       if(stateRef.current?.id!==session||stateRef.current.current?.asset_id!==seed)throw new Error('재생 곡이 바뀌었습니다. 현재 곡으로 다시 켜세요.');
