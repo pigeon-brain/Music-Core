@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit
 
 @UnstableApi
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[34])
+@Config(sdk=[34],shadows=[ClockedAudioTrack::class])
 class CoreStreamRecoveryTest {
     private val context:Context get()=RuntimeEnvironment.getApplication()
     private inner class Server:CoreApi(context) {
@@ -103,8 +103,11 @@ class CoreStreamRecoveryTest {
         }
     }
     private fun pump(done:()->Boolean) {
-        val deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(8)
-        while(!done() && System.nanoTime()<deadline) {shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));Thread.sleep(5)}
+        val deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(30)
+        // Media3 decodes on a real thread while Robolectric advances virtual
+        // time. Match the prepared-playback fixture's clock and give decoding
+        // time to run instead of consuming the 20-second WAV before READY.
+        while(!done() && System.nanoTime()<deadline) {shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(20));Thread.sleep(10)}
         assertTrue("Service recovery timed out",done())
     }
     private fun withOutput(status:Int=503,work:(Server,ExoPlayer,CorePlaybackService)->Unit) {
