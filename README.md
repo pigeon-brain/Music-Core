@@ -109,7 +109,7 @@ Windows·Linux 로컬 모드는 별도 서버 없이 음악 폴더를 사용할 
 
 ## 설치와 개발
 
-[0.4.4 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.4)에서 Windows 설치 파일·Linux AppImage·Go Core·기존 서명의 Android APK와 대응 소스를 받습니다. 기존 portable 앱은 설치형으로 한 번 전환하고 이후 앱에서 다운로드·검증·설치 및 재시작으로 파일을 교체합니다. Android는 기존 앱을 삭제하지 않고 시스템 업데이트 설치를 승인합니다. 설정과 저장한 음악을 유지하며 안내는 닫거나 나중으로 미룰 수 있습니다. [설치형 업데이트](docs/player-installer-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
+[0.4.5 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.5)에서 Windows 설치 파일·Linux AppImage·Go Core·기존 서명의 Android APK와 대응 소스를 받습니다. 기존 portable 앱은 설치형으로 한 번 전환하고 이후 앱에서 다운로드·검증·설치 및 재시작으로 파일을 교체합니다. Android는 기존 앱을 삭제하지 않고 시스템 업데이트 설치를 승인합니다. 설정과 저장한 음악을 유지하며 안내는 닫거나 나중으로 미룰 수 있습니다. [설치형 업데이트](docs/player-installer-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
 
 곡 전환 준비와 저장 원본을 사용하는 자동 온라인·오프라인 이어 듣기의 동작·검증 범위는 [플레이어 이어 듣기](docs/player-continuity.ko.md)에 정리했습니다.
 
@@ -157,3 +157,5 @@ Navidrome·Feishin 등의 공개 구현과 MusicBee·Symfonium 등의 동작을 
 Core 연결의 아티스트 상세에서 **참여 정보 확인**으로 MusicBrainz 녹음·발매의 실제 참여자 ID와 역할을 검토·적용합니다. 작곡·작사·지휘만 있는 이름은 가수 목록에서 제외합니다. 원본 태그·음악 파일·수동 수정은 보존하며, 불확실한 판본은 자동 연결하지 않습니다. 외부 서버 직접 연결은 해당 서버가 제공한 참여자 관계를 사용합니다. [사용법과 확인 범위](docs/artist-info-resolution.ko.md).
 
 재생 화면의 [자동 추천](docs/automatic-recommendation.ko.md)은 음향 분석을 우선 사용하고, 연결·분석 후보가 없으면 같은 아티스트·장르로 이어 듣습니다. 기존 음향 전용 믹스의 조건은 유지합니다.
+
+[공통 플레이어 배치](docs/player-layout-consistency.ko.md)는 모바일·데스크톱의 재생·음량·가사·출력 순서를 통일하고 작은 화면의 곡 정보·좋아요를 보이게 합니다. 재생목록은 우하단에서 화면 위에 겹쳐 엽니다.

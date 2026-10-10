@@ -1,5 +1,12 @@
 # 버전과 배포 파일 관리
 
+## 0.4.5 · 공통 플레이어 배치
+
+[0.4.5 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.5). 소스 `fb5fc8a6f1ee7d9dd65b6cb623aafca151370855`, 트리 `f7d1adc0b10775ca7764398a970e30583965e2d2`. Windows 설치형·Linux AppImage·기존 서명 Android APK·Go Core·대응 소스·서명된 업데이트 안내를 게시하고 첨부13개의 크기·SHA256·태그를 재확인했다. 이전 게시 파일은 변경하지 않았다.
+
+공통 UI의 32개 화면 조합과 메뉴24개·미니창3규격, 각 OS 패키징을 확인했다. 동일 Controller를 세 OS에 포함하며 Android 앱ID·인증서와 기존 설정·저장 음악을 유지한다. versionCode113/versionName0.4.5-dev. 운영 Go·Controller·비공개 업데이트 채널 적용과 로컬 운영 문서 사용법 갱신을 마쳤다. 사용자 기기의 앱 업데이트는 선택 사항이며 휴대폰 실기기 확인은 보류 상태다. [배치·검증 범위](player-layout-consistency.ko.md).
+
+
 ## 0.4.4 · 자동 추천의 연결 누락 처리
 
 [0.4.4 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.4). 소스 태그는 `259ef2bb133986e0ddf40b10a00776ef032b4394`, 트리는 `bc1292f007f3e22c8b482c76584ddcc4a8588b90`다. Windows 설치형·Linux AppImage·기존 서명 Android APK·Go Core·대응 소스·서명된 업데이트 안내를 게시한 뒤 첨부 13개의 크기·SHA256과 태그를 재확인했다. 기존 게시한 버전의 파일은 변경하지 않았다.
