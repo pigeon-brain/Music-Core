@@ -54,6 +54,7 @@ import ArtistSplit from './ArtistSplit';
 const ArtistInfo=deferredView(()=>import('./ArtistInfo'));
 const ArtistResolve=deferredView(()=>import('./ArtistResolve'));
 import OfflineView, {SaveOffline} from './OfflineView';
+import OfflineStartupView from './OfflineStartupView';
 const PlayerOfflineView=deferredView(()=>import('./PlayerOfflineView'));
 import type {RadioSeed} from './DiscoveryView';
 const DiscoveryView=deferredView(()=>import('./DiscoveryView'));
@@ -109,6 +110,9 @@ export function App() {
   const [login, setLogin] = useState("");
   const [status, setStatus] = useState<Status | null>(null);
   const [checkingAccess, setCheckingAccess] = useState(true);
+  const desktopCore = !!window.MusicCoreHost && playerConnection?.kind === 'core';
+  // Keep the local adapter enabled across settings navigation and Core recovery.
+  const [desktopOfflineEntered, setDesktopOfflineEntered] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -171,7 +175,7 @@ export function App() {
   const [reload, setReload] = useState(0);
   const provider = useMemo(() => directProvider(), []);
   const api = useMemo(() => provider ? createDirectApi(provider) : new CoreProvider(playerConnection?.id||location.origin,{ token: () => token, transport: NativeEndpoint.present() ? nativeTransport : undefined }).api, [token,provider]);
-  const playback = usePlayback(api, !!status, setError, token);
+  const playback = usePlayback(api, !!status || desktopOfflineEntered, setError, token, !!status);
   const [pageSize, setPageSize] = usePageSize();
   const currentPageSize = useRef(pageSize); currentPageSize.current = pageSize;
   const fullCollection = page === 'playlist' || page === 'album';
@@ -513,6 +517,7 @@ export function App() {
     clearArtworkCache();
     setToken("");
     setStatus(null);
+    setDesktopOfflineEntered(false);
     sessionStorage.removeItem("core-token");
   }
   const randomSource = page === 'playlist' && playlist ? {playlist_id: playlist.id, expected_playlist_version: playlist.version}
@@ -596,9 +601,14 @@ export function App() {
 
     </div></details>}
   </> : undefined;
-  if (!status && page==='offline' && NativeEndpoint.present()) return <main className="offline-standalone"><OfflineView back={()=>{navigate('home');setCheckingAccess(true);void refresh().catch(e=>setError(e.message)).finally(()=>setCheckingAccess(false));}}/></main>;
-  if(!status && (page==='player-settings'||page==='settings'))return <main className="offline-standalone"><button onClick={()=>back()}><ArrowLeft size={18}/>이전 화면으로</button><h1>설정</h1><SettingsPage playback={playback} api={api} profileId={playback.qualityProfileId} userId="offline" online={false} pageSize={pageSize} resize={setPageSize} openOffline={()=>navigate('offline')} libraryContent={libraryContent}/></main>;
-  if (!status && checkingAccess)
+  function enterOfflinePage(next: 'offline' | 'player-settings') {
+    if (desktopCore) setDesktopOfflineEntered(true);
+    navigate(next);
+  }
+  const desktopOffline = !status && desktopOfflineEntered;
+  if (!status && !desktopOfflineEntered && page==='offline' && NativeEndpoint.present()) return <main className="offline-standalone"><OfflineView back={()=>{navigate('home');setCheckingAccess(true);void refresh().catch(e=>setError(e.message)).finally(()=>setCheckingAccess(false));}}/></main>;
+  if(!status && !desktopOfflineEntered && (page==='player-settings'||page==='settings'))return <main className="offline-standalone"><button onClick={()=>back()}><ArrowLeft size={18}/>이전 화면으로</button><h1>설정</h1><SettingsPage playback={playback} api={api} profileId={playback.qualityProfileId} userId="offline" online={false} pageSize={pageSize} resize={setPageSize} openOffline={()=>navigate('offline')} libraryContent={libraryContent}/></main>;
+  if (!status && !desktopOfflineEntered && checkingAccess)
     return (
       <main className="login">
         <div className="login-card">
@@ -606,12 +616,12 @@ export function App() {
             <Disc3 /> MUSIC CORE
           </div>
           <p role="status">서버에 연결 중…</p>
-          {NativeEndpoint.present()&&<button onClick={()=>navigate('offline')}>저장된 음악</button>}
-          <button onClick={()=>navigate('player-settings')}>설정·저장소</button>
+          {(NativeEndpoint.present()||desktopCore)&&<button onClick={()=>enterOfflinePage('offline')}>저장된 음악</button>}
+          <button onClick={()=>enterOfflinePage('player-settings')}>설정·저장소</button>
         </div>
       </main>
     );
-  if (!status)
+  if (!status && !desktopOfflineEntered)
     return (
       <main className="login">
         <div className="login-card">
@@ -619,8 +629,8 @@ export function App() {
             <Disc3 /> MUSIC CORE
           </div>
           <h1>Music Core 접속</h1>
-          {NativeEndpoint.present()&&<div className="row"><button onClick={()=>navigate('offline')}>저장된 음악</button><button onClick={()=>void run(refresh)}>다시 연결</button></div>}
-          <button onClick={()=>navigate('player-settings')}>설정·저장소</button>
+          {(NativeEndpoint.present()||desktopCore)&&<div className="row"><button onClick={()=>enterOfflinePage('offline')}>저장된 음악</button><button disabled={!!busy} onClick={()=>void run(refresh)}>다시 연결</button></div>}
+          <button onClick={()=>enterOfflinePage('player-settings')}>설정·저장소</button>
           <p>
             서버가 이 기기의 자동 인증을 허용하면 바로 연결됩니다.
             <br />
@@ -657,12 +667,12 @@ export function App() {
       </main>
     );
   return (
-    <ArtworkAuth.Provider value={token}><ArtworkUser.Provider value={status.user_id}>
+    <ArtworkAuth.Provider value={token}><ArtworkUser.Provider value={status?.user_id || playerConnection?.id || 'offline'}>
     <PlayerUpdates/>
     <TaskbarPreview client={playback} run={work=>void run(async()=>{await work();})}/>
-    <div className={`shell ${menuOpen ? 'menu-open' : ''} ${displayPreferences.collapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className={`shell ${desktopOffline ? 'offline-startup-shell' : ''} ${menuOpen ? 'menu-open' : ''} ${displayPreferences.collapsed ? 'sidebar-collapsed' : ''}`}>
       {menuOpen && <button className="nav-backdrop" aria-label="메뉴 닫기" onClick={() => back()} />}
-      <aside className="sidebar" aria-label="음악 탐색" ref={sidebarRef} inert={playerPresent || !!detail || mobile && !menuOpen} role={mobile && menuOpen ? 'dialog' : undefined} aria-modal={mobile && menuOpen ? true : undefined}>
+      {status && <aside className="sidebar" aria-label="음악 탐색" ref={sidebarRef} inert={playerPresent || !!detail || mobile && !menuOpen} role={mobile && menuOpen ? 'dialog' : undefined} aria-modal={mobile && menuOpen ? true : undefined}>
         <div className="sidebar-top">
           <button className="sidebar-toggle icon-button" aria-label={displayPreferences.collapsed ? '탐색 메뉴 펼치기' : '탐색 메뉴 접기'} title={displayPreferences.collapsed ? '탐색 메뉴 펼치기' : '탐색 메뉴 접기'} aria-expanded={!displayPreferences.collapsed} onClick={() => displayPreferences.collapse(!displayPreferences.collapsed)}><Menu size={22}/></button>
           <div className="brand"><Disc3 size={23}/> <span>MUSIC CORE</span></div>
@@ -705,9 +715,9 @@ export function App() {
             )}
           </div>
         </div>
-      </aside>
+      </aside>}
       <ArtworkVisibility.Provider value={!playerPresent && !detail && !(mobile && menuOpen)}>
-      <main className={`main page-${page}`} inert={playerPresent || !!detail || mobile && menuOpen}>
+      {status ? <main className={`main page-${page}`} inert={playerPresent || !!detail || mobile && menuOpen}>
         {!playerPresent&&<>
         <header className="topbar">
           <div className="row"><button className="icon-button mobile-menu" aria-label="탐색 메뉴 열기" aria-expanded={menuOpen} onClick={openMenu}><Menu size={22} /></button>
@@ -1200,9 +1210,17 @@ export function App() {
           </>
         )}
         </>}
-      </main></ArtworkVisibility.Provider>
+      </main> : <main className="offline-startup-main" inert={playerPresent || !!detail || mobile && menuOpen}>
+        {!playerPresent && <OfflineStartupView settings={page==='player-settings'||page==='settings'} busy={!!busy||checkingAccess} error={error} message={message}
+          openOffline={()=>navigate('offline')} openSettings={()=>navigate('player-settings')} reconnect={()=>void run(refresh)}>
+          {page==='player-settings'||page==='settings'
+            ? <SettingsPage playback={playback} api={api} profileId={playback.qualityProfileId} userId={playerConnection?.id || 'offline'} output={playback.state?.output} online={false} pageSize={pageSize} resize={setPageSize} openOffline={()=>navigate('offline')} initialTab={page==='settings'?'storage':undefined}/>
+            : <PlayerOfflineView api={api} playback={playback}/>}
+        </OfflineStartupView>}
+      </main>}</ArtworkVisibility.Provider>
+      {/* The same audio node survives offline/online content changes. */}
       <audio ref={playback.audio} hidden preload="metadata" crossOrigin="anonymous" />
-      <div inert={playerPresent || !!detail || mobile && menuOpen}>{!playerPresent&&(page!=='offline'||!!provider)&&<PlaybackFooter api={api} preferencesChanged={()=>setReload(v=>v+1)} client={playback} run={work => void run(async () => { await work(); })} openPlayer={openPlayer} openQueue={() => setQueueOpen(value => !value)} queueOpen={queueOpen} onOutputOpen={()=>setQueueOpen(false)} openSettings={()=>navigate('player-settings')} />}</div>
+      <div inert={playerPresent || !!detail || mobile && menuOpen}>{!playerPresent&&(page!=='offline'||!!provider||desktopCore)&&<PlaybackFooter api={api} preferencesChanged={()=>setReload(v=>v+1)} client={playback} run={work => void run(async () => { await work(); })} openPlayer={openPlayer} openQueue={() => setQueueOpen(value => !value)} queueOpen={queueOpen} onOutputOpen={()=>setQueueOpen(false)} openSettings={()=>navigate('player-settings')} />}</div>
       {queueOpen && !playerPresent && !detail && !(mobile && menuOpen) && <QueuePanel client={playback} close={() => setQueueOpen(false)} run={work => void run(async () => {await work();})}/>}
       {playerPresent && <NowPlaying queueOpen={queueOpen} openQueue={()=>setQueueOpen(v=>!v)} closeQueue={()=>setQueueOpen(false)} openAlbum={album=>navigate('album',null,{album},true)} openArtist={artist=>navigate('artist-albums',null,{artist,browse:{...emptyBrowse(),sort:'title'}},true)} openSettings={()=>navigate('player-settings',null,{},true)} client={playback} api={api} changed={() => setReload(v => v + 1)} close={() => back()} open={playerOpen} panelRef={playerRef} error={error} run={work => void run(async () => {await work();})}/>}
       {detail && (

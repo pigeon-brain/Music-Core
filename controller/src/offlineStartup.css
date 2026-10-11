@@ -1,0 +1,9 @@
+.offline-startup-main{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px) calc(var(--player) + 35px)}
+.offline-startup-header{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:88px;border-bottom:1px solid var(--line)}
+.offline-startup-header nav{display:flex;gap:8px;flex-wrap:wrap}
+.offline-startup-header button[aria-current=page]{color:var(--accent);background:#f1eefb;border-color:#ddd5f5}
+.offline-startup-connection{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:24px 0 32px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.offline-startup-connection p{margin:0;color:var(--muted);font-size:13px}
+.offline-startup-main .offline-view>.settings-card>.row{flex-wrap:wrap}
+.offline-startup-main .offline-plans .row.between>div:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){.offline-startup-header{align-items:flex-start;flex-direction:column;padding:20px 0;gap:18px}.offline-startup-connection{align-items:flex-start;flex-direction:column;gap:12px;margin:20px 0 24px}.offline-startup-main .offline-plans .row.between{flex-wrap:wrap}}

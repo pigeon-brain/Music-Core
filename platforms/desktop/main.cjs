@@ -40,7 +40,7 @@ else {
     if(item.kind==='files'){await localFiles.root(item);localFiles.start(item);}
     else if(item.kind==='subsonic'){try{await subsonic.jsonRequest(item,connections.credential(id),'ping',{},3000);}catch{logStartup('offline-player');}}
     else if(sources.kinds.has(item.kind)){/* Direct providers load cached libraries and report network state in the Controller. */}
-    else {const secret=credential(id);const response=await require('./connection-http.cjs').request(item,secret,destination+'/api/status',{headers:secret?{Authorization:'Bearer '+secret}:{},redirect:'error',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('저장된 서버 연결 실패 ('+response.status+').');}
+    else {const startup=await require('./core-startup.cjs').coreStartup(item,credential(id),destination);if(!startup.online)logStartup('offline-player');}
     connections.select(id);core=destination;cache={...unknown('출력 정보 확인 중')};at=0;
     logStartup('connecting');
     if(item.kind==='core')try{await require('./legacy-storage.cjs').migrate({BrowserWindow,session:session.defaultSession,window,origin:destination,id:item.id,directory:app.getPath('userData')});}catch{logStartup('preferences-migration-pending');}

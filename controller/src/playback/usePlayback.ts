@@ -17,7 +17,11 @@ import { mergeState, queueHint } from './types';
 import { assertQueueGuard, type QueueGuard } from './queueMove';
 import type { Action, ActionValues, Api, ClaimResult, CommandResult, PlaybackState, QueueSource, SessionSummary } from './types';
 
-export function usePlayback(api: Api, enabled: boolean, onError: (message: string) => void, token = '') {
+export function usePlayback(api: Api, enabled: boolean, onError: (message: string) => void, token = '', networkAvailable = true) {
+  // Reconnecting changes access to Core, not the lifetime of the local audio
+  // adapter. Keep a playing saved queue mounted while the online shell returns.
+  const networkAvailableRef = useRef(networkAvailable);
+  networkAvailableRef.current = networkAvailable;
   const [state, setState] = useState<PlaybackState | null>(null);
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [busy, setBusy] = useState(false);
@@ -130,7 +134,8 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
         if(!NativeEndpoint.present())void refreshDesktopContext();
         if(stopped)return;
         const continuity=continuityFor(api);
-        if(continuity?.active&&adapter instanceof BrowserEndpoint) {
+        if(!networkAvailableRef.current&&!continuity?.active)return;
+        if(networkAvailableRef.current&&continuity?.active&&adapter instanceof BrowserEndpoint) {
           const local=adapter;
           const result=await continuity.reconnect(()=>local.position(),()=>tools.blocked());
           if(stopped)return;
@@ -171,7 +176,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
     });
     if(!NativeEndpoint.present()&&!isDirectConnection())void (async()=>{
       while(!stopped){
-        try{await sessionEvents(token,eventsAbort.signal,event=>{
+        try{if(networkAvailableRef.current)await sessionEvents(token,eventsAbort.signal,event=>{
           const current=stateRef.current;
           if(!current||event.session_id&&event.session_id!==current.id)return;
           // This output's report already returned the same snapshot.

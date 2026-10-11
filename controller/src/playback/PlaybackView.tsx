@@ -1,4 +1,5 @@
 import {isDirectConnection} from '../connectionBridge';
+import {continuityFor} from './coreContinuity';
 import { useEffect, useRef, useState } from 'react';
 import { Undo2, ListMusic, Pause, Play, SkipBack, SkipForward, X, MonitorSpeaker, Settings, ChevronRight, Repeat, Repeat1, Shuffle, Volume2, VolumeX } from 'lucide-react';
 import { display, duration } from '../types';
@@ -107,7 +108,7 @@ export function PlaybackFooter({ client, run, openPlayer, openQueue, queueOpen, 
       <Artwork assetId={track?.id} /><span><strong>{track ? display(track.metadata.title) : '선택된 곡 없음'}</strong>
         <small>{track ? display(track.metadata.artist) : '재생 큐 보기'}</small></span>
     </button>
-    {track&&<TrackPreferences key={track.id} api={api} assetId={track.id} showRating={false} changed={preferencesChanged}/>}
+    {track&&<TrackPreferences key={track.id} api={api} assetId={track.id} showRating={false} disabledReason={state?.device_offline&&continuityFor(api)?'좋아요·별점은 Core 연결 후 변경할 수 있습니다.':undefined} changed={preferencesChanged}/>}
     </div>
     <PlaybackTransport client={client} run={run}/>
     <PlaybackActions api={api} client={client} run={run} openSettings={openSettings} onOutputOpen={onOutputOpen} queueOpen={queueOpen}/>

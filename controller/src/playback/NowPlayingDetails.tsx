@@ -56,8 +56,8 @@ function ArtistBiography({biography}: {biography: string}) {
 }
 
 /** Facts use the current track; a visible card reads one cached artist profile. */
-export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
-  api: Api; track: QueueEntry['track']; openArtist: (artist: ArtistRef) => void; openAlbum?: () => void;
+export default function NowPlayingDetails({api, track, openArtist, openAlbum, online=true}: {
+  api: Api; track: QueueEntry['track']; openArtist: (artist: ArtistRef) => void; openAlbum?: () => void; online?: boolean;
 }) {
   const section = useRef<HTMLDivElement>(null);
   const credits = useMemo(() => creditsFrom(track.metadata), [track.metadata]);
@@ -87,13 +87,13 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
     return () => observer.disconnect();
   }, [requestKey]);
   useEffect(() => {
-    if (!artistId || visibleKey !== requestKey) return;
+    if (!online || !artistId || visibleKey !== requestKey) return;
     const abort = new AbortController();
     void api<ArtistDetail>(`/browse/artists/${encodeURIComponent(artistId)}`, 'GET', undefined, {signal: abort.signal})
       .then(detail => {if (!abort.signal.aborted) setLoaded({key: requestKey, detail});})
       .catch(() => {if (!abort.signal.aborted) setLoaded({key: requestKey, failed: true});});
     return () => abort.abort();
-  }, [api, artistId, requestKey, visibleKey]);
+  }, [api, artistId, requestKey, visibleKey, online]);
   const current = loaded?.key === requestKey ? loaded : null;
   const detail = current?.detail;
   const biography = useMemo(() => {
@@ -113,10 +113,10 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
   const profileGenres = names(detail?.genres);
   return <div className="now-playing-details" ref={section} aria-label="현재 곡 정보">
     {artist && <section className="now-playing-detail-card now-playing-artist-card" aria-label="아티스트 소개">
-      <div className="now-playing-detail-heading"><h3>아티스트 소개</h3><button className="now-playing-detail-open" onClick={() => openArtist(artist)} aria-label={`${artist.name} 상세정보 보기`}>상세정보<ArrowUpRight size={15} aria-hidden="true"/></button></div>
+      <div className="now-playing-detail-heading"><h3>아티스트 소개</h3><button className="now-playing-detail-open" disabled={!online} title={!online?'Core 연결 후 볼 수 있습니다.':undefined} onClick={() => openArtist(artist)} aria-label={`${artist.name} 상세정보 보기`}>상세정보<ArrowUpRight size={15} aria-hidden="true"/></button></div>
       <div className="now-playing-artist-summary">
         {detail?.cover_id && <Artwork assetId={detail.cover_id} label={`${artist?.name || detail.name} 관련 앨범 커버`} className="now-playing-artist-artwork"/>}
-        <div className="now-playing-artist-names"><button className="now-playing-detail-name" title={detail?.name || artist.name} onClick={() => openArtist(artist)}>{detail?.name || artist.name}</button>
+        <div className="now-playing-artist-names"><button className="now-playing-detail-name" disabled={!online} title={detail?.name || artist.name} onClick={() => openArtist(artist)}>{detail?.name || artist.name}</button>
           {detail && <p className="now-playing-detail-muted">{[['앨범', detail.albums], ['곡', detail.tracks]].filter(([, count]) => typeof count === 'number' && Number.isFinite(count)).map(([label, count]) => `${label} ${Number(count).toLocaleString()}개`).join(' · ')}</p>}
         </div>
       </div>
@@ -124,12 +124,13 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum}: {
       {!!profileGenres.length && <p className="now-playing-detail-muted">{profileGenres.slice(0, 6).join(' · ')}</p>}
       {biography && <ArtistBiography key={requestKey} biography={biography}/>}
       {detail && !biography && <p className="now-playing-detail-status">등록된 아티스트 소개 없음</p>}
-      {artistId && visibleKey === requestKey && !current && <p className="now-playing-detail-status" role="status">아티스트 정보 불러오는 중…</p>}
-      {current?.failed && <p className="now-playing-detail-status">아티스트 상세정보를 불러오지 못했습니다.</p>}
+      {online && artistId && visibleKey === requestKey && !current && <p className="now-playing-detail-status" role="status">아티스트 정보 불러오는 중…</p>}
+      {!online&&<p className="now-playing-detail-status">아티스트 상세정보는 Core 연결 후 볼 수 있습니다.</p>}
+      {online && current?.failed && <p className="now-playing-detail-status">아티스트 상세정보를 불러오지 못했습니다.</p>}
     </section>}
     <section className="now-playing-detail-card" aria-label="크레딧">
       <div className="now-playing-detail-heading"><h3>참여자와 역할</h3><Users size={18} aria-hidden="true"/></div>
-      {participants.length ? <ul className="now-playing-credits">{participants.map(credit => <li key={credit.id || credit.name}><button className="now-playing-detail-name" title={credit.name} onClick={() => openArtist(credit)}>{credit.name}</button><span className="now-playing-detail-muted">{credit.roles.join(' · ')}</span></li>)}</ul> : <p className="now-playing-detail-muted">등록된 참여자 정보 없음</p>}
+      {participants.length ? <ul className="now-playing-credits">{participants.map(credit => <li key={credit.id || credit.name}><button className="now-playing-detail-name" disabled={!online} title={credit.name} onClick={() => openArtist(credit)}>{credit.name}</button><span className="now-playing-detail-muted">{credit.roles.join(' · ')}</span></li>)}</ul> : <p className="now-playing-detail-muted">등록된 참여자 정보 없음</p>}
     </section>
     <section className="now-playing-detail-card" aria-label="앨범 정보">
       <div className="now-playing-detail-heading"><h3>앨범 정보</h3><Disc3 size={18} aria-hidden="true"/></div>

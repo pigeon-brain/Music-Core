@@ -43,7 +43,7 @@ export class CoreContinuity {
       }
       if(this.queue&&url.pathname.startsWith('/playback/'))return await this.local(url.pathname,body as Record<string,unknown>) as T;
       const value=await remote<T>(path,method,body,options);
-      if(url.pathname==='/status')this.user=(value as {user_id?:string}).user_id||'';
+      if(url.pathname==='/status')await this.rememberUser(value);
       if(url.pathname.endsWith('/output/ticket')) {
         const ticket=value as {offline_current?:Resource&{asset_id:string};cache_current?:Resource&{asset_id:string};cache_next?:(Resource&{asset_id:string})[]};
         for(const item of [ticket.offline_current??ticket.cache_current,...ticket.cache_next??[]])if(item&&item.sha256)this.remember({...item,id:item.asset_id});
@@ -53,6 +53,12 @@ export class CoreContinuity {
     adapters.set(this.api,this);
   }
   get active(){return !!this.queue;}
+  private async rememberUser(value:unknown) {
+    const user=(value as {user_id?:unknown})?.user_id;
+    if(typeof user!=='string'||!user)return;
+    this.user=user;
+    await (await this.store).set('core-user',user);
+  }
   open(){this.closing=false;++this.epoch;}
   cancelDetach(){this.queue=null;this.baseline=null;this.queueResources.clear();this.receipts.clear();this.listen=null;}
   remember(resource:Resource) {
@@ -186,10 +192,10 @@ export class CoreContinuity {
   }
   close(){this.closing=true;++this.epoch;this.cancelDetach();this.resources.clear();}
   private record(state:PlaybackState,position:number,playing:boolean) {
-    if(!this.user||!state.current)return;
+    if(!state.current)return;
     const now=performance.now();
     if(!this.listen||this.listen.playback!==state.playback_id)this.listen={playback:state.playback_id,
-      event:{user_id:this.user,asset_id:state.current.asset_id,event_id:crypto.randomUUID(),session_id:crypto.randomUUID(),
+      event:{...(this.user?{user_id:this.user}:{}),asset_id:state.current.asset_id,event_id:crypto.randomUUID(),session_id:crypto.randomUUID(),
         source:'desktop-offline-v2',played_at:new Date().toISOString()},seconds:0,wall:now,position,playing};
     const value=this.listen,wall=Math.max(0,(now-value.wall)/1000),delta=position-value.position;
     if(value.playing&&delta>0&&delta<=wall+1)value.seconds=Math.min(86400,value.seconds+Math.min(delta,wall));
@@ -202,9 +208,24 @@ export class CoreContinuity {
       window.dispatchEvent(new Event('music-core-offline-changed'));
     });
   }
-  private async syncHistory(){await this.historyWrites;await (await this.store).flush((endpoint,body)=>this.remote(endpoint,'POST',body));}
+  private async syncHistory(){
+    await this.historyWrites;
+    await (await this.store).flush(async(endpoint,body)=>{
+      const event=body as Record<string,unknown>;
+      // Older saved libraries predate the cached principal. Preserve their
+      // offline events, then resolve the authenticated user before sending.
+      // Known principals are never reassigned; Core still enforces ownership.
+      if(endpoint==='/offline/history'&&!event.user_id){
+        await this.rememberUser(await this.remote('/status'));
+        if(!this.user)throw Error('재생 기록을 동기화하려면 서버 계정을 확인하세요.');
+        body={...event,user_id:this.user};
+      }
+      return this.remote(endpoint,'POST',body);
+    });
+  }
   private async offline(method:string,body:Record<string,unknown>={}) {
     const store=await this.store;
+    if(!this.user)this.user=await store.get<string>('core-user')||'';
     if(method==='POST') {
       if(body.action==='save') {
         const epoch=this.epoch;

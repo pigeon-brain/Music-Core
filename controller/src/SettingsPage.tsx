@@ -23,7 +23,7 @@ const tabs=[{id:'general',label:'일반',icon:LayoutList},{id:'playback',label:'
 type Tab=typeof tabs[number]['id'];
 export default function SettingsPage({api,playback,profileId,userId,output,online,admin=false,pageSize,resize,openOffline,libraryContent,initialTab}:{api:Api;playback:PlaybackClient;profileId:string;userId:string;output?:PlaybackState['output'];online:boolean;admin?:boolean;pageSize:number;resize:(n:number)=>void;openOffline:()=>void;libraryContent?:ReactNode;initialTab?:Tab}) {
   const direct=isDirectConnection();
-  const available=tabs.filter(t=>(!direct||t.id!=='import')&&(t.id!=='offline'||NativeEndpoint.present()||direct));
+  const available=tabs.filter(t=>(!direct||t.id!=='import')&&(t.id!=='offline'||NativeEndpoint.present()||!!window.MusicCoreHost||direct));
   const display = useDisplayPreferences();
   const [tab,setTab]=useState<Tab>(()=>{if(initialTab&&available.some(t=>t.id===initialTab))return initialTab;try{const value=sessionStorage.getItem('music-core.settings-tab');return available.some(t=>t.id===value)?value as Tab:'general';}catch{return 'general';}});
   const select=(value:Tab)=>{setTab(value);try{sessionStorage.setItem('music-core.settings-tab',value);}catch{}};

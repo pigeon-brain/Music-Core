@@ -22,6 +22,7 @@ async function setup({claimedDelay,changed,manifest}={}) {
   }};
   const remote=async(path,method,body)=>{
     calls.push({path,method,body});
+    if(path==='/status')return {user_id:'fixture-reader'};
     if(path==='/offline/manifest')return manifest??{items:[track],order:[asset,asset],unavailable:[],pending_remote:[]};
     if(path.endsWith('/output/ticket'))return {url:'/api/media/fixture',entry_id:remoteState.current_entry_id,playback_id:remoteState.playback_id};
     if(path.endsWith('/output/claim')) {
@@ -35,11 +36,11 @@ async function setup({claimedDelay,changed,manifest}={}) {
     }
     return remoteState;
   };
-  const c=new CoreContinuity(remote,crypto.randomUUID(),'fixture-credential');
+  const connection=crypto.randomUUID(),c=new CoreContinuity(remote,connection,'fixture-credential');
   await c.api('/player/offline','POST',{action:'save',source:{asset_ids:[asset]},name:'saved'});
   c.remember(resource);const original=state();remoteState={...original,output:{...original.output,connected:false},...changed};
   calls.length=0;
-  return {c,original,calls,files,setRemote:s=>remoteState=s,setManifest:m=>manifest=m};
+  return {c,connection,original,calls,files,setRemote:s=>remoteState=s,setManifest:m=>manifest=m};
 }
 test('Core saved originals preserve duplicate occurrences and unique byte accounting',async()=>{
  const x=await setup();const value=await x.c.api('/player/offline');
@@ -135,4 +136,47 @@ test('an older saved plan keeps its original revision after the same asset is sa
  const original=await x.c.api('/player/offline','POST',{action:'play',id:old.id,client_id:'browser'});
  assert.equal(original.session.current.track.metadata.title,'fixture');
  assert.match((await x.c.api('/playback/sessions/'+original.session.id+'/output/ticket','POST',{})).url,new RegExp(hash));
+});
+for(const cachedUser of [true,false])test(`cold startup preserves saved music and history (${cachedUser?'cached user':'older library'})`,async t=>{
+ const x=await setup();
+ if(cachedUser)await x.c.api('/status');
+ const plan=(await x.c.api('/player/offline')).plans[0];x.c.close();
+ let online=false,clock=1000;const calls=[];
+ t.mock.method(performance,'now',()=>clock);
+ const remote=async(path,method,body)=>{
+  calls.push({path,method,body});
+  if(!online)throw Object.assign(Error('Core unavailable'),{status:503});
+  if(path==='/status')return {user_id:'fixture-reader'};
+  if(path==='/offline/history')return {ok:true};
+  throw Error('Unexpected remote action '+path);
+ };
+ const fresh=new CoreContinuity(remote,x.connection,'fixture-credential');
+ assert.equal((await fresh.api('/player/offline')).plans[0].id,plan.id);
+ const claim=await fresh.api('/player/offline','POST',{action:'play',id:plan.id,client_id:'browser'});
+ assert.equal(claim.session.device_offline,true);
+ assert.deepEqual(claim.session.queue.map(e=>e.asset_id),[asset,asset]);
+ assert.match((await fresh.api('/playback/sessions/'+claim.session.id+'/output/ticket','POST',{})).url,new RegExp(hash));
+ const report=position=>fresh.api('/playback/sessions/'+claim.session.id+'/output/report','POST',{
+  state:'playing',position,entry_id:claim.session.current_entry_id,playback_id:claim.session.playback_id,
+  transport_revision:claim.session.transport_revision,sequence:position+1});
+ await report(0);clock+=1000;await report(1);
+ assert.equal((await fresh.api('/player/offline')).pending,1);assert.equal(calls.length,0);
+ await fresh.api('/player/offline','POST',{action:'sync'});
+ assert.equal((await fresh.api('/player/offline')).pending,1);
+ online=true;await fresh.api('/player/offline','POST',{action:'sync'});
+ assert.equal((await fresh.api('/player/offline')).pending,0);
+ const event=calls.filter(c=>c.path==='/offline/history').at(-1).body;
+ assert.equal(event.user_id,'fixture-reader');assert.equal(event.listened_seconds,1);
+ if(cachedUser)assert.equal(calls.some(c=>c.path==='/status'),false);
+ else assert.equal(calls.filter(c=>c.path==='/status').length,2);
+ assert.equal(await fresh.reconnect(()=>1,()=>false),null);
+ assert.equal(calls.some(c=>c.path.endsWith('/output/claim')),false);
+ const other=new CoreContinuity(remote,x.connection,'different-credential');
+ assert.equal((await other.api('/player/offline')).plans.length,0);
+});
+test('cold startup never replaces the queue when a saved original is missing',async()=>{
+ const x=await setup(),plan=(await x.c.api('/player/offline')).plans[0];x.c.close();x.files.clear();
+ const fresh=new CoreContinuity(async()=>{throw Error('Core offline');},x.connection,'fixture-credential');
+ await assert.rejects(fresh.api('/player/offline','POST',{action:'play',id:plan.id,client_id:'browser'}),/저장 파일/);
+ assert.equal(fresh.active,false);assert.equal((await fresh.api('/player/offline')).plans.length,1);
 });

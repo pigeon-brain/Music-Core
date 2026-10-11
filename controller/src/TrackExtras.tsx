@@ -8,15 +8,17 @@ import {useLyricOffset} from './playback/lyricOffset';
 type Preference = { version: number; favorite: boolean; rating: number; overrides: { favorite?: boolean; rating?: number } };
 export type Lyrics = { source: string | null; synced: boolean; text: string; lines: { time: number; text: string }[] };
 
-export function TrackPreferences({ api, assetId, changed, showRating = true }: { api: Api; assetId: string; changed?: () => void; showRating?: boolean }) {
+export function TrackPreferences({ api, assetId, changed, showRating = true, disabledReason }: { api: Api; assetId: string; changed?: () => void; showRating?: boolean; disabledReason?: string }) {
   const [value, setValue] = useState<Preference | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
   useEffect(() => {
+    if (disabledReason) return;
+    setError('');
     const abort = new AbortController();
     void api<Preference>(`/assets/${assetId}/preferences`, 'GET', undefined, {signal: abort.signal}).then(v => { if (!abort.signal.aborted) setValue(v); }).catch(e => { if (!abort.signal.aborted) setError(e.message); });
     return () => abort.abort();
-  }, [api, assetId]);
+  }, [api, assetId, disabledReason]);
   async function save(patch: { favorite?: boolean | null; rating?: number | null }) {
-    if (!value || busy) return;
+    if (!value || busy || disabledReason) return;
     setBusy(true); setError('');
     try {
       setValue(await api<Preference>(`/assets/${assetId}/preferences`, 'PATCH', { expected_version: value.version, ...patch }));
@@ -27,12 +29,13 @@ export function TrackPreferences({ api, assetId, changed, showRating = true }: {
     } finally { setBusy(false); }
   }
   return <div className="track-preferences">
-    <div className="row"><button aria-label="좋아요" aria-pressed={value?.favorite ?? false} className={`icon-button ${value?.favorite ? 'selected-control' : ''}`}
-      disabled={!value || busy} onClick={() => void save({ favorite: !value?.favorite })}><Heart size={20} fill={value?.favorite ? 'currentColor' : 'none'} /></button>
-      {showRating && <RatingStars value={value?.rating || 0} size={22} spacing={4} showScore disabled={!value||busy}
+    <div className="row" title={disabledReason}><button aria-label="좋아요" title={disabledReason} aria-pressed={value?.favorite ?? false} className={`icon-button ${value?.favorite ? 'selected-control' : ''}`}
+      disabled={!value || busy || !!disabledReason} onClick={() => void save({ favorite: !value?.favorite })}><Heart size={20} fill={value?.favorite ? 'currentColor' : 'none'} /></button>
+      {showRating && <RatingStars value={value?.rating || 0} size={22} spacing={4} showScore disabled={!value||busy||!!disabledReason}
         change={score=>void save({rating:value?.rating===score?0:score})}/>}
     </div>
-    {error && <p className="error small" role="alert">{error}</p>}
+    {disabledReason&&showRating&&<p className="small muted">{disabledReason}</p>}
+    {!disabledReason&&error && <p className="error small" role="alert">{error}</p>}
   </div>;
 }
 

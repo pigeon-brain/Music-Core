@@ -1,6 +1,8 @@
 import {useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject} from 'react';
 import {ChevronDown, ListMusic, AlignLeft, Minimize2, Maximize2, MoreHorizontal, Disc3, Check, RefreshCw, Columns2, Square, PanelsTopLeft} from 'lucide-react';
 import AlbumArtwork from '../AlbumActions';
+import Artwork from '../Artwork';
+import {continuityFor} from './coreContinuity';
 import {TrackPreferences, useTrackLyrics} from '../TrackExtras';
 import type {Album} from '../AlbumBrowser';
 import type {ArtistRef} from '../ArtistBrowser';
@@ -48,11 +50,12 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
   const [coverOpen,setCoverOpen]=useState(false);
   const mini = layout !== 'full', desktop = !!window.MusicCorePlayerWindow;
   const state = client.state, track = state?.current?.track;
-  const lyricData = useTrackLyrics(api, !mini ? track?.id : undefined);
+  const coreOffline = !!state?.device_offline && !!continuityFor(api);
+  const lyricData = useTrackLyrics(api, !coreOffline && !mini ? track?.id : undefined);
   const [refresh, setRefresh] = useState(0), [release, setRelease] = useState<{asset: string; id: string; total: number} | null>(null);
   useEffect(() => {
     // Mini album links need identity/count, never a retained full album page.
-    if (!mini || !track || release?.asset === track.id) return;
+    if (coreOffline || !mini || !track || release?.asset === track.id) return;
     const abort = new AbortController(), asset = track.id;
     void (async () => {
       const lookup = await api<{items: {release_id?: string}[]}>('/catalog/query', 'POST', {asset_ids: [asset], limit: 1}, {signal: abort.signal});
@@ -62,10 +65,10 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
       if (!abort.signal.aborted) setRelease({asset, id, total: album.total});
     })().catch(() => {/* The album shortcut remains unavailable until resolved. */});
     return () => abort.abort();
-  }, [api, mini, track?.id, release?.asset]);
+  }, [api, mini, track?.id, release?.asset, coreOffline]);
   const artists = track ? (Array.isArray(track.metadata.artist) ? track.metadata.artist : [track.metadata.artist]).filter((name): name is string => typeof name === 'string' && !!name).map((name, i) => ({name, id: Array.isArray(track.metadata.artist_ids) ? track.metadata.artist_ids[i] as string : undefined})) : [];
   const visitAlbum = () => {
-    if (!track || release?.asset !== track.id) return;
+    if (coreOffline || !track || release?.asset !== track.id) return;
     openAlbum({id: release.id, title: display(track.metadata.album), count: release.total, cover_id: track.id,
       artists: artists.map(a => a.name), artist_refs: artists, genres: [], duration: 0, year: Number(track.metadata.year) || null});
   };
@@ -115,14 +118,14 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     if (mini) {pendingJump.current = target; await switchLayout('full');}
     else scrollToSection(target);
   };
-  const cover = <button className="player-cover-button" aria-label="앨범 커버 확대" disabled={!track} onClick={()=>setCoverOpen(true)}><AlbumArtwork api={api} size={960} assetId={track?.id} label={track ? display(track.metadata.album) : '앨범 커버'}/></button>;
-  const info = <div className="playing-song-info"><div className="playing-song-heading"><p className="expanded-album">{track ? <button className="player-metadata-link" title={display(track.metadata.album)} disabled={release?.asset !== track.id} onClick={visitAlbum}>{display(track.metadata.album)}</button> : '재생 큐'}</p>
-    {!mini && <button className="icon-button" aria-label="앨범 곡 새로고침" disabled={!track} onClick={() => setRefresh(v => v + 1)}><RefreshCw size={17}/></button>}</div>
+  const cover = <button className="player-cover-button" aria-label="앨범 커버 확대" disabled={!track||coreOffline} title={coreOffline?'원본 커버는 Core 연결 후 볼 수 있습니다.':undefined} onClick={()=>setCoverOpen(true)}>{coreOffline?<span className="album-artwork-actions"><Artwork size={960} assetId={track?.id} label={track?display(track.metadata.album):'앨범 커버'}/></span>:<AlbumArtwork api={api} size={960} assetId={track?.id} label={track ? display(track.metadata.album) : '앨범 커버'}/>}</button>;
+  const info = <div className="playing-song-info"><div className="playing-song-heading"><p className="expanded-album">{track ? <button className="player-metadata-link" title={display(track.metadata.album)} disabled={coreOffline||release?.asset !== track.id} onClick={visitAlbum}>{display(track.metadata.album)}</button> : '재생 큐'}</p>
+    {!mini && <button className="icon-button" aria-label="앨범 곡 새로고침" disabled={!track||coreOffline} onClick={() => setRefresh(v => v + 1)}><RefreshCw size={17}/></button>}</div>
     <h2 title={track ? display(track.metadata.title) : ''}>{track ? display(track.metadata.title) : '선택된 곡 없음'}</h2>
-    <p className="expanded-artist">{track ? artists.map((artist, i) => <span key={artist.id || `${artist.name}:${i}`}>{i > 0 && <span aria-hidden="true"> · </span>}<button className="player-metadata-link" title={artist.name} onClick={() => openArtist(artist)}>{artist.name}</button></span>) : '라이브러리에서 곡을 선택하세요.'}</p></div>;
-  const preference = track && <TrackPreferences key={track.id} api={api} assetId={track.id} changed={changed} showRating={preferences.rating}/>;
-  const albumSongs=<div ref={album}><AlbumTracks api={api} client={client} run={run} refresh={refresh} resolved={setRelease}/></div>;
-  const lyricSection=<div className="expanded-lyrics" ref={lyrics}>{track ? <PlaybackLyrics key={track.id} data={lyricData} client={client} run={run} focus={scene==='flow'}/> : <section className="lyrics-panel"><h3>가사</h3><p className="muted">선택된 곡 없음</p></section>}</div>;
+    <p className="expanded-artist">{track ? artists.map((artist, i) => <span key={artist.id || `${artist.name}:${i}`}>{i > 0 && <span aria-hidden="true"> · </span>}<button className="player-metadata-link" title={coreOffline?'아티스트 정보는 Core 연결 후 볼 수 있습니다.':artist.name} disabled={coreOffline} onClick={() => openArtist(artist)}>{artist.name}</button></span>) : '라이브러리에서 곡을 선택하세요.'}</p></div>;
+  const preference = track && <TrackPreferences key={track.id} api={api} assetId={track.id} changed={changed} showRating={preferences.rating} disabledReason={coreOffline?'좋아요·별점은 Core 연결 후 변경할 수 있습니다.':undefined}/>;
+  const albumSongs=<div ref={album}>{coreOffline?<><h3>앨범 곡</h3><p className="muted">앨범 곡 목록은 Core 연결 후 볼 수 있습니다.</p></>:<AlbumTracks api={api} client={client} run={run} refresh={refresh} resolved={setRelease}/>}</div>;
+  const lyricSection=<div className="expanded-lyrics" ref={lyrics}>{coreOffline?<section className="lyrics-panel"><h3>가사</h3><p className="muted">가사는 Core 연결 후 볼 수 있습니다.</p></section>:track ? <PlaybackLyrics key={track.id} data={lyricData} client={client} run={run} focus={scene==='flow'}/> : <section className="lyrics-panel"><h3>가사</h3><p className="muted">선택된 곡 없음</p></section>}</div>;
   return <section className={`now-playing-sheet layout-${layout} scene-${scene} ${queueOpen&&!mini?'player-queue-open':''} ${open ? 'is-open' : 'is-closing'}`} role="dialog" aria-modal="true" aria-labelledby="now-playing-title" ref={panelRef}
     onLoadCapture={event=>{const image=event.target;if(!track||!(image instanceof HTMLImageElement)||!image.closest('.player-cover-button')||sampledCover.current===track.id)return;const tint=coverTint(image);if(tint)panelRef.current?.style.setProperty('--scene-tint',tint);sampledCover.current=track.id;}}
     onContextMenu={e => {if ((e.target as HTMLElement).closest('input,textarea,select')) return; e.preventDefault(); setMenu({x: e.clientX, y: e.clientY});}}>
@@ -140,7 +143,7 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     <div className="now-playing-scroll" ref={scroll}>
       <div className="now-playing-content">
         {track ? <section className="player-scene-stage"><div className="player-scene-cover">{cover}</div><div className="player-scene-side"><div className="player-scene-info">{info}{preference}</div><section className="player-scene-card album-tracks-card">{albumSongs}</section></div><section className="player-scene-card lyrics-card">{lyricSection}</section></section> : <section className="player-empty-state"><Disc3 size={48} aria-hidden="true"/><h2>선택된 곡 없음</h2><p>라이브러리에서 곡을 선택하세요.</p><button onClick={close}>돌아가기</button></section>}
-        {track&&<NowPlayingDetails key={track.id} api={api} track={track} openArtist={openArtist} openAlbum={release?.asset===track.id?visitAlbum:undefined}/>}
+        {track&&<NowPlayingDetails key={track.id} api={api} track={track} online={!coreOffline} openArtist={openArtist} openAlbum={!coreOffline&&release?.asset===track.id?visitAlbum:undefined}/>}
       </div>
     </div>
     {!mini&&queueOpen&&<QueuePanel client={client} close={closeQueue} run={run}/>}
@@ -157,6 +160,6 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
       <button role="menuitem" onClick={() => {setMenu(null); void jump(lyrics);}}><AlignLeft size={16}/>가사 보기</button>
       <button role="menuitem" onClick={() => {setMenu(null); void switchLayout('full').then(()=>{if(!queueOpen)openQueue();});}}><ListMusic size={16}/>재생목록 보기</button>
     </PlayerMenu>}
-    {coverOpen&&track&&<CoverLightbox api={api} assetId={track.id} label={display(track.metadata.album)} close={()=>setCoverOpen(false)}/>}
+    {coverOpen&&!coreOffline&&track&&<CoverLightbox api={api} assetId={track.id} label={display(track.metadata.album)} close={()=>setCoverOpen(false)}/>}
   </section>;
 }

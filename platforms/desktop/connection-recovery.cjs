@@ -1,6 +1,8 @@
 // Network availability and saved configuration are separate startup states.
 function failure(error){
- const code=String(error?.code||'').match(/^ERR_[A-Z_]+$/)?.[0]||String(error?.message||'').match(/\bERR_[A-Z_]+\b/)?.[0];
+ const transport=String(error?.cause?.code||error?.code||'');
+ const nodeCodes={ENOTFOUND:'ERR_NAME_NOT_RESOLVED',EAI_AGAIN:'ERR_NAME_NOT_RESOLVED',ECONNREFUSED:'ERR_CONNECTION_REFUSED',ENETUNREACH:'ERR_ADDRESS_UNREACHABLE',EHOSTUNREACH:'ERR_ADDRESS_UNREACHABLE',ETIMEDOUT:'ERR_TIMED_OUT',ECONNRESET:'ERR_CONNECTION_RESET',UND_ERR_CONNECT_TIMEOUT:'ERR_TIMED_OUT',UND_ERR_SOCKET:'ERR_CONNECTION_CLOSED'};
+ const code=nodeCodes[transport]||transport.match(/^ERR_[A-Z_]+$/)?.[0]||String(error?.message||'').match(/\bERR_[A-Z_]+\b/)?.[0]||(error?.name==='TimeoutError'?'ERR_TIMED_OUT':undefined);
  const messages={
   ERR_NAME_NOT_RESOLVED:'서버 주소를 찾지 못했습니다. 네트워크나 VPN 연결을 확인하세요.',
   ERR_INTERNET_DISCONNECTED:'네트워크 연결이 끊어져 있습니다.',
@@ -11,6 +13,7 @@ function failure(error){
   ERR_NETWORK_CHANGED:'네트워크가 변경되어 연결을 다시 시도합니다.',
  };
  if(messages[code])return {message:messages[code],retryable:true};
+ if(Number.isInteger(error?.status)&&error.status>=500&&error.status<=599)return {message:'서버가 일시적으로 응답하지 않습니다. 잠시 후 다시 연결하세요.',retryable:true};
  if(code?.startsWith('ERR_CERT_')||code==='ERR_SSL_PROTOCOL_ERROR')return {message:'서버의 HTTPS 인증서를 확인하세요. 인증서 오류로 연결하지 않았습니다.',retryable:false};
  return {message:'저장된 서버에 연결하지 못했습니다. 서버 상태와 저장된 로그인 정보를 확인하세요.',retryable:false};
 }
