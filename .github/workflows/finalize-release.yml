@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  actions: read
+  actions: write
 concurrency:
   group: musiccore-final-release
   cancel-in-progress: false
@@ -22,3 +22,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/finalize_github_release.py ".github/releases/$(cat VERSION).json"
+      - name: Remove CI copies after published release verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/cleanup_published_ci_artifacts.py ".github/releases/$(cat VERSION).json" --apply
