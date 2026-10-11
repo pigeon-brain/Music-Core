@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import 'fake-indexeddb/auto';
 import {build} from 'esbuild';
-const compiled=await build({stdin:{contents:"export {CoreContinuity} from './src/playback/coreContinuity'",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
-const {CoreContinuity}=await import(`data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].contents).toString('base64')}`);
+const compiled=await build({stdin:{contents:"export {CoreContinuity} from './src/playback/coreContinuity'; export {PlayerStore} from './src/api/playerStore'",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
+const {CoreContinuity,PlayerStore}=await import(`data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].contents).toString('base64')}`);
 globalThis.location={hostname:'localhost'};
 const hash='a'.repeat(64),asset='01010101-0101-4101-8101-010101010101';
 const resource={id:asset,sha256:hash,bytes:400,content_url:'/api/offline/assets/'+asset+'/content?revision='+hash};
@@ -179,4 +179,125 @@ test('cold startup never replaces the queue when a saved original is missing',as
  const fresh=new CoreContinuity(async()=>{throw Error('Core offline');},x.connection,'fixture-credential');
  await assert.rejects(fresh.api('/player/offline','POST',{action:'play',id:plan.id,client_id:'browser'}),/저장 파일/);
  assert.equal(fresh.active,false);assert.equal((await fresh.api('/player/offline')).plans.length,1);
+});
+
+const offlineRemote=async()=>{throw Error('A cold device must not contact Core');};
+const device=(x,credential='fixture-credential')=>new CoreContinuity(offlineRemote,x.connection,credential);
+async function localCommand(c,action,values={}) {
+ const s=await c.api('/playback/current');
+ return c.api('/playback/sessions/'+s.id+'/commands','POST',{action,expected_version:s.version,command_id:crypto.randomUUID(),...values});
+}
+test('reopening saved music restores the exact duplicate occurrence, order and position only after a click',async()=>{
+ const x=await setup(),claim=await x.c.detach(x.original,37,true);
+ await localCommand(x.c,'shuffle',{shuffled:true});await localCommand(x.c,'next');await localCommand(x.c,'seek',{position:37.4});
+ await localCommand(x.c,'pause');const before=await x.c.api('/playback/current');x.c.close();
+ const fresh=device(x),summary=await fresh.api('/player/offline');
+ assert.equal(fresh.active,false);assert.equal(summary.resume.index,1);assert.equal(summary.resume.position,37.4);
+ assert.equal(summary.resume.count,2);assert.equal(summary.resume.available,true);
+ assert.equal((await device(x,'other-account').api('/player/offline')).resume,null);
+ const resumed=await fresh.api('/player/offline','POST',{action:'resume',client_id:'new-browser'});
+ assert.deepEqual(resumed.session.queue.map(e=>e.id),before.queue.map(e=>e.id));
+ assert.equal(resumed.session.current_entry_id,before.current_entry_id);assert.equal(resumed.session.position,37.4);
+ assert.equal(resumed.session.repeat_mode,'all');assert.equal(resumed.session.shuffled,true);
+ assert.equal(resumed.session.desired_state,'playing');assert.equal(resumed.session.output.id,'new-browser');
+ assert.notEqual(resumed.session.id,claim.session.id);assert.notEqual(resumed.lease_token,claim.lease_token);
+ assert.notEqual(resumed.session.playback_id,claim.session.playback_id);
+ assert.equal(await fresh.reconnect(()=>38,()=>false),null);
+ await localCommand(fresh,'shuffle',{shuffled:false});
+ assert.deepEqual((await fresh.api('/playback/current')).queue.map(e=>e.id),['first','duplicate']);
+});
+test('last saved queue pins its older original after the same asset is stored again',async()=>{
+ const x=await setup(),old=(await x.c.api('/player/offline')).plans[0];
+ await x.c.api('/player/offline','POST',{action:'play',id:old.id,client_id:'browser'});await localCommand(x.c,'seek',{position:23});
+ x.c.close();const latest={...track,sha256:'b'.repeat(64),metadata:{...track.metadata,title:'new original'}};
+ x.c.open();x.setManifest({items:[latest],order:[asset],pending_remote:[],unavailable:[]});
+ await x.c.api('/player/offline','POST',{action:'save',name:'latest',source:{asset_ids:[asset]}});
+ const fresh=device(x),resumed=await fresh.api('/player/offline','POST',{action:'resume',client_id:'browser'});
+ assert.equal(resumed.session.current.track.metadata.title,'fixture');assert.equal(resumed.session.position,23);
+ assert.match((await fresh.api('/playback/sessions/'+resumed.session.id+'/output/ticket','POST',{})).url,new RegExp(hash));
+});
+test('missing resume original preserves the checkpoint and plans without releasing online output',async()=>{
+ const x=await setup();await x.c.detach(x.original,37,true);x.c.close();x.files.clear();
+ const fresh=device(x);
+ await assert.rejects(fresh.api('/player/offline','POST',{action:'resume',client_id:'browser',release:{id:'online',version:10}}),/저장 파일/);
+ assert.equal(fresh.active,false);const failed=await fresh.api('/player/offline');
+ assert.equal(failed.resume.position,37);assert.equal(failed.plans.length,1);
+ x.files.add(hash);const resumed=await fresh.api('/player/offline','POST',{action:'resume',client_id:'browser'});
+ assert.equal(resumed.session.position,37);
+});
+test('forgetting the last queue preserves saved originals, plans and listening history',async t=>{
+ const x=await setup();let clock=1000;t.mock.method(performance,'now',()=>clock);
+ const claim=await x.c.detach(x.original,37,true),report=position=>x.c.api('/playback/sessions/'+claim.session.id+'/output/report','POST',{
+   state:'playing',position,entry_id:claim.session.current_entry_id,playback_id:claim.session.playback_id});
+ await report(37);clock+=2000;await report(39);x.c.close();
+ const fresh=device(x),before=await fresh.api('/player/offline');assert.equal(before.pending,1);
+ const after=await fresh.api('/player/offline','POST',{action:'forget-resume'});
+ assert.equal(after.resume,null);assert.equal(after.pending,1);assert.deepEqual(after.plans,before.plans);assert.ok(x.files.has(hash));
+ assert.equal((await device(x).api('/player/offline')).resume,null);
+});
+test('stale reports never overwrite the current occurrence; playing checkpoints use a small cursor',async t=>{
+ const x=await setup();let clock=1000;t.mock.method(performance,'now',()=>clock);
+ const writes=[],full=PlayerStore.prototype.setMany,small=PlayerStore.prototype.set;
+ t.mock.method(PlayerStore.prototype,'setMany',async function(values){writes.push(values);return full.call(this,values);});
+ t.mock.method(PlayerStore.prototype,'set',async function(key,value){writes.push([[key,value]]);return small.call(this,key,value);});
+ const claim=await x.c.detach(x.original,0,true);writes.length=0;
+ for(let n=1;n<=10;n++) {clock+=1000;await x.c.api('/playback/sessions/'+claim.session.id+'/output/report','POST',{
+  state:'playing',position:n,entry_id:'first',playback_id:claim.session.playback_id});}
+ assert.equal(writes.filter(v=>v.some(([key])=>key==='core-resume-position')).length,2);
+ assert.ok(writes.every(v=>v.every(([key])=>key!=='core-resume')));
+ await localCommand(x.c,'pause');
+ await x.c.api('/playback/sessions/'+claim.session.id+'/output/report','POST',{
+  state:'paused',position:10,entry_id:'first',playback_id:claim.session.playback_id});writes.length=0;
+ for(let n=0;n<10;n++){clock+=1000;await x.c.api('/playback/sessions/'+claim.session.id+'/output/report','POST',{
+  state:'paused',position:10,entry_id:'first',playback_id:claim.session.playback_id});}
+ assert.equal(writes.length,0);
+ await localCommand(x.c,'next');await localCommand(x.c,'seek',{position:17});
+ const old=await x.c.api('/playback/sessions/'+claim.session.id+'/output/report','POST',{
+  state:'paused',position:99,entry_id:'first',playback_id:claim.session.playback_id});
+ assert.equal(old.accepted,false);assert.equal(old.session.position,17);x.c.close();
+ const summary=await device(x).api('/player/offline');assert.equal(summary.resume.index,1);assert.equal(summary.resume.position,17);
+});
+test('a failed checkpoint leaves playback usable and surfaces the error until a later save succeeds',async t=>{
+ const x=await setup();const write=PlayerStore.prototype.setMany;let fail=true;
+ t.mock.method(PlayerStore.prototype,'setMany',async function(values){if(fail&&values.some(([key])=>key==='core-resume'))throw Error('fixture storage full');return write.call(this,values);});
+ const claim=await x.c.detach(x.original,37,true);assert.equal(claim.session.desired_state,'playing');
+ assert.match((await x.c.api('/player/offline')).resume_error,/storage full/);
+ fail=false;await x.c.api('/playback/sessions/'+claim.session.id+'/output/report','POST',{
+  state:'paused',position:37,entry_id:claim.session.current_entry_id,playback_id:claim.session.playback_id});
+ assert.equal((await x.c.api('/player/offline')).resume_error,null);
+ x.c.close();assert.equal((await device(x).api('/player/offline')).resume.position,37);
+});
+test('a mismatched persisted position is rejected without starting or deleting the last queue',async t=>{
+ const x=await setup(),write=PlayerStore.prototype.setMany;
+ t.mock.method(PlayerStore.prototype,'setMany',async function(values){return write.call(this,values.map(([key,value])=>
+  [key,key==='core-resume-position'&&value?{...value,entry_id:'not-this-occurrence'}:value]));});
+ await x.c.detach(x.original,37,true);x.c.close();const fresh=device(x);
+ const summary=await fresh.api('/player/offline');assert.equal(summary.resume,null);assert.match(summary.resume_error,/마지막 큐/);
+ await assert.rejects(fresh.api('/player/offline','POST',{action:'resume',client_id:'browser'}),/마지막 큐/);
+ assert.equal(fresh.active,false);assert.equal(summary.plans.length,1);
+ assert.equal((await fresh.api('/player/offline','POST',{action:'forget-resume'})).resume_error,null);
+});
+test('closing an account during native resume verification cancels playback and keeps its saved queue',async()=>{
+ const x=await setup();await x.c.detach(x.original,37,true);x.c.close();const fresh=device(x);
+ const originalRequest=window.MusicCoreHost.request;let release;
+ window.MusicCoreHost.request=async(action,body)=>{if(action==='core-media-ticket')await new Promise(r=>{release=r;});return originalRequest(action,body);};
+ const pending=fresh.api('/player/offline','POST',{action:'resume',client_id:'browser'});await new Promise(r=>setTimeout(r,20));
+ assert.ok(release);fresh.close();release();await assert.rejects(pending,{name:'AbortError'});assert.equal(fresh.active,false);
+ assert.equal((await device(x).api('/player/offline')).resume.position,37);
+});
+test('a retry arriving while the checkpoint is writing does not advance the queue twice',async t=>{
+ const x=await setup(),claim=await x.c.detach(x.original,37,true),write=PlayerStore.prototype.setMany;let release;
+ t.mock.method(PlayerStore.prototype,'setMany',async function(values){await new Promise(r=>{release=r;});return write.call(this,values);});
+ const path='/playback/sessions/'+claim.session.id+'/commands',body={action:'next',expected_version:claim.session.version,command_id:'in-flight-next'};
+ const pending=x.c.api(path,'POST',body);await new Promise(r=>setImmediate(r));assert.ok(release);
+ const duplicate=await x.c.api(path,'POST',body);assert.equal(duplicate.duplicate,true);assert.equal(duplicate.session.current_entry_id,'duplicate');
+ release();assert.equal((await pending).session.current_entry_id,'duplicate');
+});
+test('explicit resume releases only the already owned online output after native verification',async()=>{
+ const x=await setup();await x.c.detach(x.original,37,true);x.c.close();
+ const calls=[],fresh=new CoreContinuity(async(path,method,body)=>{calls.push({path,method,body});return {};},x.connection,'fixture-credential');
+ const resumed=await fresh.api('/player/offline','POST',{action:'resume',client_id:'browser',release:{id:'owned-core',version:14}});
+ assert.equal(resumed.session.device_offline,true);assert.equal(calls.length,1);
+ assert.equal(calls[0].path,'/playback/sessions/owned-core/commands');assert.equal(calls[0].body.action,'release_output');
+ assert.equal(calls[0].body.expected_version,14);assert.ok(!calls.some(c=>c.path.endsWith('/output/claim')));
 });

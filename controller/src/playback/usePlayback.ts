@@ -257,6 +257,14 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       const result=await api<ClaimResult>('/player/offline','POST',{action:'play',id,client_id:clientId.current});
       tools.resume();ingest(result.session);adapter.acceptClaim(result,performance.now());
     }),
+    resumeSaved: () => exclusive(async()=>{
+      const adapter=endpoint.current,current=stateRef.current,epoch=generation.current;
+      if(!(adapter instanceof BrowserEndpoint)||!continuityFor(api))throw Error('저장 음악 재생 어댑터가 없습니다.');
+      const release=adapter.owns()&&!current?.device_offline&&current?{id:current.id,version:current.version}:undefined;
+      const result=await api<ClaimResult>('/player/offline','POST',{action:'resume',client_id:clientId.current,...(release?{release}:{})});
+      if(epoch!==generation.current)return;
+      tools.resume();ingest(result.session);adapter.acceptClaim(result,performance.now());
+    }),
     automaticRecommendation: (enabled: boolean) => exclusive(async () => {
       let current=stateRef.current;
       if(!current)throw new Error('재생 세션을 불러오는 중입니다.');

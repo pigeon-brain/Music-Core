@@ -5,6 +5,7 @@ import {LocalQueue} from './localQueue';
 import type {Api,PlaybackState,ClaimResult,CommandResult,Action,ActionValues} from './types';
 import {browserContext} from './streamQuality';
 import type {PlaybackTicket} from './BrowserEndpoint';
+import {readResume,resumeQueue,type ResumeCursor} from './coreResume';
 
 type Resource={id:string;sha256:string;bytes:number;content_url:string};
 type Manifest={items:(Track&Resource)[];order:string[];unavailable:string[];pending_remote:string[]};
@@ -30,6 +31,12 @@ export class CoreContinuity {
   private historyWrites=Promise.resolve();
   private historyError:string|null=null;
   private storageWrites:Promise<unknown>=Promise.resolve();
+  private resumeWrites=Promise.resolve();
+  private resumeError:string|null=null;
+  private resumeNeedsFull=false;
+  private lastResumeReport=-Infinity;
+  private lastResumePosition=NaN;
+  private lastResumeObserved='';
   constructor(private remote:Api,connection:string,credential:string) {
     this.store=crypto.subtle.digest('SHA-256',new TextEncoder().encode(connection+'\n'+credential)).then(hash=>
       new PlayerStore('core:'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')));
@@ -94,6 +101,8 @@ export class CoreContinuity {
       desired_state:playing?'playing':'paused',observed_state:'loading',output:{...state.output,connected:true},
       transport_revision:state.transport_revision+1,seek_revision:state.seek_revision+1};
     this.leaseToken=crypto.randomUUID();
+    await this.checkpoint(true);
+    if(this.closing||epoch!==this.epoch)return null;
     return this.claim();
   }
   private claim():ClaimResult {
@@ -116,12 +125,19 @@ export class CoreContinuity {
       const result={session:state,receipt:{command_id:body.command_id,action:body.action,applied_version:state.version},duplicate:false};
       this.receipts.set(String(body.command_id),{body:JSON.stringify(body),result});
       while(this.receipts.size>64)this.receipts.delete(this.receipts.keys().next().value!);
+      await this.checkpoint(true);
       return result;
     }
     if(path.endsWith('/output/claim'))return this.claim();
     if(path.endsWith('/output/report')){
+      const old=queue.state;
+      if(body.playback_id&&body.playback_id!==old.playback_id||body.entry_id&&body.entry_id!==old.current_entry_id||
+        body.transport_revision&&body.transport_revision!==old.transport_revision)return {session:old,accepted:false,lease_seconds:30};
       this.record(queue.state,Number(body.position)||0,body.state==='playing');
-      return {session:queue.report(body),accepted:true,lease_seconds:30};
+      const state=queue.report(body),full=state.playback_id!==old.playback_id||state.current_entry_id!==old.current_entry_id;
+      const idleChange=body.state!=='playing'&&(state.position!==this.lastResumePosition||state.observed_state!==this.lastResumeObserved);
+      if(full||this.resumeNeedsFull||idleChange||body.state==='playing'&&performance.now()-this.lastResumeReport>=5000)await this.checkpoint(full);
+      return {session:state,accepted:true,lease_seconds:30};
     }
     if(path.endsWith('/output/ticket')) {
       const current=queue.state.current;
@@ -190,7 +206,53 @@ export class CoreContinuity {
       return null;
     } finally {this.reconnecting=false;}
   }
-  close(){this.closing=true;++this.epoch;this.cancelDetach();this.resources.clear();}
+  close(){void this.checkpoint(true);this.closing=true;++this.epoch;this.cancelDetach();this.resources.clear();}
+  private checkpoint(full:boolean) {
+    const queue=this.queue;
+    if(!queue)return this.resumeWrites;
+    full=full||this.resumeNeedsFull;
+    const state=queue.state;
+    const cursor:ResumeCursor={id:state.id,entry_id:state.current_entry_id||'',playback_id:state.playback_id,
+      position:Number.isFinite(state.position)?Math.max(0,state.position):0};
+    const snapshot=full?resumeQueue(state,queue.originalOrder,[...this.queueResources.values()]):undefined;
+    this.lastResumeReport=performance.now();
+    this.lastResumePosition=cursor.position;this.lastResumeObserved=state.observed_state;
+    this.resumeWrites=this.resumeWrites.then(async()=>{
+      const store=await this.store;
+      if(full)await store.setMany([['core-resume',snapshot],['core-resume-position',cursor]]);
+      else await store.set('core-resume-position',cursor);
+      if(full){this.resumeNeedsFull=false;this.resumeError=null;}
+    }).catch(error=>{
+      if(full)this.resumeNeedsFull=true;
+      this.resumeError=error instanceof Error?error.message:'마지막 큐를 저장하지 못했습니다.';
+      window.dispatchEvent(new Event('music-core-offline-changed'));
+    });
+    return this.resumeWrites;
+  }
+  private async lastQueue() {
+    await this.resumeWrites;
+    const store=await this.store;
+    const [queue,cursor]=await store.getMany<unknown>(['core-resume','core-resume-position']);
+    return readResume(queue,cursor);
+  }
+  private async resumeSummary() {
+    try {
+      const saved=await this.lastQueue();
+      if(!saved)return null;
+      const {snapshot,current,position}=saved,store=await this.store;
+      const resource=snapshot.resources.find(r=>r.id===current.asset_id);
+      // List views inspect only durable references, never hash or decode music.
+      const revision=resource&&await store.get<Resource>('revision:'+resource.id+':'+resource.sha256);
+      const info=resource&&await store.nativeMediaInfo(resource.sha256);
+      const available=!!revision&&revision.id===resource!.id&&revision.sha256===resource!.sha256&&revision.bytes===resource!.bytes&&
+        info?.native===true&&info.bytes===resource!.bytes;
+      return {name:snapshot.name,track:current.track,position,index:snapshot.queue.findIndex(e=>e.id===current.id),
+        count:snapshot.queue.length,available,...(!available?{error:'마지막 곡의 저장 파일 정보가 없습니다. 다시 보관하세요.'}:{})};
+    } catch(error) {
+      this.resumeError=error instanceof Error?error.message:'마지막 큐 정보를 읽지 못했습니다.';
+      return null;
+    }
+  }
   private record(state:PlaybackState,position:number,playing:boolean) {
     if(!state.current)return;
     const now=performance.now();
@@ -258,6 +320,7 @@ export class CoreContinuity {
           await store.set('download-state',null);
         } catch(error) {await store.set('download-state',{name:body.name,error:error instanceof Error?error.message:'저장 실패'});throw error;}
       } else if(body.action==='play') {
+        const epoch=this.epoch;
         const plan=(await store.plans()).find(p=>p.id===body.id);
         if(!plan)throw Error('저장 목록을 찾을 수 없습니다.');
         const tracks=await Promise.all(plan.trackIds.map((hash,index)=>plan.coreAssetIds?.[index]?
@@ -266,12 +329,48 @@ export class CoreContinuity {
         const resources=await Promise.all(plan.trackIds.map((hash,index)=>plan.coreAssetIds?.[index]?
           store.get<Resource>('revision:'+plan.coreAssetIds[index]+':'+hash):store.get<Resource>('revision:'+hash)));
         for(const resource of resources)if(!resource||!await this.saved(resource.id,resource))throw Error('저장 파일이 없습니다. 다시 보관하세요.');
+        if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
         this.baseline=null;this.blockedReconnect=true;
         this.queue=new LocalQueue('offline:'+crypto.randomUUID());this.queue.command('replace',{},tracks as Track[]);
         this.queueResources=new Map(resources.filter((r):r is Resource=>!!r).map(r=>[r.id,r]));this.receipts.clear();
         this.queue.state.device_offline=true;
         this.queue.state.output={id:String(body.client_id),label:'저장 음악',generation:1,connected:true,expires_at:null};
-        this.leaseToken=crypto.randomUUID();return this.claim();
+        this.leaseToken=crypto.randomUUID();await this.checkpoint(true);
+        if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+        return this.claim();
+      } else if(body.action==='resume') {
+        const epoch=this.epoch,saved=await this.lastQueue();
+        if(!saved)throw Error('마지막 저장곡 큐가 없습니다. 저장 목록에서 곡을 선택하세요.');
+        const {snapshot,current,position}=saved,expected=snapshot.resources.find(r=>r.id===current.asset_id);
+        const resource=expected&&await store.get<Resource>('revision:'+expected.id+':'+expected.sha256);
+        if(!expected||!resource||resource.id!==expected.id||resource.sha256!==expected.sha256||resource.bytes!==expected.bytes||
+          !await this.saved(current.asset_id,resource))throw Error('마지막 곡의 저장 파일이 없거나 손상됐습니다. 다시 보관하세요.');
+        if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+        // Stop a currently owned online output only after the saved original is
+        // verified. A failed resume never silences music that is already playing.
+        const release=body.release as {id?:unknown;version?:unknown}|undefined;
+        if(release&&typeof release.id==='string'&&Number.isSafeInteger(release.version)) {
+          await this.remote(`/playback/sessions/${encodeURIComponent(release.id)}/commands`,'POST',{
+            command_id:crypto.randomUUID(),expected_version:release.version,action:'release_output'});
+          if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+        }
+        const queue=new LocalQueue('offline:'+crypto.randomUUID());
+        const state={...queue.state,name:snapshot.name,queue:snapshot.queue,queue_count:snapshot.queue.length,
+          current,current_entry_id:current.id,repeat_mode:snapshot.repeat_mode,shuffled:snapshot.shuffled,
+          position,desired_position:position,device_offline:true};
+        queue.restore(state,snapshot.original);
+        queue.state={...queue.state,desired_state:'playing',observed_state:'loading',
+          output:{id:String(body.client_id),label:'저장 음악',generation:1,connected:true,expires_at:null}};
+        this.queue=queue;this.baseline=null;this.blockedReconnect=true;this.listen=null;this.receipts.clear();
+        // Pin the saved revision rather than silently adopting a newer original.
+        this.queueResources=new Map(snapshot.resources.map(r=>[r.id,{...r,content_url:''}]));
+        this.leaseToken=crypto.randomUUID();await this.checkpoint(true);
+        if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+        return this.claim();
+      } else if(body.action==='forget-resume') {
+        if(this.queue)throw Error('현재 저장곡 재생을 끝낸 뒤 마지막 큐를 지우세요.');
+        await this.resumeWrites;
+        await store.setMany([['core-resume',null],['core-resume-position',null]]);this.resumeError=null;this.resumeNeedsFull=false;
       } else if(body.action==='remove')await store.removePlan(String(body.id),[...this.queueResources.values()].map(r=>r.sha256));
       else if(body.action==='trim')await store.trim([...this.queueResources.values()].map(r=>r.sha256));
       else if(body.action==='limit') {
@@ -286,7 +385,9 @@ export class CoreContinuity {
       window.dispatchEvent(new Event('music-core-offline-changed'));
     }
     await this.historyWrites;
+    const resume=await this.resumeSummary();
     return {plans:await store.plans(),used_bytes:(await store.mediaInfo()).reduce((sum,t)=>sum+t.bytes,0),
-      max_bytes:await store.get<number>('offline-limit')||2*1024**3,pending:(await store.scoped('outbox')).length,history_error:this.historyError,download:await store.get('download-state')};
+      max_bytes:await store.get<number>('offline-limit')||2*1024**3,pending:(await store.scoped('outbox')).length,history_error:this.historyError,
+      resume,resume_error:this.resumeError,download:await store.get('download-state')};
   }
 }

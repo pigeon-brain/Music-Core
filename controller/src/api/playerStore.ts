@@ -25,6 +25,11 @@ export class PlayerStore {
     await tx.done;return values;
   }
   async set(id:string,value:unknown){return (await db()).put('settings',value,this.key(id));}
+  async setMany(values:[string,unknown][]){
+    const tx=(await db()).transaction('settings','readwrite');
+    for(const [id,value] of values)void tx.store.put(value,this.key(id));
+    await tx.done;
+  }
   async albumPreference(id:string,base:{version:number;favorite:boolean;rating:number},expected:number,patch:Record<string,unknown>){
     const tx=(await db()).transaction('settings','readwrite'),key=this.key('album-preferences');
     const all=await tx.store.get(key)||{},old=all[id]||base;
@@ -90,6 +95,9 @@ export class PlayerStore {
   }
   async media(id:string):Promise<Blob|undefined>{return (await db()).get('media',this.key(id));}
   async mediaInfo(){return this.scoped<{id:string;bytes:number}>('mediaInfo');}
+  async nativeMediaInfo(id:string):Promise<{id:string;bytes:number;native?:boolean}|undefined>{
+    return (await db()).get('mediaInfo',this.key(id));
+  }
   async plans(){return this.scoped<OfflinePlan>('plans');}
   async saveMedia(track:Track,blob:Blob,maxBytes:number){
     const tx=(await db()).transaction(['media','mediaInfo','tracks'],'readwrite');
