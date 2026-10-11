@@ -81,12 +81,42 @@ def main():
     assert versions and len(versions) <= 10 and len(set(versions)) == len(versions)
     with tempfile.TemporaryDirectory(prefix='musiccore-published-artifacts-') as folder:
         rows = [row for version in versions for row in candidates(version, Path(folder))]
-    assert len({r['id'] for r in rows}) == len(rows)
+        if request.get('superseded_by_version'):
+            rows += superseded(request['superseded_by_version'], Path(folder))
+    rows = list({r['id']:r for r in rows}.values())
     print(json.dumps(dict(phase='verified',artifacts=rows,bytes=sum(r['bytes'] for r in rows))))
     if '--apply' in sys.argv[2:]:
         for row in rows:
             api('/actions/artifacts/'+str(row['id']), delete=True)
         print(json.dumps(dict(phase='removed',artifacts=len(rows),bytes=sum(r['bytes'] for r in rows),releases_preserved=True)))
+
+def superseded(version, folder):
+    # Failed or abandoned main candidates may precede the released commit.
+    # Their source/logs remain; only recognized build archives are redundant.
+    coverage = folder/'superseded'
+    coverage.mkdir()
+    candidates(version, coverage)
+    spec = json.loads(Path('.github/releases', version+'.json').read_text())
+    release = api('/releases/tags/v'+version)
+    ancestry, rows = {}, []
+    for page in range(1,11):
+        inventory = api(f'/actions/artifacts?per_page=100&page={page}')
+        for row in inventory['artifacts']:
+            run = row.get('workflow_run', {})
+            if row['name'] not in NAMES or run.get('head_branch') != 'main' or row['created_at'] > release['published_at']:
+                continue
+            source = run['head_sha']
+            if source not in ancestry:
+                ancestry[source] = source == spec['source_commit'] or api('/compare/'+source+'...'+spec['source_commit'])['status'] == 'ahead'
+            if not ancestry[source]:
+                continue
+            status = api('/actions/runs/'+str(run['id']))
+            if status['head_sha'] != source or status['status'] != 'completed':
+                continue
+            rows.append(dict(id=row['id'],version=version,name=row['name'],bytes=row['size_in_bytes'],superseded_main_candidate=True))
+        if len(inventory['artifacts']) < 100:
+            return rows
+    raise RuntimeError('Artifact inventory exceeded the bounded maintenance scope')
 
 if __name__ == '__main__':
     main()

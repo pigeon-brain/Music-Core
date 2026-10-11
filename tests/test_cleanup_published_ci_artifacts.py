@@ -85,4 +85,22 @@ class PublishedCopies(unittest.TestCase):
         with self.assertRaises(AssertionError):self.execute(['0.4.4','0.4.5'])
         self.assertEqual(self.deleted,[])
 
+    def test_superseded_inventory_keeps_unrelated_pending_and_newer_sources(self):
+        def artifact(identity,source='a'*40,**patches):
+            return dict(id=identity,name='musiccore-desktop-go-candidate',size_in_bytes=100,created_at='2026-01-01T00:00:00Z',workflow_run=dict(id=identity,head_branch='main',head_sha=source))|patches
+        rows=[artifact(1),artifact(2,'f'*40),artifact(3),artifact(4,name='unrelated-artifact'),artifact(5,created_at='2026-03-01T00:00:00Z')]
+        def api(endpoint,**kwargs):
+            if endpoint.startswith('/releases/tags/'):
+                return dict(published_at='2026-02-01T00:00:00Z')
+            if endpoint.startswith('/actions/artifacts?'):
+                return dict(artifacts=rows)
+            if endpoint.startswith('/compare/'):
+                return dict(status='behind')
+            if endpoint.startswith('/actions/runs/'):
+                return dict(head_sha='a'*40,status='in_progress' if endpoint.endswith('/3') else 'completed')
+            raise AssertionError(endpoint)
+        with patch.object(cleanup,'candidates',return_value=[]),patch.object(cleanup,'api',api):
+            selected=cleanup.superseded('0.4.5',Path(self.folder.name))
+        self.assertEqual([r['id'] for r in selected],[1])
+
 if __name__=='__main__':unittest.main()
