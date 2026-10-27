@@ -68,7 +68,7 @@ Windows·Linux 로컬 Core는 앱을 종료하면 함께 종료됩니다. FFmpeg
 
 Linux x86_64 플레이어는 원격 Core·OpenSubsonic 연결과 독립 로컬 음악 폴더, 다운로드, 가사, 평점, 이퀄라이저, 미니 창을 사용합니다. 0.3.97 배포본은 Linux에서 빌드한 네이티브 로컬 Core를 포함하며 glibc 2.38 이상이 필요합니다. 출력 조회는 PipeWire 또는 PulseAudio를 사용합니다. 실행 검증은 Ubuntu 24.04 / WSLg이며 다른 배포판·네이티브 Wayland·Bluetooth·물리 DAC 확인은 별도입니다. [Linux 실행·빌드·앱 메뉴 등록](linux/README.md).
 
-원격 Music Core 연결은 해당 서버 API를 사용합니다. 내장 Core에서는 Navidrome/OpenSubsonic 서버를 저장소로 등록해 인덱싱·탐색·원본/변환 재생할 수 있습니다. Core를 통해 등록한 원격 저장소의 지속적인 좋아요·목록 동기화와 오프라인 보관은 아직 없습니다. 플레이어에서 Subsonic 서버에 직접 연결하면 표준 좋아요·일반 목록 쓰기와 기기 오프라인 보관을 사용할 수 있습니다. 새 미디어 서버·클라우드·WebDAV 연결의 변경 기록과 사용자 목록은 기기에 저장합니다. 독점 WASAPI·직접 ALSA 디코더는 포함되지 않습니다. Android 최신 휴대폰 검증은 사용자 요청으로 보류 중입니다.
+원격 Music Core 연결은 해당 서버 API를 사용합니다. 내장 Core에서는 Navidrome/OpenSubsonic 서버를 저장소로 등록해 인덱싱·탐색·원본/변환 재생할 수 있습니다. Core를 통해 등록한 원격 저장소의 지속적인 좋아요·목록 동기화와 오프라인 보관은 아직 없습니다. 플레이어에서 Subsonic 서버에 직접 연결하면 표준 좋아요·일반 목록 쓰기와 기기 오프라인 보관을 사용할 수 있습니다. 새 미디어 서버·클라우드·WebDAV 연결의 변경 기록과 사용자 목록은 기기에 저장합니다. 독점 WASAPI·직접 ALSA 디코더는 포함되지 않습니다.
 
 ## 빌드
 

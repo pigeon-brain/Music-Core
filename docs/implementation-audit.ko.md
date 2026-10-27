@@ -4,7 +4,7 @@
 
 **구현**은 실제 코드와 연결된 기능, **패키지**는 빌드·첨부된 산출물, **실행 확인**은 API/브라우저/앱에서 확인한 범위, **실기기 확인**은 휴대폰·차량·물리 출력에서 확인한 범위다. 단위 검사나 WSLg 재생으로 휴대폰·DAC 확인을 대신하지 않는다. 초기 기록은 [검증 상태](status.ko.md), 버전별 변화는 [변경 기록](../CHANGELOG.md)에 남긴다.
 
-0.3.90의 최신 실제 재생·목표 충족과 미달·Android 보류는 [성능 비교](performance.ko.md)에 기록했다. 공통 참조/선호도·Android 종료/상태 인코딩·SQLite PostgreSQL import를 줄였으며 실제 Windows 설치·서버 적용을 확인했다. 아래 기존 기능 검사 근거는 각 버전의 범위이며 최신 전체 재검증으로 바꾸지 않는다.
+0.3.90의 최신 실제 재생·목표 충족과 미달·Android 실기기 미검증는 [성능 비교](performance.ko.md)에 기록했다. 공통 참조/선호도·Android 종료/상태 인코딩·SQLite PostgreSQL import를 줄였으며 실제 Windows 설치·서버 적용을 확인했다. 아래 기존 기능 검사 근거는 각 버전의 범위이며 최신 전체 재검증으로 바꾸지 않는다.
 
 ## 제품·구조·배포
 
@@ -30,7 +30,7 @@
 | 작품·녹음·연주·악장·레이블 — 원안 5.2·6·11장 | Recording/ReleaseTrack 분리, 작곡가·레이블 태그/규칙. `core/models.py`, `core/rules.py` | Work/Composition·Performance, 트랙→작품→다른 녹음·작품 상세·레이블 개체 탐색. 고급 클래식은 실제 필요에 따른 후속 |
 | 외부 보강·출처·승인 — 원안 6.2·6.3, 추가안 11·12·16장 | MBID 아티스트의 명시 MusicBrainz/Wikipedia 소개·사진, 속도/크기 제한·24시간 캐시·실패 보존. 수동 참여자/태그 별도 보존. `core/artist_details.py`; [범위](artist-info-resolution.ko.md) | beets 비교에 기반한 **앨범/녹음/작품 후보·신뢰도·원본/제안 비교·승인·병합/분리/되돌리기**, Cover Art Archive 등. 소개 조회는 전체 매칭 완료가 아님 |
 | 검색·복합 탐색·다국어 — 원안 6.4·11·15장 | 제목/아티스트/앨범·참여자/별칭, 장르·작곡가·레이블 스마트 필드, 규칙 NFKC/casefold·경로 NFC. `core/catalog_index.py`, `core/catalog_sql.py` | 작품·판본·레이블 개체 전체 검색, 실제 한글/일본어/영문 전체 흐름·정렬/미매칭. 일부 규칙은 전체 후보 메모리 평가 |
-| 앨범·아티스트·폴더·재생 UI — 원안 11장, 사용자 요구 | 디스크 스택/격자/목록·크기·평점/좋아요·수동 커버·Next/Play/Last·선택 창·아티스트 보기·공통 지연 폴더 트리·지금 재생 3배치/미니. `controller/src/AlbumBrowser.tsx`, `controller/src/FolderBrowser.tsx`; [앨범](album-quick-actions.ko.md), [폴더](folder-browser.ko.md), [배치](player-scenes.ko.md) | 작품·판본·DSP·Zone 화면은 기능과 함께 구현. 휴대폰 확인은 보류이며 PC 390px 확인과 구분 |
+| 앨범·아티스트·폴더·재생 UI — 원안 11장, 사용자 요구 | 디스크 스택/격자/목록·크기·평점/좋아요·수동 커버·Next/Play/Last·선택 창·아티스트 보기·공통 지연 폴더 트리·지금 재생 3배치/미니. `controller/src/AlbumBrowser.tsx`, `controller/src/FolderBrowser.tsx`; [앨범](album-quick-actions.ko.md), [폴더](folder-browser.ko.md), [배치](player-scenes.ko.md) | 작품·판본·DSP·Zone 화면은 기능과 함께 구현. 최신 휴대폰 동작은 미검증이며 PC 390px 확인과 구분 |
 
 ## 목록·사용자 상태·스마트 규칙
 
@@ -74,7 +74,7 @@
 
 | 요구와 출처 | 현재 구현·근거 | 남은 범위 |
 | --- | --- | --- |
-| Android·백그라운드·잠금/Bluetooth/Auto | 공통 APK·Media3 서비스/MediaSession/MediaLibrary·WorkManager/SQLite·직접 journal. 초기 휴대폰 화면/원본 일부 확인, 최신 관련 JVM/Robolectric/빌드. [독립](independent-player.ko.md), [초기 기기](android-verification.ko.md), [0.3.88](android-player-retention.ko.md) | **사용자 휴대폰 검사 보류**. 최신 설치·잠금/알림/헤드셋·절전/복귀·장시간·직접 Android Auto/차량·메모리/배터리/DAC |
+| Android·백그라운드·잠금/Bluetooth/Auto | 공통 APK·Media3 서비스/MediaSession/MediaLibrary·WorkManager/SQLite·직접 journal. 초기 휴대폰 화면/원본 일부 확인, 최신 관련 JVM/Robolectric/빌드. [독립](independent-player.ko.md), [초기 기기](android-verification.ko.md), [0.3.88](android-player-retention.ko.md) | **최신 휴대폰 실기기 미검증**. 최신 설치·잠금/알림/헤드셋·절전/복귀·장시간·직접 Android Auto/차량·메모리/배터리/DAC |
 | Windows·로컬 Core·설정 유지 | 0.3.88 설치·연결2개·파일 해시·실재생 신호·pause/seek·독립 파일·선택 frozen Core·출력/미니/작업표시줄. [최신](player-optimization.ko.md), [미니](taskbar-mini-player.ko.md) | WASAPI 독점/ASIO·물리 DAC·장시간/큰 라이브러리/장치 교체. 단기 표본은 전체 사용자 성능 보장 아님 |
 | Linux/Raspberry Pi·macOS/iOS — 원안 9.3·11.2·14.6 | **Linux x86_64 portable 존재, 0.3.89 배포본에 Linux 네이티브 로컬 Core 포함**. glibc 2.38 이상 필요. 실행 확인은 Ubuntu24.04 / WSLg로 제한하며 독립 파일과 로컬 Core의 최신 범위·측정은 [플레이어 보고서](player-optimization.ko.md)에 구분. [초기 Linux](linux-player.ko.md), [설명서](../platforms/desktop/linux/README.md) | **FFmpeg는 별도 설치해야 변환 가능**. 물리 DAC·다른 배포판/네이티브 Wayland/Bluetooth·원격 장시간·Pi Endpoint·macOS/iOS. MPRIS/독점 ALSA/AppImage/deb 없음 |
 | 다른 저장소 — 추가안 5, 사용자 범용 요구 | Core/OpenSubsonic 직접·Windows/Linux 파일. `platforms/desktop/local-files.cjs`, `controller/src/api/musicProvider.ts` | Android 독립 로컬/SAF 음악·SMB/WebDAV·Plex/Jellyfin/Emby/Kodi/cloud. 공급자 철학을 모든 예시 서비스 동시 출시 약속으로 확대하지 않음 |
@@ -92,16 +92,16 @@
 | Windows0.3.88 독립 파일·엔진 포함 설치본40초 | **109.97 / 597.71MiB / 3.13%** | 해당 표본 USS150/140/130MiB·RSS600MiB 충족. USS100MiB·RSS550/400/300MiB 미달 |
 | Windows0.3.88 앱+frozen 로컬 Core 설치본40초 | **195.38 / 703.85MiB / 4.39%** | Core 포함 USS150MiB·RSS600MiB 미달 |
 | Linux0.3.87 WSLg llvmpipe 재생 중 한 시점 | **257.65 / 769.64MiB / 새 CPU 미측정** | 스냅샷, Windows 중앙값/네이티브 GPU/물리 DAC와 다른 조건. Linux 목표 미달 |
-| Android0.3.89 | **휴대폰 미측정·사용자 요청 보류** | PC 검사/버퍼 할당 상한/빌드는 실기기 목표 달성 근거 아님 |
+| Android0.3.89 | **휴대폰 미측정** | PC 검사/버퍼 할당 상한/빌드는 실기기 목표 달성 근거 아님 |
 
 Windows는 같은 생성180초 96kHz/24bit stereo FLAC·960px 커버·1240×822창·모든 곡 화면, 30초 예열 후40초다. 자식 엔진을 포함하며 메모리는 중앙값, CPU는 한 코어=100% 평균. 두 모드는 각 한 번, 작은 차이를 코드 개선율로 확정하지 않는다. RSS 합계에 공유 페이지 중복이 있다. 큰 실제 라이브러리/장시간/Android 배터리는 남아 있다. 서버 과거 수치/타 제품 표는 [성능](performance.ko.md), 설치본 표본/원인 분해는 [플레이어](player-optimization.ko.md)에 보존하며 좋은 후보값으로 설치본을 대체하지 않는다.
 
 ## 다음 개발과 완료 판정
 
-현재 사용자 우선순위인 **메모리·CPU·재생 안정성**을 먼저 진행한다. 큐/커버/응답 사본·참조 수명과 Core/Linux 원인을 비교하고 영향받는 검사와 같은 조건 실재생으로 판단한다. 음질·기능·샌드박스 축소나 RSS trim으로 목표 달성을 표시하지 않는다. 휴대폰 보류에 의존하지 않고 별도로 진행할 의미 있는 간격은 다음 순서다.
+현재 사용자 우선순위인 **메모리·CPU·재생 안정성**을 먼저 진행한다. 큐/커버/응답 사본·참조 수명과 Core/Linux 원인을 비교하고 영향받는 검사와 같은 조건 실재생으로 판단한다. 음질·기능·샌드박스 축소나 RSS trim으로 목표 달성을 표시하지 않는다. 휴대폰 실기기 검증과 별개로 진행할 작업은 다음 순서다.
 
 1. **음악 관계·판본·메타데이터 교정**: Work/ReleaseGroup/edition·출처·후보 승인·병합/분리/되돌리기를 beets 등 성숙 흐름과 비교해 Core/공통 화면에 구현한다. 현재 소개/폴더 그룹화보다 큰 원안 요구다.
-2. **캐시 자동 규칙·오프라인 품질**: 좋아요/아티스트/장르·스마트 보관, permanent/rolling·변환 품질/revision·원본 보호/공간/취소/재개를 공통 공급자 계약으로 구현한다. 최종 휴대폰 확인을 보류로 유지하고 공통 코드/파일 어댑터 개발은 진행할 수 있다.
+2. **캐시 자동 규칙·오프라인 품질**: 좋아요/아티스트/장르·스마트 보관, permanent/rolling·변환 품질/revision·원본 보호/공간/취소/재개를 공통 공급자 계약으로 구현한다. 최종 휴대폰 실기기 확인은 미완료로 유지하고 공통 코드/파일 어댑터 개발은 진행할 수 있다.
 
 3. **독립 Endpoint·관측/복구**: Core 세션과 별도 Agent 등록·페어링·heartbeat·형식/버퍼 보고·Controller 종료 뒤 재생을 기존 PlayerProvider/재생 엔진과 비교해 구현한다.
 

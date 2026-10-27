@@ -64,7 +64,7 @@ The shared connection chooser uses existing product logos. Original files are ke
 | Audiobookshelf | Audiobookshelf repository | GPL-3.0; original asset source and full license included |
 | Google Drive, OneDrive, pCloud | Respective official product sites/CDNs | Vendor copyrights and trademarks retained; no GPL relicensing or endorsement claimed |
 
-Generic folder, local Core, WebDAV and SMB icons continue to use Lucide.
+Generic folder, local Core, WebDAV and SMB icons continue to use Lucide. README compatibility grids reuse these source logos and add the official Navidrome/MusicBee icons and a generic Lucide folder; see [README icon sources and rights](docs/assets/compatibility/README.md).
 
 
 | Service or tool | Current integration | Licensing / source |
