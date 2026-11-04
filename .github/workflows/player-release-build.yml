@@ -73,6 +73,9 @@ jobs:
         run: npm --prefix controller ci && npm --prefix platforms/desktop ci
       - name: Verify signed update contract and Linux replacement
         run: node --test platforms/desktop/tests/player-updater.test.cjs platforms/desktop/tests/core-media.test.cjs platforms/desktop/tests/core-startup.test.cjs platforms/desktop/tests/connection-recovery.test.cjs
+      - name: Verify player resume, queue search and existing playback boundaries
+        working-directory: controller
+        run: node --test tests/player-recovery.test.mjs tests/playback.test.mjs tests/core-continuity.test.mjs tests/queueMove.test.mjs tests/queue-undo.test.mjs tests/browser-recovery.test.mjs
       - name: Obtain pinned metadata sources and build Core package
         run: |
           go -C server-go mod download all

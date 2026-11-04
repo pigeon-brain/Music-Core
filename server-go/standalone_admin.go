@@ -25,11 +25,15 @@ func (s *server) standaloneStatus(ctx context.Context, tx pgx.Tx, actor principa
 		return nil, err
 	}
 	c := s.lifecycle.config
+	storage, err := standaloneStorageStatus(ctx, tx, actor)
+	if err != nil {
+		return nil, err
+	}
 	mode := "token"
 	if trusted, ok := ctx.Value(trustedModeKey{}).(string); ok {
 		mode = trusted
 	}
-	return map[string]any{"user_id": actor.User, "admin": actor.Digest == hex.EncodeToString(s.adminDigest[:]), "auth_mode": mode, "library_count": libraries, "file_count": files,
+	return map[string]any{"user_id": actor.User, "admin": actor.Digest == hex.EncodeToString(s.adminDigest[:]), "auth_mode": mode, "library_count": libraries, "file_count": files, "storage": storage,
 		"protocols":            map[string]any{"core": map[string]any{"version": 1, "base": "/api"}, "opensubsonic": map[string]any{"version": "1.16.1", "base": "/rest"}},
 		"capabilities":         map[string]bool{"catalog": true, "nested_rules": true, "user_tags": true, "playback_sessions": s.playback != nil, "standard_saved_queue": true, "shared_queue": s.playback != nil, "direct_player_required": false, "server_playback": false, "dsp": false, "endpoints": false, "sonic_recommendations": s.discovery != nil && s.discovery.provider != nil, "playlist_mixer": true, "filter_presets": true, "autodj": s.playback != nil && s.playback.autodj != nil, "offline_manifest": s.offline != nil, "offline_history_progress": true},
 		"navidrome_configured": c.navidromeURL != "", "full_core_migrated": false}, nil

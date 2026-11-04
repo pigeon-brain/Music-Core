@@ -93,6 +93,7 @@ type Screen = {folderLocation: FolderLocation; page: Page; album: Album | null; 
   rule: Rule; appliedRule: Rule | null; name: string; limit: number; browse: BrowseState; scroll: {x: number; y: number}};
 
 type Status = {
+  storage?:{state:string;unavailable_libraries:number;available:number;missing:number;basis:'last_scan'};
   user_id: string;
   admin: boolean;
   file_count: number;
@@ -175,7 +176,8 @@ export function App() {
   const [reload, setReload] = useState(0);
   const provider = useMemo(() => directProvider(), []);
   const api = useMemo(() => provider ? createDirectApi(provider) : new CoreProvider(playerConnection?.id||location.origin,{ token: () => token, transport: NativeEndpoint.present() ? nativeTransport : undefined }).api, [token,provider]);
-  const playback = usePlayback(api, !!status || desktopOfflineEntered, setError, token, !!status);
+  const playback = usePlayback(api, !!status || desktopOfflineEntered, setError, token, !!status,
+    status&&!provider?JSON.stringify([playerConnection?.id||location.origin,status.user_id]):'');
   const [pageSize, setPageSize] = usePageSize();
   const currentPageSize = useRef(pageSize); currentPageSize.current = pageSize;
   const fullCollection = page === 'playlist' || page === 'album';
@@ -546,7 +548,7 @@ export function App() {
     {label:title},
   ];
   const libraryContent = status ? <>
-    <LibraryStorage libraries={libraries.filter(l=>!status.admin||l.kind!=='navidrome')} admin={status.admin} busy={!!busy} scanJobs={scanJobs} scanSettings={scanSettings} navidromeConfigured={status.navidrome_configured}
+    <LibraryStorage api={api} libraries={libraries.filter(l=>!status.admin||l.kind!=='navidrome')} admin={status.admin} busy={!!busy} scanJobs={scanJobs} scanSettings={scanSettings} navidromeConfigured={status.navidrome_configured}
       scan={id=>void run(async()=>{
         const result=await api<ScanJob>(`/libraries/${id}/scans`,'POST');
         runningScans.current.add(result.id);kickScanPoll.current();setScanJobs(jobs=>[result,...jobs.filter(j=>j.id!==result.id)]);
@@ -780,6 +782,8 @@ export function App() {
             </button>
           </div>
         )}
+        {page==='home'&&!!status.storage?.unavailable_libraries&&<section className="settings-card" role="status"><h2>음악 저장소 연결 확인 필요</h2><p>마지막 스캔에서 저장소 {status.storage.unavailable_libraries}개에 접근하지 못했습니다. 기존 음악 목록과 청취 기록은 유지됩니다.</p><button onClick={()=>{sessionStorage.setItem('music-core.settings-tab','storage');navigate('player-settings');}}>저장소 상태 확인</button></section>}
+        {page==='home'&&playback.restoredSession===playback.state?.id&&playback.state?.current&&!playback.state.output.connected&&<section className="settings-card core-resume" aria-label="마지막 재생 이어 듣기"><h2>마지막 재생 이어 듣기</h2><p>{display(playback.state.current.track.metadata.title)} · {duration(playback.state.position)} · {playback.state.name}</p><button className="primary" disabled={playback.busy} onClick={()=>void run(playback.resumeCore)}><Play size={18}/>이어서 재생</button></section>}
         {status.admin && status.library_count === 0 && page === 'home' && <section className="settings-card"><h2>음악 저장소 추가</h2><p>등록된 저장소가 없습니다. 음악 폴더 또는 Navidrome 서버를 연결하세요.</p><button className="primary" onClick={()=>{sessionStorage.setItem('music-core.settings-tab','storage');navigate('player-settings');}}>저장소 설정</button></section>}
         {(page === 'artist' || page === 'artist-albums') && artist && <ArtistInfo key={artist.id||artist.name} api={api} artist={artist} admin={status.admin&&!provider} open={openArtist} reload={reload}/>}
         {page === 'playlist-files' ? <PlaylistFiles key={`${status.user_id}:${playlist?.id||'import'}:${playlist?.version||0}`} api={api} userId={status.user_id} libraries={libraries} playlist={playlist} close={()=>back()} saved={p=>{navigate('playlist',p);setMessage('재생목록을 가져왔습니다.');void run(refresh);}}/>

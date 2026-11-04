@@ -163,7 +163,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveSubsonic(w, r) {
 		return
 	}
-	if s.serveStandaloneAdmin(w, r) || s.serveStandaloneController(w, r) {
+	if s.serveLibraryDiagnostics(w, r) || s.serveStandaloneAdmin(w, r) || s.serveStandaloneController(w, r) {
 		return
 	}
 	if s.serveStandaloneHealth(w, r) {

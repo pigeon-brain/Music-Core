@@ -1,22 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import ts from 'typescript';
-
+import {build} from 'esbuild';
+import {fileURLToPath} from 'node:url';
 async function sourceModule(path) {
-  let text = await readFile(new URL(path, import.meta.url), 'utf8');
-  if(text.includes("from './streamQuality'")) {
-    const quality=await readFile(new URL('../src/playback/streamQuality.ts',import.meta.url),'utf8');
-    const compiled=ts.transpileModule(quality,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-    text=text.replace("from './streamQuality'",`from 'data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}'`);
-  }
-  if(text.includes("from './types'")) {
-    const types=await readFile(new URL('../src/playback/types.ts',import.meta.url),'utf8');
-    const compiled=ts.transpileModule(types,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-    text=text.replace("from './types'",`from 'data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}'`);
-  }
-  const { outputText } = ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
-  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+  const compiled=await build({entryPoints:[fileURLToPath(new URL(path,import.meta.url))],bundle:true,write:false,platform:'node',format:'esm'});
+  return import(`data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].contents).toString('base64')}`);
 }
 const { BrowserEndpoint } = await sourceModule('../src/playback/BrowserEndpoint.ts');
 const { mergeState, queueHint } = await sourceModule('../src/playback/types.ts');

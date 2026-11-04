@@ -14,10 +14,11 @@ import {sessionEvents} from './sessionEvents';
 import {continuityFor} from './coreContinuity';
 import {isDirectConnection} from '../connectionBridge';
 import { mergeState, queueHint } from './types';
+import {rememberSession,rememberedSession,resumeServerSession} from './sessionMemory';
 import { assertQueueGuard, type QueueGuard } from './queueMove';
 import type { Action, ActionValues, Api, ClaimResult, CommandResult, PlaybackState, QueueSource, SessionSummary } from './types';
 
-export function usePlayback(api: Api, enabled: boolean, onError: (message: string) => void, token = '', networkAvailable = true) {
+export function usePlayback(api: Api, enabled: boolean, onError: (message: string) => void, token = '', networkAvailable = true, sessionScope = '') {
   // Reconnecting changes access to Core, not the lifetime of the local audio
   // adapter. Keep a playing saved queue mounted while the online shell returns.
   const networkAvailableRef = useRef(networkAvailable);
@@ -28,6 +29,9 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
   const [connected, setConnected] = useState(false);
   const stateRef = useRef<PlaybackState | null>(null);
   const coreSession=useRef<string|null>(null);
+  const memoryScope=useRef('');
+  if(sessionScope)memoryScope.current=sessionScope;
+  const [restoredSession,setRestoredSession]=useState<string|null>(null);
   const receivedAt = useRef(performance.now());
   const endpoint = useRef<BrowserEndpoint | NativeEndpoint | null>(null);
   const audio = useRef<HTMLAudioElement>(null);
@@ -44,7 +48,10 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       try { sessionStorage.setItem('music-core.playback-session', incoming.id); } catch { /* Storage can be disabled. */ }
     }
     const next = mergeState(stateRef.current, incoming);
-    if(!next.device_offline&&!isDirectConnection())coreSession.current=next.id;
+    if(!next.device_offline&&!isDirectConnection()){
+      coreSession.current=next.id;
+      try{rememberSession(localStorage,memoryScope.current,next.id);}catch{/* Storage may be disabled. */}
+    }
     const previous=stateRef.current;
     if(previous?.output.id===clientId.current && next.output.id!==clientId.current)tools.cancel();
     if(previous?.id!==next.id||!pending.current&&!undo.current.canUndo(next))undo.current.clear();
@@ -143,7 +150,9 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
         }
         if (!stateRef.current) {
           let selected: string | null = null;
-          try { selected = sessionStorage.getItem('music-core.playback-session'); } catch { /* Use the default session. */ }
+          try { selected = !isDirectConnection()?rememberedSession(localStorage,memoryScope.current):null; } catch { /* Storage can be disabled. */ }
+          // A scoped persistent choice replaces the old unscoped sessionStorage
+          // value. The server rechecks ownership before returning this session.
           if (adapter instanceof NativeEndpoint && adapter.sessionId) selected = adapter.sessionId;
           let initial: PlaybackState;
           try {
@@ -154,6 +163,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
           }
           if (stopped || epoch !== generation.current) return;
           ingest(initial);
+          if(selected===initial.id&&!initial.device_offline&&initial.current&&initial.queue_count&&!initial.output.connected)setRestoredSession(initial.id);
         } else if(!notified)await refresh();
         if (!stopped && (performance.now() - listUpdated > 60000 || listUpdated === 0)) {
           const list = await api<SessionSummary[]>('/playback/sessions');
@@ -219,6 +229,7 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
       stateRef.current = null;
       undo.current.clear();
       setState(null);
+      setRestoredSession(null);
       setConnected(false);
     };
   }, [enabled, api, ingest, refresh, onError, token]);
@@ -242,6 +253,12 @@ export function usePlayback(api: Api, enabled: boolean, onError: (message: strin
   },[state?.output.id,state?.output.connected]);
 
   return {
+    restoredSession,
+    resumeCore:()=>exclusive(async()=>{
+      const epoch=generation.current;
+      if(await resumeServerSession({getState:()=>stateRef.current,valid:()=>epoch===generation.current,refresh,
+        owns:()=>!!endpoint.current?.owns(),prepare:()=>tools.resume(),claim:()=>claimOutput(false),play:()=>issue('play'),clientId:clientId.current}))setRestoredSession(null);
+    }),
     returnToCore: () => exclusive(async()=>{
       tools.cancel();
       if(NativeEndpoint.present())await import('./NativeEndpoint').then(({nativeRequest})=>nativeRequest('continuity-exit'));

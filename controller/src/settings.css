@@ -42,3 +42,7 @@
 .signal-path-compact .signal-node{width:30px;height:30px}.signal-path-compact .signal-node svg{width:17px;height:17px}.signal-path-compact .signal-stage:not(:last-child):before{left:14px;top:30px}
 .signal-path-compact .signal-stage summary{min-height:30px}.signal-path-compact .signal-stage-label{margin-bottom:3px;font-size:11px}.signal-path-compact .signal-stage-copy strong{font-size:12px}
 .signal-path-compact .signal-stage details:not([open]) .signal-stage-copy small{display:none}.signal-path-compact .signal-footnote{padding-top:10px;line-height:1.6}
+.library-diagnostics {margin-block:12px;min-width:0;}
+.missing-assets {max-height:340px;overflow:auto;padding-inline-start:20px;}
+.missing-assets li {padding-block:6px;}
+.missing-assets code {display:block;overflow-wrap:anywhere;white-space:normal;font-size:12px;}

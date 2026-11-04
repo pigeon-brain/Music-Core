@@ -1,14 +1,17 @@
 import {useState} from 'react';
 import {ChevronDown, Folder, FolderPlus, Plus, RefreshCw} from 'lucide-react';
 import type {Library, ScanJob} from './types';
+import type {Api} from './playback/types';
+import LibraryDiagnostics from './LibraryDiagnostics';
+import {libraryStatus} from './libraryStatus';
 
 type ScanSettings = {interval_seconds:number;scan_on_startup:boolean;schedule_error:string|null};
-type Props = {libraries:Library[];admin:boolean;busy:boolean;scanJobs:ScanJob[];scanSettings:ScanSettings|null;
+type Props = {api?:Api;libraries:Library[];admin:boolean;busy:boolean;scanJobs:ScanJob[];scanSettings:ScanSettings|null;
   navidromeConfigured:boolean;scan:(id:string)=>void;add:(value:{name:string;path:string})=>void;
   link:(id:string,verify:boolean)=>void};
 const statuses:Record<string,string>={queued:'스캔 대기',running:'스캔 중',complete:'스캔 완료',partial:'일부 파일 확인 필요',failed:'스캔 실패',interrupted:'스캔 중단',not_scanned:'스캔 전'};
 
-export default function LibraryStorage({libraries,admin,busy,scanJobs,scanSettings,navidromeConfigured,scan,add,link}:Props) {
+export default function LibraryStorage({api,libraries,admin,busy,scanJobs,scanSettings,navidromeConfigured,scan,add,link}:Props) {
   const [draft,setDraft]=useState({name:'음악',path:''});
   const [verify,setVerify]=useState<Record<string,boolean>>({});
   return <div className="storage-libraries">
@@ -18,11 +21,12 @@ export default function LibraryStorage({libraries,admin,busy,scanJobs,scanSettin
       const job=scanJobs.find(j=>j.library_id===l.id);
       const active=job&&['queued','running'].includes(job.status);
       return <details className="storage-disclosure library-card" key={l.id}>
-        <summary><Folder size={20}/><strong>{l.name}</strong><span className={`badge ${l.status==='complete'?'good':''}`}>{statuses[job?.status||l.status]||l.status}</span><ChevronDown size={17} className="disclosure-chevron"/></summary>
+        <summary><Folder size={20}/><strong>{l.name}</strong><span className={`badge ${l.status==='complete'?'good':''}`}>{libraryStatus(l,job)}</span><ChevronDown size={17} className="disclosure-chevron"/></summary>
         <div className="storage-disclosure-body">
           <p className="mono small muted">{l.kind==='navidrome'?'Navidrome 음악 저장소':l.path||'접근 허용된 라이브러리'}</p>
           <p className="small">마지막 스캔: {l.last_scan?new Date(l.last_scan).toLocaleString():'아직 스캔하지 않았습니다'}</p>
           {admin&&<>
+            {api&&<LibraryDiagnostics api={api} id={l.id}/>}
             <button disabled={busy||!!active} onClick={()=>scan(l.id)}><RefreshCw size={15}/>다시 스캔</button>
             {job&&<p className="small" role="status">{statuses[job.status]||job.status}{job.status==='running'&&` · 읽은 곡 ${job.progress.files_read??0} · 변경 없음 ${job.progress.unchanged??0} · ${((job.progress.bytes_read??0)/1024**3).toFixed(1)} GiB`}{job.error&&` · ${job.error}`}</p>}
             {navidromeConfigured&&l.kind!=='navidrome'&&<details className="storage-source-link"><summary>Navidrome 원본 곡 연결</summary>

@@ -1,6 +1,7 @@
 import {isDirectConnection} from '../connectionBridge';
 import {continuityFor} from './coreContinuity';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo,useRef, useState } from 'react';
+import {searchQueue} from './queueSearch';
 import { Undo2, ListMusic, Pause, Play, SkipBack, SkipForward, X, MonitorSpeaker, Settings, ChevronRight, Repeat, Repeat1, Shuffle, Volume2, VolumeX } from 'lucide-react';
 import { display, duration } from '../types';
 import { stateLabel } from './types';
@@ -41,11 +42,14 @@ export function OutputControls({ client, run }: Props) {
 export function PlaybackQueue({ client, run }: Props) {
   const [pageSize, setPageSize] = usePageSize();
   const [name, setName] = useState('');
+  const [query,setQuery]=useState('');
   const state = client.state, entries = state?.queue || [];
+  const matches=useMemo(()=>query.trim()?searchQueue(entries,query):undefined,[entries,query]);
+  const total=matches?.length??entries.length;
   const [page, setPage] = useState<{session: string; offset: number} | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const currentIndex = entries.findIndex(entry => entry.id === state?.current_entry_id);
-  const offset = pageOffset(page?.session === state?.id ? page?.offset || 0 : Math.max(0, currentIndex), entries.length, pageSize);
+  const currentIndex = matches?matches.findIndex(row=>row.entry.id===state?.current_entry_id):entries.findIndex(entry => entry.id === state?.current_entry_id);
+  const offset = pageOffset(page?.session === state?.id ? page?.offset || 0 : Math.max(0, currentIndex), total, pageSize);
   // Latch the initial current-song page; transport polling must not pull the user away.
   useEffect(() => { if (state) setPage(previous => previous?.session === state.id && previous.offset === offset
     ? previous : {session: state.id, offset}); }, [state?.id, offset]);
@@ -69,10 +73,11 @@ export function PlaybackQueue({ client, run }: Props) {
       <button disabled={client.busy || !entries.length} onClick={() => run(() => client.act('clear'))}>큐 비우기</button></div>
     {state.auto_dj?.enabled&&<p role="status">AutoDJ · {state.auto_dj.recipe_name} · {state.auto_dj.message}</p>}
     {!entries.length && <div className="empty"><ListMusic size={38} /><h3>큐가 비어 있습니다</h3><p>곡·앨범·재생목록의 ‘큐에 추가’ 버튼으로 추가합니다.</p></div>}
-    <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={entries.length} change={changePage} disabled={client.busy} label="재생 큐 페이지" />
+    {!!entries.length&&<div className="queue-search"><input type="search" aria-label="재생 큐 검색" placeholder="제목·아티스트·앨범으로 큐 검색" value={query} onChange={e=>{setQuery(e.target.value);if(state)setPage({session:state.id,offset:0});}}/>{query&&<button onClick={()=>{setQuery('');if(state)setPage({session:state.id,offset:0});}}>검색 지우기</button>}{matches&&<p role="status">검색 결과 {total.toLocaleString()}곡 · 전체 큐 {entries.length.toLocaleString()}곡</p>}</div>}
+    <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={total} change={changePage} disabled={client.busy} label="재생 큐 페이지" />
     <AutomaticRecommendation client={client} run={run}/>
-    <QueueList client={client} offset={offset} size={pageSize} changePage={changePage}/>
-    <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={entries.length} change={changePage} disabled={client.busy} label="재생 큐 아래 페이지" />
+    <QueueList client={client} offset={offset} size={pageSize} changePage={changePage} matches={matches}/>
+    <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={total} change={changePage} disabled={client.busy} label="재생 큐 아래 페이지" />
   </section>;
 }
 
