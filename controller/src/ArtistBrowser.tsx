@@ -1,3 +1,4 @@
+import ArtistReview from './ArtistReview';
 import ListPagination, {usePageSize} from './ListPagination';
 import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
@@ -9,9 +10,11 @@ import type { Api } from './playback/types';
 
 export type ArtistRef = {id?: string; name: string};
 type Artist = ArtistRef & { musicbrainz_id?: string | null; tracks: number; albums: number; cover_id: string };
-export default function ArtistBrowser({ api, open, browse, changed, ready }: { api: Api; open: (artist: ArtistRef) => void; browse: {query: string; sort: string; offset: number}; changed: (value: {query: string; sort: string; offset: number}) => void; ready: () => void }) {
+export default function ArtistBrowser({ api, open, browse, changed, ready, admin = false }: { admin?: boolean; api: Api; open: (artist: ArtistRef) => void; browse: {query: string; sort: string; offset: number}; changed: (value: {query: string; sort: string; offset: number}) => void; ready: () => void }) {
+  const [review, setReview] = useState(false);
+  const reviewing = admin && review;
   const {artistView: view} = useDisplayPreferences();
-  const gridZoom = useAlbumGridZoom(view !== 'list');
+  const gridZoom = useAlbumGridZoom(view !== 'list' && !reviewing);
   const [pageSize, setPageSize] = usePageSize();
   const changePage = (offset: number) => { changed({...browse, offset}); window.scrollTo({top: 0, behavior: 'instant'}); };
   const {query, offset: requestedOffset} = browse;
@@ -20,6 +23,7 @@ export default function ArtistBrowser({ api, open, browse, changed, ready }: { a
   const [result, setResult] = useState<{ items: Artist[]; total: number }>({ items: [], total: 0 });
   const previousQuery = useRef(query);
   useEffect(() => {
+    if (reviewing) return;
     const delay = previousQuery.current === query ? 0 : 180;
     previousQuery.current = query;
     const abort = new AbortController();
@@ -28,10 +32,11 @@ export default function ArtistBrowser({ api, open, browse, changed, ready }: { a
       .then(v => { if (!abort.signal.aborted) setResult(v); }).catch(e => { if (!abort.signal.aborted) { setError(e.message); setResult({items: [], total: 0}); } })
       .finally(() => { if (!abort.signal.aborted) setLoading(false); }); }, delay);
     return () => { abort.abort(); clearTimeout(timer); };
-  }, [api, query, offset, pageSize]);
-  useEffect(() => { if (!loading) ready(); }, [loading, result, ready]);
+  }, [api, query, offset, pageSize, reviewing]);
+  useEffect(() => { if (!loading && !reviewing) ready(); }, [loading, result, ready, reviewing]);
+  if (reviewing) return <ArtistReview api={api} open={open} close={() => setReview(false)}/>;
   return <section className="artist-browser"><div className="browse-toolbar"><div className="search"><Search size={18}/><input aria-label="아티스트 검색" placeholder="아티스트 검색" value={query}
-    onChange={e => { changed({...browse, query: e.target.value, offset: 0}); }}/></div><span role="status">{loading ? '불러오는 중…' : `${result.total}명`}</span></div>
+    onChange={e => { changed({...browse, query: e.target.value, offset: 0}); }}/></div>{admin && <button onClick={() => setReview(true)}>정리 검토</button>}<span role="status">{loading ? '불러오는 중…' : `${result.total}명`}</span></div>
     {error && <p className="notice error" role="alert">{error}</p>}
     <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={result.total} change={changePage} disabled={loading} label="아티스트 위 페이지" />
     {view === 'list' ? <div className="artist-table-scroll" aria-busy={loading}><table className="artist-table"><thead><tr><th aria-label="커버"/><th>아티스트</th><th>앨범</th><th>곡 수</th></tr></thead><tbody>{result.items.map(artist => <tr key={artist.id || artist.name}>
