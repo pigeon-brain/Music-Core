@@ -92,7 +92,7 @@ MusicBee와 Navidrome에서 쌓은 좋아요·별점·재생 횟수를 가져올
 
 ## 설치와 시작
 
-**개발 미리보기.** 비공개 저장소에 접근할 수 있는 계정으로 [0.4.5 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.5)에서 Windows 설치 파일·Linux AppImage·Go Core·기존 서명의 Android APK와 대응 소스를 받습니다. 기존 portable 앱은 설치형으로 한 번 전환하고 이후 앱에서 다운로드·검증·설치 및 재시작으로 파일을 교체합니다. Android는 기존 앱을 삭제하지 않고 시스템 업데이트 설치를 승인합니다. 설정과 저장한 음악을 유지하며 안내는 닫거나 나중으로 미룰 수 있습니다. [설치형 업데이트](docs/player-installer-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
+**개발 미리보기.** 비공개 저장소에 접근할 수 있는 계정으로 [0.4.6 Release](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.6)에서 Windows 설치 파일·Linux AppImage·Go Core·기존 서명의 Android APK와 대응 소스를 받습니다. 기존 portable 앱은 설치형으로 한 번 전환하고 이후 앱에서 다운로드·검증·설치 및 재시작으로 파일을 교체합니다. Android는 기존 앱을 삭제하지 않고 시스템 업데이트 설치를 승인합니다. 설정과 저장한 음악을 유지하며 안내는 닫거나 나중으로 미룰 수 있습니다. [설치형 업데이트](docs/player-installer-updates.ko.md) · [버전 관리와 배포](docs/releases.ko.md) · [변경 기록](CHANGELOG.md)
 
 곡 전환 준비와 저장 원본을 사용하는 자동 온라인·오프라인 이어 듣기의 동작·검증 범위는 [플레이어 이어 듣기](docs/player-continuity.ko.md)에 정리했습니다.
 

@@ -94,7 +94,7 @@ Screenshots show actual running apps. Menu details may differ between the captur
 
 ## Install and get started
 
-**Development preview.** With access to this private repository, download [0.4.5 installers](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.5), Go Core packages, and Android APK from GitHub Releases. Switch an older portable desktop build to the Windows installer or Linux AppImage once; subsequent installer builds support download, verification, replacement, and restart from the app. Android updates the existing app through its system installation confirmation. Settings and saved music are retained, and update prompts can be dismissed. [Installer updates](docs/player-installer-updates.ko.md) · [Version management](docs/releases.ko.md) · [Changelog](CHANGELOG.md). Setup and build documentation is currently in Korean.
+**Development preview.** With access to this private repository, download [0.4.6 installers](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.6), Go Core packages, and Android APK from GitHub Releases. Switch an older portable desktop build to the Windows installer or Linux AppImage once; subsequent installer builds support download, verification, replacement, and restart from the app. Android updates the existing app through its system installation confirmation. Settings and saved music are retained, and update prompts can be dismissed. [Installer updates](docs/player-installer-updates.ko.md) · [Version management](docs/releases.ko.md) · [Changelog](CHANGELOG.md). Setup and build documentation is currently in Korean.
 
 - [Getting started](docs/getting-started.ko.md)
 - [Development and builds](docs/development.ko.md)

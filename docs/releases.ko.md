@@ -1,5 +1,12 @@
 # 버전과 배포 파일 관리
 
+## 0.4.6 · 저장곡 시작·재생 복구·저장소 진단
+
+[0.4.6 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.6). 소스 `86a573141002a5eb33f080c02ffd403b8677ea92`, 트리 `a4419505e1c5b870b88c7de3b12e31ceaca00bb2`. Windows 설치형·Linux AppImage·기존 서명 Android versionCode114·Go Core·대응 소스·서명된 업데이트 안내 13개를 게시하고 파일 크기·SHA-256·같은 Controller 39개를 확인했다.
+
+운영 Go·공통 웹·설치형 업데이트 채널에 적용했다. 기존 DB·인증·음악·재생목록·청취 기록을 보존했고 원본 구간 전송·HTTPS·설치 파일 전체 HTTP 해시를 확인했다. 설치형 앱은 각 기기에서 새 업데이트를 설치해야 반영된다. 휴대폰 실기기·물리 오디오 출력은 이번 확인 범위에 포함하지 않는다. [재생 복구·저장소 진단](player-recovery-and-comparison.ko.md) · [저장곡 시작](desktop-offline-startup.ko.md).
+
+
 ## 0.4.5 · 공통 플레이어 배치
 
 [0.4.5 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.5). 소스 `fb5fc8a6f1ee7d9dd65b6cb623aafca151370855`, 트리 `f7d1adc0b10775ca7764398a970e30583965e2d2`. Windows 설치형·Linux AppImage·기존 서명 Android APK·Go Core·대응 소스·서명된 업데이트 안내를 게시하고 첨부13개의 크기·SHA256·태그를 재확인했다. 이전 게시 파일은 변경하지 않았다.
