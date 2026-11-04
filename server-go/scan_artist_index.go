@@ -33,7 +33,7 @@ type scanArtistIndexRow struct {
 const scanArtistWhitespace = `[\x09-\x0d\x1c-\x20\x{85}\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}]`
 
 // Python re.I also treats dotted/dotless I as i; RE2's SimpleFold does not.
-var scanArtistExplicit = regexp.MustCompile(`(?i)^(?:[;；]` + scanArtistWhitespace + `+|、` + scanArtistWhitespace + `*|` + scanArtistWhitespace + `+(?:feat\.?|ft\.?|featur[iİı]ng)` + scanArtistWhitespace + `+)`)
+var scanArtistExplicit = regexp.MustCompile(`(?i)^(?:[;；]` + scanArtistWhitespace + `+|、` + scanArtistWhitespace + `*|` + scanArtistWhitespace + `+(?:(?:feat|ft)\.` + scanArtistWhitespace + `*|(?:feat|ft|featur[iİı]ng)` + scanArtistWhitespace + `+))`)
 
 func scanArtistStrings(value any) []any {
 	values, ok := value.([]any)

@@ -38,8 +38,11 @@ type scanLocalArtistResolution struct {
 	identified     map[string]string
 }
 
-var scanLocalArtistAmbiguous = regexp.MustCompile(`(?i)^(?:` + scanArtistWhitespace + `+&` + scanArtistWhitespace + `+|[,，]` + scanArtistWhitespace + `+|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
-var scanLocalArtistContextAmbiguous = regexp.MustCompile(`(?i)(?:` + scanArtistWhitespace + `+&` + scanArtistWhitespace + `+|,` + scanArtistWhitespace + `+|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
+// Compact joiners are ambiguous until every component is independently known.
+// Use the same joiner set for context discovery so a combined name cannot
+// establish itself as evidence. Structured names and explicit IDs stay literal.
+var scanLocalArtistAmbiguous = regexp.MustCompile(`(?i)^(?:` + scanArtistWhitespace + `*&` + scanArtistWhitespace + `*|[,，;；]` + scanArtistWhitespace + `*|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
+var scanLocalArtistContextAmbiguous = regexp.MustCompile(`(?i)(?:&|[,，;；]|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
 
 func scanLocalArtistParts(name string, known map[string]bool) []string {
 	if explicit := scanArtistSplit(name); len(explicit) > 1 {
@@ -157,7 +160,10 @@ func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexR
 	if err != nil {
 		return nil, false, err
 	}
-	if old.Override == nil && next.FileCredits["evidence"] == nil {
+	if old.Override == nil {
+		// Online evidence protects credited names and explicit IDs. Other roles
+		// may still inherit an unambiguous identity, as with plain file credits.
+		hasEvidence := next.FileCredits["evidence"] != nil
 		credits, ok := next.Values["artist_credits"].([]any)
 		if !ok {
 			return nil, false, errors.New("invalid artist credit projection")
@@ -168,7 +174,7 @@ func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexR
 			name := c["name"].(string)
 			role := c["role"].(string)
 			parts := []string{name}
-			if c["musicbrainz_id"] == nil && c["source"] != "artists_tag" && !resolution.literal[normalized(name)] {
+			if !hasEvidence && c["musicbrainz_id"] == nil && c["source"] != "artists_tag" && !resolution.literal[normalized(name)] {
 				parts = scanLocalArtistParts(name, resolution.known)
 			}
 			for _, part := range parts {
@@ -195,9 +201,13 @@ func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexR
 		next.Values = scanLocalArtistProject(resolved, tags, next.Values["artist_credit_issues"])
 	}
 	before, err := scanArtistHash([]any{old.Values, old.FileCredits})
-	if err != nil { return nil, false, err }
+	if err != nil {
+		return nil, false, err
+	}
 	after, err := scanArtistHash([]any{next.Values, next.FileCredits})
-	if err != nil { return nil, false, err }
+	if err != nil {
+		return nil, false, err
+	}
 	if before == after {
 		return old, false, nil
 	}
@@ -660,9 +670,21 @@ func scanLocalAlbumConflict(ctx context.Context, tx pgx.Tx, ids []string) (bool,
 	// Release FK checks serialize newly inserted manual state while signatures
 	// and copies are evaluated. Writers must also fence redirect resolution.
 	locked, err := tx.Query(ctx, `SELECT id FROM releases WHERE id=ANY($1::text[]) ORDER BY id FOR UPDATE`, ids)
-	if err != nil { return false, err }
-	for locked.Next() { var id string; if err=locked.Scan(&id);err!=nil{locked.Close();return false,err} }
-	err=locked.Err();locked.Close();if err!=nil{return false,err}
+	if err != nil {
+		return false, err
+	}
+	for locked.Next() {
+		var id string
+		if err = locked.Scan(&id); err != nil {
+			locked.Close()
+			return false, err
+		}
+	}
+	err = locked.Err()
+	locked.Close()
+	if err != nil {
+		return false, err
+	}
 	// Lock state rows before comparing signatures. Artwork data stays in SQL.
 	for _, table := range []string{"album_user_state", "artwork_states", "artwork_overrides"} {
 		rows, err := tx.Query(ctx, `SELECT user_id,release_id FROM `+table+` WHERE release_id=ANY($1::text[]) FOR UPDATE`, ids)

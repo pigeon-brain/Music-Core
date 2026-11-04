@@ -13,12 +13,13 @@ export function suggestArtistSplit(name:string, separator='auto') {
     if(pairs[char]){stack.push(pairs[char]);continue;}
     if(closes.has(char)){if(stack.pop()!==char)return name.trim()?[name.trim()]:[];continue;}
     if(stack.length)continue;
-    const match=separator==='auto'?/^(?:、|[;；]\s+|\s+(?:feat\.?|ft\.?|featuring)\s+)/i.exec(name.slice(i))?.[0]
+    const match=separator==='auto'?/^(?:、|[;；]\s+|\s+(?:(?:feat|ft)\.\s*|(?:feat|ft|featuring)\s+))/i.exec(name.slice(i))?.[0]
       :separator&&name.startsWith(separator,i)?separator:undefined;
     if(match){parts.push(name.slice(start,i));i+=match.length-1;start=i+1;}
   }
   if(stack.length)return name.trim()?[name.trim()]:[];
   parts.push(name.slice(start));
+  if(separator==='auto'&&parts.some(value=>!value.trim()))return name.trim()?[name.trim()]:[];
   return [...new Set(parts.map(v=>v.trim()).filter(Boolean))];
 }
 type Preview={tracks:number;names:string[];revision:string};
