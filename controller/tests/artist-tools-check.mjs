@@ -8,6 +8,17 @@ try{
  await page.getByRole('button',{name:'아티스트 분리',exact:true}).click();await page.getByRole('button',{name:'분리 적용',exact:true}).waitFor();
  const names=(await page.getByLabel('분리할 이름',{exact:false}).inputValue()).split('\n');assert.equal(names.length,5);assert.ok(names.every(name=>name.includes('CV.')));
  await page.getByLabel('구분자',{exact:true}).selectOption('、');assert.equal((await page.getByLabel('분리할 이름',{exact:false}).inputValue()).split('\n').length,5);
+ const applySplit=page.getByRole('button',{name:'분리 적용',exact:true});
+ assert.equal(await applySplit.isDisabled(),true);
+ await page.getByRole('button',{name:'변경 미리보기',exact:true}).click();
+ await page.getByRole('heading',{name:'Synthetic track 1',exact:true}).waitFor();
+ assert.equal(await applySplit.isEnabled(),true);
+ await page.getByRole('navigation',{name:'분리 미리보기 페이지'}).getByRole('button',{name:'다음',exact:true}).click();
+ await page.getByRole('heading',{name:'Synthetic track 21',exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>window.artistTools.calls.filter(c=>c.path.includes('/split-preview?')).at(-1).body.preview_revision),'reviewed');
+ await page.getByLabel('분리할 이름',{exact:false}).fill('New A\nNew B');
+ assert.equal(await applySplit.isDisabled(),true);
+ assert.equal(await page.getByRole('region',{name:'곡별 분리 미리보기'}).count(),0);
  await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'detached'});assert.equal(await page.getByRole('button',{name:'아티스트 분리',exact:true}).evaluate(e=>document.activeElement===e),true);
  await page.getByRole('button',{name:'소개·사진 연결',exact:true}).click();const input=page.getByLabel('검색할 아티스트 이름',{exact:true});
  await input.fill('タイキシャトル');await page.getByRole('button',{name:'후보 검색',exact:true}).click();await page.getByRole('radio').first().waitFor();
@@ -24,5 +35,5 @@ try{
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await heading.evaluate(e=>e.getBoundingClientRect().height<=parseFloat(getComputedStyle(e).lineHeight)*2+1),true);assert.equal(await heading.getAttribute('title'),fullName);
  await page.getByRole('button',{name:'소개·사진 연결',exact:true}).click();await input.fill('タイキシャトル');await page.getByRole('button',{name:'후보 검색',exact:true}).click();await page.getByRole('radio').first().waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await mkdir('../output/playwright',{recursive:true});await page.screenshot({path:'../output/playwright/artist-tools-mobile-96.png',fullPage:true});assert.deepEqual(errors,[]);
- console.log('PASS bracket-aware split/CV preservation/Escape focus; no-MBID manual candidate search and explicit link; profile refresh; inert biography; search failure/retry; stale search/save ignored and aborted on artist switch; mobile long-name containment');
+ console.log('PASS per-track preview, paging and invalidation; bracket-aware split/CV preservation/Escape focus; no-MBID manual candidate search and explicit link; profile refresh; inert biography; search failure/retry; stale search/save ignored and aborted on artist switch; mobile long-name containment');
 }finally{await browser?.close();await server.close();}

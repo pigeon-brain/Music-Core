@@ -8,6 +8,14 @@ declare global{interface Window{artistTools:{calls:{path:string;method:string;bo
 window.artistTools={calls:[],deferSave:false};
 const api=(async(path,method='GET',body,options)=>{
  window.artistTools.calls.push({path,method,body,signal:options?.signal});const id=path.split('/')[3];
+ if(path.includes('/split-preview?')){
+  const offset=Number(new URLSearchParams(path.split('?')[1]).get('offset'));
+  const {names}=body as {names:string[]};
+  return {total:25,page_size:20,preview_revision:'reviewed',items:[{
+   id:'sample-'+offset,title:'Synthetic track '+(offset+1),manual:false,
+   before:[{name:longName,role:'primary'}],after:names.map(name=>({name,role:'primary'})),
+  }]};
+ }
  if(path.endsWith('/split'))return method==='POST'?{artists:[{id:'split',name:'タイキシャトル(CV.大坪由佳)'}]}:{tracks:25,names:[],revision:'one'};
  if(path.endsWith('/info/search')){if((body as {query:string}).query==='error')throw Error('후보 검색 실패');if((body as {query:string}).query==='slow')return await new Promise(resolve=>{window.artistTools.resolveSearch=()=>resolve(candidateResult);});return candidateResult;}
  if(path.endsWith('/info')){const value={...detail(id),info:{musicbrainz_id:(body as {musicbrainz_id?:string}).musicbrainz_id||first,biography:'<b>Biography text</b><img src="bad" onerror="window.artInjected=true">',links:[]}};if(window.artistTools.deferSave)return await new Promise(resolve=>{window.artistTools.resolveSave=()=>resolve(value);});return value;}

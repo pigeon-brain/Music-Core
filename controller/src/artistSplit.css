@@ -2,3 +2,8 @@
 .artist-split-modal header{justify-content:space-between}.artist-split-modal h2{margin:0}.artist-split-modal label{display:grid;gap:8px;margin:18px 0}.artist-split-modal textarea{resize:vertical;width:100%;font:inherit;padding:12px;border:1px solid var(--border,#e3e0ed);border-radius:8px;background:var(--surface,#fff);color:inherit}
 .artist-split-backdrop{position:fixed;inset:0;z-index:1100;background:#25232b55;display:flex;align-items:center;justify-content:center}
 .artist-split-original{overflow-wrap:anywhere;max-height:6em;overflow:auto;line-height:1.5}.artist-split-modal select{min-width:0;max-width:100%}.artist-split-modal .row{flex-wrap:wrap}
+
+.artist-split-preview article{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.artist-split-preview article h4,.artist-split-preview article p{margin:0 0 8px}
+.artist-split-preview ul{padding-inline-start:20px;margin:4px 0 10px}
+.artist-split-preview li small{display:block;color:var(--muted)}

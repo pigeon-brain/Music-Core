@@ -195,6 +195,39 @@ func TestArtistEditsPostgresHTTP(t *testing.T) {
 		t.Fatal(preview)
 	}
 	input := map[string]any{"names": []string{"Synthetic A", "Synthetic B"}, "expected_revision": preview["revision"]}
+	previewPath := splitPath + "-preview"
+	artistEditHTTP(t, s, http.MethodPost, previewPath, reader, input, 403)
+	review := artistEditHTTP(t, s, http.MethodPost, previewPath, admin, input, 200)
+	items := review["items"].([]any)
+	if len(items) != 2 || review["total"].(json.Number).String() != "2" {
+		t.Fatal(review)
+	}
+	for _, raw := range items {
+		track := raw.(map[string]any)
+		before, after := track["before"].([]any), track["after"].([]any)
+		if len(before) != 1 || len(after) != 2 || after[0].(map[string]any)["name"] != "Synthetic A" ||
+			after[1].(map[string]any)["name"] != "Synthetic B" || before[0].(map[string]any)["role"] != after[0].(map[string]any)["role"] {
+			t.Fatal(track)
+		}
+	}
+	input["preview_revision"] = review["preview_revision"]
+	page := artistEditHTTP(t, s, http.MethodPost, previewPath+"?offset=1", admin, input, 200)
+	if len(page["items"].([]any)) != 1 || page["preview_revision"] != review["preview_revision"] {
+		t.Fatal(page)
+	}
+	input["names"] = []string{"Synthetic A", "Different name"}
+	artistEditHTTP(t, s, http.MethodPost, splitPath, admin, input, 409)
+	input["names"] = []string{"Synthetic A", "Synthetic B"}
+	// An identity on a separate credit can change the plan without changing
+	// the target indexes. The preview revision binds that identity as well.
+	mbid := "00000000-0000-4000-8000-000000000170"
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO artists(id,name,name_key,musicbrainz_id) VALUES($1,'Synthetic A','synthetic a',$1)`, mbid)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO track_artists(asset_id,release_track_id,artist_id,role,position,credited_name,name_key,source) VALUES($1,$1,$2,'composer',0,'Synthetic A','synthetic a','composer_tag')`, other, mbid)
+	artistEditHTTP(t, s, http.MethodPost, splitPath, admin, input, 409)
+	scanJobsSQL(t, ctx, s.pool, `DELETE FROM track_artists WHERE artist_id=$1`, mbid)
+	if now := artistEditHTTP(t, s, http.MethodGet, splitPath, admin, nil, 200); now["revision"] != preview["revision"] {
+		t.Fatal("preview or rejected apply changed source revisions")
+	}
 	// Force a failure on the second source. First source/relations/catalog must
 	// roll back with it; a split may never leave half an artist migrated.
 	scanJobsSQL(t, ctx, s.pool, `CREATE FUNCTION reject_artist_edit() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN IF NEW.asset_id='`+other+`' THEN RAISE EXCEPTION 'synthetic failure'; END IF; RETURN NEW; END $f$`)
