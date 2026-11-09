@@ -2,11 +2,8 @@ import 'fake-indexeddb/auto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {writeFile,rm} from 'node:fs/promises';
-import {after} from 'node:test';
 const bundle=await build({stdin:{contents:"export * from './src/api/musicProvider';export * from './src/api/directApi';export * from './src/api/playerStore';export * from './src/playback/localQueue'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const bundleFile=new URL('../../.local/test-direct-provider.mjs',import.meta.url);await writeFile(bundleFile,bundle.outputFiles[0].text);after(()=>rm(bundleFile,{force:true}));
-const {SubsonicProvider,createDirectApi,PlayerStore,LocalQueue}=await import(bundleFile.href);
+const {SubsonicProvider,createDirectApi,PlayerStore,LocalQueue}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 
 test('direct album properties use actual song path and normalize server bitrate',async()=>{
  const song={id:'song',title:'Track',albumId:'album',album:'Album',path:'music/album/track.flac',size:12345,bitRate:900,samplingRate:96000,bitDepth:24,channelCount:2};

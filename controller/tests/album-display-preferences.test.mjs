@@ -35,6 +35,7 @@ test('cover zoom bounds sizes and supports pixel, line, and page wheels',()=>{
 test('Ctrl wheel is intercepted only on the cover grid and cleanup restores browser handling',()=>{
   const data=new Map(),grid=new EventTarget(),outside=new EventTarget(),events=new EventTarget();
   globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};globalThis.window=events;
+  events.matchMedia=()=>({matches:false});
   const wheel=(ctrlKey,deltaY)=>{const e=new Event('wheel',{cancelable:true});Object.assign(e,{ctrlKey,deltaY,deltaMode:0});return e;};
   const cleanup=attachAlbumGridZoom(grid);
   const normal=wheel(false,120);grid.dispatchEvent(normal);assert.equal(normal.defaultPrevented,false);assert.equal(readAlbumCoverSize(),200);

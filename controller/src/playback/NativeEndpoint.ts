@@ -31,7 +31,13 @@ export function nativeRequest<T>(action: string, body?: unknown, signal?: AbortS
       if (action === 'document-open' || action === 'document-save' || action === 'document-import' || action === 'document-settings-open') {
         try { bridge.postMessage(JSON.stringify({id:`${id}-cancel`,action:'cancel-document',body:{request_id:id}})); } catch { /* Detached view. */ }
       }
-      if (action === 'api' && (['GET','HEAD'].includes(method) || method === 'POST' && (['/catalog/query','/discovery/preview','/playlist-files/preview','/imports/musicbee/preview','/imports/navidrome/preview'].includes(request?.path || '') || /^\/playlists\/[\w-]+\/export-m3u$/.test(request?.path || '')))) {
+      const path = request?.path || '';
+      const readOnlyPost = method === 'POST' && (
+        ['/catalog/query', '/discovery/preview', '/playlist-files/preview', '/imports/musicbee/preview', '/imports/navidrome/preview'].includes(path) ||
+        /^\/playlists\/[\w-]+\/export-m3u$/.test(path) ||
+        /^\/browse\/artists\/[\w-]+\/split-preview(?:\?.*)?$/.test(path)
+      );
+      if (action === 'api' && (method === 'GET' || method === 'HEAD' || readOnlyPost)) {
         try { bridge.postMessage(JSON.stringify({id: `${id}-cancel`, action:'cancel-api', body:{request_id:id}})); } catch { /* The detached view may already be closed. */ }
       }
     };

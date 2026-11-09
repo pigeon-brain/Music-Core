@@ -1,12 +1,10 @@
 import 'fake-indexeddb/auto';
-import test,{after} from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {writeFile,rm} from 'node:fs/promises';
 globalThis.window={};
 const bundle=await build({stdin:{contents:"export * from './src/homeMix';export * from './src/api/playerStore';export * from './src/api/musicProvider';export * from './src/api/directApi';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const file=new URL('../../.local/test-home-mix.mjs',import.meta.url);await writeFile(file,bundle.outputFiles[0].text);after(()=>rm(file,{force:true}));
-const {homeTrackMix,homeAlbumMix,decades,decadeRule,tasteRule,PlayerStore,SubsonicProvider,createDirectApi}=await import(file.href);
+const {homeTrackMix,homeAlbumMix,decades,decadeRule,tasteRule,PlayerStore,SubsonicProvider,createDirectApi}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const track=(id,year=2021,number=1)=>({id,available:true,metadata:{title:id,year,disc_number:1,track_number:number,favorite:true,rating:4},library_id:'test',user_tags:{}});
 
 test('album mix retains complete album and disc order without duplicates or unavailable tracks',async()=>{

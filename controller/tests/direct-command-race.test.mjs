@@ -1,14 +1,10 @@
 import 'fake-indexeddb/auto';
-import test, {after} from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {writeFile, rm} from 'node:fs/promises';
 
 const bundle = await build({stdin: {contents: "export * from './src/api/musicProvider';export * from './src/api/directApi'", resolveDir: process.cwd()}, bundle: true, platform: 'node', format: 'esm', write: false});
-const bundleFile = new URL('../../.local/test-direct-command-race.mjs', import.meta.url);
-await writeFile(bundleFile, bundle.outputFiles[0].text);
-after(() => rm(bundleFile, {force: true}));
-const {SubsonicProvider, createDirectApi} = await import(bundleFile.href);
+const {SubsonicProvider, createDirectApi} = await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 globalThis.window = new EventTarget();
 
 function fixture() {
