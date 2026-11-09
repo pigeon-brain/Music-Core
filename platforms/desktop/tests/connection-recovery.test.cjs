@@ -50,3 +50,47 @@ test('connection timeout stops navigation and changing configuration cancels aut
  await r.select('saved');assert.equal(r.state.retryScheduled,true);r.cancelRetry();
  assert.equal(r.state.retryScheduled,false);assert.equal(r.timer,null);
 });
+
+test('cancelling while the recovery screen opens prevents the pending timer',async t=>{
+ let screenOpened,finishLoading;
+ const opening=new Promise(resolve=>{screenOpened=resolve;});
+ const loading=new Promise(resolve=>{finishLoading=resolve;});
+ const recovery=new ConnectionRecovery({
+  connect:async()=>{throw Error('ERR_NETWORK_CHANGED');},
+  showRecovery:()=>{screenOpened();return loading;},
+ });
+ t.after(()=>recovery.close());
+ const selection=recovery.select('saved');
+ await opening;
+ assert.equal(recovery.state.retryScheduled,true);
+ recovery.cancelRetry();
+ finishLoading();
+ await selection;
+ assert.equal(recovery.state.retryScheduled,false);
+ assert.equal(recovery.timer,null);
+});
+
+test('a recovery screen that fails to open clears the planned retry',async t=>{
+ const recovery=new ConnectionRecovery({
+  connect:async()=>{throw Error('ERR_CONNECTION_REFUSED');},
+  showRecovery:async()=>{throw Error('screen failed');},
+ });
+ t.after(()=>recovery.close());
+ await assert.rejects(recovery.select('saved'),/screen failed/);
+ assert.equal(recovery.state.retryScheduled,false);
+ assert.equal(recovery.timer,null);
+});
+
+test('login, permission and Node TLS failures provide safe and distinct instructions',()=>{
+ for(const [error,expected] of [
+  [Object.assign(Error('private detail'),{status:401}),/로그인 정보/],
+  [Object.assign(Error('private detail'),{status:403}),/접근 권한/],
+  [new TypeError('private detail',{cause:{code:'CERT_HAS_EXPIRED'}}),/인증서/],
+  [new TypeError('private detail',{cause:{code:'ERR_TLS_CERT_ALTNAME_INVALID'}}),/인증서/],
+ ]){
+  const result=failure(error);
+  assert.equal(result.retryable,false);
+  assert.match(result.message,expected);
+  assert.doesNotMatch(result.message,/private detail/);
+ }
+});

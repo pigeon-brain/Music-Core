@@ -29,6 +29,7 @@ export function createDirectApi(provider:SubsonicProvider){
   const receipts=new Map<string,unknown>();
   let flushing:Promise<void>|null=null;
   let needsSync=false,lastSync=0;
+  let storageWrites:Promise<unknown>=Promise.resolve();
   const flush=()=>provider.kind!=='subsonic'?Promise.resolve():flushing??=(store.flush(provider.request).then(async()=>{needsSync=(await store.scoped('outbox')).length>0;}).finally(()=>{flushing=null;lastSync=Date.now();}));
   let quality={version:1,preferences:{mode:'auto',network_mode:'auto',metered_kbps:192,unmetered_kbps:0,bluetooth_kbps:256,custom_kbps:320} as StreamPreferences};
   let blobURL:string|null=null,blobAsset:string|null=null,lastReportSave=0,nativePending=0,savedTransport=0;
@@ -84,6 +85,67 @@ export function createDirectApi(provider:SubsonicProvider){
     for(let offset=0;offset<5000;offset+=500){const result=await provider.tracks({...value?.catalog_query,offset,limit:500});tracks.push(...result.items);if(result.total>5000)throw Error('한 번에 재생할 수 있는 큐는 5,000곡입니다. 앨범이나 목록을 선택하세요.');if(result.items.length<500)break;}
     return tracks;
   }
+  async function writeOffline(body:any,signal?:AbortSignal){
+    signal?.throwIfAborted();
+    if(body.action==='remove')await store.removePlan(body.id);
+    else if(body.action==='trim')await store.trim();
+    else if(body.action==='limit')await store.set('offline-limit',body.bytes);
+    else if(body.action==='sync'){await flush();if(NativeEndpoint.present()&&provider.kind==='subsonic')await nativeRequest('direct-history-sync');}
+    else if(body.action==='save'){
+      const tracks=body.source?.asset_ids?.length===0?[]:await source(body.source);
+      if(!tracks.length)throw Error('저장할 곡을 선택하세요.');
+      const maxBytes=await store.get<number>('offline-limit')||2*1024**3;
+      await navigator.storage?.persist?.();
+      const sizes=new Map<string,number>();
+      let done=0;
+      const progress=async(error:string|null=null)=>{
+        await store.set('download-state',{name:body.name,total:tracks.length,done,error});
+        window.dispatchEvent(new Event('music-core-offline-changed'));
+      };
+      await progress();
+      try{
+        for(const track of tracks){
+          signal?.throwIfAborted();
+          if(!sizes.has(track.id)){
+            const bytes=await saveOriginal(track,maxBytes,signal);
+            sizes.set(track.id,bytes);
+          }
+          done++;
+          await progress();
+        }
+        const bytes=[...sizes.values()].reduce((sum,size)=>sum+size,0);
+        await store.savePlan({id:body.id||crypto.randomUUID(),name:body.name,trackIds:tracks.map(t=>t.id),bytes,updated:Date.now()});
+        await store.set('download-state',null);
+        window.dispatchEvent(new Event('music-core-offline-changed'));
+      }catch(error){
+        await progress(error instanceof Error?error.message:'다운로드 실패');
+        throw error;
+      }
+    }
+    if(NativeEndpoint.present()&&['remove','trim'].includes(body.action))await nativeRequest('direct-trim',{retained:(await store.mediaInfo()).map(t=>t.id)});
+    if(window.MusicCoreHost&&['remove','trim'].includes(body.action))await connectionRequest('media-trim',{retained:(await store.mediaInfo()).map(t=>t.id)});
+  }
+  async function saveOriginal(track:Track,maxBytes:number,signal?:AbortSignal){
+    if(provider.kind==='files'){
+      await store.saveNativeMedia(track,0);
+      return 0;
+    }
+    if(window.MusicCoreHost||NativeEndpoint.present()){
+      const spec={id:track.id,max_bytes:maxBytes,spec:track.metadata.provider_media};
+      const value=window.MusicCoreHost
+        ?await connectionRequest<{bytes:number}>('media-download',spec)
+        :await nativeRequest<{bytes:number}>('direct-download',spec,signal,120000);
+      await store.saveNativeMedia(track,value.bytes);
+      return value.bytes;
+    }
+    const existing=await store.media(track.id);
+    if(existing)return existing.size;
+    const response=await fetch(provider.stream(track.id,true),{redirect:'error',signal});
+    if(!response.ok)throw Error('원본 다운로드 실패 ('+response.status+').');
+    const saved=await response.blob();
+    await store.saveMedia(track,saved,maxBytes);
+    return saved.size;
+  }
   return async function request<T>(input:string,method='GET',body?:any,options?:{signal?:AbortSignal}):Promise<T>{
     if(options?.signal?.aborted)throw new DOMException('Aborted','AbortError');
     const url=new URL(input,'https://player.invalid'),path=url.pathname,p=url.searchParams;
@@ -101,31 +163,10 @@ export function createDirectApi(provider:SubsonicProvider){
     }
     else if(path==='/player/offline'){
       if(method==='POST'){
-        if(body.action==='remove')await store.removePlan(body.id);
-        else if(body.action==='trim')await store.trim();
-        else if(body.action==='limit')await store.set('offline-limit',body.bytes);
-        else if(body.action==='sync'){await flush();if(NativeEndpoint.present()&&provider.kind==='subsonic')await nativeRequest('direct-history-sync');}
-        else if(body.action==='save'){
-          const tracks=await source(body.source),maxBytes=await store.get<number>('offline-limit')||2*1024**3;
-          await navigator.storage?.persist?.();let bytes=0;
-          await store.set('download-state',{name:body.name,total:tracks.length,done:0,error:null});
-          try{for(const [index,track] of tracks.entries()){
-            if(provider.kind==='files'){await store.saveNativeMedia(track,0);await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});continue;}
-            if(window.MusicCoreHost){const value=await connectionRequest<{bytes:number}>('media-download',{id:track.id,max_bytes:maxBytes,spec:track.metadata.provider_media});await store.saveNativeMedia(track,value.bytes);bytes+=value.bytes;await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});window.dispatchEvent(new Event('music-core-offline-changed'));continue;}
-            if(NativeEndpoint.present()) {
-              const value=await nativeRequest<{bytes:number}>('direct-download',{id:track.id,max_bytes:maxBytes,spec:track.metadata.provider_media},options?.signal,120000);
-              await store.saveNativeMedia(track,value.bytes);bytes+=value.bytes;
-              await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});window.dispatchEvent(new Event('music-core-offline-changed'));continue;
-            }
-            let saved=await store.media(track.id);
-            if(!saved){const response=await fetch(provider.stream(track.id,true),{redirect:'error',signal:options?.signal});if(!response.ok)throw Error('원본 다운로드 실패 ('+response.status+').');saved=await response.blob();await store.saveMedia(track,saved,maxBytes);}
-            bytes+=saved.size;await store.set('download-state',{name:body.name,total:tracks.length,done:index+1,error:null});window.dispatchEvent(new Event('music-core-offline-changed'));
-          }
-          await store.savePlan({id:body.id||crypto.randomUUID(),name:body.name,trackIds:tracks.map(t=>t.id),bytes,updated:Date.now()});await store.set('download-state',null);
-          }catch(e){await store.set('download-state',{name:body.name,error:e instanceof Error?e.message:'다운로드 실패'});throw e;}
-        }
-        if(NativeEndpoint.present()&&['remove','trim'].includes(body.action))await nativeRequest('direct-trim',{retained:(await store.mediaInfo()).map(t=>t.id)});
-        if(window.MusicCoreHost&&['remove','trim'].includes(body.action))await connectionRequest('media-trim',{retained:(await store.mediaInfo()).map(t=>t.id)});
+        // Cleanup must wait until a download has committed its plan.
+        const operation=storageWrites.then(()=>writeOffline(body,options?.signal));
+        storageWrites=operation.catch(()=>{});
+        await operation;
       }
       result={plans:await store.plans(),used_bytes:(await store.mediaInfo()).reduce((sum,t)=>sum+t.bytes,0),max_bytes:await store.get<number>('offline-limit')||2*1024**3,
         pending:(await store.scoped<PendingWrite>('outbox')).length+nativePending,download:await store.get('download-state')};

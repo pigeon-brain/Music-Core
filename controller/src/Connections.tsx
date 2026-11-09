@@ -23,11 +23,19 @@ export default function Connections({initial = false, libraryContent}: {initial?
     return()=>{live=false;window.clearInterval(timer);};
   }, [initial]);
   const run = async (work: () => Promise<unknown>) => {setBusy(true);setError('');try {await work();} catch(e){setError(e instanceof Error ? e.message : '연결 작업에 실패했습니다.');} finally{setBusy(false);}};
+  const cancelRetry = async () => {
+    if(!state?.startup?.retryScheduled)return;
+    await connectionRequest('cancel-retry');
+    await refresh();
+  };
   return <section className={`connections-page ${initial ? 'initial-connections' : ''}`}>
     {initial && <header><h1>{!state?'연결 정보 불러오는 중…':state.startup?.phase==='connecting'?'저장된 서버에 연결 중':state.activeId?'저장된 서버에 다시 연결':state.items.length?'저장된 음악 서버':'음악 저장소 연결'}</h1><p>{state?.activeId?'저장된 연결 정보를 사용합니다. 서버 주소를 다시 등록할 필요는 없습니다.':state?.items.length?'사용할 서버를 선택하세요.':'사용할 음악 저장소를 추가하세요.'}</p></header>}
     {initial&&state?.startup&&<div className="connection-startup" role={state.startup.phase==='failed'?'alert':'status'}>
       <p>{state.startup.phase==='connecting'?'저장된 서버에 연결 중…':state.startup.message}</p>
-      {state.startup.retryScheduled&&<p className="settings-note">잠시 후 자동으로 다시 연결합니다. 연결 정보를 다시 입력할 필요는 없습니다.</p>}
+      {state.startup.retryScheduled&&<>
+        <p className="settings-note">잠시 후 자동으로 다시 연결합니다. 연결 정보를 다시 입력할 필요는 없습니다.</p>
+        <button disabled={busy} onClick={()=>void run(cancelRetry)}>자동 재연결 중지</button>
+      </>}
     </div>}
     {error && <p className="notice error" role="alert">{error}</p>}
     {packagedHost() ? <>
@@ -36,11 +44,11 @@ export default function Connections({initial = false, libraryContent}: {initial?
         <SourceIcon kind={item.kind} size={25}/>
         <div><strong>{item.name}</strong><span>{item.kind === 'local' ? '이 앱의 Core · 음악 폴더 또는 원격 저장소 연결' : item.url}</span></div>
         {item.id===state.activeId && !initial ? <span className="connection-current"><Check size={15}/>사용 중</span> : <button disabled={busy||state.startup?.phase==='connecting'} onClick={()=>void run(async()=>{await connectionRequest('select',{id:item.id});await refresh();})}>{state.startup?.phase==='connecting'&&state.startup.id===item.id?'연결 중…':item.id===state.activeId?'다시 연결':'연결'}</button>}
-        {isSourceKind(item.kind)&&<button className="icon-button" disabled={busy} aria-label={`${item.name} 연결 수정`} onClick={()=>void run(async()=>{const saved=await connectionRequest<{id:string;name:string;url:string;kind:SourceKind;username:string;auth:'password'|'apiKey'|'token';remember:boolean;advanced:AdvancedConnection;source?:SourceOptions}>('configuration',{id:item.id});setChosen(true);setSource(saved.source||{});setEditId(saved.id);setName(saved.name);setUrl(saved.url);setKind(saved.kind);setUsername(saved.username);setAuth(saved.auth);setRemember(saved.remember);setToken('');setAdvanced({...emptyAdvanced(),...saved.advanced,basic:{...emptyAdvanced().basic,...saved.advanced.basic}});setAdding(true);})}><Pencil size={17}/></button>}
+        {isSourceKind(item.kind)&&<button className="icon-button" disabled={busy||state.startup?.phase==='connecting'} aria-label={`${item.name} 연결 수정`} onClick={()=>void run(async()=>{await cancelRetry();const saved=await connectionRequest<{id:string;name:string;url:string;kind:SourceKind;username:string;auth:'password'|'apiKey'|'token';remember:boolean;advanced:AdvancedConnection;source?:SourceOptions}>('configuration',{id:item.id});setChosen(true);setSource(saved.source||{});setEditId(saved.id);setName(saved.name);setUrl(saved.url);setKind(saved.kind);setUsername(saved.username);setAuth(saved.auth);setRemember(saved.remember);setToken('');setAdvanced({...emptyAdvanced(),...saved.advanced,basic:{...emptyAdvanced().basic,...saved.advanced.basic}});setAdding(true);})}><Pencil size={17}/></button>}
         <button className="icon-button" disabled={busy || item.id===state.activeId} aria-label={`${item.name} 연결 삭제`} title="목록에서 연결 삭제" onClick={()=>void run(async()=>{await connectionRequest('remove',{id:item.id});await refresh();})}><Trash2 size={17}/></button>
       </div>{item.id===state.activeId&&libraryContent&&<div className="core-storage-library">{libraryContent}</div>}</div>)}</div>
       <fieldset className="connection-actions" disabled={busy||state?.startup?.phase==='connecting'}>
-        <button disabled={busy} onClick={()=>void run(async()=>{if(state?.startup?.retryScheduled){await connectionRequest('cancel-retry');await refresh();}setEditId(undefined);setName('');setUrl('');setToken('');setAdvanced(emptyAdvanced());setChosen(false);setShareInfo(false);setSource({});setAdding(!adding);})}><Plus size={18}/>소스 추가</button>
+        <button disabled={busy} onClick={()=>void run(async()=>{await cancelRetry();setEditId(undefined);setName('');setUrl('');setToken('');setAdvanced(emptyAdvanced());setChosen(false);setShareInfo(false);setSource({});setAdding(!adding);})}><Plus size={18}/>소스 추가</button>
         {state?.localSupported && <button disabled={busy} onClick={()=>void run(async()=>{await connectionRequest('local-start');})}><Server size={18}/>이 컴퓨터에서 시작</button>}
         {state?.fileSupported && <button disabled={busy} onClick={()=>void run(async()=>{await connectionRequest('files-add');await refresh();})}><FolderPlus size={18}/>음악 폴더 직접 열기</button>}
         <button className="icon-button" disabled={busy} aria-label="연결 목록 새로고침" onClick={()=>void run(refresh)}><RefreshCw size={17}/></button>

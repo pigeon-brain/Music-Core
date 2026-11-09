@@ -213,3 +213,49 @@ test('artist facts and tag identity survive unavailable external info',async()=>
   assert.equal(calls.includes('getArtistInfo2'),kind==='subsonic');
  }
 });
+
+test('direct offline cleanup waits for a download plan and counts duplicate audio only once',async t=>{
+ const remote=mock(),provider=new SubsonicProvider(crypto.randomUUID(),remote.request),api=createDirectApi(provider);
+ const path='/player/offline';
+ let finishDownload,notifyDownload;
+ const downloading=new Promise(resolve=>{notifyDownload=resolve;});
+ const downloadGate=new Promise(resolve=>{finishDownload=resolve;});
+ const originalTrim=provider.store.trim.bind(provider.store),planCounts=[];
+ t.mock.method(provider.store,'trim',async()=>{
+  planCounts.push((await provider.store.plans()).length);
+  return originalTrim();
+ });
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(new URL(url,'https://player.invalid').searchParams.get('id')==='b'){notifyDownload();await downloadGate;}
+  return new Response(new Uint8Array([1,2,3,4,5]));
+ });
+ const saving=api(path,'POST',{action:'save',name:'duplicates',source:{asset_ids:['a','a','b']}});
+ await downloading;
+ const trimming=api(path,'POST',{action:'trim'});
+ try {
+  const progress=(await api(path)).download;
+  assert.equal(progress.done,2);
+ } finally {finishDownload();}
+ await saving;await trimming;
+ const final=await api(path);
+ assert.deepEqual(planCounts,[1]);
+ assert.deepEqual(final.plans[0].trackIds,['a','a','b']);
+ assert.equal(final.plans[0].bytes,10);
+ assert.equal(final.used_bytes,10);
+ assert.ok(await provider.store.media('a'));
+});
+
+test('a direct download failure preserves completed plans and reports partial progress',async t=>{
+ const remote=mock(),provider=new SubsonicProvider(crypto.randomUUID(),remote.request),api=createDirectApi(provider);
+ const path='/player/offline',bytes=new Uint8Array([1,2,3]);
+ t.mock.method(globalThis,'fetch',async url=>new URL(url,'https://player.invalid').searchParams.get('id')==='b'
+  ?new Response('',{status:503}):new Response(bytes));
+ const before=await api(path,'POST',{action:'save',id:'plan',name:'previous',source:{asset_ids:['a']}});
+ await assert.rejects(api(path,'POST',{action:'save',id:'plan',name:'replacement',source:{asset_ids:['a','b']}}),/503/);
+ const failed=await api(path);
+ assert.deepEqual(failed.plans,before.plans);
+ assert.deepEqual(failed.download,{name:'replacement',total:2,done:1,error:'원본 다운로드 실패 (503).'});
+ assert.ok(await provider.store.media('a'));
+ await api(path,'POST',{action:'trim'});
+ assert.equal((await api(path)).used_bytes,3);
+});

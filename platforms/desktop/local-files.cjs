@@ -39,7 +39,8 @@ class LocalFiles {
  start(item){if(!this.scans.has(item.id)){const work=this.scan(item).catch(e=>{this.errors.set(item.id,e.message);}).finally(()=>this.scans.delete(item.id));this.scans.set(item.id,work);}return this.scans.get(item.id);}
  async scan(item){
   const root=await this.root(item),seen=crypto.randomUUID();this.errors.delete(item.id);
-  const old=this.db.prepare("SELECT mtime,size,album,json_extract(body,'$.artistSourceVersion') artistSourceVersion FROM songs WHERE scope=? AND id=?");
+  const old=this.db.prepare(`SELECT mtime,size,album,json_extract(body,'$.artistSourceVersion') artistSourceVersion,
+   json_extract(body,'$.playbackTagVersion') playbackTagVersion FROM songs WHERE scope=? AND id=?`);
   const mark=this.db.prepare('UPDATE songs SET seen=? WHERE scope=? AND id=?');
   const put=this.db.prepare('INSERT OR REPLACE INTO songs VALUES(?,?,?,?,?,?,?,?,?,?)');
   const visit=async folder=>{const entries=await fs.opendir(folder);for await(const entry of entries){

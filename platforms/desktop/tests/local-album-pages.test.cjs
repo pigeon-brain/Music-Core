@@ -12,6 +12,7 @@ test('local album pages preserve representatives, counts, filters and ordering w
   const song={id,album:name,albumId:album,albumArtists:[{id:`artist-${i%7}`,name:['Z','Á','a','日本語','한글','ä','A'][i%7]}],title:`곡 ${j}`,year:2000+i%20,
    created:`2020-01-${String(1+i%28).padStart(2,'0')}T00:00:00.000Z`,genres:[{name:i%2?'Anime':'Rock'}],composer:['unused metadata'.repeat(600)]};
   put.run('scope',id,'unused',0,0,'seen',album,`artist-${i%7}`,song.title,JSON.stringify(song));
+  adapter.indexArtists(item.id,song);
  }
  put.run('other','hidden','unused',0,0,'seen','hidden','artist','hidden',JSON.stringify({id:'hidden',album:'000',albumArtists:[{id:'hidden',name:'hidden'}]}));
  adapter.db.exec('COMMIT');
@@ -45,7 +46,9 @@ test('local album pages preserve representatives, counts, filters and ordering w
  assert.ok(random.data.albumList2.album.every(a=>reference.some(r=>r.id===a.id)));
  const album=await adapter.request(item,'getAlbum',{id:'album-13'});
  assert.equal(album.data.album.song.length,3);
- const artistReference=adapter.db.prepare('SELECT artist,MIN(body) body,COUNT(DISTINCT album) count FROM songs WHERE scope=? GROUP BY artist').all(item.id).map(r=>({id:r.artist,name:JSON.parse(r.body).albumArtists[0].name,albumCount:r.count,coverArt:JSON.parse(r.body).id}));
+ const artistReference=adapter.db.prepare(`SELECT artist id,MIN(json_extract(body,'$.albumArtists[0].name')) name,
+  NULL musicBrainzId,MIN(id) coverArt,COUNT(DISTINCT album) albumCount,COUNT(*) songCount
+  FROM songs WHERE scope=? GROUP BY artist ORDER BY name,artist`).all(item.id);
  assert.deepEqual((await adapter.request(item,'getArtists')).data.artists.index[0].artist,artistReference);
  const missing=await adapter.request({id:'absent'},'getAlbumList2',{size:48});
  assert.equal(missing.total,0);assert.deepEqual(missing.data.albumList2.album,[]);
