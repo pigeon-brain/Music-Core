@@ -8,6 +8,8 @@ on:
       - 'controller/**'
       - 'platforms/android/**'
       - 'platforms/desktop/**'
+      - 'server-go/**'
+      - 'migrations/versions/**'
       - 'VERSION'
       - '.github/workflows/player-release-build.yml'
   workflow_dispatch:

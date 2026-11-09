@@ -653,7 +653,7 @@ func scanReconcileAlbums(ctx context.Context, tx pgx.Tx, library string) (map[st
 			}
 		}
 		for _, source := range ids[1:] {
-			if _, err = tx.Exec(ctx, `INSERT INTO release_redirects(source_id,target_id) SELECT $1,$2 WHERE NOT EXISTS(SELECT 1 FROM file_assets a JOIN release_tracks t ON t.id=a.release_track_id WHERE t.release_id=$1 AND a.status='available') ON CONFLICT(source_id) DO UPDATE SET target_id=EXCLUDED.target_id`, source, target); err != nil {
+			if _, err = tx.Exec(ctx, `INSERT INTO release_redirects(source_id,target_id) SELECT $1::varchar,$2::varchar WHERE NOT EXISTS(SELECT 1 FROM file_assets a JOIN release_tracks t ON t.id=a.release_track_id WHERE t.release_id=$1 AND a.status='available') ON CONFLICT(source_id) DO UPDATE SET target_id=EXCLUDED.target_id`, source, target); err != nil {
 				return nil, err
 			}
 		}
