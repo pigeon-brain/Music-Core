@@ -100,6 +100,14 @@ func TestArtistReviewPostgresHTTP(t *testing.T) {
 			t.Fatal("pagination repeated an artist")
 		}
 	})
+	t.Run("search by alternate name preserves all tracks and same-name evidence", func(t *testing.T) {
+		scanJobsSQL(t, ctx, s.pool, `INSERT INTO track_artists(asset_id,release_track_id,artist_id,role,position,credited_name,name_key,source) VALUES($1,$1,$2,'remixer',0,'Unique alternate','unique alternate','artist_tag')`, sourcePlaylistTestAsset, original)
+		item := count(get("?reason=different_ids&query=unique+alternate"), "1", 1)[0].(map[string]any)
+		if item["id"] != original || item["tracks"].(json.Number).String() != "2" ||
+			!reflect.DeepEqual(item["reasons"], []any{"separator", "different_ids", "unresolved"}) {
+			t.Fatal(item)
+		}
+	})
 	hidden := "00000000-0000-4000-8000-000000000154"
 	scanJobsSQL(t, ctx, s.pool, `INSERT INTO libraries(id,name,root,root_identity,status,scan_report) VALUES($1,'Hidden','hidden:','hidden','complete','{}')`, hidden)
 	scanJobsSQL(t, ctx, s.pool, `UPDATE file_assets SET library_id=$1 WHERE id=$2`, hidden, other)
