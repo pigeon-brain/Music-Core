@@ -3,6 +3,7 @@ import {ChevronDown, Folder, FolderPlus, Plus, RefreshCw} from 'lucide-react';
 import type {Library, ScanJob} from './types';
 import type {Api} from './playback/types';
 import LibraryDiagnostics from './LibraryDiagnostics';
+import ArtistNameRules from './ArtistNameRules';
 import {libraryStatus} from './libraryStatus';
 
 type ScanSettings = {interval_seconds:number;scan_on_startup:boolean;schedule_error:string|null};
@@ -27,6 +28,7 @@ export default function LibraryStorage({api,libraries,admin,busy,scanJobs,scanSe
           <p className="small">마지막 스캔: {l.last_scan?new Date(l.last_scan).toLocaleString():'아직 스캔하지 않았습니다'}</p>
           {admin&&<>
             {api&&<LibraryDiagnostics api={api} id={l.id}/>}
+            {api&&l.kind!=='navidrome'&&<ArtistNameRules api={api} id={l.id}/>}
             <button disabled={busy||!!active} onClick={()=>scan(l.id)}><RefreshCw size={15}/>다시 스캔</button>
             {job&&<p className="small" role="status">{statuses[job.status]||job.status}{job.status==='running'&&` · 읽은 곡 ${job.progress.files_read??0} · 변경 없음 ${job.progress.unchanged??0} · ${((job.progress.bytes_read??0)/1024**3).toFixed(1)} GiB`}{job.error&&` · ${job.error}`}</p>}
             {navidromeConfigured&&l.kind!=='navidrome'&&<details className="storage-source-link"><summary>Navidrome 원본 곡 연결</summary>

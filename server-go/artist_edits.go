@@ -150,6 +150,7 @@ type artistEditAsset struct {
 	ID, Library, Track string
 	Tags, Raw          map[string]any
 	Index              *scanArtistIndexRow
+	Policy             artistNamePolicy
 }
 
 func readArtistEditAsset(ctx context.Context, tx pgx.Tx, actor principal, id string, locked bool) (artistEditAsset, error) {
@@ -249,7 +250,7 @@ func artistEditedIndex(a artistEditAsset, in artistEditInput, mode string, evide
 	if e != nil {
 		return nil, false, e
 	}
-	credits, issues, e := scanParseArtists(a.Tags, a.Raw)
+	credits, issues, e := scanParseArtists(a.Tags, a.Raw, a.Policy)
 	if e != nil {
 		return nil, false, e
 	}
@@ -260,7 +261,7 @@ func artistEditedIndex(a artistEditAsset, in artistEditInput, mode string, evide
 	}
 	if mode == "credits" {
 		chosen = scanArtistCopy(in.Credits)
-		if old != nil {
+		if old != nil && !(in.Credits == nil && a.Policy.Version > 0) {
 			hash = old.SourceHash
 			file = scanArtistCopy(old.FileCredits).(map[string]any)
 			credits = file["credits"].([]any)
@@ -311,7 +312,7 @@ func artistEditedIndex(a artistEditAsset, in artistEditInput, mode string, evide
 			v := c.(map[string]any)
 			name, role := v["name"].(string), v["role"].(string)
 			parts := []string{name}
-			if v["musicbrainz_id"] == nil && v["source"] != "artists_tag" && !resolution.literal[normalized(name)] {
+			if v["musicbrainz_id"] == nil && v["source"] != "artists_tag" && !resolution.literal[normalized(name)] && !a.Policy.literal(name) {
 				parts = scanLocalArtistParts(name, resolution.known)
 			}
 			for _, name := range parts {
@@ -430,10 +431,16 @@ func (s *server) artistCreditRequest(ctx context.Context, auth, id, mode string,
 	if e != nil {
 		return nil, e
 	}
+	if mode != "read" || a.Index == nil {
+		a.Policy, e = readArtistNamePolicy(ctx, tx, a.Library)
+		if e != nil {
+			return nil, e
+		}
+	}
 	row := a.Index
 	if mode == "read" {
 		if row == nil {
-			credits, issues, err := scanParseArtists(a.Tags, a.Raw)
+			credits, issues, err := scanParseArtists(a.Tags, a.Raw, a.Policy)
 			if err != nil {
 				return nil, err
 			}

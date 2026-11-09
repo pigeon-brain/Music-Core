@@ -159,11 +159,11 @@ func standaloneDatabaseReady(ctx context.Context, pool *pgxpool.Pool) error {
 		ai.asset_id,ai.source_hash,ai."values",ai.file_credits,ai.override,ai.version,
 		ar.id,ar.name,ar.name_key,ar.musicbrainz_id,
 		ta.asset_id,ta.artist_id,ta.role,ta.position,ta.credited_name,ta.name_key,ta.source,
-		ap.artist_id,ap."values",ap.updated_at
+		ap.artist_id,ap."values",ap.updated_at,lr.literal_names,lr.version
         FROM libraries l,api_tokens t,playback_sessions p,scan_jobs j,remote_sources r,file_assets a,
 		playlists pl,playlist_receipts pr,source_playlist_links sl,subsonic_queues sq,
 		state_imports ij,state_import_receipts ir,provider_user_state ps,
-		artist_indexes ai,artists ar,track_artists ta,artist_profiles ap LIMIT 0`)
+		artist_indexes ai,artists ar,track_artists ta,artist_profiles ap,library_artist_rules lr LIMIT 0`)
 	return err
 }
 
@@ -206,7 +206,7 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 	startup, stop := context.WithTimeout(parent, 20*time.Second)
 	defer stop()
 	if err = standaloneDatabaseReady(startup, pool); err != nil {
-		return nil, errors.New("PostgreSQL or required Core schema is unavailable")
+		return nil, errors.New("PostgreSQL or required Core schema is unavailable; inspect with -database-plan")
 	}
 	ctx, cancel := context.WithCancel(parent)
 	s := newServer(pool, token, nil)

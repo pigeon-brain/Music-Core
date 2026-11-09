@@ -35,7 +35,7 @@ const roleLabels: Record<string, string> = {
   primary: '주 아티스트', featured: '피처링', album: '앨범 아티스트', composer: '작곡',
   lyricist: '작사', remixer: '리믹스', conductor: '지휘',
 };
-function SplitCredits({label, credits}: {label: string; credits: Credit[]}) {
+export function SplitCredits({label, credits}: {label: string; credits: Credit[]}) {
   return <div><strong>{label}</strong><ul>{credits.map((credit, index) =>
     <li key={index}>{roleLabels[credit.role] || credit.role} · {credit.name}
       {credit.musicbrainz_id && <small>MusicBrainz ID {credit.musicbrainz_id}</small>}

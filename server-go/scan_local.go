@@ -394,6 +394,10 @@ func (s *server) publishLocalScan(ctx context.Context, before scanLocalLibrary, 
 		return nil, err
 	}
 	// Compare and lock the small identity snapshot, never the metadata payload.
+	policy, err := readArtistNamePolicy(ctx, tx, before.ID)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := tx.Query(ctx, `SELECT id,release_track_id,relative_path,size,mtime_ns,content_hash,status FROM file_assets WHERE library_id=$1 FOR UPDATE`, before.ID)
 	if err != nil {
 		return nil, err
@@ -498,7 +502,7 @@ func (s *server) publishLocalScan(ctx context.Context, before scanLocalLibrary, 
 			}
 			report["added"] = report["added"].(int) + 1
 		}
-		if err = scanIndexArtists(ctx, tx, asset.ID, before.ID, item.Tags, item.Raw); err != nil {
+		if err = scanIndexArtists(ctx, tx, asset.ID, before.ID, item.Tags, item.Raw, policy); err != nil {
 			return nil, err
 		}
 		if err = scanRefreshCatalog(ctx, tx, asset.ID, item.Tags); err != nil {

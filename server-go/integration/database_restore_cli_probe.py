@@ -114,6 +114,10 @@ try:
     album_pref=request('/api/browse/albums/'+asset['release_id']+'/preferences','PATCH',{'expected_version':0,'rating':3.5})
     oldcredits=request('/api/assets/'+aid+'/artists')
     credits=request('/api/assets/'+aid+'/artists','PUT',{'expected_version':oldcredits['version'],'credits':[{'name':'Synthetic Manual & Credit','role':'primary'}]})
+    rules_path='/api/libraries/'+library['id']+'/artist-rules'
+    rules={'literal_names':['Synthetic Manual & Credit'],'expected_version':0}
+    proposed_rules=request(rules_path+'/preview','POST',rules)
+    stored_rules=request(rules_path,'PUT',dict(rules,preview_revision=proposed_rules['preview_revision']))
     draft_id=str(uuid.uuid4());draft={'user_id':'owner','operation_id':str(uuid.uuid4()),'expected_version':0,'name':'Synthetic duplicate restore','entries':[aid,aid]}
     draft_path='/api/offline/playlists/'+draft_id+'/commit';saved=request(draft_path,'POST',draft)
     session_id=str(uuid.uuid4());session=request('/api/playback/sessions','POST',{'id':session_id,'name':'Synthetic restore queue'},wanted=201)
@@ -128,7 +132,7 @@ try:
     ticket=request('/api/assets/'+aid+'/playback-ticket','POST',{})
     assert hashlib.sha256(request(ticket['url'])).hexdigest()==original_hash
     check('source Go API creates scanned media preferences manual credits duplicate queue and import receipts')
-    stop();before=snapshot(source);assert len(before)==42
+    stop();before=snapshot(source);assert len(before)==43
     result['source_rows']={k:len(v) for k,v in before.items()};result['source_sha256']=digest(before)
     command([str(pgbin/'pg_dump'),'--no-password','--format=custom','--file',str(backup),dsn(source)])
     result['backup_sha256']=hashlib.sha256(backup.read_bytes()).hexdigest();result['backup_bytes']=backup.stat().st_size
@@ -137,9 +141,9 @@ try:
     command([str(pgbin/'pg_restore'),'--no-password','--single-transaction','--exit-on-error','--no-owner','--no-acl','--dbname',dsn(restored),str(backup)])
     after=snapshot(restored);assert after==before
     result['restored_sha256']=digest(after)
-    check('restore into new empty database preserves every row and all 42 canonical tables')
+    check('restore into new empty database preserves every row and all 43 canonical tables')
     plan=json.loads(command([str(binary),'-database-plan'],dict(cleanenv,MUSIC_DATABASE_URL=dsn(restored),MUSIC_CORE_TOKEN='')).stdout)
-    assert plan['current_revision']=='c81925a30f62' and plan['pending_revisions']==[]
+    assert plan['current_revision']=='051e195a7c40' and plan['pending_revisions']==[]
     check('restored database passes actual Go structural plan without migrations')
     start(restored,'restored')
     assert request('/')[0:15].lower().find(b'<!doctype')>=0
@@ -147,6 +151,7 @@ try:
     assert request('/api/assets/'+aid+'/preferences')==track_pref
     assert request('/api/browse/albums/'+asset['release_id']+'/preferences')==album_pref
     assert request('/api/assets/'+aid+'/artists')==credits
+    assert request(rules_path)=={k:v for k,v in stored_rules.items() if k!='changed'}
     assert request('/api/playlists/'+draft_id)==saved
     assert request(draft_path,'POST',draft)==saved
     assert request('/api/imports/'+imported['id']+'/apply','POST',{'revision':imported['revision']})==applied

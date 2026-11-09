@@ -85,7 +85,7 @@ func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, b
 		form[key] = append([]string(nil), values...)
 	}
 	u, parseErr := url.Parse(base)
-	if parseErr != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") {
+	if parseErr != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || strings.Contains(base, "#") || (u.Scheme != "http" && u.Scheme != "https") {
 		return nil, sourceRegistryFailure("InvalidURL")
 	}
 	r, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(base, "/")+"/rest/"+method+".view", strings.NewReader(form.Encode()))

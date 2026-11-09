@@ -138,7 +138,11 @@ func scanArtistIdentity(name string, mbid any) string {
 	return fmt.Sprintf("%x-%x-%x-%x-%x", digest[:4], digest[4:6], digest[6:8], digest[8:10], digest[10:])
 }
 
-func scanParseArtists(tags, raw map[string]any) ([]any, []any, error) {
+func scanParseArtists(tags, raw map[string]any, policies ...artistNamePolicy) ([]any, []any, error) {
+	var policy artistNamePolicy
+	if len(policies) > 0 {
+		policy = policies[0]
+	}
 	lookup := map[string][]any{}
 	for key, value := range raw {
 		key = normalized(key)
@@ -191,6 +195,10 @@ func scanParseArtists(tags, raw map[string]any) ([]any, []any, error) {
 		if spec.source != "artists_tag" && !(aligned && len(spec.identifiers) > 0) {
 			parts := []any{}
 			for _, name := range spec.values {
+				if len(spec.identifiers) == 0 && policy.literal(name.(string)) {
+					parts = append(parts, name)
+					continue
+				}
 				for _, part := range scanArtistSplit(name.(string)) {
 					parts = append(parts, part)
 				}
@@ -293,7 +301,7 @@ func scanArtistCopy(value any) any {
 	}
 }
 
-func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow) (*scanArtistIndexRow, bool, error) {
+func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow, policies ...artistNamePolicy) (*scanArtistIndexRow, bool, error) {
 	metadataHash, err := scanArtistHash([]any{tags, raw})
 	if err != nil {
 		return nil, false, err
@@ -311,7 +319,7 @@ func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow) (*s
 	if old != nil && old.SourceHash == hash {
 		return old, false, nil
 	}
-	credits, issues, err := scanParseArtists(tags, raw)
+	credits, issues, err := scanParseArtists(tags, raw, policies...)
 	if err != nil {
 		return nil, false, err
 	}
@@ -411,7 +419,7 @@ func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow) (*s
 
 // The caller owns transaction commit, catalog projection and revision refresh.
 // Lock the existing index so a simultaneous manual edit cannot be overwritten.
-func scanIndexArtists(ctx context.Context, tx pgx.Tx, assetID, libraryID string, tags, raw map[string]any) error {
+func scanIndexArtists(ctx context.Context, tx pgx.Tx, assetID, libraryID string, tags, raw map[string]any, policies ...artistNamePolicy) error {
 	var releaseTrackID string
 	if err := tx.QueryRow(ctx, `SELECT release_track_id FROM file_assets WHERE id=$1 AND library_id=$2`, assetID, libraryID).Scan(&releaseTrackID); err != nil {
 		return err
@@ -439,7 +447,7 @@ func scanIndexArtists(ctx context.Context, tx pgx.Tx, assetID, libraryID string,
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return err
 	}
-	next, changed, err := scanBuildArtistIndex(tags, raw, old)
+	next, changed, err := scanBuildArtistIndex(tags, raw, old, policies...)
 	if err != nil || !changed {
 		return err
 	}

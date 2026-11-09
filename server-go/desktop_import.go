@@ -16,6 +16,7 @@ import (
 	"math/big"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -301,7 +302,8 @@ func desktopValidateTarget(ctx context.Context, tx pgx.Tx, contract map[string][
 	if e != nil {
 		return e
 	}
-	if len(actual) != len(contract)+1 {
+	rules := []desktopImportColumn{{"library_id", "varchar"}, {"literal_names", "jsonb"}, {"version", "int4"}}
+	if !slices.Equal(actual["library_artist_rules"], rules) || len(actual) != len(contract)+2 {
 		return errDesktopImport
 	}
 	kinds := map[string]string{"integer": "int4", "bigint": "int8", "double precision": "float8", "boolean": "bool", "bytea": "bytea", "text": "text", "json": "json", "jsonb": "jsonb"}
@@ -321,7 +323,10 @@ func desktopValidateTarget(ctx context.Context, tx pgx.Tx, contract map[string][
 		}
 	}
 	constraints := regexp.MustCompile(`ADD CONSTRAINT ([a-z_0-9]+) `).FindAllStringSubmatch(standaloneBootstrapSQL, -1)
-	expected := map[string]bool{}
+	expected := map[string]bool{
+		"library_artist_rules_pkey": true, "library_artist_rules_library_id_fkey": true,
+		"ck_library_artist_rules_version": true,
+	}
 	for _, c := range constraints {
 		expected[c[1]] = true
 	}
@@ -368,7 +373,7 @@ func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename,
 		return nil, errDesktopImport
 	}
 	var header desktopImportHeader
-	if !documentJSONUnicode(scanner.Bytes()) || tracksDecode(scanner.Bytes(), &header) != nil || header.Format != desktopSnapshotFormat || header.Schema != standaloneSchemaHead || header.SchemaSHA != desktopSHA([]byte(standaloneBootstrapSQL)) || !desktopValidSHA(header.SourceSHA) || header.CoreKeySHA != desktopSHA([]byte(token)) {
+	if !documentJSONUnicode(scanner.Bytes()) || tracksDecode(scanner.Bytes(), &header) != nil || header.Format != desktopSnapshotFormat || header.Schema != desktopSnapshotSchema || header.SchemaSHA != desktopSHA([]byte(standaloneBootstrapSQL)) || !desktopValidSHA(header.SourceSHA) || header.CoreKeySHA != desktopSHA([]byte(token)) {
 		return nil, errDesktopImport
 	}
 	contract := desktopImportContract()
@@ -415,7 +420,7 @@ func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename,
 	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL bytea_output='hex'`); e != nil {
 		return nil, errDesktopImport
 	}
-	names := []string{pgx.Identifier{"public", "alembic_version"}.Sanitize()}
+	names := []string{pgx.Identifier{"public", "alembic_version"}.Sanitize(), pgx.Identifier{"public", "library_artist_rules"}.Sanitize()}
 	for name := range contract {
 		names = append(names, pgx.Identifier{"public", name}.Sanitize())
 	}
@@ -425,6 +430,10 @@ func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename,
 	}
 	if desktopValidateTarget(ctx, tx, contract) != nil {
 		return nil, fmt.Errorf("%w: target schema validation", errDesktopImport)
+	}
+	var rulesCount int64
+	if e = tx.QueryRow(ctx, "SELECT count(*) FROM public.library_artist_rules").Scan(&rulesCount); e != nil || rulesCount != 0 {
+		return nil, errDesktopImport
 	}
 	for name := range contract {
 		var count int64
@@ -484,5 +493,5 @@ func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename,
 	if e = tx.Commit(ctx); e != nil {
 		return nil, errors.New("desktop transfer commit did not confirm success; inspect target before retrying; original SQLite/key unchanged")
 	}
-	return map[string]any{"format": desktopSnapshotFormat, "verified": true, "schema": standaloneSchemaHead, "snapshot_sha256": expectedSHA, "source_sha256": header.SourceSHA, "core_key_sha256": header.CoreKeySHA, "target_dsn_sha256": desktopSHA([]byte(dsn)), "table_count": 41, "rows": counts, "row_fingerprints": fingerprints}, nil
+	return map[string]any{"format": desktopSnapshotFormat, "verified": true, "schema": desktopSnapshotSchema, "snapshot_sha256": expectedSHA, "source_sha256": header.SourceSHA, "core_key_sha256": header.CoreKeySHA, "target_dsn_sha256": desktopSHA([]byte(dsn)), "table_count": 41, "rows": counts, "row_fingerprints": fingerprints}, nil
 }

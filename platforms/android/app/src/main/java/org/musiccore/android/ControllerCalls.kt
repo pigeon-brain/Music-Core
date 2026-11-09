@@ -14,7 +14,8 @@ internal class ControllerCalls(private val scope: CoroutineScope) {
         val readOnlyPost = method == "POST" && (
             path in setOf("/catalog/query", "/discovery/preview", "/playlist-files/preview", "/imports/musicbee/preview", "/imports/navidrome/preview") ||
                 Regex("^/playlists/[\\w-]+/export-m3u$").matches(path) ||
-                Regex("^/browse/artists/[\\w-]+/split-preview(?:\\?.*)?$").matches(path)
+                Regex("^/browse/artists/[\\w-]+/split-preview(?:\\?.*)?$").matches(path) ||
+                Regex("^/libraries/[\\w-]+/artist-rules/preview(?:\\?.*)?$").matches(path)
             )
         val query = method == "GET" || method == "HEAD" || readOnlyPost
         val entry = Pending(job, query)

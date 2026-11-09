@@ -153,10 +153,14 @@ func scanLocalArtistProject(credits []any, tags map[string]any, issues any) map[
 	return values
 }
 
-func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow, resolution scanLocalArtistResolution) (*scanArtistIndexRow, bool, error) {
+func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow, resolution scanLocalArtistResolution, policies ...artistNamePolicy) (*scanArtistIndexRow, bool, error) {
+	var policy artistNamePolicy
+	if len(policies) > 0 {
+		policy = policies[0]
+	}
 	forced := *old
 	forced.SourceHash = ""
-	next, _, err := scanBuildArtistIndex(tags, raw, &forced)
+	next, _, err := scanBuildArtistIndex(tags, raw, &forced, policy)
 	if err != nil {
 		return nil, false, err
 	}
@@ -174,7 +178,7 @@ func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexR
 			name := c["name"].(string)
 			role := c["role"].(string)
 			parts := []string{name}
-			if !hasEvidence && c["musicbrainz_id"] == nil && c["source"] != "artists_tag" && !resolution.literal[normalized(name)] {
+			if !hasEvidence && c["musicbrainz_id"] == nil && c["source"] != "artists_tag" && !resolution.literal[normalized(name)] && !policy.literal(name) {
 				parts = scanLocalArtistParts(name, resolution.known)
 			}
 			for _, part := range parts {
@@ -198,7 +202,11 @@ func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexR
 				resolved = append(resolved, v)
 			}
 		}
+		evidence, hasProjection := next.Values["artist_evidence"]
 		next.Values = scanLocalArtistProject(resolved, tags, next.Values["artist_credit_issues"])
+		if hasProjection {
+			next.Values["artist_evidence"] = evidence
+		}
 	}
 	before, err := scanArtistHash([]any{old.Values, old.FileCredits})
 	if err != nil {
@@ -241,6 +249,7 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
+	policies := map[string]artistNamePolicy{}
 	changed := 0
 	for _, asset := range ids {
 		var library, track string
@@ -267,7 +276,15 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 		if old.Override != nil {
 			continue
 		}
-		next, modified, e := scanLocalResolveArtistIndex(tags, raw, old, resolution)
+		policy, loaded := policies[library]
+		if !loaded {
+			policy, err = readArtistNamePolicy(ctx, tx, library)
+			if err != nil {
+				return changed, err
+			}
+			policies[library] = policy
+		}
+		next, modified, e := scanLocalResolveArtistIndex(tags, raw, old, resolution, policy)
 		if e != nil {
 			return changed, e
 		}

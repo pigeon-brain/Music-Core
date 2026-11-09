@@ -7,3 +7,6 @@
 .artist-split-preview article h4,.artist-split-preview article p{margin:0 0 8px}
 .artist-split-preview ul{padding-inline-start:20px;margin:4px 0 10px}
 .artist-split-preview li small{display:block;color:var(--muted)}
+
+.artist-name-rules label{display:grid;gap:6px;margin-block:10px}
+.artist-name-rules textarea{box-sizing:border-box;width:100%;resize:vertical;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}

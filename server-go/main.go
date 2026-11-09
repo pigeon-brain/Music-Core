@@ -243,6 +243,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.servePlaylists(w, r) {
 		return
 	}
+	if s.serveArtistNameRules(w, r) {
+		return
+	}
 	if s.serveArtistReview(w, r) {
 		return
 	}

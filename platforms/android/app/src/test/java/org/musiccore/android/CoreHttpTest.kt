@@ -106,10 +106,10 @@ class CoreHttpTest {
     @Test fun controllerCancellationOnlyTargetsTheMatchingReadAndCleansItsRegistry()=runBlocking {
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined);val calls=ControllerCalls(scope)
         val gate=CompletableDeferred<Unit>();val finished=mutableListOf<String>()
-        for((id,path,method) in listOf(Triple("read","/catalog/query","POST"),Triple("preview","/browse/artists/a/split-preview?offset=20","POST"),Triple("write","/browse/artists/a/split","POST"),Triple("other","/status","GET"))) {
+        for((id,path,method) in listOf(Triple("read","/catalog/query","POST"),Triple("preview","/browse/artists/a/split-preview?offset=20","POST"),Triple("rules","/libraries/a/artist-rules/preview?offset=20","POST"),Triple("write","/browse/artists/a/split","POST"),Triple("other","/status","GET"))) {
             calls.start(id,path,method) {gate.await();finished.add(id)}
         }
-        assertEquals(4,calls.size);calls.cancel("read");calls.cancel("preview");calls.cancel("write");calls.cancel("missing")
+        assertEquals(5,calls.size);calls.cancel("read");calls.cancel("preview");calls.cancel("rules");calls.cancel("write");calls.cancel("missing")
         assertEquals(2,calls.size);gate.complete(Unit)
         assertEquals(listOf("write","other"),finished);assertEquals(0,calls.size)
         calls.start("closing","/status","GET") {awaitCancellation()};scope.cancel();assertEquals(0,calls.size)

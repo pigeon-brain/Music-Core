@@ -437,6 +437,7 @@ func (s *server) artistResolveApply(ctx context.Context, auth, id, token string)
 		}
 	}
 	changed := 0
+	policies := map[string]artistNamePolicy{}
 	for _, v := range saved.rows {
 		p := artistMap(v)
 		a := assets[artistString(p["asset_id"])]
@@ -444,6 +445,16 @@ func (s *server) artistResolveApply(ctx context.Context, auth, id, token string)
 		if a.Index != nil {
 			version = a.Index.Version
 		}
+		policy, loaded := policies[a.Library]
+		if !loaded {
+			var err error
+			policy, err = readArtistNamePolicy(ctx, tx, a.Library)
+			if err != nil {
+				return nil, err
+			}
+			policies[a.Library] = policy
+		}
+		a.Policy = policy
 		evidence := map[string]any{"source_hash": p["source_hash"], "credits": p["credits"], "evidence": p["evidence"]}
 		next, didChange, err := artistEditedIndex(a, artistEditInput{Expected: version}, "evidence", evidence, nil)
 		if err != nil {

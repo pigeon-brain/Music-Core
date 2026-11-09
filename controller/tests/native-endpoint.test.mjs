@@ -80,7 +80,7 @@ test('UI cancellation never sends native cancellation for a playlist mutation', 
 });
 
 test('Read-only previews and M3U exports cancel native HTTP, document cancellation carries the exact picker request ID',async()=>{
-  for(const path of ['/playlist-files/preview','/playlists/abc/export-m3u','/browse/artists/abc/split-preview?offset=20']){
+  for(const path of ['/playlist-files/preview','/playlists/abc/export-m3u','/browse/artists/abc/split-preview?offset=20','/libraries/a/artist-rules/preview?offset=20']){
     const posted=[];globalThis.window={MusicCoreNativeBridge:{onmessage:null,postMessage(raw){posted.push(JSON.parse(raw));}}};
     const abort=new AbortController(),pending=nativeTransport('/api'+path,{method:'POST',body:'{}',signal:abort.signal});abort.abort();
     await assert.rejects(pending,{name:'AbortError'});assert.equal(posted[1].action,'cancel-api');assert.equal(posted[1].body.request_id,posted[0].id);

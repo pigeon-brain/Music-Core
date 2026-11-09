@@ -19,7 +19,7 @@ func TestStandaloneMigrationSourceIntegrity(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(b.Steps) != 26 {
+	if len(b.Steps) != 27 {
 		t.Fatal("migration chain count changed")
 	}
 	for _, step := range b.Steps {

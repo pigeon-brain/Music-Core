@@ -34,6 +34,24 @@ try{
  await page.getByRole('button',{name:'다른 아티스트',exact:true}).click();await page.getByRole('button',{name:'소개·사진 연결',exact:true}).waitFor();await page.evaluate(()=>window.artistTools.resolveSave());assert.equal(await page.getByRole('button',{name:'소개·사진 갱신',exact:true}).count(),0);assert.equal(await page.evaluate(()=>window.artistTools.calls.filter(c=>c.path.endsWith('/info')).at(-1).signal.aborted),true);
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await heading.evaluate(e=>e.getBoundingClientRect().height<=parseFloat(getComputedStyle(e).lineHeight)*2+1),true);assert.equal(await heading.getAttribute('title'),fullName);
  await page.getByRole('button',{name:'소개·사진 연결',exact:true}).click();await input.fill('タイキシャトル');await page.getByRole('button',{name:'후보 검색',exact:true}).click();await page.getByRole('radio').first().waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ const rulesPanel=page.locator('details.artist-name-rules');
+ await rulesPanel.locator('summary').click();
+ const rules=rulesPanel.getByRole('textbox',{name:'그대로 둘 이름',exact:true});
+ await rules.fill('Synthetic A; Synthetic B');
+ const saveRules=page.getByRole('button',{name:'이름 예외 저장',exact:true});
+ assert.equal(await saveRules.isDisabled(),true);
+ await page.getByRole('button',{name:'변경 미리보기',exact:true}).click();
+ await page.getByRole('heading',{name:'Synthetic rule track',exact:true}).waitFor();
+ assert.equal(await saveRules.isEnabled(),true);
+ await rules.fill('Synthetic C; Synthetic D');
+ assert.equal(await saveRules.isDisabled(),true);
+ await page.getByRole('button',{name:'변경 미리보기',exact:true}).click();
+ await saveRules.click();
+ await page.getByText('이름 예외를 저장했습니다.',{exact:false}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.artistTools.calls.findLast(c=>c.method==='PUT'&&c.path.includes('artist-rules')).body),{
+  literal_names:['Synthetic C; Synthetic D'],expected_version:0,preview_revision:'name-rules-reviewed',
+ });
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await mkdir('../output/playwright',{recursive:true});await page.screenshot({path:'../output/playwright/artist-tools-mobile-96.png',fullPage:true});assert.deepEqual(errors,[]);
- console.log('PASS per-track preview, paging and invalidation; bracket-aware split/CV preservation/Escape focus; no-MBID manual candidate search and explicit link; profile refresh; inert biography; search failure/retry; stale search/save ignored and aborted on artist switch; mobile long-name containment');
+ console.log('PASS library name exception preview and apply; per-track preview, paging and invalidation; bracket-aware split/CV preservation/Escape focus; no-MBID manual candidate search and explicit link; profile refresh; inert biography; search failure/retry; stale search/save ignored and aborted on artist switch; mobile long-name containment');
 }finally{await browser?.close();await server.close();}

@@ -47,8 +47,8 @@ func TestStandaloneDatabaseBootstrapPostgres(t *testing.T) {
 			t.Fatal(err)
 		}
 		var tables int
-		if err := pool.QueryRow(ctx, `SELECT count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=current_schema() AND c.relkind='r'`).Scan(&tables); err != nil || tables != 42 {
-			t.Fatalf("expected 42 canonical tables: %d, %v", tables, err)
+		if err := pool.QueryRow(ctx, `SELECT count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=current_schema() AND c.relkind='r'`).Scan(&tables); err != nil || tables != 43 {
+			t.Fatalf("expected 43 canonical tables: %d, %v", tables, err)
 		}
 		scanJobsSQL(t, ctx, pool, `INSERT INTO libraries(id,name,root,root_identity,status,scan_report,catalog_revision) VALUES('synthetic-preserved','Synthetic','synthetic:','synthetic','not_scanned','{}',1)`)
 		if err := initializeStandaloneDatabase(ctx, pool); err != nil {

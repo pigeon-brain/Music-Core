@@ -35,7 +35,8 @@ export function nativeRequest<T>(action: string, body?: unknown, signal?: AbortS
       const readOnlyPost = method === 'POST' && (
         ['/catalog/query', '/discovery/preview', '/playlist-files/preview', '/imports/musicbee/preview', '/imports/navidrome/preview'].includes(path) ||
         /^\/playlists\/[\w-]+\/export-m3u$/.test(path) ||
-        /^\/browse\/artists\/[\w-]+\/split-preview(?:\?.*)?$/.test(path)
+        /^\/browse\/artists\/[\w-]+\/split-preview(?:\?.*)?$/.test(path) ||
+        /^\/libraries\/[\w-]+\/artist-rules\/preview(?:\?.*)?$/.test(path)
       );
       if (action === 'api' && (method === 'GET' || method === 'HEAD' || readOnlyPost)) {
         try { bridge.postMessage(JSON.stringify({id: `${id}-cancel`, action:'cancel-api', body:{request_id:id}})); } catch { /* The detached view may already be closed. */ }
