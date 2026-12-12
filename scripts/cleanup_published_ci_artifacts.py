@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-REPOSITORY = 'kimwoo666/Music-Core-Next'
+REPOSITORY = 'pigeon-brain/Music-Core'
 NAMES = {'musiccore-desktop-go-candidate', 'musiccore-linux-core-player-candidate', 'musiccore-android-unsigned-candidate'}
 
 def api(endpoint, *, output=None, delete=False):
@@ -43,8 +43,9 @@ def candidates(version, folder):
         ref = api('/git/tags/'+ref['sha'])['object']
     assert ref['type'] == 'commit' and ref['sha'] == spec['source_commit']
     assets = {a['name']: a for a in release['assets']}
-    assert len(assets) == len(release['assets']) == 13
-    required = {'manifest.json', 'SHA256SUMS', 'player-update.json', 'player-update.sig',
+    # Older stable releases have an additional standalone checksum list.
+    assert len(assets) == len(release['assets']) == 12 + int('SHA256SUMS' in assets)
+    required = {'manifest.json', 'player-update.json', 'player-update.sig',
                 f'MusicCore-{version}-dev.apk', f'MusicCore-{version}-Setup-x64.exe', f'MusicCore-{version}-x64.AppImage'}
     assert required <= assets.keys()
     for row in assets.values():
@@ -76,6 +77,8 @@ def candidates(version, folder):
     return list(found.values())
 
 def main():
+    if not __debug__:
+        raise SystemExit('Artifact verification requires Python assertions to be enabled.')
     request = json.loads(Path(sys.argv[1]).read_text())
     versions = request.get('versions', [request.get('version')])
     assert versions and len(versions) <= 10 and len(set(versions)) == len(versions)

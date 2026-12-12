@@ -4,19 +4,14 @@ import {connectionRequest} from './connectionBridge';
 import {NativeEndpoint,nativeRequest} from './playback/NativeEndpoint';
 import './playerUpdates.css';
 import {usePlaybackPreferences} from './playback/preferences';
+import {isPlayerVersion,newerVersion,releaseUrl} from './playerVersion';
 
 type Release={version:string;published:boolean;notes:string[];platforms:string[];installable:boolean};
 type UpdateState={phase:'idle'|'downloading'|'ready'|'installing'|'error';percent:number;version?:string;message?:string;permissionRequired?:boolean;installerOpened?:boolean};
-const releaseBase='https://github.com/kimwoo666/Music-Core-Next/releases/tag/v';
-function version(value:string){const match=/^(\d+)\.(\d+)\.(\d+)(?:-dev)?$/.exec(value);return match?match.slice(1).map(Number):null;}
-export function newerVersion(candidate:string,current:string){
-  const a=version(candidate),b=version(current);if(!a||!b)return false;
-  for(let i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i];}return false;
-}
 function release(value:unknown):Release{
   if(!value||typeof value!=='object')throw Error('업데이트 정보 형식을 확인하세요.');
   const r=value as Record<string,unknown>;
-  if(typeof r.version!=='string'||!version(r.version)||typeof r.published!=='boolean'||!Array.isArray(r.notes)||r.notes.length>20||!r.notes.every(n=>typeof n==='string'&&n.length<=500)||!Array.isArray(r.platforms)||!r.platforms.every(p=>['windows','linux','android','web'].includes(p)))throw Error('업데이트 정보 형식을 확인하세요.');
+  if(!isPlayerVersion(r.version)||typeof r.published!=='boolean'||!Array.isArray(r.notes)||r.notes.length>20||!r.notes.every(n=>typeof n==='string'&&n.length<=500)||!Array.isArray(r.platforms)||!r.platforms.every(p=>['windows','linux','android','web'].includes(p)))throw Error('업데이트 정보 형식을 확인하세요.');
   return {version:r.version,published:r.published,notes:r.notes,platforms:r.platforms,installable:r.installable===true};
 }
 export default function PlayerUpdates(){
@@ -66,7 +61,7 @@ export default function PlayerUpdates(){
   const downloadLabel=phase==='installing'?'업데이트 적용 중':available?.installable?'업데이트 다운로드':'다운로드 페이지 열기';
   async function download(){if(!available||checking||earlierUpdateBusy)return;setBusy(true);
     if(available.installable){try{setState(await connectionRequest<UpdateState>('player-update-download',{version:available.version}));setNotice('');}catch{setNotice('업데이트를 시작하지 못했습니다. 다시 확인해 주세요.');}finally{setBusy(false);}return;}
-    const url=releaseBase+available.version;
+    const url=releaseUrl(available.version);
     try{if(NativeEndpoint.present())await nativeRequest('open-external',{url});else if(window.MusicCoreHost)await connectionRequest('open-external',{url});else window.open(url,'_blank','noopener,noreferrer');}
     catch{setNotice('다운로드 페이지를 열지 못했습니다.');}
     finally{setBusy(false);}

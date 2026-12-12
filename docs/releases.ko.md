@@ -10,14 +10,16 @@
 
 ## 정식 릴리스 준비
 
-정식 후보에는 새 버전을 사용하고, 게시된 0.5.0 미리보기 설치본에서 정식 후보로 업데이트하는 과정을 시험합니다. Android는 기존 앱의 업데이트 호환성을 위해 같은 앱 ID와 서명을 사용하고 버전 코드를 높입니다. 설치본 이름과 표시 버전의 `-dev` 접미사는 기존 업데이트 프로토콜이 요구합니다.
+정식 후보에는 새 버전을 사용하고, 게시된 0.7.8 미리보기 설치본에서 정식 후보로 업데이트하는 과정을 시험합니다. Android는 기존 앱의 업데이트 호환성을 위해 같은 앱 ID와 서명을 사용하고 버전 코드를 높입니다. 설치본 이름과 표시 버전의 `-dev` 접미사는 기존 업데이트 프로토콜이 요구합니다.
 
 1. 같은 소스 커밋의 Windows, Linux, Android CI 후보를 준비합니다. Windows 설치 프로그램과 Android APK는 로컬에서 서명합니다. 업데이트 피드에는 실제 배포할 설치본 세 개의 이름, 크기와 해시를 기록합니다.
 2. 실제 Windows·Linux·Android 기기에서 신규 설치, 앱 내 업데이트, 설정과 저장곡 보존, 오프라인 재생 및 출력 복구를 확인합니다. Windows는 운영체제의 게시자 서명 확인, Linux는 실패한 업데이트 복원, Android는 잠금 화면 제어와 Bluetooth 복구도 확인합니다. Core는 디스크 교체, 네트워크 저장소 복구, PostgreSQL 백업 복원, 네트워크 변경 후 재생 재개를 시험합니다.
 3. 검증한 파일의 SHA-256과 결과를 `qualification`에 기록합니다. 실제 주소, 장치 이름, 사용자 정보와 원본 로그는 로컬에 둡니다. 업데이트 피드와 검증 기록은 기존 배포자 Ed25519 키로 각각 로컬에서 서명합니다.
-4. 이 저장소에서 `GITHUB_REPOSITORY`를 대상 저장소로 설정하고, 인증된 `gh`, OpenSSL, `osslsigncode`, Android SDK Build Tools, NSIS를 읽을 수 있는 `7zz` 또는 `7z`, `-offset`을 지원하는 `unsquashfs`를 준비합니다. `python3 scripts/finalize_github_release.py <version>.json --windows-setup <signed.exe> --android-apk <signed.apk>`로 먼저 검증합니다. 검증기는 서명된 설치본을 포함한 최종 배포 파일에 공개 검사를 적용합니다. 기본 실행은 GitHub에 쓰기 작업을 하지 않습니다. 검증이 끝난 동일한 입력으로 `--publish`를 지정하면 초안의 자산 해시를 확인한 뒤 정식 릴리스로 게시합니다.
+4. `GITHUB_REPOSITORY=pigeon-brain/Music-Core`를 설정하고, 인증된 `gh`, OpenSSL, `osslsigncode`, Android SDK Build Tools, NSIS를 읽을 수 있는 `7zz` 또는 `7z`, `-offset`을 지원하는 `unsquashfs`를 준비합니다. `python3 scripts/finalize_github_release.py <version>.json --windows-setup <signed.exe> --android-apk <signed.apk>`로 먼저 검증합니다. 검증기는 서명된 설치본을 포함한 최종 배포 파일에 공개 검사를 적용합니다. 기본 실행은 GitHub에 쓰기 작업을 하지 않습니다. 검증이 끝난 동일한 입력으로 `--publish`를 지정하면 초안의 자산 해시를 확인한 뒤 정식 릴리스로 게시합니다.
 
 게시를 재시도할 때는 같은 태그의 초안을 찾습니다. 제목, 본문, 대상 커밋과 기존 첨부가 검증한 내용과 일치해야 재개할 수 있습니다. 게시 직전에도 초안과 첨부 파일을 다시 확인합니다.
+
+CI와 서명 폴더의 `SHA256SUMS`는 로컬 대조에 사용합니다. 공개 릴리스에는 별도 체크섬 파일을 붙이지 않고 GitHub가 계산한 파일별 SHA-256을 다시 대조합니다.
 
 소스 아카이브는 후보 Git 트리의 제품 소스 및 검증된 CI 아티팩트에서 가져온 아카이브의 SHA-256과 대조합니다.
 
@@ -39,15 +41,15 @@ python3 scripts/prepare_release_candidates.py --source "$candidate_commit" \
 
 아래 명령은 `candidate` 폴더를 만든 뒤, `version`에 후보 버전을 설정해 실행합니다.
 
-Android는 0.5.0 APK에 사용한 키로 CI의 미서명 APK를 서명합니다. 아래 예에서 `android_keystore`는 로컬 키 저장소 경로입니다. 두 APK의 서명이 모두 유효하고 인증서 SHA-256 지문과 앱 ID가 일치하는지 확인합니다. 후보 버전 코드는 0.5.0보다 높아야 합니다. [Android apksigner 문서](https://developer.android.com/tools/apksigner)
+Android는 0.7.8 APK에 사용한 키로 CI의 미서명 APK를 서명합니다. 아래 예에서 `android_keystore`는 로컬 키 저장소 경로입니다. 두 APK의 서명이 모두 유효하고 인증서 SHA-256 지문과 앱 ID가 일치하는지 확인합니다. 후보 버전 코드는 0.7.8보다 높아야 합니다. [Android apksigner 문서](https://developer.android.com/tools/apksigner)
 
 ```bash
 apksigner sign --ks "$android_keystore" \
   --out "candidate/MusicCore-${version}-dev.apk" \
   "signing-inputs/MusicCore-${version}-unsigned.apk"
-apksigner verify --print-certs previous/MusicCore-0.5.0-dev.apk
+apksigner verify --print-certs previous/MusicCore-0.7.8-dev.apk
 apksigner verify --print-certs "candidate/MusicCore-${version}-dev.apk"
-aapt2 dump badging previous/MusicCore-0.5.0-dev.apk
+aapt2 dump badging previous/MusicCore-0.7.8-dev.apk
 aapt2 dump badging "candidate/MusicCore-${version}-dev.apk"
 ```
 
@@ -62,11 +64,11 @@ signtool verify /pa /v $setup
 
 ### 실제 기기 검증 기록
 
-`candidate`에 후보의 Windows 서명 설치본, Android 서명 APK, Linux AppImage, CI에서 받은 `music-core-go-<트리 앞 12자리>-linux-amd64.tar.gz`를 둡니다. `previous`에는 게시된 0.5.0의 플랫폼별 설치본을 원래 이름으로 둡니다. 인증된 `gh`로 이전 설치본의 해시를 게시본과 대조한 뒤 검증 기록을 만듭니다. `windows_signer_sha256`은 Windows 운영 서명 인증서의 SHA-256 지문입니다.
+`candidate`에 후보의 Windows 서명 설치본, Android 서명 APK, Linux AppImage, CI에서 받은 `music-core-go-<트리 앞 12자리>-linux-amd64.tar.gz`를 둡니다. `previous`에는 게시된 0.7.8의 플랫폼별 설치본을 원래 이름으로 둡니다. 이전 Windows 파일은 `MusicCore-0.7.8-Setup-x64-unsigned.exe`이며 새 버전은 서명된 설치본만 정식 배포할 수 있습니다. 인증된 `gh`로 이전 설치본의 해시를 게시본과 대조한 뒤 검증 기록을 만듭니다. `windows_signer_sha256`은 Windows 운영 서명 인증서의 SHA-256 지문입니다.
 
 ```bash
 python3 scripts/finalize_github_release.py prepare-qualification \
-  --source "$candidate_commit" --previous-version 0.5.0 \
+  --source "$candidate_commit" --previous-version 0.7.8 \
   --candidate-dir candidate --previous-dir previous --signing-inputs signing-inputs \
   --windows-signer-sha256 "$windows_signer_sha256" --output qualification.json
 ```
@@ -88,7 +90,7 @@ openssl pkeyutl -sign -rawin -inkey "$publisher_key" \
 openssl base64 -A -in player-update.sig.bin > player-update.sig
 ```
 
-새 프로필에서 후보를 설치하는 시험과, 0.5.0에서 기존 프로필을 만든 뒤 앱 안에서 업데이트하는 시험을 따로 진행합니다. 앱 내 업데이트는 별도의 인증된 HTTPS 검증용 Core에서 수행합니다. `MUSIC_PLAYER_UPDATES_DIR`에 생성한 `player-update.json`과 배포자 키로 서명한 `player-update.sig`를 두고, `files/<후보 버전>/`에 서명과 해시를 확인한 설치본을 둡니다. 게시 요청의 `update_feed`에는 생성한 JSON을, `update_notes`에는 그 안의 `notes`를 넣습니다.
+새 프로필에서 후보를 설치하는 시험과, 0.7.8에서 기존 프로필을 만든 뒤 앱 안에서 업데이트하는 시험을 따로 진행합니다. 앱 내 업데이트는 별도의 인증된 HTTPS 검증용 Core에서 수행합니다. `MUSIC_PLAYER_UPDATES_DIR`에 생성한 `player-update.json`과 배포자 키로 서명한 `player-update.sig`를 두고, `files/<후보 버전>/`에 서명과 해시를 확인한 설치본을 둡니다. 게시 요청의 `update_feed`에는 생성한 JSON을, `update_notes`에는 그 안의 `notes`를 넣습니다.
 
 기존 플레이어에 검증용 HTTPS Core 연결을 저장하고 그 연결을 선택한 뒤 업데이트를 확인합니다. 버전 정보와 함께 앱 내 다운로드가 제공되는지 확인합니다. 버전 정보만 표시되면 검증용 Core의 비공개 업데이트 경로와 서명 헤더를 점검합니다. 로컬 HTTP Core와 정적 버전 정보만으로는 앱 내 설치를 검증할 수 없습니다.
 

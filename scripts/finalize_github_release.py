@@ -18,7 +18,7 @@ import tarfile
 import tempfile
 import zipfile
 
-REPOSITORY = 'kimwoo666/Music-Core-Next'
+REPOSITORY = 'pigeon-brain/Music-Core'
 UPDATE_KEY = 'platforms/desktop/player-update-ed25519.pub'
 UPDATE_KEY_SHA256 = '941a215c9a0814e91f2ac1eb439a342df53a0ea363e7fdf37685746bf5899bfa'
 VERSION_PATTERN = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
@@ -151,6 +151,29 @@ def installer_names(version):
     }
 
 
+def baseline_names(version):
+    """Published preview filenames never change the signed candidate contract."""
+    names = installer_names(version)
+    if version == '0.7.8':
+        names['windows'] = 'MusicCore-0.7.8-Setup-x64-unsigned.exe'
+    return names
+
+
+def public_files(folder, version):
+    expected = set(installer_names(version).values()) | {
+        'manifest.json', 'player-update.json', 'player-update.sig',
+        *(f'MusicCore-{version}-{suffix}' for suffix in (
+            'Core-windows-amd64.zip', 'Core-linux-amd64.tar.gz',
+            'Windows-source.tar.gz', 'Linux-source.tar.gz',
+            'Windows-x64.zip', 'Linux-x64.tar.gz')),
+    }
+    files = sorted(folder.iterdir())
+    require(all(path.is_file() and not path.is_symlink() for path in files)
+            and {path.name for path in files} == expected,
+            'Release directory must contain exactly the approved public files')
+    return files
+
+
 def verify_ed25519(message, encoded_signature, public_key, description):
     try:
         signature = base64.b64decode(encoded_signature, validate=True)
@@ -244,7 +267,7 @@ def qualification_template(source, previous_version, candidate_dir, previous_dir
     check_sha256(windows_signer)
 
     candidates = installer_names(version)
-    baseline = installer_names(previous_version)
+    baseline = baseline_names(previous_version)
     report = {
         'version': version, 'source_commit': commit, 'source_tree': tree,
         'previous_version': previous_version, 'windows_signer_sha256': windows_signer,
@@ -274,7 +297,7 @@ def verify_staged_installers(report, inputs, candidate_dir, previous_dir):
     require(digest(inputs/core) == report['core']['sha256'],
             'Core package differs from the CI signing inputs')
     verify_windows_setup(inputs/names['windows'], candidate_dir/names['windows'], report['windows_signer_sha256'])
-    baseline_apk = previous_dir/installer_names(report['previous_version'])['android']
+    baseline_apk = previous_dir/baseline_names(report['previous_version'])['android']
     verify_android_apk(candidate_dir/names['android'], inputs/f'MusicCore-{version}-unsigned.apk', baseline_apk, version)
 
 
@@ -316,12 +339,13 @@ def previous_android_asset(report):
     require(release['draft'] is False and release['tag_name'] == 'v'+version,
             'The qualified previous release must be published')
     assets = {asset['name']: asset for asset in release['assets']}
-    for platform, name in installer_names(version).items():
+    require(len(assets) == len(release['assets']), 'Duplicate previous release asset')
+    for platform, name in baseline_names(version).items():
         asset = assets.get(name)
         expected = report['devices'][platform]['previous_sha256']
         require(asset and asset['state'] == 'uploaded' and asset['digest'] == 'sha256:'+expected,
                 f'Qualification {platform} upgrade baseline differs from the published installer')
-    return assets[installer_names(version)['android']]['id']
+    return assets[baseline_names(version)['android']]['id']
 
 
 def android_build_tool(name):
@@ -573,7 +597,7 @@ def main():
     request_path=args.request
     request_bytes=request_path.read_bytes()
     request=json.loads(request_bytes)
-    assert os.environ['GITHUB_REPOSITORY']==REPOSITORY
+    require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'Unexpected release repository')
     version=request['version']
     assert re.fullmatch(VERSION_PATTERN,version)
     assert request_path.name==version+'.json'
@@ -586,7 +610,8 @@ def main():
     check=runpy.run_path(str(scanner))['file_problems']
     if any(check(request_path.name,request_bytes)) or any(check('release-notes.md',notes_bytes)):
         raise SystemExit('Publication check rejected the release metadata.')
-    subprocess.run([sys.executable,str(scanner),'--history',request['source_commit']],check=True)
+    subprocess.run([sys.executable,str(scanner),'--incremental',request['source_commit']],check=True)
+    subprocess.run([sys.executable,str(scanner),'--ref',request['source_commit']],check=True)
     require(request.get('update_notes') == update_notes,
             'Update notes differ from the candidate release notes')
     public_key = subprocess.check_output(
@@ -676,9 +701,7 @@ def main():
                   'qualification_signature':request['qualification_signature'],
                   'windows_core_same_binary_as_verified_desktop':True}
         (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-        files=sorted(out.iterdir())
-        (out/'SHA256SUMS').write_text(''.join(digest(p)+'  '+p.name+'\n' for p in files))
-        files = sorted(out.iterdir())
+        files = public_files(out, version)
         check_release_publication(scanner, sorted(packages - source_checksums.keys()), source_checksums,
                                   sorted(set(files) - packages), request['source_tree'])
         expected = {p.name: digest(p) for p in files}

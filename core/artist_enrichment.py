@@ -29,7 +29,7 @@ def read_musicbrainz(entity,ident=None,query=None):
     else:params.update(query=query,limit=25)
     with network._mb_lock:
         time.sleep(max(0,1.1-(time.monotonic()-network._last_mb)));network._last_mb=time.monotonic()
-        with httpx.stream('GET',path,params=params,timeout=15,headers={'User-Agent':'MusicCore/0.3.97 (metadata resolution; https://github.com/kimwoo666/Music-Core-Next)'},follow_redirects=False,trust_env=False) as response:
+        with httpx.stream('GET',path,params=params,timeout=15,headers={'User-Agent':'MusicCore (metadata resolution; https://github.com/pigeon-brain/Music-Core)'},follow_redirects=False,trust_env=False) as response:
             response.raise_for_status();body=bytearray()
             for chunk in response.iter_bytes():
                 if len(body)+len(chunk)>MAX_BYTES:raise ValueError('Metadata response too large')

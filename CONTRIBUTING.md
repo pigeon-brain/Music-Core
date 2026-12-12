@@ -24,6 +24,10 @@ Keep changes focused. Explain what changed, why, and how the affected behavior w
 
 Do not commit credentials, private server addresses, developer-specific paths, user databases, or temporary reference installations. Preserve user data across upgrades and document any required migration.
 
+Keep deployment notes and raw diagnostics outside the checkout. Use synthetic examples in documentation and screenshots.
+
+In a full clone, review and run `python3 scripts/check-publication.py --install-hooks` to check staged files, messages and outgoing Git history locally. Run it again after reviewing changes to the scanner. The installer leaves custom hooks alone. The first push checks the reachable history. Later pushes reuse verified commit IDs while the rules stay the same. You can also check an exact release snapshot with `python3 scripts/check-publication.py --ref HEAD`.
+
 ## Documentation
 
 Use concrete feature descriptions. Clearly distinguish supported, experimental, and unverified behavior. Avoid unsupported claims about performance, audio quality, or platform support. Performance reports must include conditions, units, and measured data.

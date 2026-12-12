@@ -23,6 +23,7 @@ class PublishedCopies(unittest.TestCase):
         self.deleted = []
         self.invalid = None
         self.extra = False
+        self.legacy_checksums = True
         self.version = '0.4.5'
         for version in ['0.4.4', '0.4.5']:
             request = dict(version=version,publish=True,source_commit='a'*40,source_tree='b'*40,
@@ -40,6 +41,8 @@ class PublishedCopies(unittest.TestCase):
             self.version = endpoint.rsplit('/v',1)[1]
             names = ['manifest.json','SHA256SUMS','player-update.json','player-update.sig',
                      f'MusicCore-{self.version}-dev.apk',f'MusicCore-{self.version}-Setup-x64.exe',f'MusicCore-{self.version}-x64.AppImage']+[f'fixture-{i}' for i in range(6)]
+            if not self.legacy_checksums:
+                names.remove('SHA256SUMS')
             self.manifest = dict(version=self.version,source_commit='a'*40,source_tree='b'*40,
                                  files=[dict(name=n,bytes=1,sha256='e'*64) for n in names if n not in ['manifest.json','SHA256SUMS']])
             self.raw = json.dumps(self.manifest).encode()
@@ -79,6 +82,16 @@ class PublishedCopies(unittest.TestCase):
                 self.invalid=invalid
                 with self.assertRaises(AssertionError):self.execute(['0.4.5'])
                 self.assertEqual(self.deleted,[])
+
+    def test_manifest_digests_are_required_without_a_standalone_checksum_file(self):
+        self.legacy_checksums = False
+        self.invalid = 'manifest'
+        with self.assertRaises(AssertionError):
+            self.execute(['0.4.5'])
+        self.assertEqual(self.deleted, [])
+        self.invalid = None
+        self.execute(['0.4.5'])
+        self.assertEqual(self.deleted, ['/actions/artifacts/10', '/actions/artifacts/20', '/actions/artifacts/21'])
 
     def test_second_invalid_release_does_not_delete_first_verified_group(self):
         self.invalid='second'

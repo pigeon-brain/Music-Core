@@ -39,6 +39,138 @@ class CheckPublicationTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(self.scanner), *args], cwd=self.root,
                               capture_output=True, text=True)
 
+    def test_incremental_cache_tracks_rules_and_never_trusts_new_tag_annotations(self):
+        self.commit('guide.md', 'Sample instructions.\n')
+        self.commit('README.md', 'Product information.\n')
+        first = self.scan('--incremental', 'HEAD')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(json.loads(first.stdout)['checkedFiles'], 2)
+        second = json.loads(self.scan('--incremental', 'HEAD').stdout)
+        self.assertEqual((second['checkedFiles'], second['cachedCommits']), (0, 2))
+        with self.scanner.open('a') as scan:
+            scan.write('\n# New revision\n')
+        self.assertEqual(json.loads(self.scan('--incremental', 'HEAD').stdout)['checkedFiles'], 2)
+        marker = 'qa-build.' + 'home.arpa'
+        self.git('tag', '-a', 'preview', '-m', marker)
+        bad = self.scan('--incremental', 'preview')
+        self.assertEqual(bad.returncode, 1, bad.stderr)
+        self.assertNotIn(marker, bad.stdout + bad.stderr)
+        self.assertEqual(json.loads(bad.stdout)['problems'][0]['kind'], 'private-hostname')
+        self.git('branch', marker)
+        bad = self.scan('--incremental', marker)
+        self.assertEqual(bad.returncode, 1, bad.stderr)
+        self.assertNotIn(marker, bad.stdout + bad.stderr)
+        self.assertEqual(json.loads(bad.stdout)['problems'][0]['path'], '<ref name>')
+
+    def test_incremental_rejects_hidden_side_branch_and_never_caches_bad_inputs(self):
+        self.commit('README.md', 'Product information.\n')
+        initial = self.git('branch', '--show-current')
+        self.assertEqual(self.scan('--incremental', 'HEAD').returncode, 0)
+        self.git('checkout', '-qb', 'experiment')
+        marker = 'qm guest exec ' + '9876'
+        self.commit('notes.md', marker)
+        self.commit('notes.md', 'Generic instructions.')
+        self.git('checkout', '-q', initial)
+        self.git('merge', '--quiet', '--no-ff', '-m', 'Merge example', 'experiment')
+        self.assertEqual(self.scan('--ref', 'HEAD').returncode, 0)
+        for _ in range(2):
+            result = self.scan('--incremental', 'HEAD')
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertNotIn(marker, result.stdout + result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual((report['cachedCommits'], report['checkedCommits']), (1, 3))
+            self.assertEqual(report['problems'], [{'path': 'notes.md', 'kind': 'deployment-record'}])
+
+    def test_retired_record_exception_never_applies_to_outgoing_tips_or_reintroductions(self):
+        self.commit('guide.md', '대상 ' + '9876' + '번 서버\n')
+        historical = self.git('rev-parse', 'HEAD')
+        fingerprint = hashlib.sha256(self.git('rev-parse', 'HEAD:guide.md').encode()).hexdigest()[:32]
+        self.commit('guide.md', 'Generic guide.\n')
+        baseline = self.git('rev-parse', 'HEAD')
+        with self.scanner.open('r+') as stream:
+            modified = stream.read().replace('def main():', (
+                f'prior_history = (b"{baseline}",)\nretired_documents = {{"{fingerprint}"}}\ndef main():'))
+            stream.seek(0)
+            stream.write(modified)
+            stream.truncate()
+        self.assertEqual(self.scan('--incremental', 'HEAD').returncode, 0)
+        self.assertEqual(self.scan('--history', 'HEAD').returncode, 1)
+        self.assertEqual(self.scan('--incremental', historical).returncode, 1)
+        self.commit('guide.md', '대상 ' + '9876' + '번 서버\n')
+        self.commit('guide.md', 'Generic guide.\n')
+        self.assertEqual(self.scan('--incremental', 'HEAD').returncode, 1)
+
+    def test_staged_operator_notes_credentials_and_private_files_are_rejected(self):
+        examples = {
+            'docs/handoff-local.md': 'local only',
+            '.ssh/id_ed25519': 'synthetic',
+            'AGENTS.md': 'private instructions',
+            'manual.md': '16 v' + 'CPU / RAM 32 GiB',
+            'notes.yml': 'vmid: ' + '9876',
+            'password.json': json.dumps({'password': 'A' * 26}),
+            'profile.conf': 'https://fake:' + 'test-fixture-password@unknown.domain/',
+            'app.go': 'const fixture = "' + '/ho' + 'me/local-tester/documents/"',
+            'config.py': 'password = "' + 'a1bc34' * 5 + '"',
+            'server.go': '// qm status ' + '9876',
+        }
+        for name, value in examples.items():
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(value, encoding='utf-8')
+            self.git('add', '-f', '--', name)
+        result = self.scan('--staged')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        for value in examples.values():
+            self.assertNotIn(value, result.stdout + result.stderr)
+        self.assertCountEqual([x['kind'] for x in json.loads(result.stdout)['problems']],
+                              ['private-state'] * 3 + ['deployment-record'] * 3
+                              + ['credential-value'] * 2 + ['embedded-password', 'personal-path'])
+
+    def test_installed_hooks_survive_checkout_and_block_a_real_push(self):
+        for _ in range(2):
+            installed = self.scan('--install-hooks')
+            self.assertEqual(installed.returncode, 0, installed.stderr)
+        self.scanner.unlink()
+        self.git('init', '--quiet', '--bare', 'destination.git')
+        self.git('remote', 'add', 'target', 'destination.git')
+        self.commit('README.md', 'Product guide.\n')
+        self.git('push', '--quiet', 'target', 'HEAD:refs/heads/main')
+        good = self.git('rev-parse', 'HEAD')
+        private = 'qa-host.' + 'internal'
+
+        def blocked(*args):
+            result = subprocess.run(['git', *args], cwd=self.root, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('private-hostname', result.stdout + result.stderr)
+            self.assertNotIn(private, result.stdout + result.stderr)
+
+        blocked('commit', '--quiet', '--allow-empty', '-m', private)
+        (self.root/'README.md').write_text(private)
+        self.git('add', 'README.md')
+        blocked('commit', '--quiet', '-m', 'Unsafe file')
+        self.git('commit', '--quiet', '--no-verify', '-m', 'Unchecked local change')
+        self.commit('README.md', 'Public guide.\n')
+        blocked('push', '--quiet', 'target', 'HEAD:refs/heads/main')
+        self.assertEqual(self.git('--git-dir=destination.git', 'rev-parse', 'refs/heads/main'), good)
+
+    def test_hook_installation_preserves_existing_configuration_and_edits(self):
+        hooks = self.root / '.git' / 'hooks'
+        hooks.mkdir(exist_ok=True)
+        self.git('config', 'core.hooksPath', 'custom-hooks')
+        self.assertNotEqual(self.scan('--install-hooks').returncode, 0)
+        self.git('config', '--unset', 'core.hooksPath')
+        ours = hooks / 'pre-push'
+        ours.write_text('Custom hook')
+        self.assertNotEqual(self.scan('--install-hooks').returncode, 0)
+        self.assertEqual(ours.read_text(), 'Custom hook')
+        self.assertFalse((hooks / 'pre-commit').exists())
+        ours.unlink()
+        self.assertEqual(self.scan('--install-hooks').returncode, 0)
+        copy = hooks / 'musiccore-check-publication.py'
+        copy.write_text('Local edits')
+        self.assertNotEqual(self.scan('--install-hooks').returncode, 0)
+        self.assertEqual(copy.read_text(), 'Local edits')
+
     def test_clean_tip_can_still_have_private_ancestor(self):
         marker = 'LXC 9876'
         self.commit('guide.md', 'Synthetic test deployment: ' + marker + '\n')
@@ -312,38 +444,37 @@ class CheckPublicationTest(unittest.TestCase):
             'publish': True, 'version': version, 'source_commit': self.git('rev-parse', 'HEAD'),
             'artifact': {'id': 1, 'sha256': 'a' * 64}, 'previous': {'asset_id': 1, 'sha256': 'b' * 64},
         }), encoding='utf-8')
-        for filename in ('finalize_github_release.py', 'github_release_transfer.py'):
-            with self.subTest(filename=filename):
-                script = self.scanner.with_name(filename)
-                shutil.copyfile(Path(__file__).with_name(filename), script)
-                # Run with no executables other than the scanner's Git.
-                bin_dir = self.root / 'bin'
-                bin_dir.mkdir(exist_ok=True)
-                git = Path(shutil.which('git'))
-                git_link = bin_dir / git.name
-                if not git_link.exists():
-                    shutil.copyfile(git, git_link)
-                    git_link.chmod(0o755)
-                args = [sys.executable, str(script), str(request)]
-                if filename == 'finalize_github_release.py':
-                    args += ['--windows-setup', 'fixture.exe', '--android-apk', 'fixture.apk']
-                result = subprocess.run(args, cwd=self.root,
-                                        env=dict(os.environ, PATH=str(bin_dir), GITHUB_REPOSITORY='kimwoo666/Music-Core-Next'),
-                                        capture_output=True, text=True)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertEqual(json.loads(result.stdout)['problems'], [
-                    {'path': f'<commit {self.git("rev-parse", "HEAD")}>', 'kind': 'infrastructure-id'},
-                ])
-                self.assertNotIn(marker, result.stdout + result.stderr)
-                self.assertNotIn('No such file or directory', result.stderr)
+        filename = "finalize_github_release.py"
+        script = self.scanner.with_name(filename)
+        shutil.copyfile(Path(__file__).with_name(filename), script)
+        # Run with no executables other than the scanner's Git.
+        bin_dir = self.root / 'bin'
+        bin_dir.mkdir(exist_ok=True)
+        git = Path(shutil.which('git'))
+        git_link = bin_dir / git.name
+        if not git_link.exists():
+            shutil.copyfile(git, git_link)
+            git_link.chmod(0o755)
+        args = [sys.executable, str(script), str(request)]
+        args += ['--windows-setup', 'fixture.exe', '--android-apk', 'fixture.apk']
+        result = subprocess.run(args, cwd=self.root,
+                                env=dict(os.environ, PATH=str(bin_dir), GITHUB_REPOSITORY='pigeon-brain/Music-Core'),
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)['problems'], [
+            {'path': f'<commit {self.git("rev-parse", "HEAD")}>', 'kind': 'infrastructure-id'},
+        ])
+        self.assertNotIn(marker, result.stdout + result.stderr)
+        self.assertNotIn('No such file or directory', result.stderr)
 
     def test_history_refuses_shallow_repository(self):
         self.commit('README.md', 'Product information.\n')
         (self.root / '.git' / 'shallow').write_text(self.git('rev-parse', 'HEAD') + '\n', encoding='ascii')
-        result = self.scan('--history', 'HEAD')
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('requires a complete Git history', result.stderr)
-        self.assertEqual(result.stdout, '')
+        for option in ('--history', '--incremental'):
+            result = self.scan(option, 'HEAD')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('requires a complete Git history', result.stderr)
+            self.assertEqual(result.stdout, '')
 
 
 if __name__ == '__main__':

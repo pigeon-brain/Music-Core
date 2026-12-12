@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/kimwoo666/Music-Core-Next/server-go/internal/metadatalib"
+	"github.com/pigeon-brain/Music-Core/server-go/internal/metadatalib"
 )
 
 type scanLocalProperties = metadatalib.Properties

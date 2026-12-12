@@ -130,6 +130,26 @@ class QualificationTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'windows upgrade baseline'):
                 release.previous_android_asset(self.request['qualification'])
 
+    def test_078_unsigned_setup_is_only_a_verified_previous_installer(self):
+        report = self.request['qualification']
+        report['previous_version'] = '0.7.8'
+        names = release.baseline_names('0.7.8')
+        self.assertEqual(names['windows'], 'MusicCore-0.7.8-Setup-x64-unsigned.exe')
+        self.assertEqual(release.installer_names('0.7.8')['windows'], 'MusicCore-0.7.8-Setup-x64.exe')
+        self.assertEqual(release.baseline_names('0.8.0'), release.installer_names('0.8.0'))
+        assets = [{'id': index, 'name': name, 'state': 'uploaded', 'digest': 'sha256:'+'d'*64}
+                  for index, name in enumerate(names.values(), start=1)]
+        previous = {'draft': False, 'tag_name': 'v0.7.8', 'assets': assets}
+        with patch.object(release, 'api', return_value=previous):
+            self.assertEqual(release.previous_android_asset(report), 3)
+            assets.append(assets[0])
+            with self.assertRaisesRegex(ValueError, 'Duplicate previous'):
+                release.previous_android_asset(report)
+            assets.pop()
+            assets[0]['digest'] = 'sha256:'+'0'*64
+            with self.assertRaisesRegex(ValueError, 'windows upgrade baseline'):
+                release.previous_android_asset(report)
+
 
 class QualificationPreparationTest(unittest.TestCase):
     def setUp(self):
@@ -295,6 +315,26 @@ class ReleaseDraftTest(unittest.TestCase):
         with patch.object(release, 'api', return_value=[self.draft, dict(self.draft, draft=False)]):
             with self.assertRaisesRegex(ValueError, 'Multiple releases'):
                 release.find_release(self.draft['tag_name'])
+
+    def test_only_deliverables_and_signed_update_metadata_are_published(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            expected = {'manifest.json', 'player-update.json', 'player-update.sig',
+                        'MusicCore-0.8.0-Setup-x64.exe', 'MusicCore-0.8.0-dev.apk', 'MusicCore-0.8.0-x64.AppImage',
+                        'MusicCore-0.8.0-Core-windows-amd64.zip', 'MusicCore-0.8.0-Core-linux-amd64.tar.gz',
+                        'MusicCore-0.8.0-Windows-source.tar.gz', 'MusicCore-0.8.0-Linux-source.tar.gz',
+                        'MusicCore-0.8.0-Windows-x64.zip', 'MusicCore-0.8.0-Linux-x64.tar.gz'}
+            for name in expected:
+                (folder / name).touch()
+            self.assertEqual({p.name for p in release.public_files(folder, '0.8.0')}, expected)
+            for extra in ('SHA256SUMS', 'private-report.json', 'MusicCore-0.8.0-Setup-x64-unsigned.exe'):
+                (folder / extra).touch()
+                with self.assertRaisesRegex(ValueError, 'approved public files'):
+                    release.public_files(folder, '0.8.0')
+                (folder / extra).unlink()
+            (folder / 'player-update.sig').unlink()
+            with self.assertRaisesRegex(ValueError, 'approved public files'):
+                release.public_files(folder, '0.8.0')
 
     def test_release_publication_requires_successful_runtime_source_and_metadata_scans(self):
         scanner = Path('check-publication.py')
