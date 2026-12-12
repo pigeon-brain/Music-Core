@@ -1,8 +1,12 @@
 # 버전과 검증 상태
 
+## [0.7.8 미리보기](https://github.com/pigeon-brain/Music-Core/releases/tag/v0.7.8)
+
+[변경 사항](../.github/releases/0.7.8-notes.ko.md)과 [설치 방법](../README.ko.md)을 확인하세요. Windows는 미서명 설치본이고 Android는 개발 서명 APK입니다. 이번 버전은 릴리즈 페이지에서 직접 설치합니다. 아래 정식 서명과 실기기 검증 절차는 정식 배포를 위한 조건입니다.
+
 ## 0.5.0 개발 미리보기
 
-이 저장소의 첫 버전입니다. 서버와 플레이어 소스를 기준으로 Windows, Linux, Android 패키지를 준비합니다. 공식 서명과 실제 기기에서의 설치·업데이트 검증은 [출시 로드맵](release-roadmap-0.5.ko.md)에서 관리합니다.
+서버와 플레이어 소스를 기준으로 Windows, Linux, Android 패키지를 준비합니다. 공식 서명과 실제 기기에서의 설치·업데이트 검증은 [출시 로드맵](release-roadmap-0.5.ko.md)에서 관리합니다.
 
 ## 정식 릴리스 준비
 

@@ -33,7 +33,7 @@ This table lists the main components. It is not an exhaustive inventory of trans
 | golang.org/x/text v0.42.0, x/sync v0.23.0 | Unicode normalization and pool synchronization | BSD-3-Clause with patent grant | [Go subrepositories](https://go.googlesource.com/), [included notices](server-go/licenses/README.md) |
 | golang.org/x/image v0.46.0 | Experimental Go artwork WebP header parsing; tests decode synthetic thumbnail fixtures | BSD-3-Clause with patent grant | [Go image source](https://go.googlesource.com/image/), [included license](server-go/licenses/image-LICENSE.txt), [patent grant](server-go/licenses/image-PATENTS.txt) |
 | PyInstaller | Frozen Core packaging | GPL with bootloader exception | [PyInstaller license](https://pyinstaller.org/en/stable/license.html) |
-| Unicode 15.1 data | Shared smart-rule normalization and full case folding | Unicode License V3 | [Unicode data and verification](docs/local-rule-parity.ko.md), [included license](controller/public/Unicode-LICENSE.txt) |
+| Unicode 15.1 data | Shared smart-rule normalization and full case folding | Unicode License V3 | [Unicode 15.1 data](https://www.unicode.org/Public/15.1.0/ucd/), [included license](controller/public/Unicode-LICENSE.txt) |
 
 Dependency declarations and version records:
 
@@ -138,8 +138,7 @@ commit `1975cb12f59d86048b8d07d04f9d6b4c80623c31`, under LGPL-2.1, with embedded
 TagLib WASM. Source and license are obtained through the Go module cache; the
 probe executable is not included in releases. Wazero v1.12.0 is Apache-2.0 and
 golang.org/x/sys v0.46.0 is BSD-3-Clause. Production adoption or distribution
-requires its own license/source/rebuild packaging. See the module README and
-`docs/go-local-scan-boundary.ko.md` for the observed incompatibilities.
+requires its own license/source/rebuild packaging.
 
 ### Development-only lint tooling
 
@@ -151,7 +150,7 @@ scope and modifications are recorded in [UPSTREAM.md](controller/tools/oxlint/an
 Oxlint and `@oxlint/plugins` 1.86.0 are MIT development dependencies. This tooling
 runs explicitly during development and is not part of playback execution.
 
-Public source from projects such as Navidrome and Feishin, and observed behavior in products such as MusicBee and Symfonium, are documented in [the implementation review](docs/reference-review.ko.md). A design reference is not automatically a runtime dependency. Any incorporated source must retain its applicable upstream license and notices.
+Public source from projects such as Navidrome and Feishin, and observed behavior in products such as MusicBee and Symfonium, informed the design. A design reference is not automatically a runtime dependency. Any incorporated source must retain its applicable upstream license and notices.
 
 Product names and trademarks belong to their respective owners. These references do not imply affiliation or endorsement.
 

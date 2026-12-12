@@ -1,0 +1,29 @@
+[
+  {
+    "file": "navidrome.png",
+    "source": "https://raw.githubusercontent.com/navidrome/navidrome/ec2e0a9ea9cd7c2f08f930fc0579b991e1fe0900/resources/logo-192x192.png",
+    "author": "The Navidrome Authors",
+    "license": "GPL-3.0; trademark retained",
+    "bytes": 13071,
+    "sha256": "91d4a1d192bf18694a7c49b0966de9a83480492b5930e23e6a9d1e32ef0741a0",
+    "modifications": "None; original bytes. README sets display size only."
+  },
+  {
+    "file": "musicbee.png",
+    "source": "https://getmusicbee.com/img/mb_icon_touch.png?1.9.5",
+    "author": "Steven Mayall / MusicBee",
+    "license": "All rights reserved; official product identification, not GPL relicensed",
+    "bytes": 26628,
+    "sha256": "101d025fcc3832397c1c9488caf483113bfa2e75405f687d1ccaf9ea9e912c65",
+    "modifications": "None; original bytes. README sets display size only."
+  },
+  {
+    "file": "folder.svg",
+    "source": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/folder.svg",
+    "author": "Lucide Contributors",
+    "license": "ISC; see lucide-LICENSE.txt",
+    "bytes": 342,
+    "sha256": "f0d92b94b797a8ab7d4c4ae33c3236c47f64068351b4e14bdb5014ee42898a39",
+    "modifications": "None; original bytes. README sets display size only."
+  }
+]
