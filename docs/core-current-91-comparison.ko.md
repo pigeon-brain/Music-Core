@@ -8,7 +8,7 @@ Navidrome은 API ping 기준 **0.63.2 (be10f89c)**, 스캔 중이 아니었다.
 ## HTTP
 
 같은 Windows PC에서 하나의 SSH relay를 사용했다. Core 마지막 구간은 loopback,
-Navidrome은 추가 LAN 구간이며, 서로 다른 기존 VM의 배포 상태 비교다.
+Navidrome은 추가 LAN 구간이며, 서로 다른 서버 환경 비교다.
 서버 캐시는 지우지 않았고 클라이언트는 디스크 캐시 없이 pooled keep-alive와
 Accept-Encoding identity를 사용했다. 예열은 측정 횟수에서 제외했다.
 

@@ -16,7 +16,7 @@ JSON 전체를 대조했다. 각 구현을10회 예열하고 Python→Go→Go→
 부하 후 Core+살아 있는 자식의 합산 RSS/USS는 Python107.301/83.938MiB,
 Go26.258/24.402MiB였다. 해당 시점 두 구현은 각각1개 process였다.
 PostgreSQL·OS·Controller/browser·desktop·개발 도구는 제외한다.
-metadata 스캔 순간의 worker 포함 최대값이나218 VM 전체 사용량이 아니다.
+메타데이터 스캔 시 작업 프로세스를 포함한 최대값과 서버 전체 메모리 사용량은 이 측정에서 제외했다.
 RSS 합산은 공유 page가 중복될 수 있고 CPU delta는 Linux tick 단위다.
 
 Go 단독 통합은 다음5단계를 통과했다.

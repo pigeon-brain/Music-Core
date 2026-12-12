@@ -31,7 +31,7 @@ NAS에서 읽은 원본과 서버 응답, 메인 PC의 Tailscale HTTPS 수신을
 
 ## 성능
 
-운영 VM localhost, 8,531곡, 1회 준비 요청 후 5회 측정의 중앙값이다.
+서버 localhost, 8,531곡, 1회 준비 요청 후 5회 측정의 중앙값이다.
 
 | 요청 | 변경 전 | 변경 후 |
 | --- | ---: | ---: |
@@ -44,4 +44,4 @@ NAS에서 읽은 원본과 서버 응답, 메인 PC의 Tailscale HTTPS 수신을
 
 모든 규칙·정렬은 아직 서버 메모리에서 평가한다. 10만 곡·다중 사용자 부하·8시간 연속 재생은 미검증이며, 네이티브·오프라인 단계에서 네트워크 전환·배터리·장기 메모리도 검사해야 한다.
 
-검증 파일: VM `/var/lib/music-core/verification/basics-*.json`, 로컬 `output/basics-https-audio.json`, `output/playwright/ui-light/music-basics-queue.png`.
+검증 파일의 개인 저장 경로는 생략한다.
