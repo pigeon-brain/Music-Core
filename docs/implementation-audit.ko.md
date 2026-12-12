@@ -13,7 +13,7 @@
 | 독립 Core·Controller·Endpoint — 원안 1·3·4장 | Python Core, React/TypeScript 공통 Controller, Electron/Kotlin 플랫폼 어댑터. [구조](platform-architecture.ko.md), `core/api.py`, `controller/src/api/client.ts` | 독립 Endpoint Agent·Zone Manager·서버 DSP. 앱 출력 임대는 독립 Endpoint 완료가 아님 |
 | OS 공통 화면·업무 로직 — 원안 11.2, 사용자 재확인 | 같은 Controller를 웹·Windows·Linux·Android에 포함. 0.3.90의 공통13개 파일 일치 확인. Kotlin은 저장·서비스·미디어·권한 어댑터. [패키지 경계](player-optimization.ko.md) | macOS/iOS 패키지·출력 어댑터, 전체 접근성·해상도·실기기 흐름 |
 | 독립 서버와 범용 플레이어 — 사용자 추가 요구 | Core 연결, **Core 없이 Navidrome/OpenSubsonic 직접 연결**, 데스크톱 독립 파일. Core도 다른 플레이어용 `/rest` 제공. `controller/src/api/musicProvider.ts`, `core/subsonic.py`; [독립 구현](independent-player.ko.md) | 여러 서버 혼합 단일 큐·추가 공급자. Go 전환은 승인되어 앨범 조회/요약 후보를 검증 중. 운영 Python·내장 Core 교체는 미완료([현황](go-server-migration.ko.md)) |
-| 데이터 소유권·원본 보존 — 원안 3.2·12장 | NAS 읽기 전용, Core UUID·관계·수동 수정·사용자 상태. 공유 세션은 Core, 직접/오프라인 큐는 공통 플레이어 소유. `core/models.py`, `controller/src/api/playerStore.ts` | 신규 동기화·메타데이터·출력에도 소유권·출처·충돌 정책 적용 |
+| 데이터 소유권·원본 보존 — 원안 3.2·12장 | 원본 파일 보존, Core UUID·관계·수동 수정·사용자 상태. 공유 세션은 Core, 직접/오프라인 큐는 공통 플레이어 소유. `core/models.py`, `controller/src/api/playerStore.ts` | 신규 동기화·메타데이터·출력에도 소유권·출처·충돌 정책 적용 |
 | Navidrome 병행·조건부 대체 — 원안 3·14.8·16장 | 설치 Core와 운영 DB 복사본의 네트워크 격리 시험에서 기본 탐색·재생·목록·기록·변환, 기본 공급자 요청 0건. [서버 독립](server-independence.ko.md) | Navidrome 유지. AudioMuse는 Navidrome 경유. 최종 이관·기존 앱 호환·일상 사용·롤백 후 대체 판단 |
 | 개인 정보 없는 배포·첫 실행 등록 | Core/OpenSubsonic/파일 연결, 계정별 암호화 저장·복구·전환. `platforms/desktop/connections.cjs`; [연결](connection-and-layout.ko.md), [설정 보존](connection-persistence.ko.md) | 신규 공급자/OS 설정 이행·실사용. 개인 주소·키·DB·원시 운영 자료는 배포에서 제외 |
 | 버전·GitHub·라이선스 — 사용자 배포 요구 | **비공개 `kimwoo666/Music-Core`에 GitHub Release 배포**. 0.3.83부터 Git 이력, 기준0.3.89 Core·Windows·Linux·Android와 SHA-256. GPL-3.0-or-later, MusicBee bridge MIT. [배포](releases.ko.md), `VERSION` | 공개 저장소 전환은 승인 요구가 아님. 전체 플랫폼 일상 사용·재현 빌드·업데이트 UX 완료와 구분 |
@@ -80,7 +80,7 @@
 | 다른 저장소 — 추가안 5, 사용자 범용 요구 | Core/OpenSubsonic 직접·Windows/Linux 파일. `platforms/desktop/local-files.cjs`, `controller/src/api/musicProvider.ts` | Android 독립 로컬/SAF 음악·SMB/WebDAV·Plex/Jellyfin/Emby/Kodi/cloud. 공급자 철학을 모든 예시 서비스 동시 출시 약속으로 확대하지 않음 |
 | 표준 API·기존 앱·자동화 — 원안 12·16, 추가안14 | Core `/rest` 탐색/미디어/일반 목록/좋아요/정수별점/scrobble/사용자 저장 큐, Feishin1.17 운영 탐색/원본 확인, 확장 `/api` 분리. [지원](opensubsonic.ko.md), `core/subsonic.py` | 모든 앱/표준 endpoint/extension·외부 scrobbler/Bridge/자동화/기기는 미완료 또는 대상/실제 호출 확인 필요 |
 | 인증·권한·폐기·경로·로그 — 원안12.3·13.4·15 | 사용자 라이브러리/세션/목록·토큰 폐기·티켓·경로·오류 비밀 제거·암호화 계정. `core/access.py`; [접속](trusted-access.ko.md), [표준](opensubsonic.ko.md) | Endpoint 페어링·신규 공급자/동기화 권한·출시 종합 보안. 일반 사용자 표준 MD5 token 미지원(API키/HTTPS u/p) |
-| 백업·복원·마이그레이션·업데이트 — 원안13.4·15·16 | 마이그레이션·운영 DB 복사본/행 지문/API·백업 timer·실패 복구·Windows 설정 유지. `deploy/backup.sh`, `deploy/verify-backup.py`; [개발](development.ko.md) | VM 소실 후 새 환경 DB/설정/매핑/서비스/NAS 복구 훈련·실제 NAS/DAC/절전 복귀. DB 복사본은 전체 복구 훈련 아님 |
+| 백업·복원·마이그레이션·업데이트 — 원안13.4·15·16 | 마이그레이션·운영 DB 복사본/행 지문/API·백업 timer·실패 복구·Windows 설정 유지. `deploy/backup.sh`, `deploy/verify-backup.py`; [개발](development.ko.md) | 서버 장애 후 새 환경 DB/설정/매핑/서비스/NAS 복구 훈련·실제 NAS/DAC/절전 복귀. DB 복사본은 전체 복구 훈련 아님 |
 | 출시 품질 — 원안15 | 원본/Range/SHA·권한/명령/전환·일부 sink PCM/OS 관측/실패·재전송 근거. [기본](music-basics.ko.md), [성능](performance.ko.md), [참고](reference-review.ko.md) | **대표 8시간 연속 재생**, 실제 검색/오인식 교정·추천 청취·DSP 신호·두 출력 drift·새 환경 복구·대규모/다중 사용자. 개별 통과는 전체 출시 기준 아님 |
 
 ### 자원 측정 근거와 사용자 목표
