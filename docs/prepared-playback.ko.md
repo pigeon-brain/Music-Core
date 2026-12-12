@@ -46,5 +46,5 @@ Core를 이전 버전으로 복원하면 `prepared_transitions` 기능 표시가
 - 운영 서버 내부 단일 측정: 준비 요청 **6.2ms**, 동시 전환 요청 4개의 전체 처리 **21.1ms**. 장시간 부하나 네트워크별 지연 측정으로 확대 해석하지 않는다.
 - 실제 음원 **30개 Range 구간**, 준비된 URL의 **3개 64KiB 구간**이 NAS 원본과 일치했다. Core 원본 전송·커버·가사·기존 오프라인 동기화 회귀 검사를 통과했다.
 - 배포 전 코드·환경·DB 백업: `/path/to/music-core-backup`. 복원본과 배포 직전/적용 후 DB fingerprint가 일치했다. schema `a064dbe27538`, 기기 SQLite v7 유지.
-- Core 서비스 정상, NAS 읽기 전용. 이번 검사의 임시 계정·청취·세션은 제거했다. 배포 전부터 있던 폐기 검증 토큰 1개는 보존했다. HTTPS·dist·APK의 공통 화면 파일 3개가 일치했다.
+- Core 서비스 정상, 원본 변경 없음. HTTPS·dist·APK의 공통 화면 파일 3개가 일치했다.
 - 근거: `output/prepared-core.xml`, `output/prepared-apk.json`, `output/prepared-{preflight,api,history-api,offline-api,originals,deployment,final}.json` 및 Gradle XML 보고서.

@@ -8,7 +8,7 @@
 - 사전 생성: 시작 시 기존 로컬 앨범과 스캔 커밋 후 해당 라이브러리의 대표 커버를 준비한다. 최대 2개 작업으로 화면 요청의 생성 슬롯을 남긴다. 원격 공급자는 제외한다. 운영 서버에서 **876앨범 준비, 실패 0, 대기 0**을 확인했다. 커버가 없는 앨범도 준비 완료 수에 포함된다.
 - Controller: 동시 4개로 API 연결 여유 확보, 이전 페이지의 대기/진행 이미지 요청 취소. 사용자·토큰별 메모리 캐시와 HTTP private 재검증 유지.
 - API: 커버에 필요한 FileAsset 열과 Library/RemoteAsset을 한 번 읽는다. 권한·NAS 마운트·경로 검사는 캐시/304에도 유지한다.
-- 설정: `MUSIC_ARTWORK_CACHE_DIR`, `MUSIC_ARTWORK_CACHE_BYTES`, `MUSIC_ARTWORK_MAX_JOBS`, `MUSIC_ARTWORK_PRECACHE`(기본 true). VM의 캐시는 `/var/lib/music-core/artwork`. Windows 내장 Core는 사용자 로컬 Core 상태 디렉터리의 `artwork`를 사용한다.
+- 설정: `MUSIC_ARTWORK_CACHE_DIR`, `MUSIC_ARTWORK_CACHE_BYTES`, `MUSIC_ARTWORK_MAX_JOBS`, `MUSIC_ARTWORK_PRECACHE`(기본 true). Windows 내장 Core는 사용자 로컬 Core 상태 디렉터리의 `artwork`를 사용한다.
 - DB 스키마와 8,531곡 보존. 음원과 원래 커버를 수정하지 않는다.
 
 ### 같은 커버 12개 / 384px 비교

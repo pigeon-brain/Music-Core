@@ -36,11 +36,10 @@
 
 ## 0. 실제 환경 검증
 
-- [x] Obsidian의 최신 홈서버 문서 확인
 - [x] Navidrome, AudioMuse-AI, 음악 저장 위치와 기존 출력 경로 확인
-- [x] 새 독립 VM 생성
+- [x] 독립 서버 준비
 - [x] Navidrome 인증, 목록 조회, 검색 응답 필드와 sonicSimilarity 확장 확인
-- [x] 새 VM의 고정 IP 확정과 NAS 읽기 전용 마운트
+- [x] 서버 접속과 음악 폴더의 읽기 권한 확인
 - [x] PostgreSQL 배포 및 실제 음악 스캔
 - [x] Navidrome 경로 매핑과 기존 목록 가져오기 검증
 - [ ] AudioMuse 추천 품질·준비 상태 확인

@@ -4,7 +4,7 @@
 
 [0.4.0 다운로드](https://github.com/kimwoo666/Music-Core/releases/tag/v0.4.0). 제품 소스는 `6ddd860117283d2b528d8f83d279164b6c54eb12`로 고정했다. Windows·Linux 플레이어, 두 OS의 Go Core 독립 패키지, Android APK, 대응 소스, manifest와 SHA256SUMS를 함께 게시했다. 첨부10개 모두 GitHub 서버의 SHA256과 업로드 후 별도 조회가 일치했다.
 
-Android는 기존0.3.107 APK와 전달받은 개발 키의 공개 인증서 SHA256이 일치한다. 서명된 APK SHA256은 `65e2d128b024ec6d10c8eb8711fef2aee3a6cd9d6205d5aeffd782285ae8a0f4`, versionCode108/versionName0.4.0-dev이며 applicationId도 기존과 같다. 서명 전후 앱 내용과 공통 Controller38개 파일을 확인했다. 서명 키·비밀번호는 VM의 소유자 전용 폴더에만 두고 GitHub와 APK에는 넣지 않았다.
+Android는 기존0.3.107 APK와 전달받은 개발 키의 공개 인증서 SHA256이 일치한다. 서명된 APK SHA256은 `65e2d128b024ec6d10c8eb8711fef2aee3a6cd9d6205d5aeffd782285ae8a0f4`, versionCode108/versionName0.4.0-dev이며 applicationId도 기존과 같다. 서명 전후 앱 내용과 공통 Controller38개 파일을 확인했다. 서명 키·비밀번호는 별도의 비공개 서명 폴더에만 두고 GitHub와 APK에는 넣지 않았다.
 
 운영 웹에는 검색·라디오·자동 추천·모바일 앨범 화면과 게시된 업데이트 안내를 적용했다. 기존 설치 앱은 사용자가 새 배포물을 설치해야 바뀐다. 휴대폰 실기기 검증과 Linux 물리 오디오는 이번 배포에서 새로 수행하지 않았다. [모바일 화면·업데이트·검증 범위](mobile-albums-and-updates.ko.md). 전체 제품 목표는 계속 진행 중이다.
 
