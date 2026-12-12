@@ -2,7 +2,7 @@
 
 현재 APK 0.3.16과 새 Core에서는 [다음 한 곡 사전 준비](prepared-playback.ko.md)를 사용한다. 아래 두 곡·각 4MiB 설명은 구형 Core 호환 경로다. 임시 캐시 용량·계정·LRU·원본 보존 규칙은 두 경로에 공통이다.
 
-Android `0.3.7-dev` / versionCode 9의 네이티브 출력에서 사용한다. 설정 화면은 공통 Controller다. Core API와 화면은 운영 VM에 배포했고 APK는 빌드했다. 최신 APK의 폰 설치·청취·절전·네트워크 전환 검사는 보류 상태다.
+Android `0.3.7-dev` / versionCode 9의 네이티브 출력에서 사용한다. 설정 화면은 공통 Controller다. Core API와 화면은 서버에 배포했고 APK는 빌드했다. 최신 APK의 폰 설치·청취·절전·네트워크 전환 검사는 보류 상태다.
 
 ## 사용
 
