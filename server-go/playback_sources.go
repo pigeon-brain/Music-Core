@@ -23,7 +23,7 @@ func playbackSourceLimit() error {
 // catalog defaults still validate, but page fields cannot restrict a queue.
 func playbackSourceQuery(values map[string]any) (tracksQuery, error) {
 	allowed := map[string]bool{"query": true, "library_ids": true, "rule": true, "sort_by": true,
-		"descending": true, "release_id": true, "artist_id": true, "artist_name": true}
+		"descending": true, "release_id": true, "artist_id": true, "artist_name": true, "artist_role": true}
 	copy := make(map[string]any, len(values)+1)
 	for key, value := range values {
 		if !allowed[key] {
@@ -230,6 +230,14 @@ func playbackResolveCollection(ctx context.Context, tx pgx.Tx, actor principal, 
 	return ids, collection.Name, collection.Revision, nil
 }
 
+func playbackCollectionDisc(value any) *big.Int {
+	disc := playbackCollectionNumber(value, 1)
+	if disc.Sign() == 0 {
+		return big.NewInt(1)
+	}
+	return disc
+}
+
 // Browser pages and playback commands must share occurrence order, availability
 // and revision, so that a cached browser index never starts a different track.
 func resolveCoreCollection(ctx context.Context, tx pgx.Tx, actor principal, kind, id string, now time.Time) (coreCollection, error) {
@@ -276,11 +284,7 @@ func resolveCoreCollection(ctx context.Context, tx pgx.Tx, actor principal, kind
 			if err != nil {
 				return collection, err
 			}
-			disc := playbackCollectionNumber(item.Metadata["disc_number"], 1)
-			if disc.Sign() == 0 {
-				disc = big.NewInt(1)
-			}
-			keys[item.ID] = key{disc, playbackCollectionNumber(item.Metadata["track_number"], 0), title}
+			keys[item.ID] = key{playbackCollectionDisc(item.Metadata["disc_number"]), playbackCollectionNumber(item.Metadata["track_number"], 0), title}
 		}
 		sort.SliceStable(items, func(i, j int) bool {
 			a, b := keys[items[i].ID], keys[items[j].ID]

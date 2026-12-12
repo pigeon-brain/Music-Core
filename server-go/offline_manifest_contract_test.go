@@ -217,3 +217,43 @@ func TestOfflineManifestActualPythonInput(t *testing.T) {
 		})
 	}
 }
+
+func TestOfflineManifestFavoritesInput(t *testing.T) {
+	input, err := parseOfflineManifestInput([]byte(`{"favorites":true}`))
+	if err != nil || !input.Favorites {
+		t.Fatalf("favorite selection = %+v, %v", input, err)
+	}
+	for _, invalid := range []string{`{"favorites":false}`, `{"favorites":"true"}`,
+		`{"favorites":true,"asset_ids":[]}`, `{"favorites":true,"genre":"Synthetic"}`} {
+		if _, err := parseOfflineManifestInput([]byte(invalid)); err == nil {
+			t.Fatalf("accepted %s", invalid)
+		}
+	}
+}
+
+func TestOfflineManifestFavoritesPostgres(t *testing.T) {
+	ctx, tx := tracksTestTransaction(t)
+	actor := principal{User: "owner", Libraries: []string{"public"}}
+	input := offlineManifestInput{Favorites: true}
+	if _, err := tx.Exec(ctx, `UPDATE core_user_state SET "values"='{"favorite":true}' WHERE user_id='owner' AND recording_id='ra';
+INSERT INTO core_user_state VALUES ('owner','rp','{"favorite":true}'),('other','rb','{"favorite":true}')`); err != nil {
+		t.Fatal(err)
+	}
+	source, items, err := offlineManifestSelection(ctx, tx, actor, input)
+	if err != nil || source["kind"] != "FAVORITES" || source["favorites"] != true || len(items) != 1 || items[0].ID != "a" {
+		t.Fatalf("favorite selection escaped the account or library: %v %v %v", source, items, err)
+	}
+	if _, err = tx.Exec(ctx, `UPDATE file_assets SET status='missing' WHERE id='a'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = offlineManifestSelection(ctx, tx, actor, input); err == nil {
+		t.Fatal("a missing favorite was mistaken for an empty successful selection")
+	}
+	if _, err = tx.Exec(ctx, `UPDATE core_user_state SET "values"='{"favorite":false}' WHERE user_id='owner' AND recording_id='ra'`); err != nil {
+		t.Fatal(err)
+	}
+	source, items, err = offlineManifestSelection(ctx, tx, actor, input)
+	if err != nil || source["kind"] != "FAVORITES" || items == nil || len(items) != 0 {
+		t.Fatalf("confirmed empty favorite selection = %v %v %v", source, items, err)
+	}
+}

@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kimwoo666/Music-Core/server-go/internal/metadatalib"
+	"github.com/kimwoo666/Music-Core-Next/server-go/internal/metadatalib"
 )
 
 // One owner serializes requests and kills/waits its child on cancellation,
@@ -40,6 +40,10 @@ func newScanLocalMetadataRuntime(parent context.Context, binary string) *scanLoc
 	r := &scanLocalMetadataRuntime{ctx: ctx, cancel: cancel, binary: binary, available: make(chan struct{}, 1)}
 	r.available <- struct{}{}
 	return r
+}
+
+func (r *scanLocalMetadataRuntime) fork(ctx context.Context) *scanLocalMetadataRuntime {
+	return newScanLocalMetadataRuntime(ctx, r.binary)
 }
 
 func (r *scanLocalMetadataRuntime) close() {

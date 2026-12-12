@@ -3,6 +3,7 @@
 .artist-portrait .artwork,.artist-portrait img{width:100%;height:100%;object-fit:cover}
 .artist-info-body{min-width:0;flex:1}.artist-facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:17px;font-weight:600}
 .artist-role-facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--muted)}
+.artist-role-facts button{min-height:36px;padding:5px 10px;font-size:inherit}.artist-role-facts button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
 .artist-biography summary{cursor:pointer;font-weight:600}.artist-biography p{line-height:1.75;white-space:pre-line;font-size:14px;max-width:900px}
 .artist-source-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13px}.artist-source-links a{display:inline-flex;gap:5px;align-items:center}
 .artist-source-links button{padding:6px 10px;font-size:13px}.artist-collaborators{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:20px}

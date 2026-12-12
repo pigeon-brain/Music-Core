@@ -9,7 +9,12 @@ internal object CoreOfflineSelection {
         val queue=state.optJSONArray("queue") ?: return null
         val current=(0 until queue.length()).firstOrNull {queue.getJSONObject(it).optString("id")==state.optString("current_entry_id")} ?: return null
         val entries=(0 until queue.length()).map {queue.getJSONObject(it)}
-        val loaded=entries.map {entry->cached(entry.getString("asset_id"))?.let {row->JSONObject(row.toString()).put("core_entry_id",entry.getString("id"))}}
+        val loaded=entries.map {entry->cached(entry.getString("asset_id"))?.let {row->
+            JSONObject(row.toString()).put("core_entry_id",entry.getString("id")).apply {
+                if(PlaybackGain.isAlbum(entry))put("origin",JSONObject().put("kind","album"))
+                else remove("origin")
+            }
+        }}
         val playing=loaded[current] ?: return null
         if(playing.getString("id")!=resource.optString("asset_id")||playing.getString("sha256")!=resource.optString("sha256")||playing.getLong("bytes")!=resource.optLong("bytes"))return null
         val full=loaded.all {it!=null}

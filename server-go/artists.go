@@ -55,11 +55,21 @@ func parseArtistQuery(values url.Values) (artistQuery, error) {
 	return q, nil
 }
 
+type artistPage struct {
+	total        int64
+	items, cache json.RawMessage
+}
+
+func queryArtistPage(ctx context.Context, tx pgx.Tx, actor principal, q artistQuery, cacheLimit int) (artistPage, error) {
+	var page artistPage
+	err := tx.QueryRow(ctx, artistsSQL, actor.Libraries, normalized(q.Query), q.Offset, q.Limit, cacheLimit).
+		Scan(&page.total, &page.items, &page.cache)
+	return page, err
+}
+
 func queryArtists(ctx context.Context, tx pgx.Tx, actor principal, q artistQuery) (map[string]any, error) {
-	var total int64
-	var items json.RawMessage
-	err := tx.QueryRow(ctx, artistsSQL, actor.Libraries, normalized(q.Query), q.Offset, q.Limit).Scan(&total, &items)
-	return map[string]any{"total": total, "items": items}, err
+	page, err := queryArtistPage(ctx, tx, actor, q, 0)
+	return map[string]any{"total": page.total, "items": page.items}, err
 }
 
 func artistTarget(ctx context.Context, tx pgx.Tx, id string) (string, error) {

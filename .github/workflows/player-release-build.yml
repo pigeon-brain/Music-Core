@@ -8,7 +8,16 @@ on:
       - 'controller/**'
       - 'platforms/android/**'
       - 'platforms/desktop/**'
+      - 'server-go/**'
+      - 'migrations/versions/**'
       - 'VERSION'
+      - 'scripts/package_go_linux.py'
+      - 'scripts/add_installer_checksums.py'
+      - 'scripts/check-publication.py'
+      - 'scripts/finalize_github_release.py'
+      - 'scripts/test_finalize_github_release.py'
+      - 'scripts/prepare_release_candidates.py'
+      - 'scripts/test_prepare_release_candidates.py'
       - '.github/workflows/player-release-build.yml'
   workflow_dispatch:
 
@@ -27,16 +36,42 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Check cross-platform Controller module paths
+        run: node controller/tools/check-module-paths.mjs
+      - name: Check release snapshot for private data
+        run: python scripts/check-publication.py --ref "$GITHUB_SHA"
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            platforms/android/**/*.gradle.kts
+            platforms/android/gradle.properties
+            platforms/android/gradle/wrapper/gradle-wrapper.properties
       - name: Build the common Controller
         run: npm --prefix controller ci && npm --prefix controller run build
-      - name: Compile Android adapters and affected artwork/settings checks
+      - name: Compile Android adapters and verify controller requests and playback
         working-directory: platforms/android
+        env:
+          ROBOLECTRIC_DEPENDENCY_REPO_URL: https://repo.maven.apache.org/maven2
         run: |
-          bash gradlew :app:assembleRelease :app:testDebugUnitTest --tests '*CoreOfflineSelectionTest' --tests '*CoreStreamRecoveryTest' --tests '*PreparedPlaybackTest' --tests '*OfflinePlaybackTest'
+          set -o pipefail
+          tests=(--tests '*CoreOfflineSelectionTest' --tests '*CoreStreamRecoveryTest' --tests '*PreparedPlaybackTest' --tests '*OfflinePlaybackTest' --tests '*OfflinePlaylistTest' --tests '*CoreHttpTest' --tests '*ConnectionProfilesTest' --tests '*SourceConnectionsTest' --tests '*PlayerUpdateTest' --tests '*PlaybackGainTest' --tests '*PlaybackRouteTest' --tests '*PlaybackToolsTest')
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          if bash gradlew :app:assembleRelease :app:testDebugUnitTest "${tests[@]}" 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if ! grep -Eq '429 for URL: https://repo\.maven\.apache\.org/maven2/org/robolectric/|https://repo\.maven\.apache\.org/maven2/org/robolectric/.*Received status code 429' "$log"; then
+            exit 1
+          fi
+          sleep 30
+          bash gradlew :app:assembleRelease :app:testDebugUnitTest "${tests[@]}"
       - name: Preserve unsigned candidate without substituting a new identity
         run: |
           mkdir -p "$RUNNER_TEMP/musiccore-android-candidate"
@@ -49,6 +84,7 @@ jobs:
           rows=[dict(name=apk.name,bytes=apk.stat().st_size,sha256=hashlib.sha256(apk.read_bytes()).hexdigest())]
           (root/'BUILD.json').write_text(json.dumps(dict(source_commit=os.environ['GITHUB_SHA'],files=rows,signed=False,existing_installation_upgrade=False,physical_phone_tested=False),indent=2)+'\n')
           PY
+          python scripts/add_installer_checksums.py "$RUNNER_TEMP/musiccore-android-candidate"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: musiccore-android-unsigned-candidate
@@ -65,6 +101,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Check cross-platform Controller module paths
+        run: node controller/tools/check-module-paths.mjs
+      - name: Check release snapshot for private data
+        run: python scripts/check-publication.py --ref "$GITHUB_SHA"
+      - name: Verify stable release qualification checks
+        run: python -m unittest discover -s scripts -p 'test*release*.py'
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
           go-version-file: server-go/go.mod
@@ -72,10 +118,10 @@ jobs:
       - name: Install locked common UI and player dependencies
         run: npm --prefix controller ci && npm --prefix platforms/desktop ci
       - name: Verify signed update contract and Linux replacement
-        run: node --test platforms/desktop/tests/player-updater.test.cjs platforms/desktop/tests/core-media.test.cjs platforms/desktop/tests/core-startup.test.cjs platforms/desktop/tests/connection-recovery.test.cjs
+        run: node --test platforms/desktop/tests/player-updater.test.cjs platforms/desktop/tests/core-media.test.cjs platforms/desktop/tests/core-startup.test.cjs platforms/desktop/tests/connections.test.cjs platforms/desktop/tests/source-client.test.cjs platforms/desktop/tests/connection-recovery.test.cjs platforms/desktop/tests/local-files.test.cjs platforms/desktop/tests/local-album-pages.test.cjs platforms/desktop/tests/outputs.test.cjs
       - name: Verify player resume, queue search and existing playback boundaries
         working-directory: controller
-        run: node --test tests/player-recovery.test.mjs tests/playback.test.mjs tests/core-continuity.test.mjs tests/queueMove.test.mjs tests/queue-undo.test.mjs tests/browser-recovery.test.mjs
+        run: node --test tests/player-recovery.test.mjs tests/playback.test.mjs tests/core-continuity.test.mjs tests/queueMove.test.mjs tests/queue-undo.test.mjs tests/browser-recovery.test.mjs tests/direct-provider.test.mjs tests/replay-gain.test.mjs
       - name: Obtain pinned metadata sources and build Core package
         run: |
           go -C server-go mod download all

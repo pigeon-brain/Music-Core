@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -15,10 +17,11 @@ import (
 )
 
 type artistEditInput struct {
-	Expected int
-	Credits  any
-	Names    []string
-	Revision string
+	Expected        int
+	Credits         any
+	Names           []string
+	Revision        string
+	PreviewRevision string
 }
 
 func artistEditInvalid() error {
@@ -35,7 +38,16 @@ func parseArtistEdit(raw []byte, mode string) (artistEditInput, error) {
 		return in, artistEditInvalid()
 	}
 	if mode == "split" {
-		if len(fields) != 2 {
+		expectedFields := 2
+		if value, exists := fields["preview_revision"]; exists {
+			previewRevision, ok := value.(string)
+			if !ok || !desktopValidSHA(previewRevision) {
+				return in, artistEditInvalid()
+			}
+			in.PreviewRevision = previewRevision
+			expectedFields++
+		}
+		if len(fields) != expectedFields {
 			return in, artistEditInvalid()
 		}
 		rev, ok := fields["expected_revision"].(string)
@@ -138,6 +150,7 @@ type artistEditAsset struct {
 	ID, Library, Track string
 	Tags, Raw          map[string]any
 	Index              *scanArtistIndexRow
+	Policy             artistNamePolicy
 }
 
 func readArtistEditAsset(ctx context.Context, tx pgx.Tx, actor principal, id string, locked bool) (artistEditAsset, error) {
@@ -233,11 +246,11 @@ func artistEditedIndex(a artistEditAsset, in artistEditInput, mode string, evide
 	if m, ok := saved.(map[string]any); !ok || len(m) == 0 || m["source_hash"] != metadata {
 		saved = nil
 	}
-	hash, e := scanArtistHash([]any{scanArtistIndexVersion, a.Tags, a.Raw, saved})
+	hash, e := scanArtistSourceHash(a.Tags, a.Raw, saved)
 	if e != nil {
 		return nil, false, e
 	}
-	credits, issues, e := scanParseArtists(a.Tags, a.Raw)
+	credits, issues, e := scanParseArtists(a.Tags, a.Raw, a.Policy)
 	if e != nil {
 		return nil, false, e
 	}
@@ -248,7 +261,7 @@ func artistEditedIndex(a artistEditAsset, in artistEditInput, mode string, evide
 	}
 	if mode == "credits" {
 		chosen = scanArtistCopy(in.Credits)
-		if old != nil {
+		if old != nil && !(in.Credits == nil && a.Policy.Version > 0) {
 			hash = old.SourceHash
 			file = scanArtistCopy(old.FileCredits).(map[string]any)
 			credits = file["credits"].([]any)
@@ -299,14 +312,16 @@ func artistEditedIndex(a artistEditAsset, in artistEditInput, mode string, evide
 			v := c.(map[string]any)
 			name, role := v["name"].(string), v["role"].(string)
 			parts := []string{name}
-			if v["musicbrainz_id"] == nil && v["source"] != "artists_tag" && !resolution.literal[normalized(name)] {
+			if v["musicbrainz_id"] == nil && v["source"] != "artists_tag" && !resolution.literal[normalized(name)] && !a.Policy.literal(name) {
 				parts = scanLocalArtistParts(name, resolution.known)
 			}
 			for _, name := range parts {
 				next := scanArtistCopy(v).(map[string]any)
 				ident := v["musicbrainz_id"]
-				if ident == nil && resolution.identified[normalized(name)] != "" {
-					ident = resolution.identified[normalized(name)]
+				if ident == nil && !scanArtistHasIDMismatch(issues, role) {
+					if id := resolution.identified[normalized(name)]; id != "" {
+						ident = id
+					}
 				}
 				source := v["source"]
 				if len(parts) > 1 {
@@ -418,10 +433,16 @@ func (s *server) artistCreditRequest(ctx context.Context, auth, id, mode string,
 	if e != nil {
 		return nil, e
 	}
+	if mode != "read" || a.Index == nil {
+		a.Policy, e = readArtistNamePolicy(ctx, tx, a.Library)
+		if e != nil {
+			return nil, e
+		}
+	}
 	row := a.Index
 	if mode == "read" {
 		if row == nil {
-			credits, issues, err := scanParseArtists(a.Tags, a.Raw)
+			credits, issues, err := scanParseArtists(a.Tags, a.Raw, a.Policy)
 			if err != nil {
 				return nil, err
 			}
@@ -496,8 +517,19 @@ func artistSplitRevision(ctx context.Context, tx pgx.Tx, ids []string) (string, 
 	}
 	return scanArtistHash(values)
 }
-func (s *server) artistSplitRequest(ctx context.Context, auth, id string, in *artistEditInput) (any, error) {
-	tx, e := s.pool.Begin(ctx)
+
+const (
+	artistSplitPreviewSize = 20
+	artistSplitPlanVersion = 2
+)
+
+func (s *server) artistSplitRequest(ctx context.Context, auth, id string, in *artistEditInput, previewOffset *int) (any, error) {
+	write := in != nil && previewOffset == nil
+	options := pgx.TxOptions{}
+	if !write {
+		options.IsoLevel, options.AccessMode = pgx.RepeatableRead, pgx.ReadOnly
+	}
+	tx, e := s.pool.BeginTx(ctx, options)
 	if e != nil {
 		return nil, e
 	}
@@ -506,13 +538,16 @@ func (s *server) artistSplitRequest(ctx context.Context, auth, id string, in *ar
 	if e != nil {
 		return nil, e
 	}
+	if write && in.PreviewRevision == "" {
+		return nil, &coreHTTPError{422, "아티스트 분리 미리보기를 먼저 확인해 주세요."}
+	}
 	aid, e := artistTarget(ctx, tx, id)
 	if e != nil {
 		return nil, e
 	}
 	// Serialize competing splits of an artist before resolving the target set.
 	// Source locks remain in ID order, shared with scanner/manual edits.
-	if in != nil {
+	if write {
 		if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "artist-split:"+aid); e != nil {
 			return nil, e
 		}
@@ -527,7 +562,7 @@ func (s *server) artistSplitRequest(ctx context.Context, auth, id string, in *ar
 		}
 		return nil, &coreHTTPError{404, "아티스트를 찾을 수 없습니다."}
 	}
-	if in != nil {
+	if write {
 		if e = artistLockLibraries(ctx, tx, actor, ids); e != nil {
 			return nil, e
 		}
@@ -586,65 +621,120 @@ func (s *server) artistSplitRequest(ctx context.Context, auth, id string, in *ar
 	if e != nil {
 		return nil, e
 	}
-	for _, id := range ids {
-		a, err := readArtistEditAsset(ctx, tx, actor, id, true)
+	artists := make([]map[string]any, 0, len(in.Names))
+	identities := make([]any, 0, len(in.Names))
+	seen := make(map[string]bool, len(in.Names))
+	for _, name := range in.Names {
+		var mbid any
+		if ident := resolution.identified[normalized(name)]; ident != "" {
+			mbid = ident
+		}
+		identity := scanArtistIdentity(name, mbid)
+		if seen[identity] {
+			return nil, &coreHTTPError{422, "서로 다른 이름이 같은 아티스트로 연결됩니다. 분리할 이름을 확인해 주세요."}
+		}
+		seen[identity] = true
+		artists = append(artists, map[string]any{"id": identity, "name": name, "musicbrainz_id": mbid})
+		identities = append(identities, []any{name, mbid})
+	}
+	previewRevision, e := scanArtistHash([]any{artistSplitPlanVersion, aid, revision, identities})
+	if e != nil {
+		return nil, e
+	}
+	if in.PreviewRevision != "" && in.PreviewRevision != previewRevision {
+		return nil, artistEditConflict()
+	}
+
+	targets := ids
+	if previewOffset != nil {
+		offset := min(*previewOffset, len(ids))
+		targets = ids[offset:min(offset+artistSplitPreviewSize, len(ids))]
+	}
+	items := make([]map[string]any, 0)
+	for _, id := range targets {
+		a, err := readArtistEditAsset(ctx, tx, actor, id, write)
 		if err != nil {
 			return nil, err
 		}
-		if a.Index == nil {
-			return nil, artistEditConflict()
-		}
-		chosen := []any{}
-		for _, v := range a.Index.Values["artist_credits"].([]any) {
-			c := v.(map[string]any)
-			names := []string{c["name"].(string)}
-			if c["id"] == aid {
-				names = in.Names
-			}
-			for _, name := range names {
-				ident := c["musicbrainz_id"]
-				if c["id"] == aid {
-					ident = nil
-					if resolution.identified[normalized(name)] != "" {
-						ident = resolution.identified[normalized(name)]
-					}
-				}
-				chosen = append(chosen, map[string]any{"name": name, "role": c["role"], "musicbrainz_id": ident})
-			}
-		}
-		if len(chosen) > 100 {
-			return nil, &coreHTTPError{422, "한 곡의 참여자는 100명까지 지정할 수 있습니다."}
-		}
-		next, changed, err := artistEditedIndex(a, artistEditInput{Expected: a.Index.Version, Credits: chosen}, "credits", nil, nil)
+		next, changed, err := planArtistSplit(a, aid, artists)
 		if err != nil {
 			return nil, err
 		}
-		if changed {
+		if !write {
+			title, _ := a.Tags["title"].(string)
+			items = append(items, map[string]any{
+				"id": id, "title": title, "manual": a.Index.Override != nil,
+				"before": a.Index.Values["artist_credits"], "after": next.Values["artist_credits"],
+			})
+		} else if changed {
 			if err = storeArtistEdit(ctx, tx, a, next); err != nil {
 				return nil, err
 			}
 		}
 	}
+	if !write {
+		if e = tx.Commit(ctx); e != nil {
+			return nil, e
+		}
+		return map[string]any{"total": len(ids), "items": items, "page_size": artistSplitPreviewSize, "preview_revision": previewRevision}, nil
+	}
 	if _, e = tx.Exec(ctx, `UPDATE playback_sessions SET version=version+1,queue_version=queue_version+1`); e != nil {
 		return nil, e
-	}
-	artists := []any{}
-	for _, name := range in.Names {
-		var ident any
-		if resolution.identified[normalized(name)] != "" {
-			ident = resolution.identified[normalized(name)]
-		}
-		artists = append(artists, map[string]any{"id": scanArtistIdentity(name, ident), "name": name})
 	}
 	if e = tx.Commit(ctx); e != nil {
 		return nil, e
 	}
-	return map[string]any{"tracks": len(ids), "artists": artists}, nil
+	refs := make([]map[string]any, 0, len(artists))
+	for _, artist := range artists {
+		refs = append(refs, map[string]any{"id": artist["id"], "name": artist["name"]})
+	}
+	return map[string]any{"tracks": len(ids), "artists": refs}, nil
+}
+
+func planArtistSplit(a artistEditAsset, artistID string, artists []map[string]any) (*scanArtistIndexRow, bool, error) {
+	if a.Index == nil {
+		return nil, false, artistEditConflict()
+	}
+	credits, ok := a.Index.Values["artist_credits"].([]any)
+	if !ok {
+		return nil, false, errors.New("invalid stored artist credits")
+	}
+	type creditKey struct{ role, id string }
+	occupied := make(map[creditKey]bool, len(credits))
+	for _, item := range credits {
+		credit := item.(map[string]any)
+		id := credit["id"].(string)
+		if id != artistID {
+			occupied[creditKey{credit["role"].(string), id}] = true
+		}
+	}
+	chosen := make([]any, 0, len(credits))
+	for _, item := range credits {
+		credit := item.(map[string]any)
+		role := credit["role"].(string)
+		if credit["id"] == artistID {
+			for _, artist := range artists {
+				key := creditKey{role, artist["id"].(string)}
+				if occupied[key] {
+					continue
+				}
+				occupied[key] = true
+				chosen = append(chosen, map[string]any{"name": artist["name"], "role": role, "musicbrainz_id": artist["musicbrainz_id"]})
+			}
+		} else {
+			chosen = append(chosen, map[string]any{"name": credit["name"], "role": role, "musicbrainz_id": credit["musicbrainz_id"]})
+		}
+	}
+	if len(chosen) > 100 {
+		return nil, false, &coreHTTPError{422, "한 곡의 참여자는 100명까지 지정할 수 있습니다."}
+	}
+	return artistEditedIndex(a, artistEditInput{Expected: a.Index.Version, Credits: chosen}, "credits", nil, nil)
 }
 
 func (s *server) serveArtistEdits(w http.ResponseWriter, r *http.Request) bool {
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	mode, id := "", ""
+	var previewOffset *int
 	if len(p) == 4 && p[0] == "api" && p[1] == "assets" {
 		if p[3] == "artists" {
 			switch r.Method {
@@ -663,7 +753,25 @@ func (s *server) serveArtistEdits(w http.ResponseWriter, r *http.Request) bool {
 			mode = "evidence"
 		}
 		id = p[2]
-	} else if len(p) == 5 && p[0] == "api" && p[1] == "browse" && p[2] == "artists" && p[4] == "split" {
+	} else if len(p) == 5 && p[0] == "api" && p[1] == "browse" && p[2] == "artists" && (p[4] == "split" || p[4] == "split-preview") {
+		if p[4] == "split-preview" {
+			if r.Method != http.MethodPost {
+				return s.rejectCoreMethod(w, r, "POST")
+			}
+			values, err := url.ParseQuery(r.URL.RawQuery)
+			if err != nil {
+				return s.rejectCoreValidationLimit(w, r, nil, true, 256*1024)
+			}
+			offset := 0
+			if rawOffset := values.Get("offset"); values.Has("offset") {
+				var err error
+				offset, err = strconv.Atoi(rawOffset)
+				if err != nil || offset < 0 {
+					return s.rejectCoreValidationLimit(w, r, nil, true, 256*1024)
+				}
+			}
+			previewOffset = &offset
+		}
 		if r.Method != http.MethodGet && r.Method != http.MethodPost {
 			return s.rejectCoreMethod(w, r, "GET, POST")
 		}
@@ -700,7 +808,7 @@ func (s *server) serveArtistEdits(w http.ResponseWriter, r *http.Request) bool {
 		if r.Method == http.MethodPost {
 			input = &in
 		}
-		result, e = s.artistSplitRequest(ctx, r.Header.Get("Authorization"), id, input)
+		result, e = s.artistSplitRequest(ctx, r.Header.Get("Authorization"), id, input, previewOffset)
 	} else {
 		result, e = s.artistCreditRequest(ctx, r.Header.Get("Authorization"), id, mode, in)
 	}

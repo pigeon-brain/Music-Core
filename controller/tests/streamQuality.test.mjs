@@ -1,14 +1,14 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import ts from 'typescript';
-const compile=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const url=source=>`data:text/javascript;base64,${Buffer.from(compile(source)).toString('base64')}`;
-const quality=url(await readFile(new URL('../src/playback/streamQuality.ts',import.meta.url),'utf8'));
-const types=url(await readFile(new URL('../src/playback/types.ts',import.meta.url),'utf8'));
-const endpointSource=(await readFile(new URL('../src/playback/BrowserEndpoint.ts',import.meta.url),'utf8')).replace("from './streamQuality'",`from '${quality}'`).replace("from './types'",`from '${types}'`);
-const {BrowserEndpoint}=await import(url(endpointSource));
-const {browserContext,browserProfileId,refreshDesktopContext,qualityContextKey}=await import(quality);
+import {build} from 'esbuild';
+
+const bundle = await build({
+  stdin: {contents: "export * from './src/playback/BrowserEndpoint';export * from './src/playback/streamQuality';", resolveDir: process.cwd()},
+  bundle: true, platform: 'node', format: 'esm', write: false,
+});
+const {BrowserEndpoint, browserContext, browserProfileId, refreshDesktopContext, qualityContextKey} = await import(
+  'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'),
+);
 globalThis.location={hostname:'music.example.invalid'};
 const realNow=Date.now;let clock=realNow();Date.now=()=>clock;after(()=>{Date.now=realNow;});
 const probe=()=>{clock+=15001;return refreshDesktopContext();};

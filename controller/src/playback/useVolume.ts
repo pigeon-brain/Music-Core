@@ -18,9 +18,11 @@ export function useVolume(audio: RefObject<HTMLAudioElement | null>, enabled: bo
           if (active && generation === sequence.current) {setVolume(value); setReady(true);}
         } catch {if (active) setReady(false);}
       };
-      void read();
-      const timer = setInterval(() => void read(), 1500);
-      return () => {active = false; clearInterval(timer);};
+      const refresh = () => { void read(); };
+      refresh();
+      window.addEventListener('music-core-app-volume-changed', refresh);
+      const timer = setInterval(refresh, 1500);
+      return () => {active = false; clearInterval(timer); window.removeEventListener('music-core-app-volume-changed', refresh);};
     }
     const element = audio.current;
     if (!element) return;

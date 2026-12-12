@@ -158,6 +158,10 @@ func checkOriginalRoot(root, canonical, identity string, opened os.FileInfo) err
 	return nil
 }
 
+func checkOriginalRootWithDirectory(root, canonical, identity string, opened os.FileInfo, _ *os.File) error {
+	return checkOriginalRoot(root, canonical, identity, opened)
+}
+
 func openOriginalBeneath(directory *os.File, parts []string) (*os.File, error) {
 	parent := directory
 	defer func() {

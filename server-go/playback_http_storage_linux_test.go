@@ -165,7 +165,19 @@ func testPlaybackHTTPStorage(t *testing.T, s *server, ctx context.Context, autho
 	if duplicate["accepted"] != false {
 		t.Fatal("native duplicate report accepted")
 	}
-	request("GET", base+"?known_queue_version="+strconv.FormatInt(playbackInteger(read()["queue_version"]), 10), nil, 200, nil)
+	credits := []any{map[string]any{"id": "synthetic-writer", "name": "Synthetic Writer", "role": "lyricist"}}
+	artistIndex, err := json.Marshal(map[string]any{"artist_credits": credits})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.pool.Exec(ctx, `INSERT INTO artist_indexes(asset_id,source_hash,"values",file_credits,version) VALUES($1,'synthetic',$2,'[]',1)`, assetID, json.RawMessage(artistIndex)); err != nil {
+		t.Fatal(err)
+	}
+	_, unchanged := request("GET", base+"?queue_metadata=display&known_queue_version="+strconv.FormatInt(playbackInteger(read()["queue_version"]), 10), nil, 200, nil)
+	metadata := unchanged["current"].(map[string]any)["track"].(map[string]any)["metadata"].(map[string]any)
+	if unchanged["queue"] != nil || !playbackJSONEqual(metadata["artist_credits"], credits) {
+		t.Fatal("same-version response lost the current indexed artist role")
+	}
 	bad := playbackClone(lease).(map[string]any)
 	bad["lease_token"] = strings.Repeat("wrong", 10)
 	request("POST", base+"/output/ticket", bad, 409, nil)
@@ -185,6 +197,43 @@ func testPlaybackHTTPStorage(t *testing.T, s *server, ctx context.Context, autho
 	request("POST", base+"/auto-dj", map[string]any{}, 404, nil)
 	request("POST", base+"/commands", map[string]any{}, 401, map[string]string{"Authorization": "Bearer synthetic-invalid"})
 	request("POST", base+"/commands", map[string]any{"action": "pause", "command_id": identity(), "expected_version": json.Number("9223372036854775808")}, 409, nil)
+	phone := identity()
+	phonePoll := map[string]any{"deviceId": phone, "deviceName": "Synthetic phone", "deviceKind": "android", "volume": 0.5}
+	request("GET", base+"/outputs", nil, 401, map[string]string{"Authorization": "Bearer synthetic-invalid"})
+	request("POST", base+"/outputs/select", map[string]any{"deviceId": phone}, 409, nil)
+	_, registered := request("POST", base+"/outputs/poll", phonePoll, 200, nil)
+	if registered["selectionId"] != nil {
+		t.Fatal("unsolicited selection")
+	}
+	beforeSwitch := read()
+	_, offered := request("POST", base+"/outputs/select", map[string]any{"deviceId": phone}, 200, nil)
+	if offered["pendingDeviceId"] != phone || offered["outputs"].([]any)[0].(map[string]any)["connected"] != false {
+		t.Fatal("select reported a connected output before the device accepted")
+	}
+	paused := read()
+	if paused["desired_state"] != "paused" || paused["current_entry_id"] != beforeSwitch["current_entry_id"] || paused["lease_digest"] != nil ||
+		!playbackIntegerEqual(paused["queue_version"], beforeSwitch["queue_version"]) || !playbackJSONEqual(playbackPosition(paused), playbackPosition(beforeSwitch)) {
+		t.Fatal("handoff altered the queue or kept the old lease")
+	}
+	request("POST", base+"/output/claim", map[string]any{"command_id": identity(), "expected_version": paused["version"], "client_id": profile, "label": "Old output", "paused_only": true}, 409, nil)
+	_, ready := request("POST", base+"/outputs/poll", phonePoll, 200, nil)
+	_, phoneClaim := request("POST", base+"/output/claim", map[string]any{"command_id": identity(), "expected_version": paused["version"], "client_id": phone, "label": "Synthetic phone", "selection_id": ready["selectionId"], "paused_only": true}, 200, nil)
+	phoneSession := phoneClaim["session"].(map[string]any)
+	if phoneSession["desired_state"] != "paused" || phoneSession["output"].(map[string]any)["id"] != phone ||
+		phoneSession["playback_id"] != paused["playback_id"] || !playbackIntegerEqual(phoneSession["queue_version"], paused["queue_version"]) {
+		t.Fatal("accepted handoff lost the paused session")
+	}
+	request("POST", base+"/outputs/volume", map[string]any{"deviceId": profile, "volume": 0.25}, 409, nil)
+	request("POST", base+"/outputs/volume", map[string]any{"deviceId": phone, "volume": 0.25}, 200, nil)
+	_, offerVolume := request("POST", base+"/outputs/poll", phonePoll, 200, nil)
+	if offeredVolume, _ := playbackNumber(offerVolume["requestedVolume"]); offeredVolume != 0.25 || offerVolume["volumeRevision"] == nil {
+		t.Fatal("active device did not receive the volume request")
+	}
+	phonePoll["volumeRevision"], phonePoll["volume"] = offerVolume["volumeRevision"], 0.25
+	_, ackedVolume := request("POST", base+"/outputs/poll", phonePoll, 200, nil)
+	if ackedVolume["requestedVolume"] != nil {
+		t.Fatal("acknowledged volume was repeated")
+	}
 	// The real SSE route must leave on owner shutdown, before HTTP drain waits.
 	sseRequest, _ := http.NewRequest("GET", server.URL+"/api/playback/events", nil)
 	sseRequest.Header.Set("Authorization", authorization)

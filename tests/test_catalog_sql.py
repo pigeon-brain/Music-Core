@@ -1,9 +1,11 @@
 """Compare public SQL results to the original rule evaluator, not a second SQL path."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
 import pytest
 from sqlalchemy import select, event
 from conftest import make_song
+from core.catalog_sql import CatalogSQL
 from core.models import FileAsset, ReleaseTrack, CoreUserState, UserTags, ProviderUserState, ListenEvent
 from core.rules import Rule, evaluate, normalize
 
@@ -96,3 +98,77 @@ def test_page_hydrates_only_page_json(catalog, environment):
     assert response.status_code == 200
     assert response.json()['total'] == 6
     assert len(reads) <= 6, f'Non-page JSON was hydrated: {len(reads)}'
+
+
+def test_selection_storage_uses_capped_sorted_matches_independent_of_page(catalog, environment):
+    _, client = catalog
+    _, _, library, app = environment
+    sizes = ['9007199254740993', '2', '', '0', 'not a size', '999']
+    with app.state.factory() as db:
+        for index, asset in enumerate(db.scalars(select(FileAsset).order_by(FileAsset.relative_path))):
+            asset.size = sizes[index]
+            asset.added_at = f'2026-01-01T00:00:{index:02}+00:00'
+            if index == 5:
+                asset.status = 'missing'
+        db.commit()
+    assert client.get('/api/status').json()['capabilities']['catalog_selection_storage'] is True
+    query = {'sort_by': 'added_at', 'include_unavailable': False, 'limit': 1, 'offset': 3}
+    result = client.post('/api/catalog/query', json={**query, 'selection_limit': 3}).json()
+    assert result['total'] == 5 and len(result['items']) == 1
+    assert result['selection_storage'] == {'selected_count': 3, 'known_bytes': '9007199254740995', 'unknown_count': 1}
+    result = client.post('/api/catalog/query', json={**query, 'selection_limit': 5}).json()
+    assert result['selection_storage'] == {'selected_count': 5, 'known_bytes': '9007199254740995', 'unknown_count': 3}
+    result = client.post('/api/catalog/query', json={**query, 'descending': True, 'selection_limit': 2}).json()
+    assert result['selection_storage'] == {'selected_count': 2, 'known_bytes': '0', 'unknown_count': 2}
+    filtered = client.post('/api/catalog/query', json={**query, 'rule': c('year', 'gte', 2001), 'selection_limit': 2}).json()
+    assert filtered['selection_storage'] == {'selected_count': 2, 'known_bytes': '2', 'unknown_count': 1}
+    assert client.post('/api/catalog/query', json=query).json().keys() == {'total', 'items'}
+    denied = client.post('/api/tokens', json={'user_id': 'limited', 'library_ids': []}).json()['token']
+    headers = {'Authorization': 'Bearer ' + denied}
+    empty = client.post('/api/catalog/query', headers=headers, json={**query, 'selection_limit': 4})
+    assert empty.json()['selection_storage'] == {'selected_count': 0, 'known_bytes': '0', 'unknown_count': 0}
+    response = client.post('/api/catalog/query', headers=headers, json={**query, 'library_ids': [library], 'selection_limit': 4})
+    assert response.status_code == 403
+    for invalid in (0, 5001, True, '1', 1.5):
+        assert client.post('/api/catalog/query', json={**query, 'selection_limit': invalid}).status_code == 422
+
+
+def test_sqlite_selection_storage_keeps_snapshot_across_concurrent_commit(catalog, environment, monkeypatch):
+    _, client = catalog
+    _, _, _, app = environment
+    with app.state.engine.connect() as connection:
+        assert connection.exec_driver_sql('PRAGMA journal_mode=WAL').scalar() == 'wal'
+    with app.state.factory() as db:
+        assets = list(db.scalars(select(FileAsset).order_by(FileAsset.relative_path)))
+        first_id, second_id = assets[0].id, assets[1].id
+        for index, asset in enumerate(assets):
+            asset.added_at = f'2026-01-01T00:00:{index:02}+00:00'
+            asset.size = str(100 + index)
+        db.commit()
+
+    def make_first_unavailable():
+        with app.state.factory() as db:
+            db.get(FileAsset, first_id).status = 'missing'
+            db.commit()
+
+    original = CatalogSQL.selection_storage
+    with ThreadPoolExecutor(max_workers=1) as writer:
+        def select_after_writer(planner, query):
+            writer.submit(make_first_unavailable).result(timeout=5)
+            return original(planner, query)
+
+        payload = {'sort_by': 'added_at', 'include_unavailable': False, 'limit': 1, 'selection_limit': 1}
+        with monkeypatch.context() as patch:
+            patch.setattr(CatalogSQL, 'selection_storage', select_after_writer)
+            response = client.post('/api/catalog/query', json=payload)
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result['total'] == 6
+    assert [item['id'] for item in result['items']] == [first_id]
+    assert result['items'][0]['available'] is True
+    assert result['selection_storage'] == {'selected_count': 1, 'known_bytes': '100', 'unknown_count': 0}
+    next_result = client.post('/api/catalog/query', json=payload).json()
+    assert next_result['total'] == 5
+    assert [item['id'] for item in next_result['items']] == [second_id]
+    assert next_result['selection_storage'] == {'selected_count': 1, 'known_bytes': '101', 'unknown_count': 0}

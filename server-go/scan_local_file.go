@@ -26,6 +26,27 @@ func scanLocalStat(info os.FileInfo) (string, string) {
 	return strconv.FormatInt(info.Size(), 10), ns.String()
 }
 
+type scanLocalProgressKey struct{}
+
+func scanLocalIOProgress(ctx context.Context) {
+	if progress, ok := ctx.Value(scanLocalProgressKey{}).(func()); ok {
+		progress()
+	}
+}
+
+type scanLocalReaderAt struct {
+	ctx    context.Context
+	source io.ReaderAt
+}
+
+func (r scanLocalReaderAt) ReadAt(p []byte, off int64) (int, error) {
+	n, err := r.source.ReadAt(p, off)
+	if n > 0 {
+		scanLocalIOProgress(r.ctx)
+	}
+	return n, err
+}
+
 func hashLocalScanFile(ctx context.Context, file scanLocalFile) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
@@ -45,6 +66,7 @@ func hashLocalScanFile(ctx context.Context, file scanLocalFile) (string, error) 
 		n, err := file.File.Read(buffer)
 		if n > 0 {
 			_, _ = hash.Write(buffer[:n])
+			scanLocalIOProgress(ctx)
 		}
 		if err == io.EOF {
 			break

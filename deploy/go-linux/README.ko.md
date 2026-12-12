@@ -2,7 +2,7 @@
 
 이 묶음은 Linux amd64 서버 후보다. Python 서버나 Electron/GUI/GPT 프로세스를
 실행하지 않는다. PostgreSQL과 FFmpeg는 기존 OS 도구를 사용하며 패키지에 넣지
-않는다. Windows·데스크톱 내장 Core·운영 환경 전환은 별도 검증 대상이다.
+않는다. Windows와 데스크톱 내장 Core는 별도로 검증한다.
 
 1. 같은 게시 단위의 runtime archive, source archive, SHA256SUMS를 함께 보관한다.
    `sha256sum -c SHA256SUMS`로 확인하고 runtime archive를 새 폴더에 푼다.

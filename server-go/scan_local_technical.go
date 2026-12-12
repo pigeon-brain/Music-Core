@@ -43,7 +43,7 @@ func scanLocalTechnical(ctx context.Context, file scanLocalFile, p scanLocalProp
 	if ext == "" {
 		ext = strings.ToLower(p.Format)
 	}
-	r := &playbackBitrateReader{ctx: ctx, file: file.File, size: info.Size()}
+	r := &playbackBitrateReader{ctx: ctx, file: scanLocalReaderAt{ctx, file.File}, size: info.Size()}
 	seconds, rate := float64(p.DurationMS)/1000, float64(p.Bitrate)*1000
 	switch ext {
 	case "flac":

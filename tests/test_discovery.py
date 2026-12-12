@@ -84,3 +84,21 @@ def test_sonic_adapter_accepts_only_normalized_finite_scores():
         return httpx.Response(200,json={'subsonic-response':{'status':'ok',**response}})
     adapter=NavidromeAdapter('https://provider.example','user','test-password',httpx.MockTransport(handler))
     assert adapter.sonic_candidates('seed')==[{'external_id':'ok','similarity':.9}]
+
+
+def test_analysis_status_reports_unsupported_only_to_admin(environment):
+    client, _, library, _ = environment
+    path = '/api/discovery/analysis-status'
+    response = client.get(path)
+    assert response.status_code == 200
+    assert response.headers['cache-control'] == 'no-store'
+    value = response.json()
+    assert value.pop('checked_at')
+    assert value == {'configured': False, 'provider': 'audiomuse', 'scope': 'engine',
+                     'state': 'unavailable', 'reason': 'unsupported'}
+    token = client.post('/api/tokens', json={'user_id': 'synthetic-reader', 'library_ids': [library]}).json()['token']
+    assert client.get(path, headers={'Authorization': f'Bearer {token}'}).status_code == 403
+    query = path + '?library_id=synthetic&asset_id=synthetic&server=synthetic'
+    assert client.get(query, headers={'Authorization': ''}).status_code == 401
+    assert client.get(query, headers={'Authorization': f'Bearer {token}'}).status_code == 403
+    assert client.get(query).status_code == 422

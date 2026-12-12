@@ -100,6 +100,9 @@ func TestArtistEditsActualPython(t *testing.T) {
 			}
 			if c.Mode == "split" {
 				out = map[string]any{"names": in.Names, "expected_revision": in.Revision}
+				if in.PreviewRevision != "" {
+					out["preview_revision"] = in.PreviewRevision
+				}
 			}
 			stateImportTestEqual(t, out, c.Expected)
 		})
@@ -160,6 +163,46 @@ func artistEditHTTP(t *testing.T, s *server, method, path, auth string, body any
 	}
 	return out
 }
+
+func TestArtistEditResetPreservesMusicBrainzAlignmentConflict(t *testing.T) {
+	const primaryID = "00000000-0000-4000-8000-000000000151"
+	const composerID = "00000000-0000-4000-8000-000000000152"
+	asset := artistEditAsset{
+		Tags: map[string]any{"composer": []any{"Synthetic Composer"}},
+		Raw: map[string]any{
+			"ARTISTS":              []any{"Synthetic A", "", "Synthetic B"},
+			"MUSICBRAINZ_ARTISTID": []any{primaryID},
+		},
+	}
+	manual, _, err := artistEditedIndex(asset, artistEditInput{
+		Credits: []any{map[string]any{"name": "Manual choice", "role": "primary"}},
+	}, "credits", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	asset.Index = manual
+	resolution := scanLocalArtistResolution{
+		identified: map[string]string{"synthetic a": primaryID, "synthetic composer": composerID},
+	}
+	reset, _, err := artistEditedIndex(asset, artistEditInput{Expected: manual.Version}, "credits", nil, &resolution)
+	if err != nil {
+		t.Fatal(err)
+	}
+	credits := reset.Values["artist_credits"].([]any)
+	if reset.Override != nil || len(credits) != 3 || !scanArtistHasIDMismatch(reset.Values["artist_credit_issues"].([]any), "primary") {
+		t.Fatalf("reset should restore file credits and retain the mismatch: %v", reset)
+	}
+	for _, item := range credits {
+		credit := item.(map[string]any)
+		if credit["role"] == "primary" && credit["musicbrainz_id"] != nil {
+			t.Fatalf("ambiguous primary credit inherited a MusicBrainz ID: %v", credit)
+		}
+		if credit["role"] == "composer" && credit["musicbrainz_id"] != composerID {
+			t.Fatalf("unambiguous composer credit lost its inferred MusicBrainz ID: %v", credit)
+		}
+	}
+}
+
 func TestArtistEditsPostgresHTTP(t *testing.T) {
 	ctx, s, other, artist := artistEditFixture(t)
 	admin := "Bearer synthetic-source-playlist-admin-token"
@@ -195,6 +238,62 @@ func TestArtistEditsPostgresHTTP(t *testing.T) {
 		t.Fatal(preview)
 	}
 	input := map[string]any{"names": []string{"Synthetic A", "Synthetic B"}, "expected_revision": preview["revision"]}
+	previewPath := splitPath + "-preview"
+	artistEditHTTP(t, s, http.MethodPost, previewPath, reader, input, 403)
+	review := artistEditHTTP(t, s, http.MethodPost, previewPath, admin, input, 200)
+	items := review["items"].([]any)
+	if len(items) != 2 || review["total"].(json.Number).String() != "2" {
+		t.Fatal(review)
+	}
+	for _, raw := range items {
+		track := raw.(map[string]any)
+		before, after := track["before"].([]any), track["after"].([]any)
+		if len(before) != 1 || len(after) != 2 || after[0].(map[string]any)["name"] != "Synthetic A" ||
+			after[1].(map[string]any)["name"] != "Synthetic B" || before[0].(map[string]any)["role"] != after[0].(map[string]any)["role"] {
+			t.Fatal(track)
+		}
+	}
+	missing := artistEditHTTP(t, s, http.MethodPost, splitPath, admin, input, 422)
+	if missing["detail"] != "아티스트 분리 미리보기를 먼저 확인해 주세요." {
+		t.Fatal(missing)
+	}
+	if now := artistEditHTTP(t, s, http.MethodGet, splitPath, admin, nil, 200); now["revision"] != preview["revision"] {
+		t.Fatal("apply without a preview changed source revisions")
+	}
+	input["preview_revision"] = review["preview_revision"]
+	page := artistEditHTTP(t, s, http.MethodPost, previewPath+"?offset=1", admin, input, 200)
+	if len(page["items"].([]any)) != 1 || page["preview_revision"] != review["preview_revision"] {
+		t.Fatal(page)
+	}
+	input["names"] = []string{"Synthetic A", "Different name"}
+	artistEditHTTP(t, s, http.MethodPost, splitPath, admin, input, 409)
+	input["names"] = []string{"Synthetic A", "Synthetic B"}
+	// Independent evidence can change without touching either target index.
+	const support = "00000000-0000-4000-8000-000000000169"
+	const mbid = "00000000-0000-4000-8000-000000000170"
+	artistID := scanArtistIdentity("Synthetic A", mbid)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO recordings(id) VALUES($1)`, support)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO release_tracks(id,release_id,recording_id) VALUES($1,$2,$1)`, support, sourcePlaylistTestAsset)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO file_assets(id,library_id,release_track_id,relative_path,size,mtime_ns,content_hash,status,tags,raw_tags,search_text,added_at)
+ VALUES($1,$2,$1,'support.flac','1','1','support','available','{}','{}','','2000')`, support, sourcePlaylistTestLibrary)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO artists(id,name,name_key,musicbrainz_id) VALUES($1,'Synthetic A','synthetic a',$2)`, artistID, mbid)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO track_artists(asset_id,release_track_id,artist_id,role,position,credited_name,name_key,source)
+ VALUES($1,$1,$2,'composer',0,'Synthetic A','synthetic a','composer_tag'),($1,$1,$2,'remixer',0,'Synthetic Alias','synthetic alias','artist_tag')`, support, artistID)
+	artistEditHTTP(t, s, http.MethodPost, splitPath, admin, input, 409)
+	artistEditHTTP(t, s, http.MethodPost, previewPath+"?offset=1", admin, input, 409)
+	artistEditHTTP(t, s, http.MethodPost, previewPath, admin, map[string]any{
+		"names": []string{"Synthetic A", "Synthetic Alias"}, "expected_revision": preview["revision"],
+	}, 422)
+	if now := artistEditHTTP(t, s, http.MethodGet, splitPath, admin, nil, 200); now["revision"] != preview["revision"] {
+		t.Fatal("preview or rejected apply changed source revisions")
+	}
+	delete(input, "preview_revision")
+	refreshed := artistEditHTTP(t, s, http.MethodPost, previewPath, admin, input, 200)
+	if refreshed["preview_revision"] == review["preview_revision"] {
+		t.Fatal("independent identity change did not invalidate preview")
+	}
+	input["preview_revision"] = refreshed["preview_revision"]
+
 	// Force a failure on the second source. First source/relations/catalog must
 	// roll back with it; a split may never leave half an artist migrated.
 	scanJobsSQL(t, ctx, s.pool, `CREATE FUNCTION reject_artist_edit() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN IF NEW.asset_id='`+other+`' THEN RAISE EXCEPTION 'synthetic failure'; END IF; RETURN NEW; END $f$`)
@@ -250,7 +349,7 @@ func TestArtistEditsPostgresHTTP(t *testing.T) {
 		t.Fatal(restored)
 	}
 	credits := restored["artist_credits"].([]any)
-	if len(credits) != 2 {
+	if len(credits) != 2 || credits[0].(map[string]any)["id"] != artistID {
 		t.Fatal(restored)
 	}
 	evidence := map[string]any{"expected_version": restored["version"]}

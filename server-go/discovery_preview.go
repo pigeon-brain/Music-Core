@@ -78,7 +78,19 @@ func discoverySeedExternal(ctx context.Context, tx pgx.Tx, id string) (discovery
 type discoveryProvider interface {
 	sonicCandidates(context.Context, string, int) ([]sonicCandidate, error)
 }
-type discoveryRuntime struct{ provider discoveryProvider }
+type discoveryRuntime struct {
+	provider discoveryProvider
+	coreIDs  bool
+}
+
+func (r *discoveryRuntime) seed(ctx context.Context, tx pgx.Tx, id string) (discoverySeed, error) {
+	if r == nil || !r.coreIDs {
+		return discoverySeedExternal(ctx, tx, id)
+	}
+	var found bool
+	err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM file_assets WHERE id=$1)", id).Scan(&found)
+	return discoverySeed{External: id, Found: found}, err
+}
 
 type discoveryAuthenticate func(context.Context, pgx.Tx) (principal, error)
 
@@ -126,7 +138,7 @@ func (s *server) previewDiscoveryAs(ctx context.Context, auth discoveryAuthentic
 		}
 		for i, source := range sources {
 			if source.Kind == "sonic" && (targets == nil || targets[i] > 0) {
-				if seeds[i], err = discoverySeedExternal(ctx, tx, source.Seed); err != nil {
+				if seeds[i], err = s.discovery.seed(ctx, tx, source.Seed); err != nil {
 					return err
 				}
 			}
@@ -171,7 +183,7 @@ func (s *server) previewDiscoveryAs(ctx context.Context, auth discoveryAuthentic
 	if err = checkMixRecipeReferences(ctx, tx, actor, body.Recipe); err != nil {
 		return nil, err
 	}
-	result, err := discoveryPreviewSnapshot(ctx, tx, actor, body, choose, sources, rule, exclude, targets, seeds, remote, failed, time.Now().UTC())
+	result, err := discoveryPreviewSnapshot(ctx, tx, actor, body, choose, sources, rule, exclude, targets, seeds, remote, failed, time.Now().UTC(), s.discovery)
 	if err != nil {
 		return nil, err
 	}
@@ -183,7 +195,7 @@ func (s *server) previewDiscoveryAs(ctx context.Context, auth discoveryAuthentic
 
 func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, body discoveryPreviewInput,
 	choose discoveryChooseRecipe, sources []discoverySource, rule *tracksRule, exclude []string, targets []int,
-	seeds []discoverySeed, remote map[string][]sonicCandidate, failed map[string]bool, now time.Time) (map[string]any, error) {
+	seeds []discoverySeed, remote map[string][]sonicCandidate, failed map[string]bool, now time.Time, runtime *discoveryRuntime) (map[string]any, error) {
 	// History and exclusions refer to the available, nonduplicate catalog only.
 	historyFields := map[string]bool{}
 	if choose.ArtistGap > 0 {
@@ -223,6 +235,9 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 	}
 	limit := int(playbackInteger(body.Recipe["exclude_recent"]))
 	if limit > 0 {
+		for _, recording := range body.RecentAdditionRecordings {
+			excluded[recording] = true
+		}
 		start := len(history) - limit
 		if start < 0 {
 			start = 0
@@ -287,13 +302,17 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 			}
 		case "sonic":
 			subset = []string{}
-			current, err := discoverySeedExternal(ctx, tx, source.Seed)
+			current, err := runtime.seed(ctx, tx, source.Seed)
 			if err != nil {
 				return nil, err
 			}
 			if !current.Found {
 				if source.Fallback != "metadata" || current != seeds[i] {
-					warnings = append(warnings, source.Name+": 기준 곡이 Navidrome에 연결되지 않았습니다.")
+					message := ": 기준 곡이 Navidrome에 연결되지 않았습니다."
+					if runtime != nil && runtime.coreIDs {
+						message = ": 기준 곡이 AudioMuse에 연결되지 않았습니다."
+					}
+					warnings = append(warnings, source.Name+message)
 					continue
 				}
 				break
@@ -307,7 +326,13 @@ func discoveryPreviewSnapshot(ctx context.Context, tx pgx.Tx, actor principal, b
 			for j, candidate := range candidates {
 				external[j] = candidate.ExternalID
 			}
-			rows, err := tx.Query(ctx, `SELECT external_id,asset_id FROM provider_mappings WHERE instance=$1 AND external_id=ANY($2::varchar[])`, discoveryInstance, external)
+			mappingQuery := `SELECT external_id,asset_id FROM provider_mappings WHERE instance=$1 AND external_id=ANY($2::varchar[])`
+			mappingArgs := []any{discoveryInstance, external}
+			if runtime != nil && runtime.coreIDs {
+				mappingQuery = `SELECT id,id FROM file_assets WHERE id=ANY($1::varchar[])`
+				mappingArgs = []any{external}
+			}
+			rows, err := tx.Query(ctx, mappingQuery, mappingArgs...)
 			if err != nil {
 				return nil, err
 			}

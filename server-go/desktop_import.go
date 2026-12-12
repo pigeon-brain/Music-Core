@@ -277,77 +277,48 @@ func (r *desktopImportRows) Next() bool {
 }
 func (r *desktopImportRows) Values() ([]any, error) { return r.values, r.err }
 func (r *desktopImportRows) Err() error             { return r.err }
-func desktopValidateTarget(ctx context.Context, tx pgx.Tx, contract map[string][]desktopImportColumn) error {
+
+// The SQLite contract is versioned independently from the PostgreSQL target.
+// Validate the target using the same complete schema signature as Go upgrades.
+func desktopValidateTarget(ctx context.Context, tx pgx.Tx) error {
 	var revision string
 	var versions int
 	if e := tx.QueryRow(ctx, `SELECT count(*),coalesce(min(version_num),'') FROM public.alembic_version`).Scan(&versions, &revision); e != nil || versions != 1 || revision != standaloneSchemaHead {
 		return errDesktopImport
 	}
-	rows, e := tx.Query(ctx, `SELECT table_name,column_name,udt_name FROM information_schema.columns WHERE table_schema='public' ORDER BY table_name,ordinal_position`)
-	if e != nil {
-		return e
+	bundle, err := standaloneUpgradeBundleRead()
+	if err != nil {
+		return err
 	}
-	actual := map[string][]desktopImportColumn{}
-	for rows.Next() {
-		var t, c, k string
-		if e = rows.Scan(&t, &c, &k); e != nil {
-			rows.Close()
-			return e
-		}
-		actual[t] = append(actual[t], desktopImportColumn{c, k})
-	}
-	e = rows.Err()
-	rows.Close()
-	if e != nil {
-		return e
-	}
-	if len(actual) != len(contract)+1 {
-		return errDesktopImport
-	}
-	kinds := map[string]string{"integer": "int4", "bigint": "int8", "double precision": "float8", "boolean": "bool", "bytea": "bytea", "text": "text", "json": "json", "jsonb": "jsonb"}
-	for name, cols := range contract {
-		got := actual[name]
-		if len(got) != len(cols) {
-			return errDesktopImport
-		}
-		for i, c := range cols {
-			kind := kinds[c.kind]
-			if strings.HasPrefix(c.kind, "character varying") {
-				kind = "varchar"
-			}
-			if got[i].name != c.name || got[i].kind != kind {
-				return errDesktopImport
-			}
-		}
-	}
-	constraints := regexp.MustCompile(`ADD CONSTRAINT ([a-z_0-9]+) `).FindAllStringSubmatch(standaloneBootstrapSQL, -1)
-	expected := map[string]bool{}
-	for _, c := range constraints {
-		expected[c[1]] = true
-	}
-	rows, e = tx.Query(ctx, `SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype <> 'n'`)
-	if e != nil {
-		return e
-	}
-	for rows.Next() {
-		var name string
-		if e = rows.Scan(&name); e != nil || !expected[name] {
-			rows.Close()
-			return errDesktopImport
-		}
-		delete(expected, name)
-	}
-	e = rows.Err()
-	rows.Close()
-	if e != nil || len(expected) != 0 {
-		return errDesktopImport
-	}
-	var triggers int
-	if e = tx.QueryRow(ctx, `SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND NOT t.tgisinternal`).Scan(&triggers); e != nil || triggers != 0 {
+	actual, err := standaloneSchemaHash(ctx, tx)
+	if err != nil || actual != bundle.Steps[len(bundle.Steps)-1].SchemaHash {
 		return errDesktopImport
 	}
 	return nil
 }
+
+func desktopTargetTables(ctx context.Context, tx pgx.Tx) ([]string, error) {
+	rows, err := tx.Query(ctx, `SELECT c.relname FROM pg_catalog.pg_class c
+		JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+		WHERE n.nspname='public' AND c.relkind IN ('r','p') ORDER BY c.relname`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var names []string
+	for rows.Next() {
+		var name string
+		if err = rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		if len(names) >= 100 {
+			return nil, errDesktopImport
+		}
+		names = append(names, name)
+	}
+	return names, rows.Err()
+}
+
 func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename, expectedSHA, token, dsn string) (map[string]any, error) {
 	if !desktopValidSHA(expectedSHA) || len(token) < 24 {
 		return nil, errDesktopImport
@@ -368,7 +339,7 @@ func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename,
 		return nil, errDesktopImport
 	}
 	var header desktopImportHeader
-	if !documentJSONUnicode(scanner.Bytes()) || tracksDecode(scanner.Bytes(), &header) != nil || header.Format != desktopSnapshotFormat || header.Schema != standaloneSchemaHead || header.SchemaSHA != desktopSHA([]byte(standaloneBootstrapSQL)) || !desktopValidSHA(header.SourceSHA) || header.CoreKeySHA != desktopSHA([]byte(token)) {
+	if !documentJSONUnicode(scanner.Bytes()) || tracksDecode(scanner.Bytes(), &header) != nil || header.Format != desktopSnapshotFormat || header.Schema != desktopSnapshotSchema || header.SchemaSHA != desktopSHA([]byte(standaloneBootstrapSQL)) || !desktopValidSHA(header.SourceSHA) || header.CoreKeySHA != desktopSHA([]byte(token)) {
 		return nil, errDesktopImport
 	}
 	contract := desktopImportContract()
@@ -412,23 +383,29 @@ func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename,
 	if e = tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(714260102)`).Scan(&owned); e != nil || !owned {
 		return nil, errDesktopImport
 	}
-	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL bytea_output='hex'`); e != nil {
+	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL bytea_output='hex'; SET LOCAL search_path TO public`); e != nil {
 		return nil, errDesktopImport
 	}
-	names := []string{pgx.Identifier{"public", "alembic_version"}.Sanitize()}
-	for name := range contract {
-		names = append(names, pgx.Identifier{"public", name}.Sanitize())
-	}
-	sort.Strings(names)
-	if _, e = tx.Exec(ctx, "LOCK TABLE "+strings.Join(names, ",")+" IN ACCESS EXCLUSIVE MODE"); e != nil {
+	tables, e := desktopTargetTables(ctx, tx)
+	if e != nil || len(tables) == 0 {
 		return nil, errDesktopImport
 	}
-	if desktopValidateTarget(ctx, tx, contract) != nil {
+	qualified := make([]string, 0, len(tables))
+	for _, name := range tables {
+		qualified = append(qualified, pgx.Identifier{"public", name}.Sanitize())
+	}
+	if _, e = tx.Exec(ctx, "LOCK TABLE "+strings.Join(qualified, ",")+" IN ACCESS EXCLUSIVE MODE"); e != nil {
+		return nil, errDesktopImport
+	}
+	if desktopValidateTarget(ctx, tx) != nil {
 		return nil, fmt.Errorf("%w: target schema validation", errDesktopImport)
 	}
-	for name := range contract {
-		var count int64
-		if e = tx.QueryRow(ctx, "SELECT count(*) FROM "+pgx.Identifier{"public", name}.Sanitize()).Scan(&count); e != nil || count != 0 {
+	for i, name := range tables {
+		if name == "alembic_version" {
+			continue
+		}
+		var populated bool
+		if e = tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM "+qualified[i]+")").Scan(&populated); e != nil || populated {
 			return nil, errDesktopImport
 		}
 	}
@@ -484,5 +461,5 @@ func importDesktopSnapshot(parent context.Context, pool *pgxpool.Pool, filename,
 	if e = tx.Commit(ctx); e != nil {
 		return nil, errors.New("desktop transfer commit did not confirm success; inspect target before retrying; original SQLite/key unchanged")
 	}
-	return map[string]any{"format": desktopSnapshotFormat, "verified": true, "schema": standaloneSchemaHead, "snapshot_sha256": expectedSHA, "source_sha256": header.SourceSHA, "core_key_sha256": header.CoreKeySHA, "target_dsn_sha256": desktopSHA([]byte(dsn)), "table_count": 41, "rows": counts, "row_fingerprints": fingerprints}, nil
+	return map[string]any{"format": desktopSnapshotFormat, "verified": true, "schema": desktopSnapshotSchema, "snapshot_sha256": expectedSHA, "source_sha256": header.SourceSHA, "core_key_sha256": header.CoreKeySHA, "target_dsn_sha256": desktopSHA([]byte(dsn)), "table_count": 41, "rows": counts, "row_fingerprints": fingerprints}, nil
 }

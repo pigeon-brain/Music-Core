@@ -455,7 +455,11 @@ func applyPlaybackCommand(row map[string]any, payload map[string]any, added []ma
 			playbackSelect(state, selected["id"], "playing", now, newID)
 		} else {
 			state["desired_state"], state["desired_position"] = "playing", playbackPosition(row)
-			playbackBump(state, false)
+			// A failed output must reopen the stream at the last reported position.
+			// The queue entry and listening occurrence remain the same.
+			retry := row["reported_state"] == "error" && row["reported_entry_id"] == row["current_entry_id"] &&
+				playbackIntegerEqual(row["reported_revision"], row["transport_revision"])
+			playbackBump(state, retry)
 		}
 	case "pause", "stop":
 		state["desired_state"], state["desired_position"] = "stopped", 0

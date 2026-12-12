@@ -84,6 +84,12 @@ func playbackClaimState(row, body map[string]any, secret []byte, now time.Time) 
 	if playbackViewConnected(row, now) && row["output_id"] != body["client_id"] && body["takeover"] != true {
 		return nil, &coreHTTPError{409, "다른 기기가 재생을 담당하고 있습니다. 출력을 전환하려면 명시적으로 선택하세요."}
 	}
+	checkpoint, reconnect := body["reconnect"].(map[string]any)
+	if reconnect && (row["output_id"] != body["client_id"] || playbackViewConnected(row, now) ||
+		row["current_entry_id"] == nil || row["desired_state"] == "stopped" ||
+		body["takeover"] == true || body["selection_id"] != nil || body["paused_only"] == true) {
+		return nil, &coreHTTPError{409, "이 기기의 기존 출력을 복구할 수 없습니다."}
+	}
 	sessionID, _ := row["id"].(string)
 	commandID, _ := body["command_id"].(string)
 	state := playbackClone(row).(map[string]any)
@@ -94,6 +100,12 @@ func playbackClaimState(row, body map[string]any, secret []byte, now time.Time) 
 	state["lease_until"] = float64(now.UnixMicro())/1e6 + playbackLeaseSeconds
 	state["report_sequence"], state["reported_at"], state["reported_error"] = 0, nil, nil
 	state["desired_position"] = playbackPosition(row)
+	if reconnect {
+		state["desired_position"] = checkpoint["position"]
+		if checkpoint["paused"] == true {
+			state["desired_state"] = "paused"
+		}
+	}
 	playbackBump(state, true)
 	return state, nil
 }
@@ -269,6 +281,9 @@ func (s *server) playbackRefresh(ctx context.Context, authorization, sessionID s
 
 func (s *server) executePlaybackClaim(ctx context.Context, authorization, sessionID string, body map[string]any) (playbackOutputMutation, error) {
 	var result playbackOutputMutation
+	registry := &s.outputRegistry
+	registry.mu.Lock()
+	defer registry.mu.Unlock()
 	digest, err := playbackIdentityHash("claim_output", body)
 	if err != nil {
 		return result, err
@@ -297,6 +312,9 @@ func (s *server) executePlaybackClaim(ctx context.Context, authorization, sessio
 	duplicate := receipt != nil
 	if !duplicate {
 		now := time.Now()
+		if err = registry.claimAllowed(row, body, now); err != nil {
+			return result, err
+		}
 		state, err := playbackClaimState(row, body, s.mediaSecret, now)
 		if err != nil {
 			return result, err
@@ -308,6 +326,14 @@ func (s *server) executePlaybackClaim(ctx context.Context, authorization, sessio
 	}
 	if err = tx.Commit(ctx); err != nil {
 		return result, err
+	}
+	if !duplicate {
+		if body["selection_id"] != nil {
+			delete(registry.selections, sessionID)
+		}
+		if s.playback != nil {
+			s.playback.events.notifyOutputs(actor.User, sessionID)
+		}
 	}
 	row, err = s.playbackRefresh(ctx, authorization, sessionID)
 	if err != nil {

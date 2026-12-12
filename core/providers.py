@@ -6,6 +6,8 @@ import json
 import time
 from typing import Protocol
 
+from .scan_failures import ScanFailure, ScanFailureCode, remote_api_failure_code, remote_http_failure_code
+
 
 
 class LibraryProvider(Protocol):
@@ -39,7 +41,10 @@ class NavidromeAdapter:
         import httpx
         try:
             remaining = deadline-time.monotonic() if deadline is not None else 15
-            if remaining<=0 or (cancelled and cancelled()):raise ValueError('추천 요청 대기 시간이 끝났습니다.')
+            if cancelled and cancelled():
+                raise ScanFailure(ScanFailureCode.INTERRUPTED, '추천 요청 대기 시간이 끝났습니다.')
+            if remaining <= 0:
+                raise ScanFailure(ScanFailureCode.TIMEOUT, '추천 요청 대기 시간이 끝났습니다.')
             timeout=httpx.Timeout(min(5,remaining),connect=min(3,remaining)) if deadline is not None else 15
             with httpx.Client(timeout=timeout, follow_redirects=False, transport=self.transport) as client:
                 if deadline is None:
@@ -52,16 +57,31 @@ class NavidromeAdapter:
                     with client.stream('POST',f'{self.url}/rest/{method}.view',data=self._parameters(parameters)) as response:
                         response.raise_for_status()
                         for chunk in response.iter_bytes():
-                            if time.monotonic()>=deadline or (cancelled and cancelled()):raise ValueError('추천 요청 대기 시간이 끝났습니다.')
-                            if len(data)+len(chunk)>8*1024*1024:raise ValueError('추천 응답 크기 한도를 초과했습니다.')
+                            if cancelled and cancelled():
+                                raise ScanFailure(ScanFailureCode.INTERRUPTED, '추천 요청 대기 시간이 끝났습니다.')
+                            if time.monotonic() >= deadline:
+                                raise ScanFailure(ScanFailureCode.TIMEOUT, '추천 요청 대기 시간이 끝났습니다.')
+                            if len(data)+len(chunk)>8*1024*1024:raise ScanFailure(ScanFailureCode.INVALID_FORMAT, '추천 응답 크기 한도를 초과했습니다.')
                             data.extend(chunk)
                     root=json.loads(data)['subsonic-response']
-                if not isinstance(root,dict):raise ValueError('Navidrome 응답 형식이 올바르지 않습니다.')
-                if root.get("status") != "ok":
-                    raise ValueError(f"Navidrome API 오류 ({root.get('error', {}).get('code', 'unknown')})")
-                return root
-        except (httpx.HTTPError, KeyError, TypeError, json.JSONDecodeError, UnicodeDecodeError) as error:
-            raise ValueError(f"Navidrome 연결 실패 ({type(error).__name__})") from None
+            if not isinstance(root,dict):raise ScanFailure(ScanFailureCode.INVALID_FORMAT, 'Navidrome 응답 형식이 올바르지 않습니다.')
+            if root.get("status") != "ok":
+                failure = root.get('error')
+                code = failure.get('code') if isinstance(failure, dict) else None
+                code = code if type(code) is int and 0 <= code <= 999_999_999 else None
+                public_code = code if code is not None else 'unknown'
+                raise ScanFailure(remote_api_failure_code(code), f"Navidrome API 오류 ({public_code})")
+            return root
+        except httpx.HTTPStatusError as error:
+            raise ScanFailure(remote_http_failure_code(error.response.status_code), 'Navidrome 연결 실패 (HTTPStatusError)') from None
+        except (httpx.TimeoutException, TimeoutError) as error:
+            raise ScanFailure(ScanFailureCode.TIMEOUT, f"Navidrome 연결 실패 ({type(error).__name__})") from None
+        except (httpx.NetworkError, ConnectionError) as error:
+            raise ScanFailure(ScanFailureCode.CONNECTION, f"Navidrome 연결 실패 ({type(error).__name__})") from None
+        except (httpx.ProtocolError, httpx.DecodingError, KeyError, TypeError, json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise ScanFailure(ScanFailureCode.INVALID_FORMAT, f"Navidrome 연결 실패 ({type(error).__name__})") from None
+        except httpx.HTTPError as error:
+            raise ScanFailure(ScanFailureCode.INTERNAL, f"Navidrome 연결 실패 ({type(error).__name__})") from None
 
     def original_matches(self, song_id, size, digest):
         """Compare original bytes without saving a download or changing source state."""
@@ -101,18 +121,24 @@ class NavidromeAdapter:
     def songs(self, *, deadline=None, max_songs=1000000):
         seen = set()
         for offset in range(0, 1000000, 500):
-            songs = self.call("search3", {"query": "", "songCount": 500, "songOffset": offset,
-                                         "albumCount": 0, "artistCount": 0}, **({'deadline': deadline} if deadline else {})).get("searchResult3", {}).get("song", [])
+            result = self.call("search3", {"query": "", "songCount": 500, "songOffset": offset,
+                                          "albumCount": 0, "artistCount": 0}, **({'deadline': deadline} if deadline else {}))
+            listing = result.get("searchResult3", {})
+            songs = listing.get("song") if isinstance(listing, dict) else None
+            if not isinstance(listing, dict) or songs is not None and not isinstance(songs, list):
+                raise ScanFailure(ScanFailureCode.INVALID_FORMAT, '원격 음악 응답 형식이 올바르지 않습니다.')
             if not songs:
                 return
             for song in songs:
+                if not isinstance(song, dict) or not isinstance(song.get("id"), str):
+                    raise ScanFailure(ScanFailureCode.INVALID_FORMAT, '서버가 유효하지 않은 곡 ID를 반환했습니다.')
                 if len(seen) >= max_songs:
-                    raise ValueError('한 번에 가져올 수 있는 곡 수를 초과했습니다.')
+                    raise ScanFailure(ScanFailureCode.INVALID_FORMAT, '한 번에 가져올 수 있는 곡 수를 초과했습니다.')
                 if song["id"] in seen:
-                    raise ValueError("Navidrome 검색 결과가 반복됐습니다. 이번 동기화를 취소합니다.")
+                    raise ScanFailure(ScanFailureCode.INVALID_FORMAT, "Navidrome 검색 결과가 반복됐습니다. 이번 동기화를 취소합니다.")
                 seen.add(song["id"])
                 yield song
-        raise ValueError("한 번에 가져올 수 있는 곡 수를 초과했습니다.")
+        raise ScanFailure(ScanFailureCode.INVALID_FORMAT, "한 번에 가져올 수 있는 곡 수를 초과했습니다.")
 
     def playlists(self, *, deadline=None):
         return self.call("getPlaylists", deadline=deadline).get("playlists", {}).get("playlist", [])

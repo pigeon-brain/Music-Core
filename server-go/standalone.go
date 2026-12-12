@@ -33,6 +33,8 @@ type standaloneSettings struct {
 	desktop                                        bool
 	navidromeURL, navidromeUser, navidromePassword string
 	navidromeMusicRoot                             string
+	audiomuseURL, audiomuseToken, audiomuseServer  string
+	audiomuseRevisionToken                         string
 	sourcePlaylistInterval                         time.Duration
 	trusted                                        *trustedAccess
 }
@@ -120,6 +122,8 @@ func loadStandaloneSettings() (standaloneSettings, error) {
 		}
 	}
 	c.navidromeURL, c.navidromeUser, c.navidromePassword = env("NAVIDROME_URL", ""), env("NAVIDROME_USER", ""), env("NAVIDROME_PASSWORD", "")
+	c.audiomuseURL, c.audiomuseToken, c.audiomuseServer = env("MUSIC_AUDIOMUSE_URL", ""), env("MUSIC_AUDIOMUSE_TOKEN", ""), env("MUSIC_AUDIOMUSE_SERVER", "")
+	c.audiomuseRevisionToken = env("MUSIC_AUDIOMUSE_REVISION_TOKEN", "")
 	c.navidromeMusicRoot = env("NAVIDROME_MUSIC_ROOT", "")
 	if c.trusted, err = loadTrustedAccess(env("MUSIC_TRUSTED_ACCESS_FILE", "")); err != nil {
 		return c, err
@@ -159,11 +163,11 @@ func standaloneDatabaseReady(ctx context.Context, pool *pgxpool.Pool) error {
 		ai.asset_id,ai.source_hash,ai."values",ai.file_credits,ai.override,ai.version,
 		ar.id,ar.name,ar.name_key,ar.musicbrainz_id,
 		ta.asset_id,ta.artist_id,ta.role,ta.position,ta.credited_name,ta.name_key,ta.source,
-		ap.artist_id,ap."values",ap.updated_at
+		ap.artist_id,ap."values",ap.updated_at,lr.literal_names,lr.version
         FROM libraries l,api_tokens t,playback_sessions p,scan_jobs j,remote_sources r,file_assets a,
 		playlists pl,playlist_receipts pr,source_playlist_links sl,subsonic_queues sq,
 		state_imports ij,state_import_receipts ir,provider_user_state ps,
-		artist_indexes ai,artists ar,track_artists ta,artist_profiles ap LIMIT 0`)
+		artist_indexes ai,artists ar,track_artists ta,artist_profiles ap,library_artist_rules lr LIMIT 0`)
 	return err
 }
 
@@ -186,15 +190,18 @@ func acquireStandaloneOwner(ctx context.Context, pool *pgxpool.Pool) (*pgx.Conn,
 }
 
 type standaloneLifecycle struct {
-	config       standaloneSettings
-	controller   *standaloneController
-	updates      *standaloneController
-	once         sync.Once
-	ctx          context.Context
-	cancel       context.CancelFunc
-	work         sync.WaitGroup
-	guard        *pgx.Conn
-	provider     *discoverySonicProvider
+	config     standaloneSettings
+	controller *standaloneController
+	updates    *standaloneController
+	once       sync.Once
+	ctx        context.Context
+	cancel     context.CancelFunc
+	work       sync.WaitGroup
+	guard      *pgx.Conn
+	provider   interface {
+		discoveryProvider
+		close()
+	}
 	rootMu       sync.RWMutex
 	desktopRoots []string
 }
@@ -206,7 +213,7 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 	startup, stop := context.WithTimeout(parent, 20*time.Second)
 	defer stop()
 	if err = standaloneDatabaseReady(startup, pool); err != nil {
-		return nil, errors.New("PostgreSQL or required Core schema is unavailable")
+		return nil, errors.New("PostgreSQL or required Core schema is unavailable; inspect with -database-plan")
 	}
 	ctx, cancel := context.WithCancel(parent)
 	s := newServer(pool, token, nil)
@@ -232,16 +239,32 @@ func newStandaloneServer(parent context.Context, pool *pgxpool.Pool, token strin
 	if s.offline, err = newOfflineCache(filepath.Join(config.transcode.Directory, "remote-originals"), config.offlineBytes); err != nil {
 		return nil, errors.New("remote offline cache startup failed")
 	}
+	renderArtwork := func(ctx context.Context, data []byte, size int) ([]byte, string, error) {
+		return artworkResizeWithBinary(ctx, config.transcode.Binary, data, size)
+	}
 	if config.artworkNative != "" {
 		s.artwork = newNativeArtworkRuntime(config.artworkDirectory, config.artworkBytes, config.artworkNative)
+		nativeRender := s.artwork.render
+		s.artwork.render = func(ctx context.Context, data []byte, size int) ([]byte, string, error) {
+			if artworkSupportedLargeJPEG(data) {
+				return renderArtwork(ctx, data, size)
+			}
+			return nativeRender(ctx, data, size)
+		}
 	} else {
-		s.artwork = newArtworkRuntime(config.artworkDirectory, config.artworkBytes, func(ctx context.Context, data []byte, size int) ([]byte, string, error) {
-			return artworkResizeWithBinary(ctx, config.transcode.Binary, data, size)
-		})
+		s.artwork = newArtworkRuntime(config.artworkDirectory, config.artworkBytes, renderArtwork)
 	}
 	s.artwork.jobs = make(chan struct{}, config.artworkJobs)
 	s.discovery = &discoveryRuntime{}
-	if config.navidromeURL != "" {
+	if config.audiomuseURL != "" {
+		provider, err := newAudioMuseProvider(config.audiomuseURL, config.audiomuseToken, config.audiomuseServer)
+		if err != nil {
+			return nil, err
+		}
+		provider.revisionToken = config.audiomuseRevisionToken
+		s.lifecycle.provider, s.discovery.provider = provider, provider
+		s.discovery.coreIDs = true
+	} else if config.navidromeURL != "" {
 		if s.lifecycle.provider, err = newDiscoverySonicProvider(config.navidromeURL, config.navidromeUser, config.navidromePassword); err != nil {
 			return nil, err
 		}

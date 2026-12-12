@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 	"syscall"
 )
 
@@ -25,6 +26,17 @@ func localScanDirectoryAt(parent *os.File, name string) (*os.File, error) {
 func localScanFileInfo(file *os.File) (os.FileInfo, error) { return file.Stat() }
 func localScanSameFile(a, b os.FileInfo) bool              { return os.SameFile(a, b) }
 func localScanLink(info os.FileInfo) bool                  { return info.Mode()&os.ModeSymlink != 0 }
+
+func localScanVerifiedRootIdentity(root *scanLocalRoot) (string, error) {
+	if strings.HasPrefix(root.identity, linuxProtectedRootPrefix) {
+		return root.identity, nil
+	}
+	legacy, filesystem, err := linuxRootMountIdentity(root.canonical, root.info)
+	if err != nil {
+		return "", err
+	}
+	return protectLinuxRootIdentity(root.directory, legacy, filesystem)
+}
 
 func localScanOpenRegularAt(directory *os.File, name string, expected os.FileInfo) (*os.File, error) {
 	// Pin the entry without invoking a FIFO/device driver, then reopen the

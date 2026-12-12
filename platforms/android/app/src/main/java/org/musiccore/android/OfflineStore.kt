@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.net.ConnectivityManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -57,9 +58,17 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
         }
         private val edits = Any()
         private val references=java.util.concurrent.ConcurrentHashMap<String,Int>()
+        internal data class ScopedReference(val scope:String,val hash:String,val asset:String,val queue:Boolean)
+        private val scopedReferences=java.util.concurrent.ConcurrentHashMap<ScopedReference,Int>()
         val inUse:Set<String> get()=references.keys.toSet()
-        fun retain(hash:String) {references.compute(hash) {_,count->(count ?: 0)+1}}
-        fun release(hash:String) {references.computeIfPresent(hash) {_,count->if(count<=1) null else count-1}}
+        fun retain(hash:String,scope:String?=null,asset:String?=null,queue:Boolean=false) {
+            references.compute(hash) {_,count->(count ?: 0)+1}
+            if(scope!=null&&asset!=null)scopedReferences.compute(ScopedReference(scope,hash,asset,queue)) {_,count->(count ?: 0)+1}
+        }
+        fun release(hash:String,scope:String?=null,asset:String?=null,queue:Boolean=false) {
+            if(scope!=null&&asset!=null)scopedReferences.computeIfPresent(ScopedReference(scope,hash,asset,queue)) {_,count->if(count<=1) null else count-1}
+            references.computeIfPresent(hash) {_,count->if(count<=1) null else count-1}
+        }
         fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {"%02x".format(it.toInt() and 255)}
     }
     fun planHeaders():List<Pair<String,String>> = db.rawQuery("SELECT id,name FROM plans ORDER BY name,id",null).use {c->buildList {while(c.moveToNext())add(c.getString(0) to c.getString(1))}}
@@ -82,18 +91,44 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
             .put("attempts",cursor.getInt(8)).put("next_retry_at",cursor.getLong(9)).put("last_attempt_at",cursor.getLong(10)))}
     }
     fun savePlan(body: JSONObject): String {
-        val source = body.getJSONObject("source")
-        val ids = source.optJSONArray("asset_ids")
-        require((ids != null && ids.length() in 1..5000) xor source.has("playlist_id"))
-        if (ids != null) for(i in 0 until ids.length()) UUID.fromString(ids.getString(i)) else UUID.fromString(source.getString("playlist_id"))
-        require(source.length()==1)
-        val existing = plans().firstOrNull {it.getJSONObject("source").toString() == source.toString()}
-        require(existing != null || plans().size < 50) {"보관 목록은 최대 50개입니다."}
-        val id = existing?.getString("id") ?: UUID.randomUUID().toString()
+        val requested=body.getJSONObject("source")
+        val source=if(requested.has("artist_id")) {
+            val id=UUID.fromString(requested.getString("artist_id")).toString()
+            val selection=JSONObject().put("artist_id",id)
+            if(requested.has("artist_role")) {
+                val role=requested.getString("artist_role")
+                require(role in setOf("primary","featured","album","composer","lyricist","remixer","conductor"))
+                selection.put("artist_role",role)
+            }
+            require(requested.length()==selection.length())
+            selection
+        } else if(requested.has("genre")) {
+            val genre=requested.get("genre")
+            require(requested.length()==1 && genre is String && genre.isNotBlank() &&
+                genre.codePointCount(0,genre.length)<=500 && '\u0000' !in genre)
+            JSONObject().put("genre",genre)
+        } else if(requested.has("favorites")) {
+            require(requested.length()==1 && requested.get("favorites")==true)
+            JSONObject().put("favorites",true)
+        } else {
+            val ids=requested.optJSONArray("asset_ids")
+            require((ids != null && ids.length() in 1..5000) xor requested.has("playlist_id"))
+            if(ids!=null) for(i in 0 until ids.length()) UUID.fromString(ids.getString(i)) else UUID.fromString(requested.getString("playlist_id"))
+            require(requested.length()==1)
+            requested
+        }
         val name = body.getString("name").trim(); require(name.isNotEmpty() && name.length<=200)
-        val values = ContentValues().apply {put("id",id);put("name",name);put("source",source.toString());put("status","pending");put("attempts",0);put("next_retry_at",0L);putNull("error");put("automatic",if(body.optBoolean("automatic")) 1 else 0)}
-        if(existing == null) db.insertOrThrow("plans",null,values) else db.update("plans",values,"id=?",arrayOf(id))
-        libraryChanges.tryEmit(scope);return id
+        val id=playlists.atomic {
+            val current=plans()
+            val existing=current.firstOrNull {it.getJSONObject("source").toString()==source.toString()}
+            require(existing!=null||current.size<50) {"보관 목록은 최대 50개입니다."}
+            val plan=existing?.getString("id") ?: UUID.randomUUID().toString()
+            val values=ContentValues().apply {put("id",plan);put("name",name);put("source",source.toString());put("status","pending");put("attempts",0);put("next_retry_at",0L);putNull("error");put("automatic",if(body.optBoolean("automatic")) 1 else 0)}
+            if(existing==null)db.insertOrThrow("plans",null,values) else db.update("plans",values,"id=?",arrayOf(plan))
+            plan
+        }
+        libraryChanges.tryEmit(scope)
+        return id
     }
     fun deletePlan(id: String) {
         UUID.fromString(id);playlists.atomic {
@@ -105,9 +140,22 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
         libraryChanges.tryEmit(scope)
     }
     fun hasPlan(id:String):Boolean=db.rawQuery("SELECT 1 FROM plans WHERE id=?",arrayOf(id)).use {it.moveToFirst()}
+    fun retryAttempt(id:String,allowInterrupted:Boolean=false):Long? = playlists.atomic {
+        val plan=plans().firstOrNull {it.getString("id")==id} ?: return@atomic null
+        val status=plan.getString("status")
+        val eligible=DownloadPolicy.canRetry(status,readyFilesMissing(plan)) || allowInterrupted && status=="updating"
+        if(playlists.pending(id) || !eligible) null else plan.getLong("last_attempt_at")
+    }
+    internal fun readyFilesMissing(plan:JSONObject):Boolean {
+        if(plan.getString("status")!="ready")return false
+        val manifest=plan.optJSONObject("pending_manifest") ?: plan.optJSONObject("manifest") ?: return false
+        val items=manifestItems(manifest)
+        return ids(manifest.optJSONArray("order")).any {items[it]?.let {track->!hasFile(track)}==true}
+    }
+
     fun mark(id:String,status:String,error:String?=null) { db.update("plans",ContentValues().apply {put("status",status);put("error",error)},"id=?",arrayOf(id)) }
     fun attempt(id:String,force:Boolean=false) {
-        db.execSQL("UPDATE plans SET last_attempt_at=?,status='updating',error=NULL${if(force) ",attempts=0,next_retry_at=0" else ""} WHERE id=?",arrayOf<Any>(System.currentTimeMillis(),id))
+        db.execSQL("UPDATE plans SET last_attempt_at=MAX(?,last_attempt_at+1),status='updating',error=NULL${if(force) ",attempts=0,next_retry_at=0" else ""} WHERE id=?",arrayOf<Any>(System.currentTimeMillis(),id))
     }
     fun retry(id:String,attempts:Int,message:String) {
         db.update("plans",ContentValues().apply {put("status","retry_wait");put("attempts",attempts.coerceAtMost(100));put("next_retry_at",System.currentTimeMillis()+DownloadPolicy.delayMillis(attempts));put("error",message)},"id=?",arrayOf(id))
@@ -128,13 +176,21 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
         return completed
     }
     fun reserve(id:String,manifest:JSONObject) = playlists.atomic {
+        val plans=plans()
+        val current=requireNotNull(plans.firstOrNull {it.getString("id")==id}) {"보관이 해제된 목록입니다."}
+        if(current.getJSONObject("source").optBoolean("favorites")) {
+            val selection=manifest.optJSONObject("source")
+            require(selection!=null && selection.optString("kind")=="FAVORITES" && selection.opt("favorites")==true &&
+                manifest.optJSONArray("unavailable")?.length()==0) {
+                "서버에서 좋아요 곡 전체를 확인할 수 없습니다."
+            }
+        }
         val sizes=mutableMapOf<String,Long>()
         fun include(value:JSONObject?) {val rows=value?.optJSONArray("items") ?: return;for(i in 0 until rows.length()) {val t=rows.getJSONObject(i);sizes[t.getString("sha256")]=t.getLong("bytes")}}
-        for(plan in plans()) {include(plan.optJSONObject("manifest"));if(plan.getString("id")!=id) include(plan.optJSONObject("pending_manifest"))}
+        for(plan in plans) {include(plan.optJSONObject("manifest"));if(plan.getString("id")!=id) include(plan.optJSONObject("pending_manifest"))}
         sizes.putAll(savedFileSizes())
         include(manifest)
         require(sizes.values.sum()<=maxBytes) {"기존 보관 파일과 새 목록을 함께 저장할 공간이 부족합니다. 한도를 늘리거나 보관을 해제하세요."}
-        require(hasPlan(id)) {"보관이 해제된 목록입니다."}
         db.update("plans",ContentValues().apply {put("pending_manifest",manifest.toString())},"id=?",arrayOf(id))
         playlists.observe(id,manifest.optJSONObject("source"))
     }
@@ -152,7 +208,13 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
     }
     fun allFiles(): List<JSONObject> = db.rawQuery("SELECT metadata FROM files ORDER BY accessed",null).use { cursor ->buildList {while(cursor.moveToNext()) add(JSONObject(cursor.getString(0)))}}
     private fun savedFileSizes():Map<String,Long> = db.rawQuery("SELECT DISTINCT hash,size FROM playback_items",null).use {c->buildMap {while(c.moveToNext())put(c.getString(0),c.getLong(1))}}
-    fun pinnedHashes(): Set<String> = plans().flatMap {plan->listOf("manifest","pending_manifest").flatMap {key->plan.optJSONObject(key)?.getJSONArray("items")?.let {rows->(0 until rows.length()).map {rows.getJSONObject(it).getString("sha256")}} ?: emptyList()}}.toSet()+savedFileSizes().keys+playlists.pinnedHashes()
+    private fun manifestHashes(plan:JSONObject):Set<String> = buildSet {
+        for(key in listOf("manifest","pending_manifest")) {
+            val items=plan.optJSONObject(key)?.getJSONArray("items") ?: continue
+            for(i in 0 until items.length()) add(items.getJSONObject(i).getString("sha256"))
+        }
+    }
+    fun pinnedHashes(): Set<String> = plans().flatMap(::manifestHashes).toSet()+savedFileSizes().keys+playlists.pinnedHashes()
     fun pinnedBytes():Long = pinnedHashes().sumOf { file(it).length() }
     fun usedBytes():Long = directory.listFiles()?.filter {it.isFile}?.sumOf {it.length()}?.plus(extras.usedBytes()) ?: 0
     fun trim(required:Long=0, protected:Set<String> = emptySet()) {
@@ -184,17 +246,55 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
         if(localOrder!=null) for(id in order) if(id !in manifestIds) latest[id]?.let {items[id]=it}
         return order to items
     }
+    private data class StorageUsage(val audioBytes:Long,val trimBytes:Long,val plans:Map<String,JSONObject>)
+    private fun storageUsage(plans:List<JSONObject>,references:MutableMap<String,MutableSet<String>>):StorageUsage {
+        val sizes=mutableMapOf<String,Long>()
+        for(file in directory.listFiles().orEmpty()) if(file.isFile) {
+            val hash=file.name.removeSuffix(".part")
+            sizes[hash]=(sizes[hash] ?: 0L)+file.length()
+        }
+        for(plan in plans) references.getOrPut(plan.getString("id")){mutableSetOf()}.addAll(manifestHashes(plan))
+        val queueOwner=db.rawQuery("SELECT plan_id FROM playback WHERE slot=1",null).use {if(it.moveToFirst()) it.getString(0) else null}
+        val saved=savedFileSizes().keys
+        val protected=inUse.toMutableSet()
+        // Deleting the parent plan also deletes its saved queue. Active playback still holds its own pins.
+        val queueReferences=queueOwner?.let(references::get)
+        if(queueReferences!=null) queueReferences.addAll(saved) else protected.addAll(saved)
+        val counts=mutableMapOf<String,Int>()
+        for(hashes in references.values) for(hash in hashes) counts[hash]=(counts[hash] ?: 0)+1
+        val planUsage=references.mapValues {(id,hashes)->
+            var stored=0L;var shared=0L;var reclaimable=0L
+            for(hash in hashes) {
+                val size=sizes[hash] ?: continue
+                stored+=size
+                if((counts[hash] ?: 0)>1) shared+=size
+                else if(hash !in protected) reclaimable+=size
+            }
+            JSONObject().put("stored_bytes",stored).put("shared_bytes",shared).put("reclaimable_bytes",reclaimable)
+                .put("clears_resume",queueOwner==id)
+        }
+        val trimBytes=sizes.entries.sumOf { (hash,size)->if(hash in counts || hash in protected) 0L else size }
+        return StorageUsage(sizes.values.sum(),trimBytes,planUsage)
+    }
     fun snapshot():JSONObject = playlists.atomic {
         val cached=allFiles().associateBy {it.getString("id")}
         val present=mutableMapOf<Pair<String,Long>,Boolean>()
         fun available(t:JSONObject)=present.getOrPut(t.getString("sha256") to t.getLong("bytes")) {hasFile(t)}
         val cachedIds=cached.values.filter(::available).mapTo(mutableSetOf()) {it.getString("id")}
-        val drafts=playlists.summaries().let {a->(0 until a.length()).associate {a.getJSONObject(it).getString("plan_id") to a.getJSONObject(it)}}
-        val plans=JSONArray(plans().map {plan ->
+        val references=mutableMapOf<String,MutableSet<String>>()
+        val draftSummaries=playlists.summaries {plan,entries->
+            val hashes=references.getOrPut(plan){mutableSetOf()}
+            for(i in 0 until entries.length()) cached[entries.getString(i)]?.let {hashes.add(it.getString("sha256"))}
+        }
+        val drafts=(0 until draftSummaries.length()).associate {draftSummaries.getJSONObject(it).getString("plan_id") to draftSummaries.getJSONObject(it)}
+        val rows=plans()
+        val storage=storageUsage(rows,references)
+        val plans=JSONArray(rows.map {plan ->
             val id=plan.getString("id");val manifest=plan.optJSONObject("pending_manifest") ?: plan.optJSONObject("manifest")
             val edited=playlists.order(id)
             val (playingOrder,playingItems)=selection(plan,edited,cached)
-            val useManifest=manifest!=null && !playlists.pending(id)
+            val pending=playlists.pending(id)
+            val useManifest=manifest!=null && !pending
             val (order,items)=if(useManifest) ids(manifest?.optJSONArray("order")) to manifestItems(manifest) else playingOrder to playingItems
             for(key in listOf("manifest","pending_manifest")) manifestItems(plan.optJSONObject(key)).values.filter(::available).forEach {cachedIds.add(it.getString("id"))}
             JSONObject(plan.toString()).apply {
@@ -209,15 +309,78 @@ class OfflineStore(private val context: Context, val api: CoreApi): AutoCloseabl
                 put("editable",id in drafts || definition?.optString("kind")=="STATIC" || (definition?.optString("kind")=="SMART" && definition.has("rule")))
                 put("kind",drafts[id]?.optString("kind") ?: definition?.optString("kind") ?: "STATIC")
                 put("draft_status",drafts[id]?.optString("status") ?: "")
+                put("storage",storage.plans.getValue(id))
+                put("remove_blocked",pending)
+                put("retry_available",!pending && DownloadPolicy.canRetry(plan.getString("status"),
+                    order.any {items[it]?.let {track->!available(track)}==true}))
             }
         })
-        JSONObject().put("plans",plans).put("used_bytes",usedBytes()).put("max_bytes",maxBytes).put("wifi_only",wifiOnly)
-            .put("playlist_drafts",playlists.summaries())
-            .put("extras_bytes",extras.usedBytes()).put("extras_limit_bytes",extras.limitBytes)
+        val extrasBytes=extras.usedBytes()
+        JSONObject().put("capabilities",JSONObject().put("offline_plan_retry",true).put("offline_track_retention",true))
+            .put("plans",plans).put("used_bytes",storage.audioBytes+extrasBytes).put("max_bytes",maxBytes).put("wifi_only",wifiOnly)
+            .put("playlist_drafts",draftSummaries).put("trim_audio_bytes",storage.trimBytes)
+            .put("extras_bytes",extrasBytes).put("extras_limit_bytes",extras.limitBytes)
             .put("resume",resumeSummary() ?: JSONObject.NULL)
             .put("downloads_paused",downloadsPaused)
+            .put("waiting_for_unmetered",wifiOnly && context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered==true)
             .put("system_resume_enabled",systemResumeEnabled)
             .put("cached_tracks",cachedIds.size).put("outbox",JSONArray(outbox().map {row->JSONObject(row.toString()).apply {remove("body")}}))
+    }
+    fun trackRetention(asset:String,planId:String?=null):JSONObject = playlists.atomic {
+        require(UUID.fromString(asset).toString()==asset) {"보관 이유를 확인할 곡을 선택하세요."}
+        val rows=plans()
+        val plans=rows.associateBy {it.getString("id")}
+        if(planId!=null && planId !in plans)throw NoSuchElementException("보관 목록을 찾을 수 없습니다.")
+        data class Evidence(val asset:String,val hash:String,val reason:String,val plan:String?=null,val size:Long?=null)
+        val evidence=mutableListOf<Evidence>()
+        val cached=allFiles().associateBy {it.getString("id")}
+        fun record(track:JSONObject,reason:String,plan:String?=null){
+            evidence.add(Evidence(track.getString("id"),track.getString("sha256"),reason,plan,track.getLong("bytes")))
+        }
+        for((id,plan) in plans){
+            for((key,reason) in listOf("manifest" to "published_plan","pending_manifest" to "partial_download"))
+                manifestItems(plan.optJSONObject(key)).values.forEach {record(it,reason,id)}
+        }
+        playlists.summaries {id,entries->for(i in 0 until entries.length()){
+            cached[entries.getString(i)]?.let {record(it,"draft",id)}
+        }}
+        savedPlayback()?.tracks?.forEach {record(it,"saved_queue")}
+        for(ref in scopedReferences.keys)if(ref.scope==scope)
+            evidence.add(Evidence(ref.asset,ref.hash,if(ref.queue)"current_queue" else "active_use"))
+
+        val keys=evidence.asSequence().filter {it.asset==asset&&(planId==null||it.plan==planId)}.map {it.hash}.toCollection(linkedSetOf())
+        if(planId==null)cached[asset]?.getString("sha256")?.let(keys::add)
+        if(keys.isEmpty())throw NoSuchElementException("저장된 곡을 찾을 수 없습니다.")
+        val selected=keys.take(100).toSet()
+        val matches=evidence.filter {it.hash in selected}.groupBy {it.hash}
+        var truncated=keys.size>selected.size
+        val files=JSONArray(selected.map {hash->
+            val refs=matches[hash].orEmpty()
+            val owners=refs.mapNotNull {it.plan}.distinct()
+            val reasons=refs.map {it.reason}.toMutableSet()
+            if(owners.size>1)reasons.add("shared_plans")
+            if(owners.size>50)truncated=true
+            val complete=file(hash)
+            val partial=File(directory,"$hash.part")
+            val bytes=complete.length()+partial.length()
+            val expected=refs.firstNotNullOfOrNull {it.size} ?: cached[asset]?.takeIf {it.getString("sha256")==hash}?.getLong("bytes")
+            val state=when {
+                complete.isFile && expected!=null && complete.length()==expected -> "complete"
+                partial.isFile && partial.length()>0 -> "partial"
+                else -> "missing"
+            }
+            JSONObject().put("stored_bytes",bytes).put("state",state).put("reasons",JSONArray(reasons.toList()))
+                .put("owners",JSONArray(owners.take(50).map {id->
+                    val plan=plans.getValue(id)
+                    val mode=when {
+                        plan.getBoolean("automatic")->"automatic"
+                        plan.optJSONObject("manifest")==null && refs.none {it.plan==id&&it.reason=="partial_download"}->"unknown"
+                        else->"manual"
+                    }
+                    JSONObject().put("plan_id",id).put("name",plan.getString("name")).put("mode",mode)
+                }))
+        })
+        JSONObject().put("asset_id",asset).put("truncated",truncated).put("files",files)
     }
     fun planTracks(id:String):JSONArray = playlists.atomic {
         val plan=plans().firstOrNull {it.getString("id")==id} ?: error("저장 목록이 없습니다.")

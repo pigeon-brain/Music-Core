@@ -21,7 +21,7 @@ func TestNormalizationAndScope(t *testing.T) {
 }
 
 func TestQueryBoundary(t *testing.T) {
-	for _, query := range []string{"limit=0", "limit=101", "offset=-1", "year=10000", "min_rating=NaN", "min_rating=0", "sort=title%3BDROP", "favorite=maybe"} {
+	for _, query := range []string{"limit=0", "limit=101", "offset=-1", "year=10000", "min_rating=NaN", "min_rating=0", "sort=title%3BDROP", "favorite=maybe", "artist_role=composer", "artist_id=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa&artist_role=", "artist_id=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa&artist_role=producer"} {
 		v, _ := url.ParseQuery(query)
 		if _, err := parseQuery(v); err == nil {
 			t.Fatalf("accepted %s", query)

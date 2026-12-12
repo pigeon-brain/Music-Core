@@ -7,7 +7,7 @@ async function sourceModule(path) {
   return import(`data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].contents).toString('base64')}`);
 }
 const { BrowserEndpoint } = await sourceModule('../src/playback/BrowserEndpoint.ts');
-const { mergeState, queueHint } = await sourceModule('../src/playback/types.ts');
+const { mergeState, queueHint, playbackStatus } = await sourceModule('../src/playback/types.ts');
 globalThis.location = {hostname:'127.0.0.1'};
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -26,6 +26,103 @@ function state(generation = 1) {
 }
 function claim(session, lease_seconds = 15) { return { session, lease_token: `lease-${session.output.generation}`, lease_seconds }; }
 function ticket(s) { return { url: `/audio-${s.output.generation}`, playback_id: s.playback_id, entry_id: s.current_entry_id }; }
+
+test('measured level is applied before playback and stays fixed through seek', async t => {
+  const previousStorage = globalThis.localStorage;
+  globalThis.localStorage = {getItem: key => key==='music-core.track-level-matching'?'true':null};
+  t.after(() => {globalThis.localStorage=previousStorage;});
+  const pending=deferred(), audio=new Audio(), s=state();
+  s.current.track.id='asset';
+  let measurements=0, tickets=0;
+  const gains=[];
+  const endpoint=new BrowserEndpoint(audio,async url => {
+    if(url==='/assets/asset/track-level'){measurements++;return pending.promise;}
+    if(url.endsWith('/ticket')){tickets++;return ticket(s);}
+    return {session:s,lease_seconds:15};
+  },'browser',()=>{},async()=>{},()=>{},()=>{},()=>false,value=>gains.push(value));
+  t.after(()=>endpoint.dispose());
+  endpoint.acceptClaim(claim(s),performance.now());
+  await turn();
+  assert.equal(tickets,0);
+  assert.equal(audio.paused,true);
+  await assert.rejects(endpoint.allowAudio(),/재생 준비/);
+  pending.resolve({multiplier:.4});
+  await turn();
+  assert.equal(audio.paused,false);
+  assert.deepEqual(gains,[.4]);
+  endpoint.update({...s,transport_revision:2,seek_revision:2,desired_position:40});
+  await turn();
+  assert.equal(audio.currentTime,40);
+  assert.equal(measurements,1);
+  assert.deepEqual(gains,[.4]);
+});
+
+for (const supportsLevelReporting of [false, true]) {
+  test(`track-level failure reports the right reason with capability ${supportsLevelReporting}`, async t => {
+    const previousStorage = globalThis.localStorage;
+    globalThis.localStorage = {getItem: key => key === 'music-core.track-level-matching' ? 'true' : null};
+    const audio = new Audio(), reports = [], measurement = deferred();
+    const s = {...state(), track_level_reporting: supportsLevelReporting};
+    s.current.track.id = 'asset';
+    let tickets = 0;
+    const endpointErrors = [];
+    const endpoint = new BrowserEndpoint(audio, async (url, _method, body) => {
+      if (url.endsWith('/track-level')) return measurement.promise;
+      if (url.endsWith('/ticket')) { tickets++; return ticket(s); }
+      reports.push(body);
+      return {session:s, lease_seconds:15};
+    }, 'browser', () => {}, async () => {}, message => endpointErrors.push(message), () => {});
+    t.after(() => { endpoint.dispose(); globalThis.localStorage = previousStorage; });
+    endpoint.acceptClaim(claim(s), performance.now());
+    await turn();
+    assert.equal(reports.at(-1).state, 'loading');
+    assert.equal(reports.at(-1).error, supportsLevelReporting ? 'track_level_pending' : null);
+    measurement.reject(new Error('measurement unavailable'));
+    await turn();
+    assert.equal(reports.at(-1).state, 'error');
+    assert.equal(reports.at(-1).error, supportsLevelReporting ? 'track_level_failed' : 'file_unavailable');
+    assert.equal(endpointErrors.length, supportsLevelReporting ? 0 : 1);
+    assert.equal(tickets, 0);
+    assert.equal(audio.paused, true);
+  });
+}
+
+test('upcoming level measurement leaves the current stream playing and queues only once', async t => {
+  const previousStorage = globalThis.localStorage;
+  globalThis.localStorage = {getItem: key => key === 'music-core.track-level-matching' ? 'true' : null};
+  const audio = new Audio(), s = {...state(), prepared_transitions:true, track_level_preparation:true};
+  s.current.track.id = 'asset';
+  const prepares = [], gains = [];
+  const endpoint = new BrowserEndpoint(audio, async (url, _method, body) => {
+    if (url.endsWith('/track-level')) return {multiplier:.4};
+    if (url.endsWith('/ticket')) return ticket(s);
+    if (url.endsWith('/prepare-next')) {
+      prepares.push(body);
+      return {next:null, track_level_accepted:true};
+    }
+    return {session:s, lease_seconds:15};
+  }, 'browser', () => {}, async () => {}, () => {}, () => {}, () => false, gain => gains.push(gain));
+  t.after(() => { endpoint.dispose(); globalThis.localStorage = previousStorage; });
+  endpoint.acceptClaim(claim(s), performance.now());
+  await turn();
+  await endpoint.prepareNext();
+  assert.equal(prepares.length, 0);
+  audio.currentTime = 75;
+  await endpoint.prepareNext();
+  await endpoint.prepareNext();
+  assert.equal(prepares.length, 1);
+  assert.equal(prepares[0].track_level_only, true);
+  assert.equal(audio.paused, false);
+  assert.equal(audio.src, '/audio-1');
+  assert.deepEqual(gains, [.4]);
+});
+
+test('playback status shows the current reason without displaying stale error details', () => {
+  assert.equal(playbackStatus({observed_state:'loading', reported_error:'track_level_pending'}), '곡 음량 확인 중');
+  assert.equal(playbackStatus({observed_state:'loading', reported_error:null}), '음악 불러오는 중');
+  assert.equal(playbackStatus({observed_state:'error', reported_error:'track_level_failed'}), '곡 음량을 확인하지 못했습니다');
+  assert.equal(playbackStatus({observed_state:'playing', reported_error:'track_level_failed'}), '재생 중');
+});
 
 test('a late media ticket cannot restart an output after takeover', async t => {
   const pending = deferred(), audio = new Audio();
@@ -159,4 +256,31 @@ test('queue versions retain the full queue across transport commands and recover
   assert.equal(mergeState(gap,replacement).queue,replacement.queue);
   assert.equal(mergeState(replacement,paused),replacement);
   assert.equal(queueHint({...original,queue_version:undefined}),'');
+});
+
+test('track level retries a temporary failure before playing at the measured size', async t=>{
+  t.mock.timers.enable({apis:['setTimeout','setInterval']});
+  const previousStorage=globalThis.localStorage;
+  globalThis.localStorage={getItem:key=>key==='music-core.track-level-matching'?'true':null};
+  const audio=new Audio(), s={...state(),track_level_reporting:true}, gains=[], reports=[];
+  let attempts=0, tickets=0;
+  const endpoint=new BrowserEndpoint(audio,async (url,_method,body)=>{
+    if(url.endsWith('/track-level')){
+      if(++attempts===1)throw Object.assign(new Error('busy'),{status:503});
+      return {multiplier:.4};
+    }
+    if(url.endsWith('/ticket')){tickets++;return ticket(s);}
+    reports.push(body);
+    return {session:s,lease_seconds:15};
+  },'browser',()=>{},async()=>{},()=>{},()=>{},()=>false,n=>gains.push(n));
+  t.after(()=>{endpoint.dispose();globalThis.localStorage=previousStorage;});
+  endpoint.acceptClaim(claim(s),performance.now());
+  await turn();
+  assert.equal(reports.at(-1).error,'track_level_pending');
+  assert.equal(tickets,0);
+  t.mock.timers.tick(1000);await turn();
+  assert.equal(attempts,2);
+  assert.equal(tickets,1);
+  assert.deepEqual(gains,[.4]);
+  assert.equal(audio.paused,false);
 });

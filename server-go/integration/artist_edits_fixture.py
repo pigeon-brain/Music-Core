@@ -64,12 +64,15 @@ for name,mode,payload in [
  ('unknown credit field','credits',{'expected_version':1,'credits':[{'name':'A','role':'primary','source':'file'}]}),
  ('Unicode duplicate split','split',{'names':['Ａ','a'],'expected_revision':'a'*64}),
  ('Unicode distinct split','split',{'names':['合成','Other'],'expected_revision':'a'*64}),
+ ('reviewed split','split',{'names':['合成','Other'],'expected_revision':'a'*64,'preview_revision':'b'*64}),
+ ('invalid split preview hash','split',{'names':['合成','Other'],'expected_revision':'a'*64,'preview_revision':'z'*64}),
+ ('null split preview hash','split',{'names':['合成','Other'],'expected_revision':'a'*64,'preview_revision':None}),
  ('negative expected','evidence',{'expected_version':-1}),
 ]:
  case=dict(name=name,mode=mode,input=payload)
  try:
   model={'credits':CreditsInput,'split':SplitInput,'evidence':EvidenceResetInput}[mode]
-  case['expected']=model.model_validate(payload).model_dump(mode='json')
+  case['expected']=model.model_validate(payload).model_dump(mode='json',exclude_unset=mode=='split')
  except Exception:case['status']=422
  validation.append(case)
 from unittest.mock import patch

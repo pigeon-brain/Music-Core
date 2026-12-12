@@ -19,7 +19,7 @@ func TestStandaloneMigrationSourceIntegrity(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(b.Steps) != 26 {
+	if len(b.Steps) != 30 {
 		t.Fatal("migration chain count changed")
 	}
 	for _, step := range b.Steps {
@@ -75,6 +75,10 @@ func TestStandaloneUpgradeEveryKnownRevision(t *testing.T) {
 			scanJobsSQL(t, ctx, pool, `INSERT INTO libraries(id,name,root,root_identity,status,scan_report) VALUES('synthetic-preserved','Synthetic','synthetic:','synthetic','complete','{}')`)
 			scanJobsSQL(t, ctx, pool, `INSERT INTO api_tokens(id,user_id,digest,library_ids,revoked) VALUES('synthetic-token','synthetic-user','synthetic-digest','["synthetic-preserved"]',true)`)
 			scanJobsSQL(t, ctx, pool, `INSERT INTO playlists(id,owner_id,name,kind,rule,entries,sort_by,"limit",version) VALUES('synthetic-list','synthetic-user','合成 🎵','STATIC','null','["a","b","a"]','title',100,7)`)
+			if index >= 2 {
+				scanJobsSQL(t, ctx, pool, `INSERT INTO scan_jobs(id,library_id,status,created_at,progress,error)
+VALUES('synthetic-failed','synthetic-preserved','failed','2026-01-01T00:00:00Z','{"folder_path":"unproven"}','Synthetic failure')`)
+			}
 			plan, e := upgradeStandaloneDatabase(ctx, pool, false)
 			if e != nil || plan.Applied || plan.Current != step.Revision || len(plan.Pending) != len(b.Steps)-index-1 {
 				t.Fatal(plan, e)
@@ -94,6 +98,15 @@ func TestStandaloneUpgradeEveryKnownRevision(t *testing.T) {
 			}
 			if e = pool.QueryRow(ctx, `SELECT entries::text,version FROM playlists`).Scan(&entries, &version); e != nil || entries != `["a","b","a"]` || version != 7 {
 				t.Fatal("playlist order/duplicate/version changed", entries, version, e)
+			}
+			if index >= 2 {
+				var progress, scanError string
+				var inferred bool
+				if e = pool.QueryRow(ctx, `SELECT progress::text,error,EXISTS(SELECT 1 FROM scan_job_requests WHERE job_id=j.id)
+FROM scan_jobs j WHERE id='synthetic-failed'`).Scan(&progress, &scanError, &inferred); e != nil ||
+					progress != `{"folder_path":"unproven"}` || scanError != "Synthetic failure" || inferred {
+					t.Fatal("upgrade changed historical scan or invented its scope", e)
+				}
 			}
 			if _, e = upgradeStandaloneDatabase(ctx, pool, true); e != nil {
 				t.Fatal("repeat upgrade failed", e)

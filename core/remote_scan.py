@@ -4,14 +4,15 @@ import json
 import math
 import time
 
-from fastapi import HTTPException
 from sqlalchemy import select
 
 from . import artists
+from .album_groups import lock_album_library
 from .models import FileAsset, Library, Recording, Release, ReleaseTrack, RemoteAsset, RemoteSource, now
 from .queue_revision import catalog_changed
 from .rules import normalize
 from .scanner import _lock_guard, _locks
+from .scan_failures import ScanFailure, ScanFailureCode, ScanHTTPFailure
 import threading
 
 
@@ -25,7 +26,7 @@ def number(value):
 
 def metadata(song):
     if not isinstance(song, dict) or not isinstance(song.get('id'), str) or not 1 <= len(song['id']) <= 500:
-        raise ValueError('서버가 유효하지 않은 곡 ID를 반환했습니다.')
+        raise ScanFailure(ScanFailureCode.INVALID_FORMAT, '서버가 유효하지 않은 곡 ID를 반환했습니다.')
     if song.get('isDir') or song.get('isVideo'):
         return None
     def names(plural, singular):
@@ -57,22 +58,24 @@ def metadata(song):
     return tags, raw
 
 
-def scan_remote(sources, factory, library_id, progress=None):
+def scan_remote(sources, factory, library_id, progress=None, retry_fence=None):
     with _lock_guard:
         lock = _locks.setdefault(library_id, threading.Lock())
     if not lock.acquire(blocking=False):
         raise ValueError('이 저장소는 이미 갱신 중입니다.')
     try:
-        return _scan(sources, factory, library_id, progress)
+        return _scan(sources, factory, library_id, progress, retry_fence)
     finally:
         lock.release()
 
 
-def _scan(sources, factory, library_id, progress):
+def _scan(sources, factory, library_id, progress, retry_fence=None):
     with factory() as db:
         source = db.get(RemoteSource, library_id)
         if source is None:
             raise ValueError('원격 저장소를 찾을 수 없습니다.')
+        if retry_fence is not None:
+            retry_fence(db)
         provider = sources.adapter(source)
         generation = source.generation
     # Fetch first, outside the write transaction. A failed final page cannot mark
@@ -84,16 +87,20 @@ def _scan(sources, factory, library_id, progress):
             continue
         total_bytes += len(json.dumps(song, ensure_ascii=False).encode())
         if total_bytes > 128 * 1024 * 1024:
-            raise ValueError('원격 음악 목록이 128 MiB 한도를 초과했습니다.')
+            raise ScanFailure(ScanFailureCode.INVALID_FORMAT, '원격 음악 목록이 128 MiB 한도를 초과했습니다.')
         songs.append((song, *value))
         if progress and len(songs) % 500 == 0:
             progress({'stage': 'reading', 'files_seen': len(songs), 'bytes_read': total_bytes})
     if progress:
         progress({'stage': 'indexing', 'files_seen': len(songs), 'bytes_read': total_bytes})
     with factory() as db:
+        if retry_fence is not None:
+            if not lock_album_library(db, library_id):
+                raise ScanHTTPFailure(ScanFailureCode.SOURCE_CHANGED, 409, '저장소를 찾을 수 없습니다.')
+            retry_fence(db)
         source = db.get(RemoteSource, library_id)
-        if not source.enabled or generation != source.generation:
-            raise HTTPException(409, '저장소 설정이 변경됐습니다. 목록을 다시 갱신하세요.')
+        if source is None or not source.enabled or generation != source.generation:
+            raise ScanHTTPFailure(ScanFailureCode.SOURCE_CHANGED, 409, '저장소 설정이 변경됐습니다. 목록을 다시 갱신하세요.')
         library = db.get(Library, library_id)
         existing = {remote.external_id: (asset, remote) for asset, remote in db.execute(
             select(FileAsset, RemoteAsset).join(RemoteAsset).where(RemoteAsset.source_id == library_id))}

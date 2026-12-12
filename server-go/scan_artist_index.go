@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -21,6 +22,37 @@ import (
 // separate alias table. Reconciliation and local scanner evidence lookup are
 // different entry points and are deliberately not invoked by remote scans.
 const scanArtistIndexVersion = 5
+const scanExtraArtistTagVersion = 1
+const scanArtistTagBackfillVersion = 2
+
+var scanArtistSlotTagKeys = []string{
+	"artists", "txxx:artists", "----:com.apple.itunes:artists", "artist", "tpe1", "©art",
+	"albumartists", "txxx:albumartists", "----:com.apple.itunes:albumartists", "albumartist", "album artist", "tpe2", "aart",
+	"composer", "tcom", "©wrt",
+	"musicbrainz_artistid", "txxx:musicbrainz artist id", "----:com.apple.itunes:musicbrainz artist id",
+	"musicbrainz_albumartistid", "txxx:musicbrainz album artist id", "----:com.apple.itunes:musicbrainz album artist id",
+	"musicbrainz_composerid", "txxx:musicbrainz composer id", "----:com.apple.itunes:musicbrainz composer id",
+}
+
+const scanArtistSlotWhitespace = "\t\n\v\f\r\x1c\x1d\x1e\x1f \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+
+// Use the names stored by the local metadata readers for Vorbis, ID3 and MP4.
+var scanExtraArtistTags = []struct {
+	role string
+	keys []string
+}{
+	{"lyricist", []string{"lyricist", "text", "----:com.apple.itunes:lyricist"}},
+	{"remixer", []string{"remixer", "tpe4", "----:com.apple.itunes:remixer"}},
+	{"conductor", []string{"conductor", "tpe3", "----:com.apple.itunes:conductor"}},
+}
+
+var scanExtraArtistTagKeys = func() []string {
+	var keys []string
+	for _, tag := range scanExtraArtistTags {
+		keys = append(keys, tag.keys...)
+	}
+	return keys
+}()
 
 type scanArtistIndexRow struct {
 	SourceHash  string
@@ -33,9 +65,13 @@ type scanArtistIndexRow struct {
 const scanArtistWhitespace = `[\x09-\x0d\x1c-\x20\x{85}\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}]`
 
 // Python re.I also treats dotted/dotless I as i; RE2's SimpleFold does not.
-var scanArtistExplicit = regexp.MustCompile(`(?i)^(?:[;；]` + scanArtistWhitespace + `+|、` + scanArtistWhitespace + `*|` + scanArtistWhitespace + `+(?:feat\.?|ft\.?|featur[iİı]ng)` + scanArtistWhitespace + `+)`)
+var scanArtistExplicit = regexp.MustCompile(`(?i)^(?:[;；]` + scanArtistWhitespace + `+|、` + scanArtistWhitespace + `*|` + scanArtistWhitespace + `+(?:(?:feat|ft)\.` + scanArtistWhitespace + `*|(?:feat|ft|featur[iİı]ng)` + scanArtistWhitespace + `+))`)
 
 func scanArtistStrings(value any) []any {
+	return scanArtistTextValues(value, false)
+}
+
+func scanArtistTextValues(value any, keepSlots bool) []any {
 	values, ok := value.([]any)
 	if !ok {
 		if v, stringsOK := value.([]string); stringsOK {
@@ -49,10 +85,10 @@ func scanArtistStrings(value any) []any {
 	}
 	result := []any{}
 	for _, item := range values {
-		if s, ok := item.(string); ok {
-			if s = documentStrip(s); s != "" {
-				result = append(result, s)
-			}
+		s, _ := item.(string)
+		s = documentStrip(s)
+		if s != "" || keepSlots {
+			result = append(result, s)
 		}
 	}
 	return result
@@ -138,19 +174,33 @@ func scanArtistIdentity(name string, mbid any) string {
 	return fmt.Sprintf("%x-%x-%x-%x-%x", digest[:4], digest[4:6], digest[6:8], digest[8:10], digest[10:])
 }
 
-func scanParseArtists(tags, raw map[string]any) ([]any, []any, error) {
+func scanArtistHasIDMismatch(issues []any, role string) bool {
+	return slices.Contains(issues, any(role+":mbid_mismatch"))
+}
+
+func scanParseArtists(tags, raw map[string]any, policies ...artistNamePolicy) ([]any, []any, error) {
+	var policy artistNamePolicy
+	if len(policies) > 0 {
+		policy = policies[0]
+	}
 	lookup := map[string][]any{}
 	for key, value := range raw {
 		key = normalized(key)
-		parsed := scanArtistStrings(value)
+		parsed := scanArtistTextValues(value, true)
 		if previous, ok := lookup[key]; ok && !reflect.DeepEqual(previous, parsed) {
-			return nil, nil, errors.New("ambiguous normalized artist raw-tag keys")
+			names := scanArtistStrings(parsed)
+			if !reflect.DeepEqual(scanArtistStrings(previous), names) {
+				return nil, nil, errors.New("ambiguous normalized artist raw-tag keys")
+			}
+			// Equivalent spellings with different empty slots can supply names,
+			// but their positional relationship to IDs is ambiguous.
+			parsed = append(names, "")
 		}
 		lookup[key] = parsed
 	}
 	get := func(keys ...string) []any {
 		for _, key := range keys {
-			if v := lookup[normalized(key)]; len(v) > 0 {
+			if v := lookup[normalized(key)]; slices.ContainsFunc(v, func(slot any) bool { return slot != "" }) {
 				return v
 			}
 		}
@@ -167,7 +217,12 @@ func scanParseArtists(tags, raw map[string]any) ([]any, []any, error) {
 		return v, "artist_tag"
 	}
 	ids := func(field, title string) []any {
-		return get("musicbrainz_"+field, "TXXX:MusicBrainz "+title+" Id", "----:com.apple.iTunes:MusicBrainz "+title+" Id")
+		for _, key := range []string{"musicbrainz_" + field, "TXXX:MusicBrainz " + title + " Id", "----:com.apple.iTunes:MusicBrainz " + title + " Id"} {
+			if values := lookup[normalized(key)]; len(values) > 0 {
+				return values
+			}
+		}
+		return nil
 	}
 	type spec struct {
 		role        string
@@ -182,29 +237,44 @@ func scanParseArtists(tags, raw map[string]any) ([]any, []any, error) {
 		composer = scanArtistStrings(tags["composer"])
 	}
 	specs := []spec{{"primary", primary, ps, ids("artistid", "Artist")}, {"album", album, as, ids("albumartistid", "Album Artist")}, {"featured", get("featuredartist", "featured artist", "guestartist", "TXXX:FEATUREDARTIST"), "featured_tag", []any{}}, {"composer", composer, "composer_tag", ids("composerid", "Composer")}}
+	for _, role := range scanExtraArtistTags {
+		// Each value is a credited name, including names that contain joiners.
+		specs = append(specs, spec{role: role.role, values: get(role.keys...), source: "artists_tag"})
+	}
 	credits, issues := []any{}, []any{}
 	for _, spec := range specs {
-		aligned := len(spec.values) == len(spec.identifiers)
+		// Remove placeholders only for display, after marking the alignment
+		// ambiguous. Compacting both arrays first can pair unrelated people.
+		hasNameGap := slices.Contains(spec.values, any(""))
+		values := spec.values
+		if hasNameGap {
+			values = scanArtistStrings(values)
+		}
+		aligned := !hasNameGap && len(values) == len(spec.identifiers)
 		for _, id := range spec.identifiers {
 			aligned = aligned && scanArtistMBID(id) != nil
 		}
 		if spec.source != "artists_tag" && !(aligned && len(spec.identifiers) > 0) {
 			parts := []any{}
-			for _, name := range spec.values {
+			for _, name := range values {
+				if len(spec.identifiers) == 0 && policy.literal(name.(string)) {
+					parts = append(parts, name)
+					continue
+				}
 				for _, part := range scanArtistSplit(name.(string)) {
 					parts = append(parts, part)
 				}
 			}
-			spec.values = parts
+			values = parts
 		}
-		aligned = len(spec.values) == len(spec.identifiers)
+		aligned = !hasNameGap && len(values) == len(spec.identifiers)
 		for _, id := range spec.identifiers {
 			aligned = aligned && scanArtistMBID(id) != nil
 		}
 		if len(spec.identifiers) > 0 && !aligned {
 			issues = append(issues, spec.role+":mbid_mismatch")
 		}
-		for position, name := range spec.values {
+		for position, name := range values {
 			var ident any
 			if aligned {
 				ident = scanArtistMBID(spec.identifiers[position])
@@ -226,17 +296,31 @@ func scanParseArtists(tags, raw map[string]any) ([]any, []any, error) {
 	for _, value := range credits {
 		c := value.(map[string]any)
 		same := identified[normalized(c["name"].(string))]
-		mismatch := false
-		for _, issue := range issues {
-			mismatch = mismatch || issue == c["role"].(string)+":mbid_mismatch"
-		}
-		if c["musicbrainz_id"] == nil && len(same) == 1 && !mismatch {
+		if c["musicbrainz_id"] == nil && len(same) == 1 && !scanArtistHasIDMismatch(issues, c["role"].(string)) {
 			for id := range same {
 				c["musicbrainz_id"] = id
 			}
 		}
 	}
 	return credits, issues, nil
+}
+
+func scanArtistSourceHash(tags, raw map[string]any, evidence any) (string, error) {
+	input := []any{scanArtistIndexVersion, tags, raw, evidence}
+	// Rebuild old indexes only where the new parser can change file credits.
+	for key := range raw {
+		if slices.Contains(scanExtraArtistTagKeys, strings.ToLower(key)) {
+			input = append(input, scanExtraArtistTagVersion)
+			break
+		}
+	}
+	for key, value := range raw {
+		if slices.Contains(scanArtistSlotTagKeys, normalized(key)) && slices.Contains(scanArtistTextValues(value, true), any("")) {
+			input = append(input, "artist-credit-slots-v1")
+			break
+		}
+	}
+	return scanArtistHash(input)
 }
 
 // Keep the exact Python hash contract (default separators, ensure_ascii=False).
@@ -293,7 +377,7 @@ func scanArtistCopy(value any) any {
 	}
 }
 
-func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow) (*scanArtistIndexRow, bool, error) {
+func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow, policies ...artistNamePolicy) (*scanArtistIndexRow, bool, error) {
 	metadataHash, err := scanArtistHash([]any{tags, raw})
 	if err != nil {
 		return nil, false, err
@@ -304,14 +388,14 @@ func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow) (*s
 			evidence = scanArtistCopy(saved)
 		}
 	}
-	hash, err := scanArtistHash([]any{scanArtistIndexVersion, tags, raw, evidence})
+	hash, err := scanArtistSourceHash(tags, raw, evidence)
 	if err != nil {
 		return nil, false, err
 	}
 	if old != nil && old.SourceHash == hash {
 		return old, false, nil
 	}
-	credits, issues, err := scanParseArtists(tags, raw)
+	credits, issues, err := scanParseArtists(tags, raw, policies...)
 	if err != nil {
 		return nil, false, err
 	}
@@ -411,35 +495,43 @@ func scanBuildArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow) (*s
 
 // The caller owns transaction commit, catalog projection and revision refresh.
 // Lock the existing index so a simultaneous manual edit cannot be overwritten.
-func scanIndexArtists(ctx context.Context, tx pgx.Tx, assetID, libraryID string, tags, raw map[string]any) error {
+func scanIndexArtists(ctx context.Context, tx pgx.Tx, assetID, libraryID string, tags, raw map[string]any, policies ...artistNamePolicy) error {
 	var releaseTrackID string
 	if err := tx.QueryRow(ctx, `SELECT release_track_id FROM file_assets WHERE id=$1 AND library_id=$2`, assetID, libraryID).Scan(&releaseTrackID); err != nil {
 		return err
 	}
-	var savedHash string
-	var valuesRaw, fileRaw, overrideRaw json.RawMessage
-	var version int
-	err := tx.QueryRow(ctx, `SELECT source_hash,"values",file_credits,override,version FROM artist_indexes WHERE asset_id=$1 FOR UPDATE`, assetID).Scan(&savedHash, &valuesRaw, &fileRaw, &overrideRaw, &version)
+	return scanIndexTrackArtists(ctx, tx, assetID, releaseTrackID, false, tags, raw, policies...)
+}
+
+// newAsset is only true for a file inserted by this transaction. Its track ID
+// is already known and there can be no saved index or credits to replace.
+func scanIndexTrackArtists(ctx context.Context, tx pgx.Tx, assetID, releaseTrackID string, newAsset bool, tags, raw map[string]any, policies ...artistNamePolicy) error {
 	var old *scanArtistIndexRow
-	if err == nil {
-		old = &scanArtistIndexRow{SourceHash: savedHash, Version: version}
-		for _, part := range []struct {
-			raw    json.RawMessage
-			target any
-		}{{valuesRaw, &old.Values}, {fileRaw, &old.FileCredits}, {overrideRaw, &old.Override}} {
-			if len(part.raw) > 0 {
-				if !documentJSONUnicode(part.raw) {
-					return errors.New("invalid stored artist JSON Unicode")
-				}
-				if err = tracksDecode(part.raw, part.target); err != nil {
-					return err
+	if !newAsset {
+		var savedHash string
+		var valuesRaw, fileRaw, overrideRaw json.RawMessage
+		var version int
+		err := tx.QueryRow(ctx, `SELECT source_hash,"values",file_credits,override,version FROM artist_indexes WHERE asset_id=$1 FOR UPDATE`, assetID).Scan(&savedHash, &valuesRaw, &fileRaw, &overrideRaw, &version)
+		if err == nil {
+			old = &scanArtistIndexRow{SourceHash: savedHash, Version: version}
+			for _, part := range []struct {
+				raw    json.RawMessage
+				target any
+			}{{valuesRaw, &old.Values}, {fileRaw, &old.FileCredits}, {overrideRaw, &old.Override}} {
+				if len(part.raw) > 0 {
+					if !documentJSONUnicode(part.raw) {
+						return errors.New("invalid stored artist JSON Unicode")
+					}
+					if err = tracksDecode(part.raw, part.target); err != nil {
+						return err
+					}
 				}
 			}
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return err
 		}
-	} else if !errors.Is(err, pgx.ErrNoRows) {
-		return err
 	}
-	next, changed, err := scanBuildArtistIndex(tags, raw, old)
+	next, changed, err := scanBuildArtistIndex(tags, raw, old, policies...)
 	if err != nil || !changed {
 		return err
 	}
@@ -469,8 +561,10 @@ func scanIndexArtists(ctx context.Context, tx pgx.Tx, assetID, libraryID string,
 	if err != nil {
 		return err
 	}
-	if _, err = tx.Exec(ctx, `DELETE FROM track_artists WHERE asset_id=$1`, assetID); err != nil {
-		return err
+	if !newAsset {
+		if _, err = tx.Exec(ctx, `DELETE FROM track_artists WHERE asset_id=$1`, assetID); err != nil {
+			return err
+		}
 	}
 	for _, item := range next.Values["artist_credits"].([]any) {
 		c := item.(map[string]any)

@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {ExternalLink,Search,X} from 'lucide-react';
+import ArtistDialog from './ArtistDialog';
 import type {Api} from './playback/types';
 import type {ArtistRef} from './ArtistBrowser';
+import {musicBrainzSource} from './trackArtistCredits';
 import './artistResolve.css';
 
 type Credit={name:string;role:string;musicbrainz_id?:string;source?:string};
@@ -9,9 +11,6 @@ type Proposal={asset_id:string;title:string;expected_version:number;credits:Cred
 type Preview={token:string;artist_id:string;proposals:Proposal[];unresolved:number|unknown[];tracks:number};
 const count=(value:number|unknown[])=>Array.isArray(value)?value.length:value;
 const errorMessage=(error:unknown)=>error instanceof Error?error.message:String(error);
-export function musicBrainzSource(url:string){
-  try{const parsed=new URL(url);return parsed.protocol==='https:'&&parsed.hostname==='musicbrainz.org'&&!parsed.username&&!parsed.password&&!parsed.port?parsed.href:null;}catch{return null;}
-}
 function names(credits:Credit[],role:string){return credits.filter(value=>value.role===role).map(value=>value.name).join(' · ')||'없음';}
 const roleLabels:Record<string,string>={primary:'곡 아티스트',album:'앨범 아티스트',featured:'피처링',composer:'작곡',lyricist:'작사',remixer:'리믹스',conductor:'지휘'};
 function afterCredits(proposal:Proposal){
@@ -31,7 +30,7 @@ export function musicBrainzReleaseId(value:string){
 export default function ArtistResolve({api,artist,done}:{api:Api;artist:ArtistRef;done:()=>void}){
   const [open,setOpen]=useState(false),[preview,setPreview]=useState<Preview|null>(null),[phase,setPhase]=useState<'idle'|'checking'|'saving'>('idle'),[error,setError]=useState('');
   const [releaseSource,setReleaseSource]=useState(''),[sourceError,setSourceError]=useState('');
-  const dialog=useRef<HTMLElement>(null),request=useRef<AbortController|null>(null),generation=useRef(0),saving=useRef(false),trigger=useRef<HTMLButtonElement>(null);
+  const request=useRef<AbortController|null>(null),generation=useRef(0),saving=useRef(false),trigger=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     generation.current++;request.current?.abort();saving.current=false;setOpen(false);setPreview(null);setPhase('idle');setError('');setReleaseSource('');setSourceError('');
     return()=>{generation.current++;request.current?.abort();};
@@ -40,23 +39,6 @@ export default function ArtistResolve({api,artist,done}:{api:Api;artist:ArtistRe
     if(saving.current)return;
     generation.current++;request.current?.abort();setOpen(false);setPhase('idle');setPreview(null);setError('');setReleaseSource('');setSourceError('');
   }
-  useEffect(()=>{
-    if(!open)return;
-    const previous=document.activeElement as HTMLElement|null;
-    dialog.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    const key=(event:KeyboardEvent)=>{
-      if(event.key==='Escape'&&!saving.current){event.preventDefault();close();}
-      if(event.key==='Tab'){
-        const nodes=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),details>summary')||[]).filter(element=>element.getClientRects().length>0);
-        const first=nodes[0],last=nodes.at(-1);
-        if(!first){event.preventDefault();dialog.current?.focus();}
-        else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
-        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
-      }
-    };
-    document.addEventListener('keydown',key);
-    return()=>{document.removeEventListener('keydown',key);if(previous?.isConnected)previous.focus();else trigger.current?.focus();};
-  },[open]);
   async function show(releaseId?:string){
     if(!artist.id||saving.current)return;
     request.current?.abort();const abort=new AbortController(),current=++generation.current;request.current=abort;
@@ -80,7 +62,7 @@ export default function ArtistResolve({api,artist,done}:{api:Api;artist:ArtistRe
     finally{if(current===generation.current&&!abort.signal.aborted){saving.current=false;setPhase('idle');}}
   }
   return <><button ref={trigger} disabled={!artist.id} onClick={()=>void show()} title="이름을 구분자로 나누지 않고, 일치한 MusicBrainz 녹음·발매·작품 정보에서 참여자와 역할을 확인합니다."><Search size={17}/>참여 정보 확인</button>
-    {open&&<div className="artist-resolve-backdrop" onClick={close}><section ref={dialog} className="artist-resolve-modal" role="dialog" aria-modal="true" aria-labelledby="artist-resolve-title" aria-describedby="artist-resolve-description" aria-busy={phase!=='idle'} tabIndex={-1} onClick={event=>event.stopPropagation()}>
+    {open&&<ArtistDialog className="artist-resolve-modal" titleId="artist-resolve-title" descriptionId="artist-resolve-description" opener={trigger} saving={phase==='saving'} close={close}>
       <header><h2 id="artist-resolve-title">참여 정보 확인</h2><button aria-label="닫기" disabled={phase==='saving'} onClick={close}><X size={20}/></button></header>
       <p className="artist-resolve-name" title={artist.name}>{artist.name}</p>
       <p id="artist-resolve-description" className="small muted">일치한 MusicBrainz 녹음·발매·작품 정보의 참여자와 역할만 제안합니다. 이름의 구분자는 분리 기준으로 사용하지 않으며, 원본 파일과 수동으로 입력한 참여 정보는 유지됩니다.</p>
@@ -102,8 +84,8 @@ export default function ArtistResolve({api,artist,done}:{api:Api;artist:ArtistRe
       </>}
       {error&&<p className="notice error" role="alert">{error}</p>}
       {(preview||error)&&<details className="artist-resolve-manual"><summary>발매 정보 직접 지정</summary><p className="small muted">MusicBrainz 발매 ID 또는 발매 페이지 URL을 입력하고 참여 정보를 다시 확인하세요.</p><form onSubmit={event=>{event.preventDefault();const id=musicBrainzReleaseId(releaseSource);if(!id){setSourceError('MusicBrainz 발매 ID 또는 https://musicbrainz.org/release/발매ID 형식의 URL을 입력하세요.');return;}void show(id);}}><label>MusicBrainz 발매 ID 또는 URL<input value={releaseSource} disabled={phase!=='idle'} onChange={event=>{setReleaseSource(event.target.value);setSourceError('');}} autoComplete="off" spellCheck={false}/></label>{sourceError&&<p className="notice error" role="alert">{sourceError}</p>}<button type="submit" disabled={phase!=='idle'||!releaseSource.trim()}>지정한 발매 정보 확인</button></form></details>}
-      {phase==='saving'&&<p role="status">확인한 참여 정보를 적용하는 중…</p>}
+      {phase==='saving'&&<p role="status" tabIndex={-1} data-save-status>확인한 참여 정보를 적용하는 중…</p>}
       <footer><button disabled={phase==='saving'} onClick={close}>{phase==='checking'?'확인 취소':'취소'}</button>{error&&phase==='idle'&&!preview&&<button onClick={()=>void show()}>다시 확인</button>}<button className="primary" disabled={phase!=='idle'||!preview?.token||!preview.proposals.length} onClick={()=>void apply()}>확인한 변경 적용</button></footer>
-    </section></div>}
+    </ArtistDialog>}
   </>;
 }

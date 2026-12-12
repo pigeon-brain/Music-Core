@@ -59,10 +59,16 @@ def test_mbid_identity_aliases_homonyms_and_role_order(environment):
     scan(client, library)
     rows = client.get('/api/browse/artists').json()['items']
     assert len(rows) == 2
+    for offset, expected in enumerate(rows):
+        page = client.get('/api/browse/artists', params={'limit': 1, 'offset': offset}).json()
+        assert page['total'] == 2
+        assert page['items'][0]['id'] == expected['id']
+        assert page['items'][0]['homonym'] is True
     same = next(a for a in rows if a['musicbrainz_id'] == shared)
     assert same['tracks'] == 2
     assert client.get('/api/browse/artists',params={'query':'Alias'}).json()['items'][0]['id'] == same['id']
     assert client.get('/api/browse/artists',params={'query':'Alias'}).json()['items'][0]['tracks'] == 2
+    assert client.get('/api/browse/artists',params={'query':'Alias'}).json()['items'][0]['homonym'] is False
     tracks = client.post('/api/catalog/query',json={'artist_id':same['id']}).json()['items']
     assert len(tracks) == 2 and len({tuple(artist_keys(t)) for t in tracks}) == 1
     with app.state.factory() as db:
@@ -91,6 +97,54 @@ def test_safe_separators_preserve_structured_names_and_mbid():
     assert len(credits)==1 and credits[0]['musicbrainz_id']==ident
 
 
+def test_blank_artist_tag_slots_do_not_attach_ids():
+    first, second = str(uuid4()), str(uuid4())
+    credits, issues = parse({}, {
+        'ARTISTS': ['First', '\u3000', 'Second'],
+        'MUSICBRAINZ_ARTISTID': [first, second],
+        'ALBUMARTISTS': ['First', 'Second'],
+        'MUSICBRAINZ_ALBUMARTISTID': [first, None, second],
+    })
+    assert issues == ['primary:mbid_mismatch', 'album:mbid_mismatch']
+    assert [(c['name'], c['musicbrainz_id']) for c in credits] == [('First', None), ('Second', None)] * 2
+
+
+def test_artist_split_rechecks_changed_evidence(environment):
+    client, root, library, app = environment
+    compound = root / 'compound.wav'
+    support = root / 'support.wav'
+    make_song(compound, artist='Alpha & Beta')
+    original = compound.read_bytes()
+
+    def update_evidence(names):
+        make_song(support, artist=' / '.join(names))
+        audio = WAVE(support)
+        audio.tags.add(TXXX(encoding=3, desc='ARTISTS', text=names))
+        audio.save()
+        scan(client, library)
+
+    def credits():
+        with app.state.factory() as db:
+            asset = db.scalar(select(FileAsset).where(FileAsset.relative_path == compound.name))
+            row = db.get(ArtistIndex, asset.id)
+            return row.values['artist'], asset.id, row.version
+
+    update_evidence(['Alpha', 'Beta'])
+    names, asset_id, _ = credits()
+    assert names == ['Alpha', 'Beta']
+    for support_names, expected in [
+        (['Alpha', 'Beta', 'Alpha & Beta'], ['Alpha & Beta']),
+        (['Alpha', 'Beta'], ['Alpha', 'Beta']),
+        (['Unrelated'], ['Alpha & Beta']),
+    ]:
+        update_evidence(support_names)
+        names, current_id, version = credits()
+        assert (names, current_id) == (expected, asset_id)
+        scan(client, library)
+        assert credits() == (expected, asset_id, version)
+    assert compound.read_bytes() == original
+
+
 def test_bulk_split_scope_roles_cas_cache_and_read_only_files(environment):
     client,root,library,app=environment
     for i in range(2):
@@ -106,6 +160,10 @@ def test_bulk_split_scope_roles_cas_cache_and_read_only_files(environment):
     body={'names':['A','B'],'expected_revision':preview['revision']}
     assert client.post(url,json=body,headers={'Authorization':'Bearer '+forbidden}).status_code==403
     assert client.post(url,json={**body,'names':['A',' a ']}).status_code==422
+    review=client.post(url+'-preview',json=body)
+    assert review.status_code==200,review.text
+    assert review.json()['total']==2
+    body['preview_revision']=review.json()['preview_revision']
     result=client.post(url,json=body);assert result.status_code==200,result.text
     assert client.post(url,json=body).status_code==409
     for artist in result.json()['artists']:

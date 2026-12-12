@@ -93,9 +93,12 @@ def main():
                 subprocess.run(['node', str(desktop / 'tests/electron-go-package.check.cjs')], env=env, timeout=150, check=True)
                 credential_probe(True)
                 return
-            subprocess.run(['go', 'test', '-run', '^(TestStandaloneOwnerPostgres|TestSubsonicPostgresHTTP)$',
-                            '-timeout', '90s', '-count=1', '-v', '.'], env=env, timeout=120, check=True)
             assert args.package_directory is not None, 'Package directory required'
+            env['MUSIC_GO_METADATA_WORKER_BINARY'] = str(args.package_directory.resolve() / 'bin/music-core-go.exe')
+            subprocess.run(['go', 'test', '-run',
+                            '^(TestStandaloneOwnerPostgres|TestSubsonicPostgresHTTP|TestLocalScanInterruptedPublicationAndRetryPostgres|'
+                            'TestLocalScanArtistSplitSurvivesRetagging|TestLocalFolderScanPreservesOtherFolders)$',
+                            '-timeout', '90s', '-count=1', '-v', '.'], env=env, timeout=120, check=True)
             subprocess.run([sys.executable, 'integration/standalone_windows_package.py',
                             '--package-directory', str(args.package_directory.resolve())], env=env, timeout=120, check=True)
             env['MUSIC_GO_DESKTOP_TEST_BINARY'] = str(args.package_directory.resolve() / 'bin/music-core-go.exe')

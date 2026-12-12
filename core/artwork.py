@@ -9,6 +9,8 @@ from threading import Condition
 import mutagen
 from mutagen.flac import Picture
 
+from . import artwork_large_jpeg
+
 
 class DecodeBudget:
     """Weight concurrent Pillow jobs by pixels; allow a large image alone.
@@ -36,6 +38,8 @@ class DecodeBudget:
 
 
 decode_budget = DecodeBudget()
+ORIGINAL_ARTWORK_MAX_BYTES = 32 * 1024 * 1024
+EMBEDDED_ARTWORK_METADATA_MAX_BYTES = 12 * 1024 * 1024
 
 
 def image_type(data):
@@ -57,7 +61,7 @@ class OriginalArtworkError(ValueError):
 def original_artwork(art):
     """Check raster headers without decoding or changing the original bytes."""
     from PIL import Image, UnidentifiedImageError
-    if len(art[0]) > 32 * 1024 * 1024:
+    if len(art[0]) > ORIGINAL_ARTWORK_MAX_BYTES:
         raise OriginalArtworkError(413, '원본 사진은 32MiB까지 지원합니다.')
     try:
         with warnings.catch_warnings():
@@ -66,7 +70,12 @@ def original_artwork(art):
                 if image.format not in {'JPEG', 'PNG', 'WEBP'}:
                     raise ValueError('Unsupported raster format')
                 if image.width * image.height > 20_000_000:
-                    raise OriginalArtworkError(413, '원본 사진은 2천만 픽셀까지 지원합니다.')
+                    if image.format != 'JPEG' or not artwork_large_jpeg.supported(art[0], *image.size):
+                        raise OriginalArtworkError(413, '원본 사진은 2천만 픽셀까지 지원합니다.')
+                    if not artwork_large_jpeg.linux_worker():
+                        raise OriginalArtworkError(415, '이 플랫폼에서는 고해상도 JPEG를 지원하지 않습니다.')
+                    if not artwork_large_jpeg.process_limit():
+                        raise OriginalArtworkError(503, '고해상도 JPEG 검증을 사용할 수 없습니다.')
     except Image.DecompressionBombError:
         raise OriginalArtworkError(413, '원본 사진은 2천만 픽셀까지 지원합니다.') from None
     except OriginalArtworkError:
@@ -80,6 +89,14 @@ def embedded_art(path: str, mtime_ns: int, size: int):
     # Stat values invalidate the bounded cache after file replacement. The API
     # checks permission and resolves the mounted path before every cache lookup.
     try:
+        # Mutagen allocates an ID3 tag as one block. Bound it before parsing,
+        # while leaving room for non-image fields around a supported picture.
+        with Path(path).open('rb') as file:
+            header = file.read(10)
+        if len(header) == 10 and header[:3] == b'ID3' and all(octet < 128 for octet in header[6:10]):
+            tag_size = sum(value << shift for value, shift in zip(header[6:10], (21, 14, 7, 0)))
+            if tag_size > ORIGINAL_ARTWORK_MAX_BYTES + EMBEDDED_ARTWORK_METADATA_MAX_BYTES:
+                raise OriginalArtworkError(413, '내장 사진의 메타데이터 크기 한도를 초과했습니다.')
         audio = mutagen.File(path)
         if audio is None:
             return None
@@ -87,15 +104,23 @@ def embedded_art(path: str, mtime_ns: int, size: int):
         tags = audio.tags or {}
         pictures.extend(value for key, value in tags.items() if str(key).upper().startswith('APIC'))
         for value in tags.get('metadata_block_picture', []):
-            if len(value) <= 12 * 1024 * 1024:
+            if len(value) <= EMBEDDED_ARTWORK_METADATA_MAX_BYTES:
                 pictures.append(Picture(base64.b64decode(value)))
         pictures.sort(key=lambda p: getattr(p, 'type', 0) != 3)
         candidates = [p.data for p in pictures] + list(tags.get('covr', []))
+        oversized = False
         for data in candidates:
             data = bytes(data)
             mime = image_type(data)
-            if mime and len(data) <= 8 * 1024 * 1024:
+            if not mime:
+                continue
+            if len(data) <= ORIGINAL_ARTWORK_MAX_BYTES:
                 return data, mime
+            oversized = True
+        if oversized:
+            raise OriginalArtworkError(413, '내장 원본 사진은 32MiB까지 지원합니다.')
+    except OriginalArtworkError:
+        raise
     except (OSError, ValueError, mutagen.MutagenError):
         pass
     return None
@@ -113,27 +138,68 @@ def folder_image(path: str, mtime_ns: int, size: int):
         return None
 
 
-def artwork_for(path: Path):
+def artwork_for(path: Path, renderer=None):
     stat = path.stat()
-    embedded = embedded_art(str(path), stat.st_mtime_ns, stat.st_size)
-    if embedded:
-        return embedded
+    embedded_error = None
+    try:
+        embedded = embedded_art(str(path), stat.st_mtime_ns, stat.st_size)
+    except OriginalArtworkError as error:
+        embedded, embedded_error = None, error
     # The caller has already resolved this audio path and rejected symlink
     # parents. Look only beside the track; never walk into parent directories.
     names = [stem + suffix for stem in ('front', 'cover', 'folder') for suffix in ('.jpg', '.jpeg', '.png', '.webp')]
     try:
         candidates = {p.name.casefold(): p for p in path.parent.iterdir() if p.name.casefold() in names}
+        if not candidates and embedded_error is None:
+            return embedded
+        embedded_resolution = artwork_resolution(embedded)
         for name in names:
             image = candidates.get(name)
             if image is None or image.is_symlink() or not image.is_file() or image.resolve().parent != path.parent:
                 continue
             info = image.stat()
             result = folder_image(str(image), info.st_mtime_ns, info.st_size)
-            if result:
-                return result
+            resolution = artwork_resolution(result)
+            if resolution <= embedded_resolution:
+                continue
+            if large_artwork(result) and not (renderer or resize_artwork)(result, 960):
+                continue
+            return result
     except OSError:
         pass
-    return None
+    if embedded_error is not None:
+        raise embedded_error
+    return embedded
+
+
+def artwork_resolution(art):
+    if art is None:
+        return 0
+    from PIL import Image, UnidentifiedImageError
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', Image.DecompressionBombWarning)
+            with Image.open(BytesIO(art[0]), formats=['JPEG', 'PNG', 'WEBP']) as image:
+                if image.width * image.height <= 20_000_000 or (
+                        image.format == 'JPEG' and artwork_large_jpeg.process_limit()
+                        and artwork_large_jpeg.supported(art[0], *image.size)):
+                    return min(image.size)
+    except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError):
+        pass
+    return 0
+
+
+def large_artwork(art):
+    if art is None or image_type(art[0]) != 'image/jpeg':
+        return False
+    from PIL import Image
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', Image.DecompressionBombWarning)
+            with Image.open(BytesIO(art[0]), formats=['JPEG']) as image:
+                return image.width * image.height > 20_000_000
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return False
 
 
 def resize_artwork(art, size):
@@ -149,6 +215,10 @@ def resize_artwork(art, size):
             with Image.open(BytesIO(art[0])) as image:
                 if image.width * image.height > (160_000_000 if image.format == 'JPEG' else 20_000_000):
                     return None
+                if (image.format == 'JPEG' and image.width * image.height > 20_000_000
+                        and artwork_large_jpeg.supported(art[0], *image.size)):
+                    with decode_budget.reserve(decode_budget.limit):
+                        return artwork_large_jpeg.render(art[0], *image.size, size, image.getexif().get(274, 1))
                 image.draft('RGB', (size, size))
                 if image.width * image.height > 20_000_000:
                     return None

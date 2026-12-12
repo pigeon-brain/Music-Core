@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const bundle = await build({stdin:{contents:"export * from './src/lyricsWindow'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const {lyricParagraphs, lyricWindow,lyricSeekTime} = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const {decodeLyrics, lyricParagraphs, lyricWindow,lyricSeekTime} = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 const lyrics = {synced:true,text:'lyrics',lines:Array.from({length:10},(_,i)=>({time:i*10,text:String(i)}))};
 test('five paragraphs follow playback and clamp at the start and end',()=>{
   const paragraphs=lyricParagraphs(lyrics);
@@ -33,4 +33,21 @@ test('offset-adjusted seek lands on the same highlighted lyric and clamps durati
  const p=lyricParagraphs(lyrics);const target=lyricSeekTime(40,1.2,100);
  assert.equal(target,41.2);assert.equal(lyricWindow(p,target-1.2).active,4);
  assert.equal(lyricSeekTime(0,-2),0);assert.equal(lyricSeekTime(99,2,100),100);assert.equal(lyricSeekTime(NaN,0),null);
+});
+test('missing and unusable lyrics payloads are distinguished from a valid empty response',()=>{
+ const empty={source:null,synced:false,text:'',lines:[]};
+ assert.deepEqual(decodeLyrics(empty),empty);
+ for(const payload of [null, [], {}, {text:[]}, {synced:true,text:'',lines:[null]}, {synced:true,text:'',lines:null}]) {
+  assert.equal(decodeLyrics(payload),null);
+ }
+});
+test('valid timed lines survive malformed rows and plain lyrics survive a damaged timeline',()=>{
+ const mixed=decodeLyrics({source:'sidecar',synced:true,lines:[null,{time:-1,text:'negative'},{time:NaN,text:'invalid'},
+  {time:'2',text:'invalid'},{time:5,text:null},{time:2,text:'Second'},{time:0,text:'First'},{time:0,text:'번역'}]});
+ assert.equal(mixed.synced,true);
+ assert.deepEqual(lyricParagraphs(mixed),[{time:0,text:'First\n번역'},{time:2,text:'Second'}]);
+ const plain=decodeLyrics({source:'sidecar',synced:true,text:'가사',lines:[{time:'1',text:'가사'}]});
+ assert.equal(plain.synced,false);
+ assert.deepEqual(lyricParagraphs(plain),[{text:'가사'}]);
+ assert.deepEqual(lyricParagraphs(decodeLyrics({text:'이전 형식'})),[{text:'이전 형식'}]);
 });

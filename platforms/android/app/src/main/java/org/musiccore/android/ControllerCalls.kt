@@ -11,7 +11,13 @@ internal class ControllerCalls(private val scope: CoroutineScope) {
     fun start(id: String, path: String, method: String, work: suspend () -> Unit) {
         require(id.isNotBlank() && id.length <= 128)
         val job = scope.launch(start = CoroutineStart.LAZY) { work() }
-        val query = method in setOf("GET", "HEAD") || method == "POST" && (path in setOf("/catalog/query", "/discovery/preview", "/playlist-files/preview", "/imports/musicbee/preview", "/imports/navidrome/preview") || Regex("^/playlists/[\\w-]+/export-m3u$").matches(path))
+        val readOnlyPost = method == "POST" && (
+            path in setOf("/catalog/query", "/discovery/preview", "/playlist-files/preview", "/imports/musicbee/preview", "/imports/navidrome/preview") ||
+                Regex("^/playlists/[\\w-]+/export-m3u$").matches(path) ||
+                Regex("^/browse/artists/[\\w-]+/split-preview(?:\\?.*)?$").matches(path) ||
+                Regex("^/libraries/[\\w-]+/artist-rules/preview(?:\\?.*)?$").matches(path)
+            )
+        val query = method == "GET" || method == "HEAD" || readOnlyPost
         val entry = Pending(job, query)
         if (pending.putIfAbsent(id, entry) != null) { job.cancel(); error("중복 Controller 요청") }
         job.invokeOnCompletion { pending.remove(id, entry) }

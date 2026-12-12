@@ -64,9 +64,41 @@ def test_manual_split_reuses_identified_member_and_cache_bound(environment):
     tagged(root,'a','A',ident);tagged(root,'duo','A & Unknown');scan(client,library)
     path='/api/browse/artists/'+identity('A & Unknown')+'/split'
     preview=client.get(path).json()
-    result=client.post(path,json={'names':['A','Unknown'],'expected_revision':preview['revision']})
+    body={'names':['A','Unknown'],'expected_revision':preview['revision']}
+    review=client.post(path+'-preview',json=body)
+    assert review.status_code==200,review.text
+    first=review.json()
+    target=f"/api/assets/{first['items'][0]['id']}/artists"
+    before=client.get(target).json()
+    missing=client.post(path,json=body)
+    assert missing.status_code==422
+    assert missing.json()['detail']=='아티스트 분리 미리보기를 먼저 확인해 주세요.'
+    assert client.get(target).json()==before
+
+    # Another track supplies the MBID and is outside the split's targets.
+    with app.state.factory() as db:
+        support=db.scalar(select(FileAsset.id).where(FileAsset.relative_path=='a.wav'))
+    assert support and support!=first['items'][0]['id']
+    support_route=f'/api/assets/{support}/artists'
+    latest_id=str(uuid4())
+    update=client.put(support_route,json={
+        'expected_version':client.get(support_route).json()['version'],
+        'credits':[{'name':'A','role':'primary','musicbrainz_id':latest_id}],
+    })
+    assert update.status_code==200,update.text
+    stale={**body,'preview_revision':first['preview_revision']}
+    assert client.post(path,json=stale).status_code==409
+    assert client.post(path+'-preview?offset=1',json=stale).status_code==409
+    assert client.get(target).json()==before
+    assert client.get(path).json()['revision']==preview['revision']
+
+    refreshed=client.post(path+'-preview',json=body)
+    assert refreshed.status_code==200,refreshed.text
+    current=refreshed.json()
+    assert current['preview_revision']!=first['preview_revision']
+    result=client.post(path,json={**body,'preview_revision':current['preview_revision']})
     assert result.status_code==200,result.text
-    assert result.json()['artists'][0]['id']==identity('A',ident)
+    assert result.json()['artists'][0]['id']==identity('A',latest_id)
     assert sum(a['name']=='A' for a in client.get('/api/browse/artists').json()['items'])==1
     with app.state.factory() as db:
         cache=ArtistCatalog(max_bytes=1)

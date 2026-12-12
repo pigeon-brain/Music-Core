@@ -1,5 +1,6 @@
 import {BrowserEqualizer,eqDefault,type EqualizerState} from './equalizer';
-import {readReplayGain,replayGainMultiplier,replayGainEvent} from './replayGain';
+import {readReplayGain,replayGainForOutput,replayGainMultiplier,replayGainEvent} from './replayGain';
+import {subscribeGainOutput} from './replayGainOutput';
 export type PlaybackToolsState={speed:number;deadline:number|null;finishTrack:boolean;waiting:boolean;ready:boolean;equalizer?:EqualizerState};
 export type PlaybackToolsPatch={speed?:number;minutes?:number;finishTrack?:boolean;equalizer?:{enabled:boolean;bands:number[]}};
 export const initialTools:PlaybackToolsState={speed:1,deadline:null,finishTrack:false,waiting:false,ready:false,equalizer:eqDefault()};
@@ -11,20 +12,51 @@ export class BrowserPlaybackTools {
  private due=0;
  private paused=false;
  private metadata:Record<string,unknown>|null=null;
+ private albumContext=false;
+ private gainPreferences=readReplayGain();
+ private outputId:string|null=null;
+ private fixedLevel:number|null=null;
+ private releaseOutput?:()=>void;
  constructor(private audio:HTMLAudioElement,private owns:()=>boolean,private pause:()=>Promise<unknown>,private changed:(value:PlaybackToolsState)=>void,private failed:(error:unknown)=>void){
   this.eq=new BrowserEqualizer(audio);this.state.equalizer=this.eq.state;
-  window.addEventListener(replayGainEvent,this.normalize);
+  window.addEventListener(replayGainEvent,this.updateGain);
   try{const speed=Number(localStorage.getItem('music-core.playback-speed'));if(speed>=.5&&speed<=2)this.state.speed=speed;}catch{/* Optional preference. */}
   audio.defaultPlaybackRate=this.state.speed;audio.playbackRate=this.state.speed;audio.preservesPitch=true;
-  audio.addEventListener('ended',this.ended);audio.addEventListener('play',this.play);audio.addEventListener('ratechange',this.rate);
+  audio.addEventListener('ended',this.ended);audio.addEventListener('play',this.play);audio.addEventListener('pause',this.unwatchOutput);audio.addEventListener('ratechange',this.rate);
+  this.watchOutput();
   this.publish();
  }
  private publish(){this.changed({...this.state});}
- private normalize=()=>{try{this.eq.normalize(replayGainMultiplier(this.metadata,readReplayGain()));}catch{this.failed(Error('이 출력에서 음량 보정을 적용하지 못했습니다.'));}};
- track(metadata:Record<string,unknown>|null){this.metadata=metadata;this.normalize();}
+ setTrackLevel(multiplier:number|null){
+  this.fixedLevel=multiplier;
+  const level=multiplier??this.replayGain();
+  this.eq.normalize(level,true);
+ }
+ private replayGain(){
+  return replayGainMultiplier(this.metadata,replayGainForOutput(this.gainPreferences,this.outputId),this.albumContext);
+ }
+ private normalize(){
+  if(this.fixedLevel!==null)return;
+  try{this.eq.normalize(this.replayGain());}
+  catch{this.failed(Error('이 출력에서 음량 보정을 적용하지 못했습니다.'));}
+ }
+ private watchOutput(){
+  if(this.releaseOutput||this.audio.paused||!Object.keys(this.gainPreferences.outputs).length)return;
+  this.releaseOutput=subscribeGainOutput(output=>{this.outputId=output?.id??null;this.normalize();});
+ }
+ private unwatchOutput=()=>{this.releaseOutput?.();this.releaseOutput=undefined;this.outputId=null;};
+ private updateGain=()=>{
+  this.gainPreferences=readReplayGain();
+  if(Object.keys(this.gainPreferences.outputs).length)this.watchOutput();
+  else this.unwatchOutput();
+  this.normalize();
+ };
+ track(metadata:Record<string,unknown>|null,albumContext:boolean){
+  this.metadata=metadata;this.albumContext=albumContext;this.normalize();
+ }
  private rate=()=>{this.state.speed=this.audio.playbackRate;this.publish();};
- private play=()=>{this.paused=false;};
- private ended=(event:Event)=>{if(!this.state.deadline||performance.now()<this.due)return;event.stopImmediatePropagation();this.stop();};
+ private play=()=>{this.paused=false;this.watchOutput();};
+ private ended=(event:Event)=>{this.unwatchOutput();if(!this.state.deadline||performance.now()<this.due)return;event.stopImmediatePropagation();this.stop();};
  private stop(){this.cancel();if(!this.owns())return;this.paused=true;void this.pause().catch(error=>{this.audio.pause();this.failed(error);});}
  blocked(){return this.paused;}
  resume(){this.paused=false;}
@@ -41,5 +73,5 @@ export class BrowserPlaybackTools {
   this.publish();return this.state;
  }
  cancel(){clearTimeout(this.timeout);this.timeout=undefined;this.state.deadline=null;this.state.waiting=false;this.state.finishTrack=false;this.publish();}
- dispose(){window.removeEventListener(replayGainEvent,this.normalize);this.eq.dispose();this.cancel();this.audio.removeEventListener('ended',this.ended);this.audio.removeEventListener('play',this.play);this.audio.removeEventListener('ratechange',this.rate);}
+ dispose(){window.removeEventListener(replayGainEvent,this.updateGain);this.unwatchOutput();this.eq.dispose();this.cancel();this.audio.removeEventListener('ended',this.ended);this.audio.removeEventListener('play',this.play);this.audio.removeEventListener('pause',this.unwatchOutput);this.audio.removeEventListener('ratechange',this.rate);}
 }

@@ -24,9 +24,12 @@ def entry(value):
 content = '\n'.join([
     '[Desktop Entry]', 'Type=Application', 'Name=Music Core',
     'Comment=Music player for local files, Music Core and OpenSubsonic',
-    'Exec=' + quoted(folder / 'MusicCore'), 'Icon=' + entry(folder / 'music-core.svg'),
+    # Launchers may look up the first word before expanding literal %%.
+    # Keep the shell program constant and pass the application path as data.
+    'Exec=/bin/sh -c ' + quoted('exec "$@"') + ' music-core ' + quoted(folder / 'MusicCore'),
+    'TryExec=' + entry(folder / 'MusicCore'), 'Icon=' + entry(folder / 'music-core.svg'),
     'Terminal=false', 'Categories=AudioVideo;Audio;Player;',
-    'StartupWMClass=MusicCore', 'StartupNotify=true', '',
+    'StartupWMClass=org.musiccore.desktop', 'StartupNotify=true', '',
 ])
 target = applications / 'org.musiccore.desktop.desktop'
 with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=applications, delete=False) as stream:

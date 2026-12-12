@@ -11,6 +11,30 @@ func scanNormalizeTestTechnical() map[string]any {
 	return map[string]any{"duration": 1.234, "sample_rate": 44100, "bit_depth": nil, "channels": 2, "bitrate": 128000, "codec": "MP3"}
 }
 
+func TestScanLocalNormalizeR128Comments(t *testing.T) {
+	for _, test := range []struct {
+		values []string
+		want   any
+	}{
+		{[]string{"-2816"}, int64(-2816)},
+		{[]string{"+00001"}, int64(1)},
+		{[]string{"-32768"}, int64(-32768)},
+		{[]string{"32767"}, int64(32767)},
+		{[]string{"32768"}, nil},
+		{[]string{"-32769"}, nil},
+		{[]string{"-2.5"}, nil},
+		{[]string{" -1280"}, nil},
+		{[]string{"0000001"}, nil},
+		{[]string{"-2816", "-2816"}, nil},
+	} {
+		raw := &scanLocalRawTags{values: map[string][]string{"R128_TRACK_GAIN": test.values, "R128_ALBUM_GAIN": {"-2048"}}}
+		tags, err := scanLocalNormalize("song.opus", "Synthetic", raw, scanNormalizeTestTechnical())
+		if err != nil || tags["r128_track_gain"] != test.want || tags["r128_album_gain"] != int64(-2048) {
+			t.Errorf("R128 comments %v: %v, %v", test.values, tags, err)
+		}
+	}
+}
+
 func TestScanLocalNormalizeArraysAndAliases(t *testing.T) {
 	raw := &scanLocalRawTags{hasArt: true, values: map[string][]string{
 		"TIT2": {"곡 제목", "second title"}, "TALB": {"태그 앨범"},

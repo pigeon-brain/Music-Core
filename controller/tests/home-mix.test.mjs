@@ -1,12 +1,10 @@
 import 'fake-indexeddb/auto';
-import test,{after} from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {writeFile,rm} from 'node:fs/promises';
-globalThis.window={};
+globalThis.window=new EventTarget();
 const bundle=await build({stdin:{contents:"export * from './src/homeMix';export * from './src/api/playerStore';export * from './src/api/musicProvider';export * from './src/api/directApi';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const file=new URL('../../.local/test-home-mix.mjs',import.meta.url);await writeFile(file,bundle.outputFiles[0].text);after(()=>rm(file,{force:true}));
-const {homeTrackMix,homeAlbumMix,decades,decadeRule,tasteRule,PlayerStore,SubsonicProvider,createDirectApi}=await import(file.href);
+const {homeTrackMix,homeAlbumMix,decades,decadeRule,tasteRule,tasteSort,PlayerStore,SubsonicProvider,createDirectApi}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const track=(id,year=2021,number=1)=>({id,available:true,metadata:{title:id,year,disc_number:1,track_number:number,favorite:true,rating:4},library_id:'test',user_tags:{}});
 
 test('album mix retains complete album and disc order without duplicates or unavailable tracks',async()=>{
@@ -42,4 +40,11 @@ test('direct home mixes and decade picker reuse durable metadata without new net
  const generation=crypto.randomUUID();await provider.store.indexTracks(generation,[track('1991',1991),track('2002',2002)]);await provider.store.set('catalog-index',{generation,count:2,created:Date.now()});
  const api=createDirectApi(provider);assert.deepEqual((await api('/browse/album-facets?years_only=true')).years,[1991,2002]);
  assert.equal((await homeTrackMix(api,true,decadeRule(1990)))[0].id,'1991');assert.equal(calls,0);
+});
+
+test('home listening shortcuts use explicit unplayed and long-unheard favorite rules',()=>{
+ assert.equal(tasteSort('new-unheard'),'added_at');assert.equal(tasteSort('rediscover'),'total_play_count');
+ assert.deepEqual(tasteRule('new-unheard').children.map(c=>[c.field,c.op,c.value]),[['added_at','newer_than_days',30],['total_play_count','eq',0]]);
+ const back=tasteRule('rediscover');assert.deepEqual(back.children[0],{kind:'condition',field:'favorite',op:'eq',value:true});
+ assert.deepEqual(back.children[1].children.map(c=>[c.field,c.op,c.value]),[['total_last_played','older_than_days',90],['total_last_played','missing',undefined]]);
 });

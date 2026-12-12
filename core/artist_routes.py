@@ -1,6 +1,6 @@
 from typing import Literal
 from uuid import UUID
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .models import ArtistIndex
 from .artists import index_asset, parse, project, identity, resolution_context, canonical_id
@@ -35,9 +35,12 @@ class SplitInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     names: list[str] = Field(min_length=2, max_length=30)
     expected_revision: str = Field(min_length=64, max_length=64)
+    preview_revision: str | None = Field(default=None, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
 
     @model_validator(mode='after')
     def valid_names(self):
+        if 'preview_revision' in self.model_fields_set and self.preview_revision is None:
+            raise ValueError('분리 미리보기 정보가 올바르지 않습니다.')
         self.names = [n.strip() for n in self.names]
         if any(not n or len(n)>500 for n in self.names) or len({normalize(n) for n in self.names}) != len(self.names):
             raise ValueError('서로 다른 아티스트 이름을 입력하세요.')
@@ -119,29 +122,84 @@ def install_artist_routes(app, auth, admin, session, accessible_asset, allowed_i
             TrackArtist.asset_id.in_(assets)).distinct()))
         return dict(tracks=len(assets),names=sorted(names),revision=revision(db,assets))
 
+    def plan_split(db, actor, artist_id, body, *, apply=False, offset=0):
+        artist_id = str(canonical_id(db, artist_id))
+        assets = targets(db, actor, artist_id)
+        if apply:
+            # Lock scalar source IDs without loading raw metadata for the whole artist.
+            list(db.scalars(select(FileAsset.id).where(FileAsset.id.in_(assets)).order_by(FileAsset.id).with_for_update()))
+            if assets != targets(db, actor, artist_id):
+                raise HTTPException(409, '아티스트 정보가 변경됐습니다. 다시 열어 주세요.')
+        current_revision = revision(db, assets)
+        if not assets or current_revision != body.expected_revision:
+            raise HTTPException(409, '아티스트 정보가 변경됐습니다. 다시 열어 주세요.')
+        identified = resolution_context(db)[1]
+        artists = []
+        for name in body.names:
+            mbid = identified.get(normalize(name))
+            artists.append(dict(id=identity(name, mbid), name=name, musicbrainz_id=mbid))
+        if len({artist['id'] for artist in artists}) != len(artists):
+            raise HTTPException(422, '서로 다른 이름이 같은 아티스트로 연결됩니다. 분리할 이름을 확인해 주세요.')
+        plan = [2, artist_id, current_revision, [[artist['name'], artist['musicbrainz_id']] for artist in artists]]
+        preview_revision = hashlib.sha256(json.dumps(plan, ensure_ascii=False).encode()).hexdigest()
+        if body.preview_revision is not None and body.preview_revision != preview_revision:
+            raise HTTPException(409, '아티스트 정보가 변경됐습니다. 다시 열어 주세요.')
+        items = []
+        selected = assets if apply else assets[offset:offset+20]
+        for start in range(0, len(selected), 100):
+            batch = selected[start:start+100]
+            rows = db.execute(select(FileAsset, ArtistIndex).join(ArtistIndex, FileAsset.id == ArtistIndex.asset_id)
+                .where(FileAsset.id.in_(batch)).order_by(FileAsset.id)).all()
+            if len(rows) != len(batch):
+                raise HTTPException(409, '아티스트 색인을 다시 확인하세요.')
+            for asset, row in rows:
+                before = row.values['artist_credits']
+                occupied = {(c['role'], c['id']) for c in before if c['id'] != artist_id}
+                credits = []
+                for credit in before:
+                    role = credit['role']
+                    if credit['id'] != artist_id:
+                        credits.append(dict(name=credit['name'], role=role, musicbrainz_id=credit['musicbrainz_id']))
+                        continue
+                    for artist in artists:
+                        key = (role, artist['id'])
+                        if key not in occupied:
+                            occupied.add(key)
+                            credits.append(dict(name=artist['name'], role=role, musicbrainz_id=artist['musicbrainz_id']))
+                if len(credits) > 100:
+                    raise HTTPException(422, '한 곡의 참여자는 100명까지 지정할 수 있습니다.')
+                if apply:
+                    index_asset(db, asset, override_change=True, override=credits, expected=row.version)
+                else:
+                    # Match the effective credits that index_asset will store.
+                    positions = {}
+                    after = []
+                    for credit in credits:
+                        role = credit['role']
+                        position = positions.get(role, 0)
+                        positions[role] = position + 1
+                        after.append(dict(**credit, position=position, source='manual',
+                                          id=identity(credit['name'], credit['musicbrainz_id'])))
+                    if row.override == credits:
+                        after = before
+                    items.append(dict(id=asset.id, title=asset.tags.get('title') or '', manual=row.override is not None,
+                                      before=before, after=after))
+        if not apply:
+            return dict(total=len(assets), items=items, page_size=20, preview_revision=preview_revision)
+        db.commit()
+        return dict(tracks=len(assets), artists=[dict(id=a['id'], name=a['name']) for a in artists])
+
+    @app.post('/api/browse/artists/{artist_id}/split-preview')
+    def split_preview(artist_id: UUID, body: SplitInput, offset: int=Query(default=0, ge=0),
+                      actor=Depends(admin), db=Depends(session)):
+        return plan_split(db, actor, artist_id, body, offset=offset)
+
     @app.post('/api/browse/artists/{artist_id}/split')
     def split(artist_id: UUID, body: SplitInput, actor=Depends(admin), db=Depends(session)):
-        artist_id=canonical_id(db,artist_id)
-        identified=resolution_context(db)[1]
-        assets=targets(db,actor,artist_id)
-        # Lock scalar source IDs without loading raw metadata for the whole
-        # artist. Subsequent edits hydrate at most 100 source rows at a time.
-        list(db.scalars(select(FileAsset.id).where(FileAsset.id.in_(assets)).order_by(FileAsset.id).with_for_update()))
-        if not assets or revision(db,assets)!=body.expected_revision:
-            raise HTTPException(409,'아티스트 정보가 변경됐습니다. 분리 화면을 다시 열어 주세요.')
-        for start in range(0,len(assets),100):
-            for asset in db.scalars(select(FileAsset).where(FileAsset.id.in_(assets[start:start+100]))):
-                row=db.get(ArtistIndex,asset.id)
-                if row is None: raise HTTPException(409,'아티스트 색인을 다시 확인하세요.')
-                credits=[]
-                for c in row.values['artist_credits']:
-                    names=body.names if c['id']==str(artist_id) else [c['name']]
-                    for name in names:
-                        credits.append(dict(name=name,role=c['role'],musicbrainz_id=identified.get(normalize(name)) if c['id']==str(artist_id) else c['musicbrainz_id']))
-                if len(credits)>100: raise HTTPException(422,'한 곡의 참여자는 100명까지 지정할 수 있습니다.')
-                index_asset(db,asset,override_change=True,override=credits,expected=row.version)
-        db.commit()
-        return dict(tracks=len(assets),artists=[dict(id=identity(n,identified.get(normalize(n))),name=n) for n in body.names])
+        if body.preview_revision is None:
+            raise HTTPException(422, '아티스트 분리 미리보기를 먼저 확인해 주세요.')
+        return plan_split(db, actor, artist_id, body, apply=True)
+
     @app.get('/api/assets/{asset_id}/artists')
     def read(asset_id: UUID, actor=Depends(auth), db=Depends(session)):
         asset = accessible_asset(db, actor, str(asset_id))

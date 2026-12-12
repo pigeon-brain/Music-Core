@@ -4,22 +4,26 @@ package main
 // core/album_groups.py. The caller owns the library lock and commit. Originals,
 // recording IDs, listening history and source manual state are never replaced.
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"golang.org/x/text/unicode/norm"
 )
 
-func scanReconcileLocal(ctx context.Context, tx pgx.Tx, library string, doAlbums bool) (map[string]any, error) {
+func scanReconcileLocal(ctx context.Context, tx pgx.Tx, library string, doAlbums bool, fs *scanLocalFS) (map[string]any, error) {
 	result := map[string]any{}
 	if doAlbums {
-		groups, err := scanReconcileAlbums(ctx, tx, library)
+		groups, err := scanReconcileAlbumsWithFS(ctx, tx, library, fs)
 		if err != nil {
 			return nil, err
 		}
@@ -33,13 +37,167 @@ func scanReconcileLocal(ctx context.Context, tx pgx.Tx, library string, doAlbums
 	return result, nil
 }
 
+// Refresh previously scanned files from stored tags. File bytes and timestamps
+// are untouched, and the normal artist index builder preserves manual edits.
+func scanBackfillArtistTags(ctx context.Context, tx pgx.Tx, library string, policy artistNamePolicy, includeRoleTags bool) (int, error) {
+	type asset struct {
+		ID        string
+		Tags, Raw json.RawMessage
+	}
+	const batchSize = 250
+	roleKeys := []string{}
+	if includeRoleTags {
+		roleKeys = scanExtraArtistTagKeys
+	}
+	processed := 0
+	cursor := ""
+	for {
+		rows, err := tx.Query(ctx, `
+SELECT a.id,a.tags,a.raw_tags FROM file_assets a
+WHERE a.library_id=$1 AND a.id>$2
+ORDER BY a.id LIMIT $3`, library, cursor, batchSize)
+		if err != nil {
+			return 0, err
+		}
+		batch, err := pgx.CollectRows(rows, pgx.RowToStructByPos[asset])
+		if err != nil {
+			return 0, err
+		}
+		for _, item := range batch {
+			cursor = item.ID
+			if !bytes.HasPrefix(bytes.TrimSpace(item.Raw), []byte("{")) {
+				continue
+			}
+			var tags, raw map[string]any
+			if err = tracksDecode(item.Tags, &tags); err != nil {
+				return 0, err
+			}
+			if err = tracksDecode(item.Raw, &raw); err != nil {
+				return 0, err
+			}
+			if !scanArtistBackfillNeeded(raw, roleKeys) {
+				continue
+			}
+			if err = scanIndexArtists(ctx, tx, item.ID, library, tags, raw, policy); err != nil {
+				return 0, err
+			}
+			if err = scanRefreshCatalog(ctx, tx, item.ID, tags); err != nil {
+				return 0, err
+			}
+			processed++
+		}
+		if len(batch) < batchSize {
+			return processed, nil
+		}
+	}
+}
+
+// Decode legacy JSON in Go because PostgreSQL JSON functions reject stored
+// escape sequences such as U+0000 even when they are in unrelated tags.
+func scanArtistBackfillNeeded(raw map[string]any, roleKeys []string) bool {
+	for name, value := range raw {
+		if slices.Contains(roleKeys, strings.ToLower(name)) {
+			return true
+		}
+		if !slices.Contains(scanArtistSlotTagKeys, strings.ToLower(norm.NFKC.String(name))) {
+			continue
+		}
+		values, ok := value.([]any)
+		if !ok {
+			values = []any{value}
+		}
+		for _, slot := range values {
+			text, ok := slot.(string)
+			if !ok || strings.Trim(text, scanArtistSlotWhitespace) == "" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Old scans already stored the Xiph comments. Project only matching assets and
+// preserve the raw tags, file identity and the rest of the catalog metadata.
+func scanBackfillR128Tags(ctx context.Context, tx pgx.Tx, library string) (int64, error) {
+	type asset struct {
+		ID  string
+		Raw json.RawMessage
+	}
+	type projection struct {
+		ID    string           `json:"id"`
+		Gains map[string]int64 `json:"gains"`
+	}
+	const batchSize = 250
+	var updated int64
+	cursor := ""
+	for {
+		rows, err := tx.Query(ctx, `
+SELECT id,raw_tags FROM file_assets
+WHERE library_id=$1 AND id>$2
+ORDER BY id LIMIT $3`, library, cursor, batchSize)
+		if err != nil {
+			return 0, err
+		}
+		batch, err := pgx.CollectRows(rows, pgx.RowToStructByPos[asset])
+		if err != nil {
+			return 0, err
+		}
+		projections := make([]projection, 0, len(batch))
+		for _, item := range batch {
+			cursor = item.ID
+			if !bytes.HasPrefix(bytes.TrimSpace(item.Raw), []byte("{")) {
+				continue
+			}
+			var raw map[string]json.RawMessage
+			if err := json.Unmarshal(item.Raw, &raw); err != nil {
+				return 0, err
+			}
+			gains := map[string]int64{}
+			for _, key := range scanLocalR128Keys {
+				var values []string
+				var matches int
+				for name, value := range raw {
+					if strings.EqualFold(name, key) {
+						matches++
+						if json.Unmarshal(value, &values) != nil {
+							values = nil
+						}
+					}
+				}
+				if gain, valid := scanLocalR128Gain(values); matches == 1 && valid {
+					gains[key] = gain
+				}
+			}
+			if len(gains) != 0 {
+				projections = append(projections, projection{ID: item.ID, Gains: gains})
+			}
+		}
+		if len(projections) != 0 {
+			result, err := tx.Exec(ctx, `
+UPDATE file_assets a SET tags=a.tags||p.gains
+FROM jsonb_to_recordset($1::jsonb) AS p(id varchar,gains jsonb)
+WHERE a.id=p.id AND NOT a.tags @> p.gains`, projections)
+			if err != nil {
+				return 0, err
+			}
+			updated += result.RowsAffected()
+		}
+		if len(batch) < batchSize {
+			return updated, nil
+		}
+	}
+}
+
 type scanLocalArtistResolution struct {
 	known, literal map[string]bool
 	identified     map[string]string
 }
 
-var scanLocalArtistAmbiguous = regexp.MustCompile(`(?i)^(?:` + scanArtistWhitespace + `+&` + scanArtistWhitespace + `+|[,，]` + scanArtistWhitespace + `+|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
-var scanLocalArtistContextAmbiguous = regexp.MustCompile(`(?i)(?:` + scanArtistWhitespace + `+&` + scanArtistWhitespace + `+|,` + scanArtistWhitespace + `+|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
+// Compact joiners are ambiguous until every component is independently known.
+// Use the same joiner set for context discovery so a combined name cannot
+// establish itself as evidence. Structured names and explicit IDs stay literal.
+var scanLocalArtistAmbiguous = regexp.MustCompile(`(?i)^(?:` + scanArtistWhitespace + `*[&＆]` + scanArtistWhitespace + `*|[,，;；]` + scanArtistWhitespace + `*|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
+var scanLocalArtistContextAmbiguous = regexp.MustCompile(`(?i)(?:[&＆,，;；]|` + scanArtistWhitespace + `+with` + scanArtistWhitespace + `+)`)
 
 func scanLocalArtistParts(name string, known map[string]bool) []string {
 	if explicit := scanArtistSplit(name); len(explicit) > 1 {
@@ -90,6 +248,10 @@ type scanLocalArtistStoredCredit struct {
 	mbid                        *string
 }
 
+func scanLocalArtistDerived(source string) bool {
+	return source == "split_tag" || source == "identified_name"
+}
+
 func scanLocalResolutionContext(ctx context.Context, tx pgx.Tx, excludeAsset string) (scanLocalArtistResolution, []scanLocalArtistStoredCredit, error) {
 	resolution := scanLocalArtistResolution{known: map[string]bool{}, literal: map[string]bool{}, identified: map[string]string{}}
 	rows, err := tx.Query(ctx, `SELECT t.asset_id,t.credited_name,t.source,t.artist_id,a.musicbrainz_id FROM track_artists t JOIN artists a ON a.id=t.artist_id WHERE ($1='' OR t.asset_id<>$1) ORDER BY t.asset_id,t.role,t.position`, excludeAsset)
@@ -105,11 +267,15 @@ func scanLocalResolutionContext(ctx context.Context, tx pgx.Tx, excludeAsset str
 			return resolution, nil, err
 		}
 		credits = append(credits, c)
+		// Inference cannot supply the independent evidence that keeps it valid.
+		if scanLocalArtistDerived(c.source) {
+			continue
+		}
 		key := normalized(c.name)
-		if c.source == "artists_tag" || c.source == "manual" || c.mbid != nil && *c.mbid != "" && c.source != "identified_name" {
+		if c.source == "artists_tag" || c.source == "manual" || c.mbid != nil && *c.mbid != "" {
 			resolution.literal[key] = true
 		}
-		if c.source != "identified_name" && c.source != "split_tag" && c.mbid != nil && *c.mbid != "" {
+		if c.mbid != nil && *c.mbid != "" {
 			if identified[key] == nil {
 				identified[key] = map[string]bool{}
 			}
@@ -150,31 +316,39 @@ func scanLocalArtistProject(credits []any, tags map[string]any, issues any) map[
 	return values
 }
 
-func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow, resolution scanLocalArtistResolution) (*scanArtistIndexRow, bool, error) {
+func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexRow, resolution scanLocalArtistResolution, policies ...artistNamePolicy) (*scanArtistIndexRow, bool, error) {
+	var policy artistNamePolicy
+	if len(policies) > 0 {
+		policy = policies[0]
+	}
 	forced := *old
 	forced.SourceHash = ""
-	next, _, err := scanBuildArtistIndex(tags, raw, &forced)
+	next, _, err := scanBuildArtistIndex(tags, raw, &forced, policy)
 	if err != nil {
 		return nil, false, err
 	}
-	if old.Override == nil && next.FileCredits["evidence"] == nil {
+	if old.Override == nil {
+		// Online evidence protects credited names and explicit IDs. Other roles
+		// may still inherit an unambiguous identity, as with plain file credits.
+		hasEvidence := next.FileCredits["evidence"] != nil
 		credits, ok := next.Values["artist_credits"].([]any)
 		if !ok {
 			return nil, false, errors.New("invalid artist credit projection")
 		}
 		resolved, positions := []any{}, map[string]int{}
+		issues, _ := next.Values["artist_credit_issues"].([]any)
 		for _, item := range credits {
 			c := item.(map[string]any)
 			name := c["name"].(string)
 			role := c["role"].(string)
 			parts := []string{name}
-			if c["musicbrainz_id"] == nil && c["source"] != "artists_tag" && !resolution.literal[normalized(name)] {
+			if !hasEvidence && c["musicbrainz_id"] == nil && c["source"] != "artists_tag" && !resolution.literal[normalized(name)] && !policy.literal(name) {
 				parts = scanLocalArtistParts(name, resolution.known)
 			}
 			for _, part := range parts {
 				v := scanArtistCopy(c).(map[string]any)
 				ident := c["musicbrainz_id"]
-				if ident == nil {
+				if ident == nil && !scanArtistHasIDMismatch(issues, role) {
 					if id := resolution.identified[normalized(part)]; id != "" {
 						ident = id
 					}
@@ -192,12 +366,20 @@ func scanLocalResolveArtistIndex(tags, raw map[string]any, old *scanArtistIndexR
 				resolved = append(resolved, v)
 			}
 		}
+		evidence, hasProjection := next.Values["artist_evidence"]
 		next.Values = scanLocalArtistProject(resolved, tags, next.Values["artist_credit_issues"])
+		if hasProjection {
+			next.Values["artist_evidence"] = evidence
+		}
 	}
 	before, err := scanArtistHash([]any{old.Values, old.FileCredits})
-	if err != nil { return nil, false, err }
+	if err != nil {
+		return nil, false, err
+	}
 	after, err := scanArtistHash([]any{next.Values, next.FileCredits})
-	if err != nil { return nil, false, err }
+	if err != nil {
+		return nil, false, err
+	}
 	if before == after {
 		return old, false, nil
 	}
@@ -219,10 +401,11 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 		if c.source == "manual" {
 			manual[c.artist] = true
 		}
-		if c.source == "identified_name" && resolution.identified[key] != ident || ident == "" && resolution.identified[key] != "" {
+		// The compound spelling only survives in the file credits after a split.
+		// A component with an inferred MBID is stored as identified_name.
+		if scanLocalArtistDerived(c.source) || ident == "" && resolution.identified[key] != "" {
 			candidates[c.asset] = true
-		}
-		if ident == "" && c.source != "artists_tag" && !resolution.literal[key] && len(scanLocalArtistParts(c.name, resolution.known)) > 1 {
+		} else if ident == "" && c.source != "artists_tag" && !resolution.literal[key] && len(scanLocalArtistParts(c.name, resolution.known)) > 1 {
 			candidates[c.asset] = true
 		}
 	}
@@ -231,6 +414,9 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
+	policies := map[string]artistNamePolicy{}
+	unresolved := map[string]bool{}
+	changedLibraries := map[string]bool{}
 	changed := 0
 	for _, asset := range ids {
 		var library, track string
@@ -257,9 +443,27 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 		if old.Override != nil {
 			continue
 		}
-		next, modified, e := scanLocalResolveArtistIndex(tags, raw, old, resolution)
+		policy, loaded := policies[library]
+		if !loaded {
+			policy, err = readArtistNamePolicy(ctx, tx, library)
+			if err != nil {
+				return changed, err
+			}
+			policies[library] = policy
+		}
+		next, modified, e := scanLocalResolveArtistIndex(tags, raw, old, resolution, policy)
 		if e != nil {
 			return changed, e
+		}
+		issues, _ := next.Values["artist_credit_issues"].([]any)
+		if len(issues) > 0 {
+			credits, _ := next.Values["artist_credits"].([]any)
+			for _, item := range credits {
+				credit := item.(map[string]any)
+				if credit["musicbrainz_id"] == nil && scanArtistHasIDMismatch(issues, credit["role"].(string)) {
+					unresolved[credit["id"].(string)] = true
+				}
+			}
 		}
 		if !modified {
 			continue
@@ -270,6 +474,7 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 		if err = scanRefreshCatalog(ctx, tx, asset, tags); err != nil {
 			return changed, err
 		}
+		changedLibraries[library] = true
 		changed++
 	}
 	// Redirect only unambiguous names; every manually credited identity remains.
@@ -284,7 +489,7 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 			rows.Close()
 			return changed, err
 		}
-		if ident := resolution.identified[key]; ident != "" && !manual[id] {
+		if ident := resolution.identified[key]; ident != "" && !manual[id] && !unresolved[id] {
 			redirects[id] = scanArtistIdentity(name, ident)
 		}
 	}
@@ -327,6 +532,13 @@ func scanReconcileArtists(ctx context.Context, tx pgx.Tx) (int, error) {
 		}
 	}
 	if changed > 0 {
+		libraries := make([]string, 0, len(changedLibraries))
+		for library := range changedLibraries {
+			libraries = append(libraries, library)
+		}
+		if _, err = tx.Exec(ctx, `UPDATE libraries SET catalog_revision=catalog_revision+1 WHERE id=ANY($1::varchar[])`, libraries); err != nil {
+			return changed, err
+		}
 		if _, err = tx.Exec(ctx, `UPDATE playback_sessions SET version=version+1,queue_version=queue_version+1`); err != nil {
 			return changed, err
 		}
@@ -398,6 +610,11 @@ type scanLocalAlbumItem struct {
 	tags                                              map[string]any
 }
 
+const (
+	scanLocalEditionGroupPrefix = "mbr1:"
+	albumManualEditionPrefix    = "manual-edition-v1:"
+)
+
 func scanLocalAlbumStrings(value any) ([]string, error) {
 	if value == nil {
 		return []string{}, nil
@@ -420,7 +637,69 @@ func scanLocalAlbumStrings(value any) ([]string, error) {
 	return out, nil
 }
 
+func scanLocalMusicBrainzReleaseID(value any) string {
+	values, err := scanLocalAlbumStrings(value)
+	if err != nil {
+		return ""
+	}
+	var edition string
+	for _, raw := range values {
+		id := strings.ToLower(raw)
+		if !validUUID(id) || len(strings.ReplaceAll(id, "-", "")) != 32 ||
+			id == "00000000-0000-0000-0000-000000000000" || (edition != "" && edition != id) {
+			return ""
+		}
+		edition = id
+	}
+	return edition
+}
+
+func scanLocalProtectExistingAlbum(ctx context.Context, tx pgx.Tx, release string) (bool, error) {
+	var protected bool
+	err := tx.QueryRow(ctx, `SELECT
+ starts_with(g.grouping_key,$2)
+ OR EXISTS(SELECT 1 FROM album_user_state WHERE release_id=g.id)
+ OR EXISTS(SELECT 1 FROM artwork_states WHERE release_id=g.id)
+ OR EXISTS(SELECT 1 FROM artwork_overrides WHERE release_id=g.id)
+ OR EXISTS(SELECT 1 FROM release_redirects WHERE source_id=g.id OR target_id=g.id)
+FROM releases g WHERE g.id=$1 FOR UPDATE OF g`, release, albumManualEditionPrefix).Scan(&protected)
+	if err != nil || protected {
+		return protected, err
+	}
+	rows, err := tx.Query(ctx, `SELECT DISTINCT f.tags->'musicbrainz_release_id'
+FROM release_tracks t JOIN file_assets f ON f.release_track_id=t.id WHERE t.release_id=$1`, release)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	var edition string
+	for rows.Next() {
+		var raw json.RawMessage
+		var tags any
+		if err = rows.Scan(&raw); err != nil {
+			return false, err
+		}
+		if len(raw) > 0 {
+			if err = tracksDecode(raw, &tags); err != nil {
+				return false, err
+			}
+		}
+		id := scanLocalMusicBrainzReleaseID(tags)
+		if id != "" {
+			if edition != "" && edition != id {
+				return true, nil
+			}
+			edition = id
+		}
+	}
+	return false, rows.Err()
+}
+
 func scanReconcileAlbums(ctx context.Context, tx pgx.Tx, library string) (map[string]any, error) {
+	return scanReconcileAlbumsWithFS(ctx, tx, library, nil)
+}
+
+func scanReconcileAlbumsWithFS(ctx context.Context, tx pgx.Tx, library string, fs *scanLocalFS) (map[string]any, error) {
 	report := map[string]any{"merged": 0, "duplicates": 0, "deferred": 0, "conflicts": 0, "ambiguous": 0}
 	var rootName, identity string
 	if err := tx.QueryRow(ctx, `SELECT root,root_identity FROM libraries WHERE id=$1`, library).Scan(&rootName, &identity); err != nil {
@@ -429,87 +708,169 @@ func scanReconcileAlbums(ctx context.Context, tx pgx.Tx, library string) (map[st
 	if strings.HasPrefix(rootName, "navidrome:") || strings.HasPrefix(rootName, "subsonic:") {
 		return report, nil
 	}
-	root, err := openLocalScanRoot(rootName, identity)
+	var root *scanLocalRoot
+	check := func(operation func() error) error {
+		if fs == nil {
+			return operation()
+		}
+		return fs.call(ctx, func(*scanLocalRoot) error { return operation() })
+	}
+	err := check(func() error {
+		var err error
+		root, err = openLocalScanRoot(rootName, identity)
+		if fs != nil && root != nil {
+			fs.extraRoots = append(fs.extraRoots, root)
+		}
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
-	defer root.close()
-	rows, err := tx.Query(ctx, `SELECT a.id,a.release_track_id,t.release_id,a.relative_path,a.content_hash,a.size,a.mtime_ns,a.catalog_duplicate,jsonb_build_object('album',a.tags::jsonb->'album','album_artist',a.tags::jsonb->'album_artist','year',a.tags::jsonb->'year','musicbrainz_release_id',a.tags::jsonb->'musicbrainz_release_id','codec',a.tags::jsonb->'codec','disc_number',a.tags::jsonb->'disc_number','track_number',a.tags::jsonb->'track_number','title',a.tags::jsonb->'title') FROM file_assets a JOIN release_tracks t ON t.id=a.release_track_id LEFT JOIN remote_assets r ON r.asset_id=a.id WHERE a.library_id=$1 AND a.status='available' AND r.asset_id IS NULL ORDER BY a.relative_path,a.id`, library)
-	if err != nil {
+	if fs == nil {
+		defer root.close()
+	}
+	// Release each bounded result before checking files. Storage latency must
+	// not hold a PostgreSQL statement open while the server is sending rows.
+	if _, err = tx.Exec(ctx, `DECLARE scan_local_album_rows NO SCROLL CURSOR FOR
+SELECT a.id,a.release_track_id,t.release_id,a.relative_path,a.content_hash,a.size,a.mtime_ns,a.catalog_duplicate,a.status,g.grouping_key,
+       jsonb_build_object('album',a.tags::jsonb->'album','album_artist',a.tags::jsonb->'album_artist',
+                          'year',a.tags::jsonb->'year','musicbrainz_release_id',a.tags::jsonb->'musicbrainz_release_id',
+                          'codec',a.tags::jsonb->'codec','disc_number',a.tags::jsonb->'disc_number',
+                          'track_number',a.tags::jsonb->'track_number','title',a.tags::jsonb->'title')
+FROM file_assets a
+JOIN release_tracks t ON t.id=a.release_track_id
+JOIN releases g ON g.id=t.release_id
+LEFT JOIN remote_assets r ON r.asset_id=a.id
+WHERE a.library_id=$1 AND r.asset_id IS NULL
+ORDER BY a.relative_path,a.id`, pgx.QueryExecModeExec, library); err != nil {
 		return nil, err
 	}
+	type albumInput struct {
+		item        scanLocalAlbumItem
+		tags        json.RawMessage
+		status      string
+		groupingKey string
+	}
+	const pageSize = 256
+	fetch := fmt.Sprintf("FETCH FORWARD %d FROM scan_local_album_rows", pageSize)
+	page := make([]albumInput, 0, pageSize)
 	families := map[string][]scanLocalAlbumItem{}
 	memberships := map[string]map[string]bool{}
+	knownEdition := map[string]string{}
+	mixedEdition := map[string]bool{}
+	editionGroup := map[string]bool{}
+	manualEdition := map[string]bool{}
 	order := []string{}
-	for rows.Next() {
-		var item scanLocalAlbumItem
-		var tagsRaw json.RawMessage
-		if err = rows.Scan(&item.id, &item.track, &item.release, &item.relative, &item.digest, &item.size, &item.mtime, &item.hidden, &tagsRaw); err != nil {
-			rows.Close()
+	for {
+		rows, err := tx.Query(ctx, fetch)
+		if err != nil {
 			return nil, err
 		}
-		info, e := scanReconcileStat(root, item.relative)
-		if e != nil {
-			report["deferred"] = report["deferred"].(int) + 1
-			continue
-		}
-		size, mtime := scanLocalStat(info)
-		if size != item.size || mtime != item.mtime {
-			report["deferred"] = report["deferred"].(int) + 1
-			continue
-		}
-		if err = tracksDecode(tagsRaw, &item.tags); err != nil {
-			rows.Close()
+		page, err = pgx.AppendRows(page[:0], rows, func(row pgx.CollectableRow) (albumInput, error) {
+			var input albumInput
+			item := &input.item
+			err := row.Scan(&item.id, &item.track, &item.release, &item.relative, &item.digest,
+				&item.size, &item.mtime, &item.hidden, &input.status, &input.groupingKey, &input.tags)
+			return input, err
+		})
+		if err != nil {
 			return nil, err
 		}
-		album, _ := item.tags["album"].(string)
-		artists, e := scanLocalAlbumStrings(item.tags["album_artist"])
-		if e != nil {
-			rows.Close()
-			return nil, e
+		for _, input := range page {
+			if err = ctx.Err(); err != nil {
+				return nil, err
+			}
+			item := input.item
+			editionGroup[item.release] = strings.HasPrefix(input.groupingKey, scanLocalEditionGroupPrefix)
+			manualEdition[item.release] = strings.HasPrefix(input.groupingKey, albumManualEditionPrefix)
+			if err = tracksDecode(input.tags, &item.tags); err != nil {
+				return nil, err
+			}
+			edition := scanLocalMusicBrainzReleaseID(item.tags["musicbrainz_release_id"])
+			// A retag can no longer implicitly transfer a track out of the
+			// MusicBrainz edition in which it was initially registered.
+			if editionGroup[item.release] && (edition == "" ||
+				!strings.HasPrefix(input.groupingKey, scanLocalEditionGroupPrefix+strings.ReplaceAll(edition, "-", "")+":")) {
+				mixedEdition[item.release] = true
+			}
+			if edition != "" {
+				mixedEdition[item.release] = mixedEdition[item.release] ||
+					(knownEdition[item.release] != "" && knownEdition[item.release] != edition)
+				knownEdition[item.release] = edition
+			}
+			// Missing files can still establish that a legacy album contains
+			// multiple editions. They cannot participate in a merge.
+			if input.status != "available" {
+				continue
+			}
+			var info os.FileInfo
+			e := check(func() error {
+				var err error
+				info, err = scanReconcileStat(root, item.relative)
+				return err
+			})
+			if errors.Is(e, context.DeadlineExceeded) || errors.Is(e, context.Canceled) {
+				return nil, e
+			}
+			if e != nil {
+				report["deferred"] = report["deferred"].(int) + 1
+				continue
+			}
+			size, mtime := scanLocalStat(info)
+			if size != item.size || mtime != item.mtime {
+				report["deferred"] = report["deferred"].(int) + 1
+				continue
+			}
+			album, _ := item.tags["album"].(string)
+			artists, e := scanLocalAlbumStrings(item.tags["album_artist"])
+			if e != nil {
+				return nil, e
+			}
+			mbids, e := scanLocalAlbumStrings(item.tags["musicbrainz_release_id"])
+			if e != nil {
+				return nil, e
+			}
+			if edition != "" {
+				mbids = []string{edition}
+			}
+			for i := range artists {
+				artists[i] = normalized(artists[i])
+			}
+			sort.Strings(artists)
+			sort.Strings(mbids)
+			// The canonical encoder accepts JSON arrays ([]any), not Go []string.
+			// Keep order and empty values intact when constructing the family key.
+			artistValues, mbidValues := make([]any, len(artists)), make([]any, len(mbids))
+			for i, value := range artists {
+				artistValues[i] = value
+			}
+			for i, value := range mbids {
+				mbidValues[i] = value
+			}
+			key, e := pythonCompactJSON([]any{scanLocalAlbumFolder(item.relative, album, item.tags["disc_number"]), normalized(album), artistValues, item.tags["year"], mbidValues, item.tags["codec"]})
+			if e != nil {
+				return nil, e
+			}
+			if _, exists := families[key]; !exists {
+				order = append(order, key)
+			}
+			families[key] = append(families[key], item)
+			if memberships[item.release] == nil {
+				memberships[item.release] = map[string]bool{}
+			}
+			memberships[item.release][key] = true
 		}
-		mbids, e := scanLocalAlbumStrings(item.tags["musicbrainz_release_id"])
-		if e != nil {
-			rows.Close()
-			return nil, e
+		if len(page) < pageSize {
+			break
 		}
-		for i := range artists {
-			artists[i] = normalized(artists[i])
-		}
-		sort.Strings(artists)
-		sort.Strings(mbids)
-		// The canonical encoder accepts JSON arrays ([]any), not Go []string.
-		// Keep order and empty values intact when constructing the family key.
-		artistValues, mbidValues := make([]any, len(artists)), make([]any, len(mbids))
-		for i, value := range artists {
-			artistValues[i] = value
-		}
-		for i, value := range mbids {
-			mbidValues[i] = value
-		}
-		key, e := pythonCompactJSON([]any{scanLocalAlbumFolder(item.relative, album, item.tags["disc_number"]), normalized(album), artistValues, item.tags["year"], mbidValues, item.tags["codec"]})
-		if e != nil {
-			rows.Close()
-			return nil, e
-		}
-		if _, exists := families[key]; !exists {
-			order = append(order, key)
-		}
-		families[key] = append(families[key], item)
-		if memberships[item.release] == nil {
-			memberships[item.release] = map[string]bool{}
-		}
-		memberships[item.release][key] = true
 	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
+	if _, err = tx.Exec(ctx, `CLOSE scan_local_album_rows`); err != nil {
 		return nil, err
 	}
-	if err = root.validate(); err != nil {
+	if err = check(root.validate); err != nil {
 		return nil, err
 	}
-	rows, err = tx.Query(ctx, `SELECT source_id FROM release_redirects`)
+	rows, err := tx.Query(ctx, `SELECT source_id FROM release_redirects`)
 	if err != nil {
 		return nil, err
 	}
@@ -535,10 +896,17 @@ func scanReconcileAlbums(ctx context.Context, tx pgx.Tx, library string) (map[st
 			rids[item.release] = true
 		}
 		ambiguous := false
+		legacyCount := 0
 		if len(rids) > 1 {
 			for rid := range rids {
-				ambiguous = ambiguous || len(memberships[rid]) > 1
+				ambiguous = ambiguous || manualEdition[rid] || mixedEdition[rid] || len(memberships[rid]) > 1
+				if !editionGroup[rid] {
+					legacyCount++
+				}
 			}
+			// A new edition release may join one unambiguous legacy album,
+			// but it cannot cause two legacy album identities to coalesce.
+			ambiguous = ambiguous || (legacyCount > 1 && legacyCount < len(rids))
 		}
 		if ambiguous {
 			report["ambiguous"] = report["ambiguous"].(int) + 1
@@ -568,6 +936,9 @@ func scanReconcileAlbums(ctx context.Context, tx pgx.Tx, library string) (map[st
 			return chosen
 		}
 		sort.Slice(ids, func(i, j int) bool {
+			if legacyCount == 1 && editionGroup[ids[i]] != editionGroup[ids[j]] {
+				return !editionGroup[ids[i]]
+			}
 			if redirected[ids[i]] != redirected[ids[j]] {
 				return !redirected[ids[i]]
 			}
@@ -626,12 +997,17 @@ func scanReconcileAlbums(ctx context.Context, tx pgx.Tx, library string) (map[st
 			}
 		}
 		for _, source := range ids[1:] {
-			if _, err = tx.Exec(ctx, `INSERT INTO release_redirects(source_id,target_id) SELECT $1,$2 WHERE NOT EXISTS(SELECT 1 FROM file_assets a JOIN release_tracks t ON t.id=a.release_track_id WHERE t.release_id=$1 AND a.status='available') ON CONFLICT(source_id) DO UPDATE SET target_id=EXCLUDED.target_id`, source, target); err != nil {
+			if _, err = tx.Exec(ctx, `WITH redirect AS (SELECT $1::varchar AS source_id,$2::varchar AS target_id)
+ INSERT INTO release_redirects(source_id,target_id)
+ SELECT source_id,target_id FROM redirect WHERE NOT EXISTS(
+   SELECT 1 FROM file_assets a JOIN release_tracks t ON t.id=a.release_track_id
+   WHERE t.release_id=redirect.source_id AND a.status='available'
+ ) ON CONFLICT(source_id) DO UPDATE SET target_id=EXCLUDED.target_id`, source, target); err != nil {
 				return nil, err
 			}
 		}
 	}
-	if err = root.validate(); err != nil {
+	if err = check(root.validate); err != nil {
 		return nil, err
 	}
 	if touched {
@@ -660,9 +1036,21 @@ func scanLocalAlbumConflict(ctx context.Context, tx pgx.Tx, ids []string) (bool,
 	// Release FK checks serialize newly inserted manual state while signatures
 	// and copies are evaluated. Writers must also fence redirect resolution.
 	locked, err := tx.Query(ctx, `SELECT id FROM releases WHERE id=ANY($1::text[]) ORDER BY id FOR UPDATE`, ids)
-	if err != nil { return false, err }
-	for locked.Next() { var id string; if err=locked.Scan(&id);err!=nil{locked.Close();return false,err} }
-	err=locked.Err();locked.Close();if err!=nil{return false,err}
+	if err != nil {
+		return false, err
+	}
+	for locked.Next() {
+		var id string
+		if err = locked.Scan(&id); err != nil {
+			locked.Close()
+			return false, err
+		}
+	}
+	err = locked.Err()
+	locked.Close()
+	if err != nil {
+		return false, err
+	}
 	// Lock state rows before comparing signatures. Artwork data stays in SQL.
 	for _, table := range []string{"album_user_state", "artwork_states", "artwork_overrides"} {
 		rows, err := tx.Query(ctx, `SELECT user_id,release_id FROM `+table+` WHERE release_id=ANY($1::text[]) FOR UPDATE`, ids)
@@ -689,9 +1077,9 @@ func scanLocalAlbumConflict(ctx context.Context, tx pgx.Tx, ids []string) (bool,
 
 func scanLocalCopyAlbumState(ctx context.Context, tx pgx.Tx, ids []string, target string) error {
 	queries := []string{
-		`INSERT INTO album_user_state(user_id,release_id,"values",version) SELECT DISTINCT ON(user_id) user_id,$2,"values",version+1 FROM album_user_state WHERE release_id=ANY($1::text[]) ORDER BY user_id,release_id ON CONFLICT(user_id,release_id) DO NOTHING`,
-		`INSERT INTO artwork_states(user_id,release_id,hidden,version) SELECT DISTINCT ON(user_id) user_id,$2,hidden,version+1 FROM artwork_states WHERE release_id=ANY($1::text[]) ORDER BY user_id,release_id ON CONFLICT(user_id,release_id) DO NOTHING`,
-		`INSERT INTO artwork_overrides(user_id,release_id,data,digest) SELECT DISTINCT ON(user_id) user_id,$2,data,digest FROM artwork_overrides WHERE release_id=ANY($1::text[]) ORDER BY user_id,release_id ON CONFLICT(user_id,release_id) DO NOTHING`,
+		`INSERT INTO album_user_state(user_id,release_id,"values",version) SELECT DISTINCT ON(user_id) user_id,$2::varchar,"values",version+1 FROM album_user_state WHERE release_id=ANY($1::text[]) ORDER BY user_id,release_id ON CONFLICT(user_id,release_id) DO NOTHING`,
+		`INSERT INTO artwork_states(user_id,release_id,hidden,version) SELECT DISTINCT ON(user_id) user_id,$2::varchar,hidden,version+1 FROM artwork_states WHERE release_id=ANY($1::text[]) ORDER BY user_id,release_id ON CONFLICT(user_id,release_id) DO NOTHING`,
+		`INSERT INTO artwork_overrides(user_id,release_id,data,digest) SELECT DISTINCT ON(user_id) user_id,$2::varchar,data,digest FROM artwork_overrides WHERE release_id=ANY($1::text[]) ORDER BY user_id,release_id ON CONFLICT(user_id,release_id) DO NOTHING`,
 	}
 	for _, query := range queries {
 		if _, err := tx.Exec(ctx, query, ids, target); err != nil {

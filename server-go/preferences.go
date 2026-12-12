@@ -211,13 +211,12 @@ func (s *server) writePreference(ctx context.Context, auth, id string, album boo
 		return nil, err
 	}
 	if album {
-		// Local album reconciliation holds this library FOR UPDATE through its
-		// redirect/state publication. Lock before resolving the requested release
-		// so a waiting writer sees the newly committed canonical target. Redirect
-		// source releases are retained and stay in the same library.
+		// Touch the library row before resolving redirects. If a serializable
+		// scan already took its snapshot, it must retry after our commit to
+		// see this manual setting. The logical catalog revision is unchanged.
 		var library string
-		err = tx.QueryRow(ctx, `SELECT l.id FROM libraries l JOIN releases r ON r.library_id=l.id
- WHERE r.id=$1 AND l.id=ANY($2::varchar[]) FOR SHARE OF l`, id, actor.Libraries).Scan(&library)
+		err = tx.QueryRow(ctx, `UPDATE libraries l SET catalog_revision=l.catalog_revision FROM releases r
+ WHERE r.id=$1 AND r.library_id=l.id AND l.id=ANY($2::varchar[]) RETURNING l.id`, id, actor.Libraries).Scan(&library)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, preferenceMissing(true)
 		}

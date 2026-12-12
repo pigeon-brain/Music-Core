@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {modulePathCollisions} from '../tools/check-module-paths.mjs';
+test('detects the Windows extensionless import collision seen in release CI',()=>{assert.deepEqual(modulePathCollisions(['UnifiedSearch.tsx','unifiedSearch.ts']),[['UnifiedSearch.tsx','unifiedSearch.ts']]);});
+test('covers mixed extensions and directory case without confusing declaration companions or styles',()=>{assert.equal(modulePathCollisions(['player/Queue.tsx','Player/item.ts']).length,1);assert.equal(modulePathCollisions(['view.mts','View.ts']).length,1);assert.deepEqual(modulePathCollisions(['UnifiedSearch.tsx','unifiedSearchQuery.ts','unifiedSearch.css','sdk.ts','sdk.d.ts','other/sdk.ts']),[]);});

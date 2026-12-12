@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';import {createRequire} from 'node:module';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';
+const bundle=await build({entryPoints:['src/playback/AutomaticRecommendation.tsx'],bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/jsx-runtime'],loader:{'.css':'empty'}});const mod={exports:{}};new Function('require','module','exports',bundle.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports);
+const render=(state)=>renderToStaticMarkup(React.createElement(mod.exports.default,{client:{state,busy:false},run:()=>{}}));
+const base={repeat_mode:'off',shuffled:false,current:{asset_id:'a'},auto_dj:{enabled:false}};
+test('enabling recommendations never suggests silent queue-mode changes',()=>{for(const state of [{...base,shuffled:true},{...base,repeat_mode:'all'},{...base,repeat_mode:'one'}]){const html=render(state);assert.match(html,/반복·셔플을 끈 뒤/);assert.match(html,/disabled=""/);}assert.doesNotMatch(render(base),/disabled=""/);});
+test('users can turn off active recommendations even while modes conflict',()=>{const html=render({...base,shuffled:true,auto_dj:{enabled:true}});assert.match(html,/aria-checked="true"/);assert.doesNotMatch(html,/disabled=""/);});

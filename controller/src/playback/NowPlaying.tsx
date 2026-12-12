@@ -1,13 +1,14 @@
-import {useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject} from 'react';
-import {ChevronDown, ListMusic, AlignLeft, Minimize2, Maximize2, MoreHorizontal, Disc3, Check, RefreshCw, Columns2, Square, PanelsTopLeft} from 'lucide-react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject} from 'react';
+import {ChevronDown, ListMusic, AlignLeft, Minimize2, Maximize2, Disc3, Check, RefreshCw, Columns2, Square, PanelsTopLeft} from 'lucide-react';
 import AlbumArtwork from '../AlbumActions';
 import Artwork from '../Artwork';
 import {continuityFor} from './coreContinuity';
 import {TrackPreferences, useTrackLyrics} from '../TrackExtras';
 import type {Album} from '../AlbumBrowser';
 import type {ArtistRef} from '../ArtistBrowser';
-import {display} from '../types';
-import {type Api} from './types';
+import {artistBadge, artistRefKey, distinctArtists, trackArtistCredits} from '../trackArtistCredits';
+import {display, type ArtistRole} from '../types';
+import {playbackStatus, type Api} from './types';
 import type {PlaybackClient} from './usePlayback';
 import {PlaybackActions, PlaybackTransport, QueueToggle} from './PlaybackView';
 import QueuePanel from './QueuePanel';
@@ -34,9 +35,9 @@ function coverTint(image:HTMLImageElement):string|null {
   } catch {return null;}
 }
 
-export default function NowPlaying({client, api, changed, close, open, panelRef, error, run, openSettings, openAlbum, openArtist, queueOpen, openQueue, closeQueue}: {
+export default function NowPlaying({client, api, changed, close, open, panelRef, error, run, openSettings, openAlbum, openArtist, artistRoleEnabled, queueOpen, openQueue, closeQueue}: {
   queueOpen: boolean; openQueue: () => void; closeQueue: () => void;
-  openAlbum: (album: Album) => void; openArtist: (artist: ArtistRef) => void;
+  openAlbum: (album: Album) => void; openArtist: (artist: ArtistRef, role?:ArtistRole) => void; artistRoleEnabled:boolean;
   openSettings: () => void; client: PlaybackClient; api: Api; changed: () => void; close: () => void; open: boolean;
   panelRef: RefObject<HTMLElement | null>; error: string; run: (work: () => Promise<unknown>) => void;
 }) {
@@ -50,6 +51,10 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
   const [coverOpen,setCoverOpen]=useState(false);
   const mini = layout !== 'full', desktop = !!window.MusicCorePlayerWindow;
   const state = client.state, track = state?.current?.track;
+  const observed = state?.observed_state;
+  const playbackError = client.connected && state && (observed === 'error' || observed === 'blocked') ? playbackStatus(state) : '';
+  const playbackProgress = client.connected && state && observed === 'loading' ? playbackStatus(state) : '';
+  const playerError = windowError || error || playbackError;
   const coreOffline = !!state?.device_offline && !!continuityFor(api);
   const lyricData = useTrackLyrics(api, !coreOffline && !mini ? track?.id : undefined);
   const [refresh, setRefresh] = useState(0), [release, setRelease] = useState<{asset: string; id: string; total: number} | null>(null);
@@ -66,11 +71,14 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     })().catch(() => {/* The album shortcut remains unavailable until resolved. */});
     return () => abort.abort();
   }, [api, mini, track?.id, release?.asset, coreOffline]);
-  const artists = track ? (Array.isArray(track.metadata.artist) ? track.metadata.artist : [track.metadata.artist]).filter((name): name is string => typeof name === 'string' && !!name).map((name, i) => ({name, id: Array.isArray(track.metadata.artist_ids) ? track.metadata.artist_ids[i] as string : undefined})) : [];
+  const credits = useMemo(() => track ? trackArtistCredits(track.metadata) : [], [track?.metadata]);
+  const artists = useMemo(() => distinctArtists(credits.filter(c=>c.role==='primary'||c.role==='featured')), [credits]);
   const visitAlbum = () => {
     if (coreOffline || !track || release?.asset !== track.id) return;
+    const albumArtists = distinctArtists(credits.filter(c=>c.role==='album'));
+    const refs = albumArtists.length ? albumArtists : artists;
     openAlbum({id: release.id, title: display(track.metadata.album), count: release.total, cover_id: track.id,
-      artists: artists.map(a => a.name), artist_refs: artists, genres: [], duration: 0, year: Number(track.metadata.year) || null});
+      artists: refs.map(a => a.name), artist_refs: refs, genres: [], duration: 0, year: Number(track.metadata.year) || null});
   };
   const dismissMenu = useCallback(() => setMenu(null), []);
   useEffect(()=>{try {localStorage.setItem('music-core-player-scene',scene);}catch {/* Optional storage. */}scroll.current?.scrollTo({top:0,behavior:'instant'});},[scene]);
@@ -122,7 +130,12 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
   const info = <div className="playing-song-info"><div className="playing-song-heading"><p className="expanded-album">{track ? <button className="player-metadata-link" title={display(track.metadata.album)} disabled={coreOffline||release?.asset !== track.id} onClick={visitAlbum}>{display(track.metadata.album)}</button> : '재생 큐'}</p>
     {!mini && <button className="icon-button" aria-label="앨범 곡 새로고침" disabled={!track||coreOffline} onClick={() => setRefresh(v => v + 1)}><RefreshCw size={17}/></button>}</div>
     <h2 title={track ? display(track.metadata.title) : ''}>{track ? display(track.metadata.title) : '선택된 곡 없음'}</h2>
-    <p className="expanded-artist">{track ? artists.map((artist, i) => <span key={artist.id || `${artist.name}:${i}`}>{i > 0 && <span aria-hidden="true"> · </span>}<button className="player-metadata-link" title={coreOffline?'아티스트 정보는 Core 연결 후 볼 수 있습니다.':artist.name} disabled={coreOffline} onClick={() => openArtist(artist)}>{artist.name}</button></span>) : '라이브러리에서 곡을 선택하세요.'}</p></div>;
+    <p className="expanded-artist">{track ? artists.map((artist, i) => {
+      const badge=artistBadge(artist,artists),label=badge?`${artist.name} · ${badge}`:artist.name;
+      return <span key={artistRefKey(artist)}>{i > 0 && <span aria-hidden="true"> · </span>}<button className="player-metadata-link" aria-label={label} title={coreOffline?'아티스트 정보는 Core 연결 후 볼 수 있습니다.':label} disabled={coreOffline} onClick={() => openArtist(artist)}>
+        {artist.name}{badge&&<small> · {artistBadge(artist,artists,true)}</small>}
+      </button></span>;
+    }) : '라이브러리에서 곡을 선택하세요.'}</p></div>;
   const preference = track && <TrackPreferences key={track.id} api={api} assetId={track.id} changed={changed} showRating={preferences.rating} disabledReason={coreOffline?'좋아요·별점은 Core 연결 후 변경할 수 있습니다.':undefined}/>;
   const albumSongs=<div ref={album}>{coreOffline?<><h3>앨범 곡</h3><p className="muted">앨범 곡 목록은 Core 연결 후 볼 수 있습니다.</p></>:<AlbumTracks api={api} client={client} run={run} refresh={refresh} resolved={setRelease}/>}</div>;
   const lyricSection=<div className="expanded-lyrics" ref={lyrics}>{coreOffline?<section className="lyrics-panel"><h3>가사</h3><p className="muted">가사는 Core 연결 후 볼 수 있습니다.</p></section>:track ? <PlaybackLyrics key={track.id} data={lyricData} client={client} run={run} focus={scene==='flow'}/> : <section className="lyrics-panel"><h3>가사</h3><p className="muted">선택된 곡 없음</p></section>}</div>;
@@ -132,18 +145,21 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     <header className="now-playing-header">
       <button className="icon-button" aria-label={mini ? '전체 재생 화면으로' : '재생 화면 닫기'} disabled={changing} onClick={() => mini ? void switchLayout('full') : close()}>{mini ? <Maximize2 size={20}/> : <ChevronDown size={26}/>}</button>
       <h1 id="now-playing-title">{mini ? '미니 재생기' : '지금 재생'}</h1>
-      {!mini && <div className="player-scene-toolbar" role="group" aria-label="재생 화면 보기">{scenes.map(({id,label,icon:Icon})=><button key={id} className="icon-button" aria-label={label} title={label} aria-pressed={scene===id} onClick={()=>setScene(id)}><Icon size={19}/><span>{label}</span></button>)}</div>}
       <div className="now-playing-shortcuts">
         {!mini && <button className="icon-button" aria-label="미니 재생기로" disabled={changing} onClick={() => void switchLayout(preferences.mini)}><Minimize2 size={20}/></button>}
-        <button className="icon-button" aria-label="재생 화면 메뉴" title="재생 화면 메뉴" aria-haspopup="menu" onClick={event=>{const box=event.currentTarget.getBoundingClientRect();setMenu({x:box.right-248,y:box.bottom+8});}}><MoreHorizontal size={22}/></button>
+        <button type="button" className="now-playing-layout-button" aria-haspopup="menu" aria-expanded={!!menu}
+          onClick={event=>{const box=event.currentTarget.getBoundingClientRect();setMenu({x:box.right-248,y:box.bottom+8});}}>
+          <PanelsTopLeft size={17} aria-hidden="true"/><span>레이아웃</span>
+        </button>
       </div>
     </header>
-    {(error || windowError) && <p className="error player-error" role="alert">{windowError || error}</p>}
+    {playerError ? <p className="error player-error" role="alert">{playerError}</p> :
+      playbackProgress && <p className="muted player-error" role="status">{playbackProgress}</p>}
     {!mini && <div className="now-playing-workspace">
     <div className="now-playing-scroll" ref={scroll}>
       <div className="now-playing-content">
         {track ? <section className="player-scene-stage"><div className="player-scene-cover">{cover}</div><div className="player-scene-side"><div className="player-scene-info">{info}{preference}</div><section className="player-scene-card album-tracks-card">{albumSongs}</section></div><section className="player-scene-card lyrics-card">{lyricSection}</section></section> : <section className="player-empty-state"><Disc3 size={48} aria-hidden="true"/><h2>선택된 곡 없음</h2><p>라이브러리에서 곡을 선택하세요.</p><button onClick={close}>돌아가기</button></section>}
-        {track&&<NowPlayingDetails key={track.id} api={api} track={track} online={!coreOffline} openArtist={openArtist} openAlbum={!coreOffline&&release?.asset===track.id?visitAlbum:undefined}/>}
+        {track&&<NowPlayingDetails key={track.id} api={api} track={track} credits={credits} online={!coreOffline} openArtist={openArtist} artistRoleEnabled={artistRoleEnabled} openAlbum={!coreOffline&&release?.asset===track.id?visitAlbum:undefined}/>}
       </div>
     </div>
     {!mini&&queueOpen&&<QueuePanel client={client} close={closeQueue} run={run}/>}
@@ -153,6 +169,11 @@ export default function NowPlaying({client, api, changed, close, open, panelRef,
     {!mini&&<QueueToggle open={queueOpen} toggle={openQueue}/>}
     {menu && <PlayerMenu point={menu} close={dismissMenu}>
       <p>레이아웃</p>
+      {!mini && <div role="group" aria-label="재생 화면 보기" className="player-scene-options">
+        {scenes.map(({id,label,icon:Icon}) => <button key={id} type="button" role="menuitemradio" aria-checked={scene===id}
+          onClick={() => {setScene(id);dismissMenu();}}><Icon size={17}/><span>{label}</span>{scene===id&&<Check size={16} aria-hidden="true"/>}</button>)}
+      </div>}
+      {!mini && <hr/>}
       {([['full', '앨범과 곡 목록'], ...Object.entries(miniLayouts)] as [PlayerLayout, string][]).map(([key, label]) => <button key={key} role="menuitemradio" aria-checked={layout === key} disabled={changing} onClick={() => void switchLayout(key)}><Check size={16} style={{visibility: layout === key ? 'visible' : 'hidden'}}/>{label}</button>)}
       <hr/><button role="menuitemcheckbox" aria-checked={preferences.rating} onClick={() => {setPreferences(v => ({...v, rating: !v.rating})); setMenu(null);}}><Check size={16} style={{visibility: preferences.rating ? 'visible' : 'hidden'}}/>별점 표시</button>
       {desktop && <button role="menuitemcheckbox" aria-checked={mini && preferences.pinned} disabled={!mini || changing} onClick={() => void switchLayout(layout, !preferences.pinned)}><Check size={16} style={{visibility: mini && preferences.pinned ? 'visible' : 'hidden'}}/>항상 위에 <small>미니 재생기</small></button>}

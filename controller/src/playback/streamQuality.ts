@@ -16,10 +16,10 @@ let fallback:string|undefined;
 declare global {interface Window {MusicCoreDesktop?:{platform:string;snapshot:()=>Promise<Partial<StreamContext>>}}}
 let desktop:Partial<StreamContext>={};
 let desktopAt=0,desktopPending:Promise<void>|null=null;
-export async function refreshDesktopContext() {
+export async function refreshDesktopContext(force=false) {
   if(typeof window==='undefined'||!window.MusicCoreDesktop)return;
-  if(Date.now()-desktopAt<15000)return;
   if(desktopPending)return desktopPending;
+  if(!force&&Date.now()-desktopAt<15000)return;
   desktopPending=(async()=>{try {desktop=await window.MusicCoreDesktop!.snapshot();}
     catch {desktop={route:'unknown',route_verified:false,route_status:'데스크톱 출력 정보를 읽지 못했습니다.'};}
     finally {desktopAt=Date.now();desktopPending=null;}})();
@@ -43,9 +43,9 @@ export function browserProfileId() {
     const value=crypto.randomUUID();localStorage.setItem(key,value);return value;
   } catch {return fallback ||= crypto.randomUUID();}
 }
-export function browserContext():StreamContext {
+export function browserContext(hostname=location.hostname):StreamContext {
   const connection=(navigator as Navigator & {connection?:{type?:string;saveData?:boolean}}).connection;
-  const network=['localhost','127.0.0.1','[::1]'].includes(location.hostname) ? 'unmetered' : connection?.saveData || connection?.type==='cellular' ? 'metered' :
+  const network=['localhost','127.0.0.1','[::1]'].includes(hostname) ? 'unmetered' : connection?.saveData || connection?.type==='cellular' ? 'metered' :
     ['wifi','ethernet'].includes(connection?.type || '') ? 'unmetered' : 'unknown';
   return {network,route:'unknown',route_verified:false,...desktop,profile_id:browserProfileId()};
 }

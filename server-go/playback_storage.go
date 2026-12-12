@@ -20,6 +20,8 @@ type playbackAsset struct {
 	ID, LibraryID string
 	Metadata      map[string]any
 	Available     bool
+	Credits       []any
+	displayOnly   bool
 }
 
 type playbackMutation struct {
@@ -139,7 +141,7 @@ func playbackAuthorize(ctx context.Context, tx pgx.Tx, actor principal, administ
 	return nil
 }
 
-func playbackOwned(ctx context.Context, tx pgx.Tx, actor principal, administrator bool, id string, lock bool) (map[string]any, error) {
+func playbackReadOwned(ctx context.Context, tx pgx.Tx, actor principal, id string, lock bool) (map[string]any, error) {
 	query := `SELECT row_to_json(p) FROM playback_sessions p WHERE p.id=$1 AND p.owner_id=$2`
 	if lock {
 		query += ` FOR UPDATE`
@@ -151,7 +153,11 @@ func playbackOwned(ctx context.Context, tx pgx.Tx, actor principal, administrato
 		}
 		return nil, err
 	}
-	row, err := playbackDecodeRow(raw)
+	return playbackDecodeRow(raw)
+}
+
+func playbackOwned(ctx context.Context, tx pgx.Tx, actor principal, administrator bool, id string, lock bool) (map[string]any, error) {
+	row, err := playbackReadOwned(ctx, tx, actor, id, lock)
 	if err != nil {
 		return nil, err
 	}
@@ -162,9 +168,55 @@ func playbackOwned(ctx context.Context, tx pgx.Tx, actor principal, administrato
 	return row, nil
 }
 
-// Commands use raw tags for availability/duration preflight. View hydration
-// separately adds the artist index, never catalog user-tag overlays.
+type playbackAssetOptions struct {
+	requireAvailable bool
+	artistIndex      bool
+	creditsFor       string
+	displayQueue     bool
+}
+
+func playbackReadAssetMetadata(raw []byte) (map[string]any, error) {
+	var metadata map[string]any
+	if !documentJSONUnicode(raw) {
+		return nil, errPlaybackSessionUnsupported
+	}
+	if err := tracksDecode(raw, &metadata); err != nil {
+		return nil, err
+	}
+	if metadata == nil {
+		return nil, errPlaybackSessionUnsupported
+	}
+	return metadata, nil
+}
+
+// Noncurrent queue tags go straight to JSON. Keep their representation and
+// validate the entire object without decoding unused values into Go objects.
+func playbackReadMetadataSubset(raw []byte, fields []string) (map[string]any, error) {
+	if !documentJSONUnicode(raw) {
+		return nil, errPlaybackSessionUnsupported
+	}
+	var values map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &values); err != nil {
+		return nil, err
+	}
+	if values == nil {
+		return nil, errPlaybackSessionUnsupported
+	}
+	metadata := make(map[string]any, min(len(values), len(fields)))
+	for _, key := range fields {
+		if value, exists := values[key]; exists {
+			metadata[key] = value
+		}
+	}
+	return metadata, nil
+}
+
+// Commands and stream decisions read raw tags.
 func playbackLoadAssets(ctx context.Context, tx pgx.Tx, actor principal, administrator bool, entries []map[string]any, requireAvailable bool) (map[string]playbackAsset, error) {
+	return playbackQueryAssets(ctx, tx, actor, administrator, entries, playbackAssetOptions{requireAvailable: requireAvailable})
+}
+
+func playbackQueryAssets(ctx context.Context, tx pgx.Tx, actor principal, administrator bool, entries []map[string]any, options playbackAssetOptions) (map[string]playbackAsset, error) {
 	ids := []string{}
 	seen := map[string]bool{}
 	for _, entry := range entries {
@@ -181,7 +233,16 @@ func playbackLoadAssets(ctx context.Context, tx pgx.Tx, actor principal, adminis
 	if len(ids) == 0 {
 		return found, nil
 	}
-	rows, err := tx.Query(ctx, `SELECT f.id,f.library_id,f.tags,f.status,l.status FROM file_assets f JOIN libraries l ON l.id=f.library_id WHERE f.id=ANY($1::varchar[])`, ids)
+	query := `SELECT f.id,f.library_id,f.tags,f.status,l.status FROM file_assets f
+		JOIN libraries l ON l.id=f.library_id WHERE f.id=ANY($1::varchar[])`
+	columns := 5
+	if options.artistIndex {
+		query = `SELECT f.id,f.library_id,f.tags,f.status,l.status,a."values" FROM file_assets f
+			JOIN libraries l ON l.id=f.library_id
+			LEFT JOIN artist_indexes a ON a.asset_id=f.id WHERE f.id=ANY($1::varchar[])`
+		columns++
+	}
+	rows, err := tx.Query(ctx, query, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -191,25 +252,43 @@ func playbackLoadAssets(ctx context.Context, tx pgx.Tx, actor principal, adminis
 	}
 	for rows.Next() {
 		var item playbackAsset
-		var raw []byte
+		var raw, artistRaw []byte
 		var fileStatus, libraryStatus string
-		if err = rows.Scan(&item.ID, &item.LibraryID, &raw, &fileStatus, &libraryStatus); err != nil {
+		fields := [...]any{&item.ID, &item.LibraryID, &raw, &fileStatus, &libraryStatus, &artistRaw}
+		if err = rows.Scan(fields[:columns]...); err != nil {
 			break
 		}
 		if !administrator && !grants[item.LibraryID] {
 			err = &coreHTTPError{403, "이 세션의 음악에 접근할 권한이 없습니다."}
 			break
 		}
-		if !documentJSONUnicode(raw) {
-			err = errPlaybackSessionUnsupported
+		item.displayOnly = options.displayQueue && item.ID != options.creditsFor
+		if item.displayOnly {
+			item.Metadata, err = playbackReadMetadataSubset(raw, playbackQueueDisplayFields[:])
+		} else {
+			item.Metadata, err = playbackReadAssetMetadata(raw)
+		}
+		if err != nil {
 			break
 		}
-		if err = tracksDecode(raw, &item.Metadata); err != nil {
-			break
-		}
-		if item.Metadata == nil {
-			err = errPlaybackSessionUnsupported
-			break
+		if artistRaw != nil {
+			var artists map[string]any
+			if item.displayOnly {
+				artists, err = playbackReadMetadataSubset(artistRaw, playbackArtistFields[:])
+			} else {
+				artists, err = playbackReadAssetMetadata(artistRaw)
+			}
+			if err != nil {
+				break
+			}
+			for _, key := range playbackArtistFields {
+				if value, exists := artists[key]; exists {
+					item.Metadata[key] = value
+				}
+			}
+			if item.ID == options.creditsFor {
+				item.Credits, _ = artists["artist_credits"].([]any)
+			}
 		}
 		item.Available = fileStatus == "available" && libraryStatus != "unavailable" && libraryStatus != "not_scanned"
 		found[item.ID] = item
@@ -224,7 +303,7 @@ func playbackLoadAssets(ctx context.Context, tx pgx.Tx, actor principal, adminis
 	if len(found) != len(ids) {
 		return nil, &coreHTTPError{403, "이 세션의 음악에 접근할 권한이 없습니다."}
 	}
-	if requireAvailable {
+	if options.requireAvailable {
 		for _, item := range found {
 			if !item.Available {
 				return nil, &coreHTTPError{409, "재생할 수 없는 곡이 있습니다. 파일 연결을 확인하고 큐를 다시 만드세요."}

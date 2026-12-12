@@ -10,12 +10,14 @@ import (
 	"encoding/json"
 	"image"
 	"image/color"
+	"image/jpeg"
 	"image/png"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	execos "os/exec"
 	"path/filepath"
 	"reflect"
 	"strconv"
@@ -41,6 +43,42 @@ func artworkHTTPRaster(t *testing.T) []byte {
 		t.Fatal(err)
 	}
 	return output.Bytes()
+}
+
+// Add legal JPEG comment segments to produce a large source without spending
+// time generating a giant image or storing a fixture in Git.
+func artworkHTTPPaddedJPEG(t *testing.T, minBytes int) []byte {
+	t.Helper()
+	var jpegBytes bytes.Buffer
+	if err := jpeg.Encode(&jpegBytes, image.NewGray(image.Rect(0, 0, 3000, 3000)), nil); err != nil {
+		t.Fatal(err)
+	}
+	original := jpegBytes.Bytes()
+	padding := bytes.Repeat([]byte{'x'}, 65533)
+	result := make([]byte, 0, minBytes+len(padding)+len(original))
+	result = append(result, original[:2]...)
+	for len(result)+len(original)-2 < minBytes {
+		result = append(result, 0xff, 0xfe, 0xff, 0xff)
+		result = append(result, padding...)
+	}
+	return append(result, original[2:]...)
+}
+
+func artworkHTTPID3(picture []byte) []byte {
+	syncsafe := func(n int) []byte {
+		return []byte{byte(n>>21) & 127, byte(n>>14) & 127, byte(n>>7) & 127, byte(n) & 127}
+	}
+	apic := []byte{1, 'i', 'm', 'a', 'g', 'e', '/', 'j', 'p', 'e', 'g', 0, 3, 0xff, 0xfe, 0, 0}
+	size := len(apic) + len(picture)
+	audio := make([]byte, 0, size+20)
+	audio = append(audio, 'I', 'D', '3', 4, 0, 0)
+	audio = append(audio, syncsafe(size+10)...)
+	audio = append(audio, 'A', 'P', 'I', 'C')
+	audio = append(audio, syncsafe(size)...)
+	audio = append(audio, 0, 0)
+	audio = append(audio, apic...)
+	audio = append(audio, picture...)
+	return audio
 }
 
 func TestArtworkHTTPPostgres(t *testing.T) {
@@ -209,8 +247,8 @@ func testArtworkHTTPPostgres(t *testing.T, nativeBinary string, measure func(art
 			t.Fatalf("synthetic artwork TCP request: %T", err)
 		}
 		defer response.Body.Close()
-		body, err := io.ReadAll(io.LimitReader(response.Body, (8<<20)+1))
-		if err != nil || len(body) > 8<<20 {
+		body, err := io.ReadAll(io.LimitReader(response.Body, artworkOriginalMaxBytes+1))
+		if err != nil || len(body) > artworkOriginalMaxBytes {
 			t.Fatal("synthetic artwork response bounds")
 		}
 		w := httptest.NewRecorder()
@@ -251,6 +289,83 @@ func testArtworkHTTPPostgres(t *testing.T, nativeBinary string, measure func(art
 			t.Fatal("cache bypassed permission")
 		}
 		exec(`UPDATE api_tokens SET library_ids='["local","remote"]'`)
+	})
+	t.Run("embedded_large_original_and_thumbnail", func(t *testing.T) {
+		const embedded = "00000000-0000-4000-8000-000000004504"
+		if err := os.Mkdir(filepath.Join(root, "embedded"), 0700); err != nil {
+			t.Fatal(err)
+		}
+		mp3 := filepath.Join(root, "embedded", "test.mp3")
+		audio, err := execos.CommandContext(ctx, "ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.25", "-write_id3v2", "0", "-f", "mp3", "pipe:1").Output()
+		if err != nil {
+			t.Fatalf("synthesize MP3: %v", err)
+		}
+		picture := artworkHTTPPaddedJPEG(t, 13<<20)
+		write := func(picture []byte) {
+			t.Helper()
+			if err := os.WriteFile(mp3, append(artworkHTTPID3(picture), audio...), 0600); err != nil {
+				t.Fatal(err)
+			}
+			info, err := os.Stat(mp3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			exec(`INSERT INTO file_assets VALUES($1,'local','embedded/test.mp3',$2,$3,'','available','{"has_embedded_art":true}','local-track')
+ ON CONFLICT (id) DO UPDATE SET size=EXCLUDED.size,mtime_ns=EXCLUDED.mtime_ns`, embedded, strconv.FormatInt(info.Size(), 10), strconv.FormatInt(info.ModTime().UnixNano(), 10))
+		}
+		write(picture)
+		sidecar := filepath.Join(root, "embedded", "cover.png")
+		if err := os.WriteFile(sidecar, raster, 0600); err != nil {
+			t.Fatal(err)
+		}
+		state, err := s.readArtworkState(ctx, "Bearer "+token, embedded, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		local, err := openArtworkLocal(ctx, state.asset, false, 384)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// A prior backend selected this smaller sidecar for the identical file
+		// identities. Seed the old key before requesting through HTTP.
+		oldKey := strings.Replace(local.key, "go-webp-v5-folder-resolution", "go-webp-v4-folder-resolution", 1)
+		local.close()
+		key, err := json.Marshal(oldKey)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sidecarThumb, _, err := s.artwork.render(ctx, raster, 384)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.artwork.get(ctx, string(key), 384, 0, func(context.Context) (artworkBytes, error) {
+			return artworkBytes{sidecarThumb, "image/webp"}, nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		endpoint := "/api/assets/" + embedded + "/artwork"
+		original := request("GET", endpoint+"?size=0", "")
+		if original.Code != 200 || original.Header().Get("Content-Type") != "image/jpeg" || !bytes.Equal(original.Body.Bytes(), picture) {
+			t.Fatalf("embedded original changed or unavailable: %d", original.Code)
+		}
+		thumbnail := request("GET", endpoint+"?size=384", "")
+		width, height, err := artworkWebPHeader(thumbnail.Body.Bytes())
+		if thumbnail.Code != 200 || err != nil || width != 384 || height != 384 || artworkImageType(thumbnail.Body.Bytes()) != "image/webp" {
+			t.Fatalf("embedded thumbnail failed: %d %dx%d", thumbnail.Code, width, height)
+		}
+		if bytes.Equal(thumbnail.Body.Bytes(), sidecarThumb) {
+			t.Fatal("served the persisted pre-policy sidecar thumbnail")
+		}
+		if err := os.Remove(sidecar); err != nil {
+			t.Fatal(err)
+		}
+		write(artworkHTTPPaddedJPEG(t, artworkOriginalMaxBytes+1))
+		for _, size := range []string{"0", "384"} {
+			over := request("GET", endpoint+"?size="+size, "")
+			if over.Code != 413 {
+				t.Fatalf("oversized embedded artwork returned %d", over.Code)
+			}
+		}
 	})
 	t.Run("hidden_normal_offline_ignores_and_HEAD", func(t *testing.T) {
 		exec(`INSERT INTO artwork_states VALUES('viewer','local-release',true,1)`)

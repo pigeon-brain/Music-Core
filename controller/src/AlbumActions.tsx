@@ -1,9 +1,12 @@
+import type {ArtworkFailure} from './artworkCache';
 import {useCallback,useContext,useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {FolderOpen,Copy,Download,Trash2,RotateCcw,Settings2,Info,ImagePlus,Play,ListStart,ListEnd,Shuffle,Check} from 'lucide-react';
 import Artwork,{ArtworkAuth,ArtworkUser} from './Artwork';
 import {clearArtworkCache} from './artworkCache';
 import {connectionRequest,playerConnection,isDirectConnection} from './connectionBridge';
+import {fetchOriginalArtwork} from './playback/originalArtwork';
+import {originalArtworkDimensions} from './playback/originalArtworkDimensions';
 import PlayerMenu from './playback/PlayerMenu';
 import type {Api} from './playback/types';
 import type {PlaybackClient} from './playback/usePlayback';
@@ -24,9 +27,10 @@ function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{
  async function act(work:()=>Promise<void>){if(busy)return;setBusy(true);setError('');try{await work();}catch(e){setError(e instanceof Error?e.message:'작업 실패');}finally{setBusy(false);}}
  async function queue(mode:'play'|'next'|'last',held=false){if(!playback||!releaseId)return;await queueAlbum(api,playback,releaseId,mode,shuffle||held);close();}
  async function image(action:'copy'|'save'){
-  const response=await fetch(`/api/assets/${encodeURIComponent(assetId)}/artwork`,{headers:{...(token?{Authorization:`Bearer ${token}`}:{ }),'X-Music-User':user},redirect:'error',signal:AbortSignal.timeout(12000)});
-  if(!response.ok||response.status===204)throw Error('저장된 커버가 없습니다.');const blob=await response.blob();
-  if(blob.size>8*1024*1024||!['image/png','image/jpeg','image/webp'].includes(blob.type))throw Error('지원하지 않는 사진 형식입니다.');
+  const signal=AbortSignal.timeout(15000);
+  const blob=await fetchOriginalArtwork(assetId,token,user,signal);
+  const {width,height}=await originalArtworkDimensions(blob,signal);
+  if(action==='copy'&&width*height>20_000_000)throw Error('이 크기의 사진은 복사할 수 없습니다. 원본 사진 저장을 사용하세요.');
   if(window.MusicCoreHost){
    const content=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('사진 읽기 실패'));reader.readAsDataURL(blob);});
    const result=await connectionRequest<{cancelled?:boolean}>(`image-${action}`,{content_base64:content,mime:blob.type,name:label});
@@ -53,16 +57,16 @@ function AlbumActions({assetId,label,api,point,close,albumId,changed,playback}:{
   {!direct&&<button role="menuitem" onClick={()=>setProperties('artwork')}><ImagePlus size={16}/>커버 직접 지정</button>}<hr/>
   {window.MusicCoreHost&&(!direct||localFiles)&&<><button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal())}><FolderOpen size={16}/>파일 위치 보기</button>{!localFiles&&<button role="menuitem" disabled={busy} onClick={()=>void act(()=>reveal(true))}><Settings2 size={16}/>파일 위치 연결 변경</button>}<hr/></>}
   <button role="menuitem" disabled={busy||!state||state.hidden} onClick={()=>void act(()=>image('copy'))}><Copy size={16}/>사진 복사</button>
-  <button role="menuitem" disabled={busy||!state||state.hidden} onClick={()=>void act(()=>image('save'))}><Download size={16}/>사진 저장</button>
+  <button role="menuitem" disabled={busy||!state||state.hidden} onClick={()=>void act(()=>image('save'))}><Download size={16}/>원본 사진 저장</button>
   {!direct&&<button role="menuitem" disabled={busy||!state} onClick={()=>void act(visibility)}>{state?.hidden?<RotateCcw size={16}/>:<Trash2 size={16}/>}사진 {state?.hidden?'복원':'제거'}</button>}
   {error&&<p className="album-action-error" role="alert">{error}</p>}{notice&&<p className="album-action-notice" role="status">{notice}</p>}
  </PlayerMenu>;
 }
 
-export default function AlbumArtwork({api,assetId,label='',className='',size=384}:{api:Api;assetId?:string;label?:string;className?:string;size?:384|960}){
+export default function AlbumArtwork({api,assetId,label='',className='',size=384,onFailure}:{api:Api;assetId?:string;label?:string;className?:string;size?:384|960;onFailure?:(failure:ArtworkFailure|null)=>void}){
  const [menu,setMenu]=useState<{x:number;y:number;target:Element}|null>(null);const close=useCallback(()=>setMenu(null),[]);
  return <><span className="album-artwork-actions" onContextMenu={e=>{if(!assetId)return;e.preventDefault();e.stopPropagation();setMenu({x:e.clientX,y:e.clientY,target:e.currentTarget.closest('dialog')||document.body});}}>
-  <Artwork assetId={assetId} label={label} className={className} size={size}/>
+  <Artwork assetId={assetId} label={label} className={className} size={size} onFailure={onFailure}/>
  </span>{menu&&assetId&&createPortal(<AlbumActions assetId={assetId} label={label} api={api} point={menu} close={close}/>,menu.target)}</>;
 }
 export {AlbumActions};

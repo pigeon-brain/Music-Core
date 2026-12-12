@@ -9,3 +9,7 @@
 .home-taste-albums img{-webkit-user-drag:none;user-select:none}
 .home-taste-albums.is-dragging,.home-taste-albums.is-dragging *{cursor:grabbing;user-select:none}
 @media(max-width:620px){.home-taste-albums{grid-auto-columns:clamp(132px,38vw,168px);gap:12px}}
+
+.home-extra-mixes{margin-bottom:8px}.home-extra-mixes>summary{cursor:pointer;padding:8px 0;color:var(--muted);font-size:13px}.home-extra-mixes[open]>summary{margin-bottom:12px}
+
+.home-similar{display:flex;align-items:center;gap:12px;width:100%;padding:14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:12px}.home-similar>span{flex:1;min-width:0}.home-similar strong,.home-similar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-similar small{margin-top:4px;color:var(--muted);font-size:12px}.home-similar>svg{flex-shrink:0;color:var(--accent)}

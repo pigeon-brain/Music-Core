@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -18,6 +20,9 @@ import (
 // GitHub token or music-library path is accepted from an API caller.
 var playerUpdateVersion = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
 var playerUpdateDigest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+
+// Same publisher provisioned in the Windows, Linux and Android players.
+var playerUpdatePublisher = ed25519.PublicKey{0x26, 0x7a, 0xd0, 0x71, 0x82, 0xd5, 0x6c, 0x87, 0x76, 0x34, 0xc3, 0x2c, 0x33, 0xd8, 0xb3, 0x03, 0xd1, 0x78, 0x60, 0xdc, 0x22, 0x7f, 0x70, 0x23, 0x0d, 0x85, 0x99, 0x9b, 0xa7, 0x8b, 0x04, 0xe1}
 
 type playerInstaller struct {
 	Name   string `json:"name"`
@@ -64,7 +69,28 @@ func readPlayerUpdateFeed(directory *os.File) ([]byte, playerUpdateFeed, error) 
 	return raw, feed, nil
 }
 
-func servePlayerUpdateFile(w http.ResponseWriter, r *http.Request, directory *os.File) {
+func readPlayerUpdateSignature(directory *os.File, manifest []byte, key ed25519.PublicKey) (string, error) {
+	signature, err := standaloneOpenStatic(directory, "player-update.sig")
+	if err != nil {
+		return "", err
+	}
+	defer signature.Close()
+	data, err := io.ReadAll(io.LimitReader(signature, 91))
+	if err != nil || len(data) > 90 {
+		return "", errors.New("invalid update signature")
+	}
+	value := strings.TrimSpace(string(data))
+	if len(value) != base64.StdEncoding.EncodedLen(ed25519.SignatureSize) {
+		return "", errors.New("invalid update signature")
+	}
+	decoded, err := base64.StdEncoding.Strict().DecodeString(value)
+	if err != nil || len(key) != ed25519.PublicKeySize || !ed25519.Verify(key, manifest, decoded) {
+		return "", errors.New("invalid update signature")
+	}
+	return value, nil
+}
+
+func servePlayerUpdateFile(w http.ResponseWriter, r *http.Request, directory *os.File, publisher ed25519.PublicKey) {
 	raw, feed, err := readPlayerUpdateFeed(directory)
 	if err != nil {
 		detail(w, 404, "Player update unavailable")
@@ -72,19 +98,16 @@ func servePlayerUpdateFile(w http.ResponseWriter, r *http.Request, directory *os
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	value, err := readPlayerUpdateSignature(directory, raw, publisher)
+	if err != nil {
+		status := http.StatusServiceUnavailable
+		if errors.Is(err, os.ErrNotExist) {
+			status = http.StatusNotFound
+		}
+		detail(w, status, "Player update signature unavailable")
+		return
+	}
 	if r.URL.Path == "/api/player-updates/player-update.json" {
-		signature, err := standaloneOpenStatic(directory, "player-update.sig")
-		if err != nil {
-			detail(w, 404, "Player update signature unavailable")
-			return
-		}
-		defer signature.Close()
-		data, err := io.ReadAll(io.LimitReader(signature, 90))
-		value := strings.TrimSpace(string(data))
-		if err != nil || !regexp.MustCompile(`^[A-Za-z0-9+/]{86}==$`).MatchString(value) {
-			detail(w, 503, "Player update signature unavailable")
-			return
-		}
 		w.Header().Set("X-Music-Core-Update-Signature", value)
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		if r.Method != http.MethodHead {
@@ -169,6 +192,6 @@ func (s *server) servePlayerUpdates(w http.ResponseWriter, r *http.Request) bool
 		detail(w, 404, "Player update unavailable")
 		return true
 	}
-	servePlayerUpdateFile(w, r, s.lifecycle.updates.directory)
+	servePlayerUpdateFile(w, r, s.lifecycle.updates.directory, playerUpdatePublisher)
 	return true
 }

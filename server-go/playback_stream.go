@@ -147,6 +147,9 @@ func (s *server) preparePlaybackNext(ctx context.Context, authorization, session
 	if err != nil {
 		return nil, err
 	}
+	if body["track_level_only"] == true {
+		return s.preparePlaybackTrackLevel(ctx, tx, actor, row, target)
+	}
 	if target == nil {
 		return map[string]any{"next": nil}, nil
 	}
@@ -172,6 +175,31 @@ func (s *server) preparePlaybackNext(ctx context.Context, authorization, session
 		return map[string]any{"next": nil}, nil
 	}
 	return s.playbackPreparedResponse(row, target, asset, actor.Digest, now)
+}
+
+func (s *server) preparePlaybackTrackLevel(ctx context.Context, tx pgx.Tx, actor principal, row, target map[string]any) (map[string]any, error) {
+	result := map[string]any{"next": nil, "track_level_accepted": true}
+	if target == nil || row["repeat_mode"] == "one" {
+		return result, nil
+	}
+	entry := target["entry"].(map[string]any)
+	id, _ := entry["asset_id"].(string)
+	asset, err := readMediaAsset(ctx, tx, id)
+	if err != nil {
+		var unavailable *mediaFailure
+		if errors.As(err, &unavailable) {
+			return result, nil
+		}
+		return nil, err
+	}
+	if !hasLibrary(actor.Libraries, asset.Library) || validateTrackLevelAsset(asset) != nil {
+		return result, nil
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	result["track_level_accepted"] = s.trackLevels.warm(asset, s.trackLevelBinary())
+	return result, nil
 }
 
 func playbackTransitionPreflight(row, body, claims, target map[string]any, digest string, now time.Time) error {

@@ -1,11 +1,9 @@
-import test,{after} from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {writeFile,rm} from 'node:fs/promises';
 globalThis.window={};
 const bundle=await build({stdin:{contents:"export * from './src/homeMix';export * from './src/titleExclusionRules';export * from './src/api/localRules';export * from './src/ruleValidation';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const file=new URL('../../.local/test-random-mix.mjs',import.meta.url);await writeFile(file,bundle.outputFiles[0].text);after(()=>rm(file,{force:true}));
-const {homeTrackMix,homeAlbumMix,withTitleExclusions,splitTitleExclusions,rulePredicate,ruleError}=await import(file.href);
+const {homeTrackMix,homeAlbumMix,withTitleExclusions,splitTitleExclusions,vocalVersionTerms,rulePredicate,ruleError}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const track=(id,title=id,disc=1,number=1)=>({id,available:true,metadata:{title,disc_number:disc,track_number:number},user_tags:{},library_id:'test'});
 
 test('multiple literal exclusions preserve other rules and do not grow nesting on edits',()=>{
@@ -18,6 +16,20 @@ test('multiple literal exclusions preserve other rules and do not grow nesting o
  const matches=['Song','Song OFF VOCAL','Song (ＯＦＦ ＶＯＣＡＬ)','Song instrumental','Song %_','Song 100%'].filter(title=>rulePredicate(rule)(track(title)));
  assert.deepEqual(matches,['Song','Song 100%']);
  assert.equal(withTitleExclusions(rule,[]),null);
+});
+
+test('vocal version preset adds one exclusion group without changing existing OR rules',()=>{
+ const original={kind:'any',children:[
+  {kind:'condition',field:'title',op:'contains',value:'song'},
+  {kind:'condition',field:'title',op:'contains',value:'theme'},
+ ]};
+ const rule=withTitleExclusions(original,['OFF VOICE',...vocalVersionTerms]);
+ assert.equal(ruleError(rule),'');
+ assert.equal(splitTitleExclusions(rule).terms.length,vocalVersionTerms.length);
+ assert.deepEqual(splitTitleExclusions(rule).rest.children,[original]);
+ const titles=['Song','Theme','Another track','Song (OFF VOICE)','Theme [Off-Voice]','Song (Instrumental)',
+  'Song INSTRUMENTAL','Theme ＯＦＦ　ＶＯＣＡＬ','Song (Off-Vocal)'];
+ assert.deepEqual(titles.filter(title=>rulePredicate(rule)(track(title))),['Song','Theme']);
 });
 
 test('Core and direct track mixes receive the same title exclusions and selected count',async()=>{

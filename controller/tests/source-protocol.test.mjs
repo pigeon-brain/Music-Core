@@ -19,12 +19,42 @@ const songParams={query:'',songCount:2,songOffset:0,albumCount:0,artistCount:0};
 
 test('Jellyfin and Emby normalize native metadata, page and auth-free media descriptors',async()=>{
   for(const kind of ['jellyfin','emby']){
-    const calls=[];const provider=createSourceRequest(kind,{userId:'u',libraryId:'lib'},async spec=>{calls.push(spec);return {TotalRecordCount:19,Items:[{Id:'t',Name:'Song',AlbumId:'a',Album:'Album',RunTimeTicks:1200000000,ArtistItems:[{Id:'r',Name:'Artist'}],Genres:['Rock'],UserData:{IsFavorite:true,PlayCount:3},MediaSources:[{Container:'flac',Size:100,MediaStreams:[{Type:'Audio',Codec:'flac',SampleRate:96000,BitDepth:24,BitRate:1200000}]}]}]};});
+    const calls=[];const provider=createSourceRequest(kind,{userId:'u',libraryId:'lib'},async spec=>{calls.push(spec);return {TotalRecordCount:19,Items:[{Id:'t',Name:'Song',AlbumId:'a',Album:'Album',RunTimeTicks:1200000000,ArtistItems:[{Id:'r',Name:'Artist'}],Genres:['Rock'],UserData:{IsFavorite:true,PlayCount:3},MediaSources:[{Container:'flac',Size:100,ETag:'source-tag',MediaStreams:[{Type:'Audio',Codec:'flac',SampleRate:96000,BitDepth:24,BitRate:1200000}]}]}]};});
     const r=await provider('search3',{...songParams,songOffset:6});const t=r.data.searchResult3.song[0];
-    assert.equal(r.total,19);assert.equal(t.duration,120);assert.equal(t.samplingRate,96000);assert.equal(t.bitRate,1200);assert.equal(t.starred,'favorite');assert.deepEqual(t.artists,[{id:'r',name:'Artist'}]);
+    assert.equal(r.total,19);assert.equal(t.duration,120);assert.equal(t.samplingRate,96000);assert.equal(t.bitRate,1200);assert.equal(t.size,100);assert.equal(t.sourceMediaTag,'source-tag');assert.equal(t.starred,'favorite');assert.deepEqual(t.artists,[{id:'r',name:'Artist'}]);
     assert.equal(calls[0].query.StartIndex,6);assert.equal(calls[0].query.Limit,2);assert.equal(calls[0].query.ParentId,'lib');assert.deepEqual(t.provider_media,{path:'/Audio/t/stream',query:{static:true}});
     await assert.rejects(provider('setRating',{id:'t',rating:5}),{status:501});
     await provider('star',{albumId:'a'});assert.equal(calls.at(-1).path,'/Users/u/FavoriteItems/a');assert.equal(calls.at(-1).method,'POST');
+  }
+});
+
+test('Jellyfin reads playlist occurrences in server order across capped pages',async()=>{
+  const calls=[];
+  const audio=(Id,PlaylistItemId)=>({Id,Name:Id,Type:'Audio',PlaylistItemId});
+  const rows=[audio('b','one'),audio('a','two'),audio('b','three'),{Id:'video',Type:'Movie',PlaylistItemId:'four'}];
+  const provider=createSourceRequest('jellyfin',{userId:'u'},async spec=>{
+    calls.push(spec);
+    if(spec.path==='/Users/u/Items/list')return {Id:'list',Name:'Playlist'};
+    assert.equal(spec.path,'/Playlists/list/Items');assert.equal(spec.query.UserId,'u');
+    const start=spec.query.StartIndex;
+    return {StartIndex:start,TotalRecordCount:rows.length,Items:rows.slice(start,start+1)};
+  });
+  const {playlist}=(await provider('getPlaylist',{id:'list'})).data;
+  assert.deepEqual(playlist.entry.map(row=>row.id),['b','a','b']);
+  assert.equal(playlist.songCount,3);
+  assert.deepEqual(calls.slice(1).map(call=>call.query.StartIndex),[0,1,2,3]);
+});
+
+test('Jellyfin rejects an incomplete or repeated playlist page before publication',async()=>{
+  const first={Id:'a',Name:'First',Type:'Audio',PlaylistItemId:'one'};
+  for(const next of [[],[first],[{...first,PlaylistItemId:'two'}]]){
+    const provider=createSourceRequest('jellyfin',{userId:'u'},async spec=>{
+      if(spec.path==='/Users/u/Items/list')return {Id:'list',Name:'Playlist'};
+      const start=spec.query.StartIndex;
+      if(!start)return {StartIndex:0,TotalRecordCount:2,Items:[first]};
+      return {StartIndex:start,TotalRecordCount:next[0]?.PlaylistItemId==='two'?3:2,Items:next};
+    });
+    await assert.rejects(provider('getPlaylist',{id:'list'}),/전체 재생목록/);
   }
 });
 

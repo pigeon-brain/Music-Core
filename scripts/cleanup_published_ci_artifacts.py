@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-REPOSITORY = 'kimwoo666/Music-Core'
+REPOSITORY = 'kimwoo666/Music-Core-Next'
 NAMES = {'musiccore-desktop-go-candidate', 'musiccore-linux-core-player-candidate', 'musiccore-android-unsigned-candidate'}
 
 def api(endpoint, *, output=None, delete=False):

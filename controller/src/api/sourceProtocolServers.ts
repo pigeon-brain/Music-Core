@@ -3,7 +3,7 @@ import type {ProviderRequest} from './musicProvider';
 
 function itemError(){return Object.assign(Error('소스 항목을 찾을 수 없습니다.'),{status:404});}
 function date(value:any){return value?new Date(value).toISOString():undefined;}
-export function jellyfinSong(v:any){const media=v.MediaSources?.[0],audio=list(media?.MediaStreams||v.MediaStreams).find(s=>s.Type==='Audio');return {id:String(v.Id),title:v.Name,albumId:v.AlbumId,parent:v.AlbumId,album:v.Album,artist:v.Artists?.[0],artists:list(v.ArtistItems).map(a=>({id:a.Id,name:a.Name})),albumArtists:list(v.AlbumArtists).map(a=>({id:a.Id,name:a.Name})),duration:Number(v.RunTimeTicks||0)/10000000,year:v.ProductionYear,track:v.IndexNumber,discNumber:v.ParentIndexNumber,path:v.Path,suffix:media?.Container||audio?.Codec,bitRate:audio?.BitRate?audio.BitRate/1000:undefined,samplingRate:audio?.SampleRate,bitDepth:audio?.BitDepth,channelCount:audio?.Channels,size:media?.Size,coverArt:v.ImageTags?.Primary?v.Id:v.AlbumPrimaryImageTag?v.AlbumId:undefined,genres:list(v.Genres).map(name=>({name})),starred:v.UserData?.IsFavorite?'favorite':undefined,userRating:v.UserData?.Rating?Number(v.UserData.Rating)/2:0,playCount:v.UserData?.PlayCount,created:v.DateCreated,played:v.UserData?.LastPlayedDate};}
+export function jellyfinSong(v:any){const media=v.MediaSources?.[0],audio=list(media?.MediaStreams||v.MediaStreams).find(s=>s.Type==='Audio');return {id:String(v.Id),title:v.Name,albumId:v.AlbumId,parent:v.AlbumId,album:v.Album,artist:v.Artists?.[0],artists:list(v.ArtistItems).map(a=>({id:a.Id,name:a.Name})),albumArtists:list(v.AlbumArtists).map(a=>({id:a.Id,name:a.Name})),duration:Number(v.RunTimeTicks||0)/10000000,year:v.ProductionYear,track:v.IndexNumber,discNumber:v.ParentIndexNumber,path:v.Path,suffix:media?.Container||audio?.Codec,bitRate:audio?.BitRate?audio.BitRate/1000:undefined,samplingRate:audio?.SampleRate,bitDepth:audio?.BitDepth,channelCount:audio?.Channels,size:media?.Size,sourceMediaTag:media?.ETag,coverArt:v.ImageTags?.Primary?v.Id:v.AlbumPrimaryImageTag?v.AlbumId:undefined,genres:list(v.Genres).map(name=>({name})),starred:v.UserData?.IsFavorite?'favorite':undefined,userRating:v.UserData?.Rating?Number(v.UserData.Rating)/2:0,playCount:v.UserData?.PlayCount,created:v.DateCreated,played:v.UserData?.LastPlayedDate};}
 export function jellyfinAlbum(v:any){return {...jellyfinSong(v),name:v.Name,artist:v.AlbumArtist||v.Artists?.[0],artists:list(v.AlbumArtists).map(a=>({id:a.Id,name:a.Name})),songCount:v.ChildCount||v.RecursiveItemCount||0};}
 export function plexSong(v:any){const m=v.Media?.[0],part=m?.Part?.[0],audio=list(part?.Stream).find(s=>s.streamType===2);return {id:String(v.ratingKey),title:v.title,albumId:String(v.parentRatingKey||''),parent:String(v.parentRatingKey||''),album:v.parentTitle,artist:v.grandparentTitle,artistId:v.grandparentRatingKey&&String(v.grandparentRatingKey),duration:Number(v.duration||0)/1000,year:v.year,track:v.index,discNumber:v.parentIndex,path:part?.file,suffix:m?.container||audio?.codec,bitRate:m?.bitrate,samplingRate:audio?.samplingRate,bitDepth:audio?.bitDepth,channelCount:audio?.channels,size:part?.size,coverArt:v.thumb||v.parentThumb||v.grandparentThumb,genres:list(v.Genre).map(g=>({name:g.tag})),userRating:Number(v.userRating||0)/2,playCount:v.viewCount,created:v.addedAt?date(v.addedAt*1000):undefined,played:v.lastViewedAt?date(v.lastViewedAt*1000):undefined};}
 export function plexAlbum(v:any){return {...plexSong(v),name:v.title,artist:v.parentTitle,artistId:v.parentRatingKey&&String(v.parentRatingKey),songCount:v.leafCount||0};}
@@ -48,7 +48,33 @@ export function serverSourceRequest(kind:SourceKind,s:SourceConfig,transport:Sou
       if(endpoint==='getMusicFolders'){const r=await call(`${prefix}/Views`,{},signal);return result({musicFolders:{musicFolder:list(r.Items).filter(v=>!v.CollectionType||v.CollectionType==='music').map(v=>({id:v.Id,name:v.Name}))}});}
       if(endpoint==='getIndexes'||endpoint==='getMusicDirectory'){const id=endpoint==='getIndexes'?p.musicFolderId:p.id,r=await call(`${prefix}/Items`,{ParentId:id,Recursive:false,Fields:fields,Limit:10000},signal);if(r.TotalRecordCount>10000)throw Object.assign(Error('폴더 목록이 너무 큽니다.'),{status:413});const child=list(r.Items).map(v=>v.IsFolder?{id:v.Id,name:v.Name,isDir:true}:{...jellyfinSong(v),isDir:false});return result(endpoint==='getIndexes'?{indexes:{child}}:{directory:{id,name:(await get(id)).Name,child}});}
       if(endpoint==='getPlaylists'){const r=await collect(at=>items('Playlist',at));return result({playlists:{playlist:r.map(v=>({id:v.Id,name:v.Name,songCount:v.ChildCount||0}))}});}
-      if(endpoint==='getPlaylist'){const v=await get(p.id),rows=await collect(at=>items('Audio',at,500,{ParentId:p.id,Recursive:false}));return result({playlist:{id:v.Id,name:v.Name,entry:rows.map(jellyfinSong)}});}
+      if(endpoint==='getPlaylist'){
+        const v=await get(p.id);
+        if(kind==='emby'){
+          const rows=await collect(at=>items('Audio',at,500,{ParentId:p.id,Recursive:false}));
+          return result({playlist:{id:v.Id,name:v.Name,entry:rows.map(jellyfinSong)}});
+        }
+        const rows:any[]=[],occurrences=new Set<string>();
+        let total:number|undefined;
+        do {
+          const start=rows.length;
+          const value=await call(`/Playlists/${encoded(p.id)}/Items`,{UserId:uid,Fields:fields,EnableUserData:true,StartIndex:start,Limit:500},signal);
+          const count=value.TotalRecordCount;
+          const page=value.Items;
+          if(Number.isSafeInteger(count)&&count>10000)throw Object.assign(Error('소스 목록이 너무 큽니다. 폴더 또는 검색으로 범위를 좁히세요.'),{status:413});
+          if(typeof count!=='number'||!Number.isSafeInteger(count)||count<0||(total!==undefined&&total!==count)||!Array.isArray(page)||
+            (value.StartIndex!=null&&value.StartIndex!==start)||start+page.length>count||(!page.length&&start<count))
+            throw Error('서버에서 전체 재생목록을 받지 못했습니다.');
+          for(const item of page){
+            const occurrence=item?.PlaylistItemId;
+            if(!item?.Id||(occurrence&&occurrences.has(occurrence)))throw Error('서버에서 전체 재생목록을 받지 못했습니다.');
+            if(occurrence)occurrences.add(occurrence);
+          }
+          rows.push(...page);total=count;
+        } while(rows.length<total);
+        const entry=rows.flatMap(row=>row.Type==='Audio'?[jellyfinSong(row)]:[]);
+        return result({playlist:{id:v.Id,name:v.Name,songCount:entry.length,entry}});
+      }
       if(endpoint==='star'||endpoint==='unstar'){const ids=list(p.id||p.albumId||p.artistId).length?list(p.id||p.albumId||p.artistId):[p.id||p.albumId||p.artistId];for(const id of ids)await call(`${prefix}/FavoriteItems/${encoded(id)}`,{},signal,endpoint==='star'?'POST':'DELETE');return result({});}
       if(endpoint==='setRating')return unsupported(kind,endpoint); // Likes and numeric 0–5 ratings have different semantics.
       if(endpoint==='scrobble'){await call(`${prefix}/PlayedItems/${encoded(p.id)}`,{},signal,'POST');return result({});}

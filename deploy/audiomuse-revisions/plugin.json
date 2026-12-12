@@ -1,0 +1,13 @@
+{
+  "id": "musiccore_revisions",
+  "name": "Music Core Analysis Revisions",
+  "author": "Music Core",
+  "description": "Verifies the source revision of Music Core tracks analyzed by AudioMuse.",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "min_core_version": "2.5.0",
+      "changelog": "Record source and MusiCNN embedding digests after analysis."
+    }
+  ]
+}

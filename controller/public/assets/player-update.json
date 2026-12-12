@@ -1,6 +1,6 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "published": false,
-  "notes": ["Go 독립 서버", "검색 단일·전체 재생과 자동 추천", "모바일 앨범 크기와 표지 스크롤 개선"],
+  "notes": [],
   "platforms": []
 }

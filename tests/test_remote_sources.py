@@ -114,14 +114,22 @@ def test_registration_catalog_encryption_and_account_state_isolation(environment
 
 def test_failed_page_keeps_catalog_then_stable_ids_and_missing(environment):
     client, app, upstream, library_id, asset_id = connect(environment)
+    def last_success():
+        return next(row['last_successful_scan'] for row in client.get('/api/libraries').json()
+                    if row['id'] == library_id)
+    initial_success = last_success()
+    assert initial_success is not None
     upstream.fail = True
     upstream.songs[0]['title'] = 'Changed'
     assert client.post(f'/api/libraries/{library_id}/scan').status_code == 400
+    assert last_success() == initial_success
     with app.state.factory() as db:
         assert db.get(FileAsset, asset_id).tags['title'] == 'Song'
         assert db.get(FileAsset, asset_id).status == 'available'
     upstream.fail = False
-    assert client.post(f'/api/libraries/{library_id}/scan').json()['updated'] == 1
+    report = client.post(f'/api/libraries/{library_id}/scan').json()
+    assert report['updated'] == 1
+    assert last_success() == report['finished_at']
     with app.state.factory() as db:
         assert db.get(FileAsset, asset_id).tags['title'] == 'Changed'
     upstream.songs = []
@@ -496,3 +504,65 @@ def test_remote_album_artist_fallback_does_not_create_collaboration_entity():
     tags, raw = metadata({'id':'song','artist':'A & B','artists':[{'name':'A'},{'name':'B'}]})
     credits, _ = parse(tags, raw)
     assert {credit['name'] for credit in credits} == {'A','B'}
+
+
+def test_failed_remote_scan_reports_safe_typed_causes_and_keeps_catalog(environment):
+    client, app, upstream, library_id, asset_id = connect(environment)
+    private = 'synthetic-untrusted-provider-detail'
+
+    class BrokenBody(httpx.SyncByteStream):
+        def __init__(self, error):
+            self.error = error
+
+        def __iter__(self):
+            yield b'{"subsonic-response":'
+            raise self.error
+
+    for outcome, expected in (
+        ('401', 'authentication'), ('403', 'permission'), ('503', 'connection'),
+        ('read_timeout', 'timeout'), ('connect_error', 'connection'),
+        ('body_timeout', 'timeout'), ('body_reset', 'connection'),
+        ('invalid_json', 'invalid_format'), ('untrusted_protocol_code', 'invalid_format'),
+        ('protocol_credentials', 'authentication'), ('source_changed', 'source_changed'),
+    ):
+        def fail_last_page(request):
+            form = parse_qs(request.content.decode())
+            if form.get('songOffset', ['0'])[0] == '0':
+                return upstream(request)
+            if outcome.isdecimal():
+                return httpx.Response(int(outcome), text=private)
+            if outcome == 'read_timeout':
+                raise httpx.ReadTimeout(private, request=request)
+            if outcome == 'connect_error':
+                raise httpx.ConnectError(private, request=request)
+            if outcome in ('body_timeout', 'body_reset'):
+                error = TimeoutError(private) if outcome == 'body_timeout' else ConnectionResetError(private)
+                return httpx.Response(200, stream=BrokenBody(error))
+            if outcome == 'invalid_json':
+                return httpx.Response(200, text=private)
+            if outcome == 'source_changed':
+                with app.state.factory() as db:
+                    db.get(RemoteSource, library_id).generation += 1
+                    db.commit()
+                return upstream(request)
+            code = private if outcome == 'untrusted_protocol_code' else 40
+            return httpx.Response(200, json={'subsonic-response': {
+                'status': 'failed', 'error': {'code': code, 'message': private},
+            }})
+
+        app.state.sources.transport = httpx.MockTransport(fail_last_page)
+        start = client.post(f'/api/libraries/{library_id}/scans')
+        assert start.status_code == 202
+        job_id = start.json()['id']
+        for _ in range(150):
+            response = client.get('/api/scans/' + job_id)
+            job = response.json()
+            if job['status'] not in {'queued', 'running'}:
+                break
+            time.sleep(.02)
+        assert job['status'] == 'failed', job
+        assert job['failure'] == {'code': expected}, job
+        assert private not in response.text and 'https://music.example.test' not in response.text
+        assert 'private-password' not in response.text and '__musiccore_scan_failure_v1' not in response.text
+        with app.state.factory() as db:
+            assert db.get(FileAsset, asset_id).status == 'available'

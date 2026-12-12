@@ -14,9 +14,10 @@ class Audio extends EventTarget {
   async play(){if(this.denied)throw new DOMException('gesture','NotAllowedError');this.paused=false;this.dispatchEvent(new Event('playing'));}
 }
 function snapshot(){return {id:'session',version:1,transport_revision:1,seek_revision:1,playback_id:'play-1',current_entry_id:'entry',current:{id:'entry',track:{metadata:{duration:180}}},desired_state:'playing',desired_position:5,position:5,queue:[{id:'entry'}],output:{id:'browser',generation:1,connected:true}};}
-function setup(t,{ticketFailure,converted=false,denied=false}={}){
+function setup(t,{ticketFailure,converted=false,denied=false,awaitingPlay=false}={}){
   t.mock.timers.enable({apis:['setTimeout','setInterval']});
   const audio=new Audio();audio.denied=denied;const state=snapshot(),tickets=[],reports=[];
+  if(awaitingPlay)state.desired_state='paused';
   const api=async(url,method,body)=>{
     if(url.endsWith('/ticket')){
       tickets.push(body);
@@ -28,9 +29,29 @@ function setup(t,{ticketFailure,converted=false,denied=false}={}){
   };
   const endpoint=new BrowserEndpoint(audio,api,'browser',s=>endpoint.update(s),async()=>{},()=>{},()=>{});
   t.after(()=>endpoint.dispose());
-  endpoint.acceptClaim({session:state,lease_token:'lease',lease_seconds:15},performance.now());
+  endpoint.acceptClaim({session:state,lease_token:'lease',lease_seconds:15},performance.now(),undefined,awaitingPlay);
   return {audio,state,tickets,reports,endpoint};
 }
+
+test('a parked output reports the existing paused position without requesting audio until play',async t=>{
+  const x=setup(t,{awaitingPlay:true});
+  await turn();
+  assert.equal(x.endpoint.owns(),true);
+  assert.equal(x.audio.paused,true);
+  assert.equal(x.tickets.length,0);
+  assert.equal(x.reports.at(-1).state,'paused');
+  assert.equal(x.reports.at(-1).position,5);
+  Object.assign(x.state,{transport_revision:2,seek_revision:2,desired_position:31});
+  x.endpoint.update(x.state);await turn();
+  assert.equal(x.tickets.length,0);
+  assert.equal(x.reports.at(-1).position,31);
+  Object.assign(x.state,{transport_revision:3,desired_state:'playing'});
+  x.endpoint.update(x.state);await turn();
+  assert.equal(x.tickets.length,1);
+  assert.equal(x.tickets[0].start,31);
+  assert.equal(x.audio.currentTime,31);
+  assert.equal(x.audio.paused,false);
+});
 
 test('a transient ticket failure recovers the same track without another play command',async t=>{
   const x=setup(t,{ticketFailure:async n=>{if(n===1)throw Object.assign(new Error('temporary'),{status:503});}});
@@ -142,4 +163,65 @@ test('a slow ticket response keeps the output lease while Core reports still suc
   assert.equal(x.endpoint.owns(),true);assert.equal(x.audio.paused,true);
   assert.ok(x.reports.length>=3&&x.reports.every(r=>r.state==='loading'&&r.position===5));
   release();await turn();assert.equal(x.audio.paused,false);assert.equal(x.audio.currentTime,5);
+});
+
+test('manual retry opens a fresh ticket and preserves position after a decoder error', async t=>{
+  const x=setup(t);await turn();
+  x.audio.currentTime=37;
+  x.audio.paused=true;
+  x.audio.error={code:3};
+  x.audio.dispatchEvent(new Event('error'));
+  await turn();
+  assert.equal(x.reports.at(-1).error,'decode');
+  assert.equal(x.reports.at(-1).position,37);
+  t.mock.timers.tick(7000);await turn();
+  assert.equal(x.tickets.length,1);
+  Object.assign(x.state,{version:2,transport_revision:2,seek_revision:2,desired_position:37});
+  x.endpoint.update(x.state);await turn();
+  assert.equal(x.tickets.length,2);
+  assert.equal(x.tickets[1].start,37);
+  assert.equal(x.audio.currentTime,37);
+  assert.equal(x.reports.at(-1).state,'playing');
+  assert.equal(x.reports.at(-1).entry_id,'entry');
+});
+
+test('an expired paused output reconnects to its own queue at the local cursor',async t=>{
+  t.mock.timers.enable({apis:['setTimeout','setInterval']});
+  let now=10000;
+  t.mock.method(performance,'now',()=>now);
+  const state={...snapshot(),output_reconnect:true,desired_state:'paused'};
+  const audio=new Audio();
+  let lost=false;
+  const claims=[];
+  const api=async (url,_method,body)=>{
+    if(url.endsWith('/output/ticket'))return {url:'/audio',entry_id:'entry',playback_id:'play-1'};
+    if(url.includes('/output/report')){
+      if(lost)throw new TypeError('offline');
+      return {session:state,lease_seconds:15};
+    }
+    if(url.endsWith('/output/claim')){
+      claims.push(body);
+      return {lease_token:'renewed',lease_seconds:15,session:{
+        ...state,version:2,transport_revision:2,seek_revision:2,desired_position:body.reconnect.position,
+        output:{...state.output,generation:2}
+      }};
+    }
+    return {...state,observed_state:'offline',output:{...state.output,connected:false}};
+  };
+  const player=new BrowserEndpoint(audio,api,'browser',()=>{},async()=>{},()=>{},()=>{});
+  t.after(()=>player.dispose());
+  player.acceptClaim({lease_token:'old',lease_seconds:15,session:state},now);
+  await turn();
+  audio.currentTime=42;lost=true;
+  now=18000;t.mock.timers.tick(1000);await turn();
+  now=26000;t.mock.timers.tick(1000);await turn();
+  assert.equal(player.owns(),false);
+  lost=false;
+  await player.reconnectOutput();
+  await turn();
+  assert.equal(claims.length,1);
+  assert.deepEqual(claims[0].reconnect,{position:42,paused:true});
+  assert.equal(player.owns(),true);
+  assert.equal(audio.currentTime,42);
+  assert.equal(audio.paused,true);
 });

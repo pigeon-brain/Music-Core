@@ -186,7 +186,11 @@ func newTracksPlan(actor principal, scope []string, q tracksQuery, at time.Time)
 			id := p.bind(q.ArtistID)
 			filter = "ta.artist_id=coalesce((SELECT target_id FROM artist_redirects WHERE source_id=" + id + ")," + id + "::varchar)"
 		}
-		filters = append(filters, "f.id IN (SELECT ta.asset_id FROM track_artists ta WHERE ta.role IN ('primary','featured','album','composer','lyricist','remixer','conductor') AND "+filter+")")
+		role := "ta.role IN ('primary','featured','album','composer','lyricist','remixer','conductor')"
+		if q.ArtistRole != "" {
+			role = "ta.role=" + p.bind(q.ArtistRole)
+		}
+		filters = append(filters, "f.id IN (SELECT ta.asset_id FROM track_artists ta WHERE "+role+" AND "+filter+")")
 	}
 	if q.Query != "" {
 		param := p.bind(normalized(q.Query))
@@ -230,6 +234,12 @@ func (p *tracksPlan) statement(columns, suffix string) string {
 		conditions = append(conditions, "("+p.condition+")")
 	}
 	return query + " WHERE " + strings.Join(conditions, " AND ") + suffix
+}
+
+type catalogSelectionStorage struct {
+	SelectedCount int64  `json:"selected_count"`
+	KnownBytes    string `json:"known_bytes"`
+	UnknownCount  int64  `json:"unknown_count"`
 }
 
 // queryTracks runs after authentication in the caller's read-only repeatable-
@@ -276,6 +286,10 @@ func queryTracks(ctx context.Context, tx pgx.Tx, actor principal, q tracksQuery)
 		return nil, err
 	}
 	items := make([]tracksItem, 0)
+	var storage *catalogSelectionStorage
+	if q.SelectionLimit > 0 {
+		storage = &catalogSelectionStorage{KnownBytes: "0"}
+	}
 	if total > 0 {
 		var order string
 		if q.SortBy == "title" || q.SortBy == "artist" || q.SortBy == "album" {
@@ -288,8 +302,20 @@ func queryTracks(ctx context.Context, tx pgx.Tx, actor principal, q tracksQuery)
 		if q.Descending {
 			direction = " DESC NULLS FIRST"
 		}
+		ordering := " ORDER BY " + order + direction + ", f.id" + direction
+		if storage != nil {
+			limit := fmt.Sprintf("$%d", len(p.args)+1)
+			selection := p.statement("f.size", ordering+" LIMIT "+limit)
+			aggregate := `SELECT count(*), COALESCE(sum(bytes) FILTER (WHERE bytes > 0), 0)::text,
+                count(*) FILTER (WHERE bytes IS NULL OR bytes <= 0)
+                FROM (SELECT CASE WHEN size ~ '^[0-9]+$' THEN size::numeric END AS bytes FROM (` + selection + `) selected) sized`
+			if err := tx.QueryRow(ctx, aggregate, append(p.args, q.SelectionLimit)...).Scan(
+				&storage.SelectedCount, &storage.KnownBytes, &storage.UnknownCount); err != nil {
+				return nil, err
+			}
+		}
 		limit, offset := p.bind(q.Limit), p.bind(q.Offset)
-		rows, err := tx.Query(ctx, p.statement("f.id", " ORDER BY "+order+direction+", f.id"+direction+" LIMIT "+limit+" OFFSET "+offset), p.args...)
+		rows, err := tx.Query(ctx, p.statement("f.id", ordering+" LIMIT "+limit+" OFFSET "+offset), p.args...)
 		if err != nil {
 			return nil, err
 		}
@@ -315,7 +341,8 @@ func queryTracks(ctx context.Context, tx pgx.Tx, actor principal, q tracksQuery)
 		}
 	}
 	return json.Marshal(struct {
-		Total int64        `json:"total"`
-		Items []tracksItem `json:"items"`
-	}{total, items})
+		Total   int64                    `json:"total"`
+		Items   []tracksItem             `json:"items"`
+		Storage *catalogSelectionStorage `json:"selection_storage,omitempty"`
+	}{total, items, storage})
 }

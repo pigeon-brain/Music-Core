@@ -3,11 +3,18 @@
 package main
 
 import (
+	"crypto/sha256"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
+
+	"golang.org/x/sys/unix"
 )
+
+const linuxProtectedRootPrefix = "linux-fs-v2:"
 
 // openOriginal returns an owned, read-only file; the caller must close it.
 // Go 1.27.1 src/os/root.go and root_unix.go were reviewed: os.Root follows
@@ -41,7 +48,7 @@ func openOriginal(root, identity, relative, size, mtimeNS string) (*os.File, err
 	if err != nil || !info.IsDir() {
 		return nil, errOriginalUnavailable
 	}
-	if err := checkOriginalRoot(root, canonical, identity, info); err != nil {
+	if err := checkOriginalRootWithDirectory(root, canonical, identity, info, directory); err != nil {
 		return nil, err
 	}
 	file, err := openOriginalBeneath(directory, parts)
@@ -54,7 +61,7 @@ func openOriginal(root, identity, relative, size, mtimeNS string) (*os.File, err
 	}
 	// A renamed/replaced root or changed mount must not be accepted merely
 	// because its old directory descriptor remains usable.
-	if err := checkOriginalRoot(root, canonical, identity, info); err != nil {
+	if err := checkOriginalRootWithDirectory(root, canonical, identity, info, directory); err != nil {
 		file.Close()
 		return nil, err
 	}
@@ -62,6 +69,10 @@ func openOriginal(root, identity, relative, size, mtimeNS string) (*os.File, err
 }
 
 func checkOriginalRoot(root, canonical, identity string, opened os.FileInfo) error {
+	return checkOriginalRootWithDirectory(root, canonical, identity, opened, nil)
+}
+
+func checkOriginalRootWithDirectory(root, canonical, identity string, opened os.FileInfo, directory *os.File) error {
 	current, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return errOriginalUnavailable
@@ -74,19 +85,66 @@ func checkOriginalRoot(root, canonical, identity string, opened os.FileInfo) err
 	if err != nil || !os.SameFile(opened, info) {
 		return errOriginalUnavailable
 	}
-	stat, ok := opened.Sys().(*syscall.Stat_t)
-	if !ok {
+	actual, filesystem, err := linuxRootMountIdentity(canonical, opened)
+	if err != nil {
 		return errOriginalUnavailable
 	}
-	snapshot, err := os.ReadFile("/proc/self/mountinfo")
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return errOriginalUnavailable
+	if strings.HasPrefix(identity, linuxProtectedRootPrefix) {
+		if directory == nil {
+			directory, err = standaloneOpenDirectory(canonical)
+			if err != nil {
+				return errOriginalUnavailable
+			}
+			defer directory.Close()
+		}
+		info, err = directory.Stat()
+		if err != nil || !os.SameFile(opened, info) {
+			return errOriginalUnavailable
+		}
+		actual, err = protectLinuxRootIdentity(directory, actual, filesystem)
+		if err != nil {
+			return errOriginalUnavailable
+		}
 	}
-	actual, err := originalRootIdentity(canonical, string(snapshot), uint64(stat.Dev), stat.Ino)
-	if err != nil || actual != identity {
+	if actual != identity {
 		return errOriginalUnavailable
 	}
 	return nil
+}
+
+func linuxRootMountIdentity(canonical string, info os.FileInfo) (string, string, error) {
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		return "", "", errOriginalUnavailable
+	}
+	snapshot, err := os.ReadFile("/proc/self/mountinfo")
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return "", "", errOriginalUnavailable
+	}
+	return originalRootMountIdentity(canonical, string(snapshot), uint64(stat.Dev), stat.Ino)
+}
+
+func protectLinuxRootIdentity(directory *os.File, legacy, filesystem string) (string, error) {
+	// These filesystems report an ID from the filesystem itself. Network
+	// mounts and device-number-based IDs keep the existing identity contract.
+	switch filesystem {
+	case "ext2", "ext3", "ext4", "btrfs", "tmpfs":
+	default:
+		return legacy, nil
+	}
+	var stat unix.Statfs_t
+	if err := unix.Fstatfs(int(directory.Fd()), &stat); err != nil {
+		return "", err
+	}
+	if stat.Fsid == (unix.Fsid{}) {
+		return legacy, nil
+	}
+	return linuxRootIdentityWithFSID(legacy, stat.Fsid.Val), nil
+}
+
+func linuxRootIdentityWithFSID(legacy string, fsid [2]int32) string {
+	value := fmt.Sprintf("%s:%08x:%08x", legacy, uint32(fsid[0]), uint32(fsid[1]))
+	return fmt.Sprintf("%s%x", linuxProtectedRootPrefix, sha256.Sum256([]byte(value)))
 }
 
 func openOriginalBeneath(directory *os.File, parts []string) (*os.File, error) {

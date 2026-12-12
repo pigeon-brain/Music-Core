@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import ts from 'typescript';
-const source = await readFile(new URL('../src/playback/NativeEndpoint.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
-const { NativeEndpoint, nativeTransport } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+import {build} from 'esbuild';
+import {fileURLToPath} from 'node:url';
+
+const bundle = await build({
+  entryPoints: [fileURLToPath(new URL('../src/playback/NativeEndpoint.ts', import.meta.url))],
+  bundle: true, platform: 'node', format: 'esm', write: false,
+});
+const {NativeEndpoint, nativeRequest, nativeTransport} = await import(
+  'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'),
+);
 
 test('native output retains playback when the UI closes and transfers bounded claims', async () => {
   const calls = [];
@@ -74,11 +79,8 @@ test('UI cancellation never sends native cancellation for a playlist mutation', 
   assert.equal(posted.length,1);
 });
 
-test('M3U read operations cancel native HTTP, document cancellation carries the exact picker request ID',async()=>{
-  const source=await readFile(new URL('../src/playback/NativeEndpoint.ts',import.meta.url),'utf8');
-  const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-  const {nativeRequest}=await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
-  for(const path of ['/playlist-files/preview','/playlists/abc/export-m3u']){
+test('Read-only previews and M3U exports cancel native HTTP, document cancellation carries the exact picker request ID',async()=>{
+  for(const path of ['/playlist-files/preview','/playlists/abc/export-m3u','/browse/artists/abc/split-preview?offset=20','/libraries/a/artist-rules/preview?offset=20']){
     const posted=[];globalThis.window={MusicCoreNativeBridge:{onmessage:null,postMessage(raw){posted.push(JSON.parse(raw));}}};
     const abort=new AbortController(),pending=nativeTransport('/api'+path,{method:'POST',body:'{}',signal:abort.signal});abort.abort();
     await assert.rejects(pending,{name:'AbortError'});assert.equal(posted[1].action,'cancel-api');assert.equal(posted[1].body.request_id,posted[0].id);

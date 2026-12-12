@@ -26,9 +26,7 @@ def folder_candidates(directory, mtime_ns, inode):
 
 def source_key(path, size, embedded, revision):
     info = path.stat()
-    key = [str(path), info.st_mtime_ns, info.st_size, size, revision, 'webp-v2-jpeg-draft']
-    if embedded:
-        return tuple(key + ['embedded'])
+    key = [str(path), info.st_mtime_ns, info.st_size, size, revision, 'webp-v6-folder-resolution']
     directory = path.parent.stat()
     images = []
     for name in folder_candidates(str(path.parent), directory.st_mtime_ns, directory.st_ino):
@@ -37,6 +35,8 @@ def source_key(path, size, embedded, revision):
             continue
         stat = candidate.stat()
         images.append((name, stat.st_mtime_ns, stat.st_size))
+    if embedded and not images:
+        return tuple(key + ['embedded'])
     return tuple(key + [directory.st_mtime_ns, tuple(sorted(images))])
 
 
@@ -140,10 +140,10 @@ class ThumbnailCache:
         # cache, including when creating a small thumbnail.
         original_key = key[:3] + (0,) + key[4:]
         def read():
-            if embedded:
+            if embedded and key[-1] == 'embedded':
                 info = path.stat()
                 return embedded_art(str(path), info.st_mtime_ns, info.st_size)
-            return artwork_for(path)
+            return artwork_for(path, self.renderer)
         return self._get(original_key, read, remember=False, persist=False, use_cache=False)
 
     def _get(self, key, render, *, remember=True, persist=True, use_cache=True):
@@ -187,10 +187,6 @@ class ThumbnailCache:
         else:
             with self.jobs:
                 art = self._original(path, key, embedded)
-        # Check even on a negative cache hit; folder art has a separate revision
-        # and may be added after the scanner's embedded-art hint became stale.
-        if embedded and art is None:
-            art = self.get(path, size, embedded=False, revision=revision, remember=remember)
         return art
 
     def warm(self, path, size, *, embedded=False, revision=''):

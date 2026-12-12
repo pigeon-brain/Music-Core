@@ -142,3 +142,35 @@ func TestPlaybackFenceLargeIntegers(t *testing.T) {
 }
 
 func mustJSON(value any) string { raw, _ := json.Marshal(value); return string(raw) }
+
+func TestPlaybackClaimReconnectKeepsCursorAndCanOnlyPark(t *testing.T) {
+	const raw = `{"command_id":"00000000-0000-4000-8000-000000000004","client_id":"00000000-0000-4000-8000-000000000005","label":"Fixture","expected_version":3,"reconnect":{"position":42.25,"paused":false}}`
+	body, err := parsePlaybackOutputInput("claim", []byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1000, 0)
+	row := map[string]any{"id": "session", "version": 3, "current_entry_id": "a", "playback_id": "b",
+		"desired_state": "paused", "output_id": body["client_id"], "lease_digest": "expired",
+		"lease_until": float64(999), "transport_revision": 5, "seek_revision": 4, "output_generation": 2}
+	result, err := playbackClaimState(row, body, []byte("synthetic-key"), now)
+	if err != nil || result["desired_position"] != json.Number("42.25") || result["desired_state"] != "paused" ||
+		result["playback_id"] != row["playback_id"] || result["current_entry_id"] != row["current_entry_id"] {
+		t.Fatalf("incorrect paused reconnect: %v %v", result, err)
+	}
+	row["desired_state"] = "playing"
+	body["reconnect"].(map[string]any)["paused"] = true
+	result, err = playbackClaimState(row, body, []byte("synthetic-key"), now)
+	if err != nil || result["desired_state"] != "paused" {
+		t.Fatalf("local pause lost: %v %v", result, err)
+	}
+	for _, unsafe := range []map[string]any{{"output_id": "other"}, {"lease_until": float64(1001)}, {"version": 4}} {
+		changed := playbackClone(row).(map[string]any)
+		for key, value := range unsafe {
+			changed[key] = value
+		}
+		if _, err := playbackClaimState(changed, body, []byte("synthetic-key"), now); err == nil {
+			t.Fatalf("reconnect accepted a different or live output: %v", unsafe)
+		}
+	}
+}

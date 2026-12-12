@@ -196,8 +196,11 @@ func (s *server) scanRemoteLibrary(parent context.Context, library, job string, 
 	if err != nil {
 		return nil, err
 	}
+	if err = fenceScanRetry(ctx, s.pool, job, library); err != nil {
+		return nil, err
+	}
 	if !before.enabled {
-		return nil, &coreHTTPError{409, "이 음악 저장소의 연결이 꺼져 있습니다."}
+		return nil, scanCategorize(scanSourceChanged, &coreHTTPError{409, "이 음악 저장소의 연결이 꺼져 있습니다."})
 	}
 	if before.kind != "navidrome" || s.remote == nil {
 		return nil, errMediaLegacy
@@ -208,7 +211,7 @@ func (s *server) scanRemoteLibrary(parent context.Context, library, job string, 
 	}
 	password, err := remoteSourcePassword(s.mediaSecret, library, before.credential)
 	if err != nil {
-		return nil, err
+		return nil, scanCategorize(scanAuthentication, err)
 	}
 	stage, err := newScanRemoteStage()
 	if err != nil {
@@ -218,15 +221,21 @@ func (s *server) scanRemoteLibrary(parent context.Context, library, job string, 
 	for offset := 0; offset < 1000000; offset += 500 {
 		result, err := sourceRegistryRead(ctx, s.remote, base, before.username, password, "search3", url.Values{"query": {""}, "songCount": {"500"}, "songOffset": {strconv.Itoa(offset)}, "albumCount": {"0"}, "artistCount": {"0"}}, 0)
 		if err != nil {
-			if ctx.Err() != nil {
-				return nil, scanValueError("추천 요청 대기 시간이 끝났습니다.")
+			if errors.Is(ctx.Err(), context.Canceled) {
+				return nil, ctx.Err()
 			}
-			return nil, scanValueError(err.Error())
+			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+				return nil, scanCategorize(scanTimeout, scanValueError("추천 요청 대기 시간이 끝났습니다."))
+			}
+			if failure := scanPublicHTTPFailure(err); failure != nil {
+				return nil, scanCategorize(scanFailureCodeOf(err), scanValueError(failure.Message))
+			}
+			return nil, err
 		}
 		container, exists := result["searchResult3"]
 		if exists {
 			if _, ok := container.(map[string]any); !ok {
-				return nil, &scanFailure{"AttributeError", "원격 음악 응답 형식이 올바르지 않습니다."}
+				return nil, scanCategorize(scanInvalidFormat, &scanFailure{"AttributeError", "원격 음악 응답 형식이 올바르지 않습니다."})
 			}
 		}
 		var songs []any
@@ -236,7 +245,7 @@ func (s *server) scanRemoteLibrary(parent context.Context, library, job string, 
 				var ok bool
 				songs, ok = value.([]any)
 				if !ok {
-					return nil, &scanFailure{"TypeError", "원격 음악 응답 형식이 올바르지 않습니다."}
+					return nil, scanCategorize(scanInvalidFormat, &scanFailure{"TypeError", "원격 음악 응답 형식이 올바르지 않습니다."})
 				}
 			}
 		}
@@ -246,10 +255,14 @@ func (s *server) scanRemoteLibrary(parent context.Context, library, job string, 
 		for _, value := range songs {
 			song, ok := value.(map[string]any)
 			if !ok {
-				return nil, scanValueError("서버가 유효하지 않은 곡 ID를 반환했습니다.")
+				return nil, scanCategorize(scanInvalidFormat, scanValueError("서버가 유효하지 않은 곡 ID를 반환했습니다."))
 			}
 			prior := stage.files
 			if err = stage.add(library, song); err != nil {
+				var value *scanFailure
+				if errors.As(err, &value) && value.kind == "ValueError" {
+					err = scanCategorize(scanInvalidFormat, err)
+				}
 				return nil, err
 			}
 			if progress != nil && stage.files != prior && stage.files%500 == 0 {
@@ -286,7 +299,10 @@ func (s *server) publishRemoteScan(ctx context.Context, before sourceRegistryRec
 		return nil, err
 	}
 	if current != before {
-		return nil, &coreHTTPError{409, "저장소 설정이 변경됐습니다. 목록을 다시 갱신하세요."}
+		return nil, scanCategorize(scanSourceChanged, &coreHTTPError{409, "저장소 설정이 변경됐습니다. 목록을 다시 갱신하세요."})
+	}
+	if err = fenceScanRetry(ctx, tx, job, before.id); err != nil {
+		return nil, err
 	}
 	if job != "" {
 		var status string

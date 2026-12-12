@@ -393,6 +393,15 @@ class ScanJob(Base):
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class ScanJobRequest(Base):
+    __tablename__ = "scan_job_requests"
+    job_id: Mapped[str] = mapped_column(ForeignKey("scan_jobs.id", ondelete="CASCADE"), primary_key=True)
+    operation: Mapped[dict] = mapped_column(JSON)
+    source_fingerprint: Mapped[str] = mapped_column(String(64))
+    retry_of: Mapped[str | None] = mapped_column(ForeignKey("scan_jobs.id"), unique=True)
+    initiator: Mapped[str | None] = mapped_column(String(12))
+
+
 class SubsonicQueue(Base):
     __tablename__ = 'subsonic_queues'
     user_id: Mapped[str] = mapped_column(String(100), primary_key=True)

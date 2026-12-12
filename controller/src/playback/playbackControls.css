@@ -17,6 +17,7 @@
 .playback-controls .session-position,.playing-controls.playback-controls .session-position { width:100%;min-width:0;flex:none;gap:10px;font-size:10px; }
 .playback-controls .session-position>span { min-width:32px;font-variant-numeric:tabular-nums; }
 .playback-controls .session-position>span:last-child { text-align:right; }
+.playback-controls .session-position.playback-failure { min-height:24px;justify-content:center;text-align:center;font-size:12px;line-height:1.25;color:inherit; }
 .playback-controls .session-position input,.playing-controls.playback-controls .session-position input { height:24px;min-width:0;margin:0;background:transparent; }
 .playback-controls .session-position input::-webkit-slider-runnable-track { height:4px;border-radius:4px;background:linear-gradient(to right,#a391db 0 var(--progress),#ddd8e7 var(--progress) 100%); }
 .playback-controls .session-position input::-moz-range-track { height:4px;border-radius:4px;background:linear-gradient(to right,#a391db 0 var(--progress),#ddd8e7 var(--progress) 100%); }
@@ -100,4 +101,22 @@
   .playback-controls .transport-buttons,.playing-controls.playback-controls .transport-buttons { gap:0; }
   .layout-full .playing-controls.playback-controls { grid-template-columns:minmax(210px,1fr) minmax(180px,.7fr);grid-template-rows:auto;gap:20px;padding:6px 64px 6px 16px; }
   .layout-full .playing-controls.playback-controls>.playback-actions { grid-column:2;grid-row:1; }
+}
+
+/* Keep library browsing compact; the expanded player retains every control. */
+@media(max-width:760px){
+ .shell{--player:calc(90px + env(safe-area-inset-bottom,0px))}
+ .core-player.playback-controls{grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:48px 22px;gap:0 8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));height:var(--player)}
+ .core-player.playback-controls .player-track-cell{grid-column:1;grid-row:1;min-width:0}
+ .core-player.playback-controls .player-track{width:100%;padding:0;min-height:48px;gap:10px}
+ .core-player.playback-controls .player-track>.artwork{width:40px;height:40px}
+ .core-player.playback-controls .player-track>span{min-width:0}
+ .core-player.playback-controls .player-track-cell .track-preferences,.core-player.playback-controls>.playback-actions,.core-player.playback-controls>.playback-queue-toggle{display:none}
+ .core-player.playback-controls>.player-center{display:contents}
+ .core-player.playback-controls .transport-buttons{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+ .core-player.playback-controls .transport-buttons>.icon-button:not(.transport-secondary){width:44px;max-width:44px}
+ .core-player.playback-controls .transport-secondary{display:none}
+ .core-player.playback-controls .session-position{grid-column:1/-1;grid-row:2;gap:8px}
+ .core-player.playback-controls .session-position input{height:22px}
+ .core-player.playback-controls .session-position>span{font-size:9px}
 }

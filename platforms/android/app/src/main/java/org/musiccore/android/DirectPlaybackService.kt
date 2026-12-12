@@ -29,6 +29,7 @@ class DirectPlaybackService:MediaSessionService() {
         }
         fun playbackOptions(body:JSONObject?):JSONObject {val service=active.get() ?: error("이 기기에서 먼저 재생하세요.");return if(body==null)service.tools.snapshot() else service.tools.update(body)}
         fun refreshGain(){active.get()?.tools?.refreshGain()}
+        fun gainOutput()=active.get()?.route?.gainOutput?.json()
         private var active=WeakReference<DirectPlaybackService>(null)
         fun disconnect(){active.get()?.let {it.tools.cancel();it.tools.resume();it.sleepRevision=null;it.checkpoint();it.clearPlayback()}}
         fun snapshot(scope:String):JSONObject {
@@ -71,7 +72,7 @@ class DirectPlaybackService:MediaSessionService() {
             setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),true)
             setHandleAudioBecomingNoisy(true);setWakeMode(C.WAKE_MODE_NETWORK)
         }
-        tools=PlaybackTools(this,player){sleepRevision=state?.optInt("transport_revision");checkpoint()}
+        tools=PlaybackTools(this,player,route){sleepRevision=state?.optInt("transport_revision");checkpoint()}
         player.addListener(object:Player.Listener {
             override fun onPositionDiscontinuity(old:Player.PositionInfo,new:Player.PositionInfo,reason:Int) {
                 listen?.sample(SystemClock.elapsedRealtime(),old.positionMs,player.isPlaying)
@@ -131,16 +132,22 @@ class DirectPlaybackService:MediaSessionService() {
         val position=(snapshot.optDouble("desired_position")*1000).toLong().coerceAtLeast(0)
         val changed=queueRevision!=snapshot.optInt("queue_version") || previous?.optString("id")!=snapshot.getString("id") || previous?.optInt("native_limit_kbps")!=snapshot.optInt("native_limit_kbps")
         checkpoint();applying=true
+        tools.queueShuffled(snapshot.optBoolean("shuffled"))
         if(changed) {
             val items=(0 until queue.length()).map {i->
                 val entry=queue.getJSONObject(i);val m=entry.getJSONObject("track").getJSONObject("metadata")
                 val uri=Uri.Builder().scheme("musiccore-direct").authority(profiles.current()).appendQueryParameter("asset",entry.getString("asset_id"))
+                m.optJSONObject("direct_media")?.let {media->
+                    uri.appendQueryParameter("cache",if(media.isNull("key"))"" else media.getString("key"))
+                    if(media.optBoolean("required"))uri.appendQueryParameter("saved","1")
+                }
                 val limit=snapshot.optInt("native_limit_kbps",0)
                 if(profiles.subsonic()&&limit>0 && (m.optInt("bitrate",0)==0 || m.optInt("bitrate")>limit))uri.appendQueryParameter("maxBitRate",limit.toString())
                 if(profiles.source()){val spec=m.optJSONObject("provider_media") ?: error("소스 원본 주소가 없습니다.");require(spec.toString().length<=32768);uri.appendQueryParameter("spec",spec.toString())}
                 val artist=m.opt("artist");val display=if(artist is JSONArray)(0 until artist.length()).joinToString(", "){artist.optString(it)} else artist?.toString()
                 MediaItem.Builder().setMediaId(entry.getString("id")).setUri(uri.build())
-                    .setMediaMetadata(MediaMetadata.Builder().setTitle(m.optString("title")).setArtist(display).setAlbumTitle(m.optString("album")).setExtras(PlaybackGain.extras(m)).build()).build()
+                    .setMediaMetadata(MediaMetadata.Builder().setTitle(m.optString("title")).setArtist(display).setAlbumTitle(m.optString("album"))
+                        .setExtras(PlaybackGain.extras(m,PlaybackGain.isAlbum(entry))).build()).build()
             }
             player.setMediaItems(items,index,position);player.prepare();queueRevision=snapshot.optInt("queue_version")
         }else if(player.currentMediaItem?.mediaId!=current || seekRevision!=snapshot.optInt("seek_revision"))player.seekTo(index,position)
@@ -166,7 +173,7 @@ class DirectPlaybackService:MediaSessionService() {
         // checkpoint with an empty current item or begin another listen.
         applying=true
         state=null;listen=null;listeningEntry=null;recovery.reset()
-        try {player.pause();player.clearMediaItems()}
+        try {player.pause();player.clearMediaItems();route.clearGainOutput()}
         finally {applying=false}
     }
     override fun onDestroy(){checkpoint();tools.close();tasks.cancel();clearPlayback();session?.release();session=null;player.release();route.clear();journal.close();if(active.get()===this)active=WeakReference(null);super.onDestroy()}

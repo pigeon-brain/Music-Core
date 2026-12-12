@@ -43,6 +43,9 @@ scripts/*
 !scripts/package.py
 !scripts/package_linux_archive.py
 !scripts/package_go_linux.py
+!scripts/test_package_go_linux.py
+!scripts/verify_core_promotion.py
+!scripts/test_verify_core_promotion.py
 !scripts/package_desktop_go_candidate.py
 !scripts/export_desktop_sqlite.py
 !scripts/test_export_desktop_sqlite.py
@@ -50,8 +53,13 @@ scripts/*
 !scripts/install_windows_release.py
 !scripts/set-version.py
 !scripts/check-publication.py
+!scripts/test_check_publication.py
 !scripts/github_release_transfer.py
 !scripts/finalize_github_release.py
+!scripts/test_finalize_github_release.py
+!scripts/prepare_release_candidates.py
+!scripts/prepare_release_from_builds.py
+!scripts/test_prepare_release_candidates.py
 !scripts/add_installer_checksums.py
 !scripts/verify_windows_installer.py
 deploy/artist-resolution-remote.py

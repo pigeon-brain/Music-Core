@@ -16,11 +16,11 @@ import (
 // The public track collection is POST /api/catalog/query. Its pagination is
 // offset/limit; neither /api/tracks nor a cursor is part of the Python API.
 type tracksQuery struct {
-	Query, SortBy, ReleaseID, ArtistID, ArtistName string
-	LibraryIDs, AssetIDs                           []string
-	Rule                                           *tracksRule
-	Descending, IncludeUnavailable                 bool
-	Limit, Offset                                  int64
+	Query, SortBy, ReleaseID, ArtistID, ArtistName, ArtistRole string
+	LibraryIDs, AssetIDs                                       []string
+	Rule                                                       *tracksRule
+	Descending, IncludeUnavailable                             bool
+	Limit, Offset, SelectionLimit                              int64
 }
 
 type tracksRule struct {
@@ -62,7 +62,7 @@ func parseTracksQuery(raw []byte) (tracksQuery, error) {
 	}
 	for key, value := range fields {
 		switch key {
-		case "query", "sort_by", "release_id", "artist_id", "artist_name":
+		case "query", "sort_by", "release_id", "artist_id", "artist_name", "artist_role":
 			if value == nil && (key == "release_id" || key == "artist_id" || key == "artist_name") {
 				continue
 			}
@@ -79,6 +79,11 @@ func parseTracksQuery(raw []byte) (tracksQuery, error) {
 				q.ReleaseID = text
 			case "artist_name":
 				q.ArtistName = text
+			case "artist_role":
+				if !validArtistRole(text) {
+					return q, errors.New("invalid artist role")
+				}
+				q.ArtistRole = text
 			case "artist_id":
 				var err error
 				q.ArtistID, err = tracksUUID(text)
@@ -116,6 +121,19 @@ func parseTracksQuery(raw []byte) (tracksQuery, error) {
 			} else {
 				q.IncludeUnavailable = flag
 			}
+		case "selection_limit":
+			if value == nil {
+				continue
+			}
+			number, ok := value.(json.Number)
+			if !ok {
+				return q, errors.New("invalid selection_limit")
+			}
+			bound, err := number.Int64()
+			if err != nil || bound < 1 || bound > 5000 {
+				return q, errors.New("invalid selection_limit")
+			}
+			q.SelectionLimit = bound
 		case "limit", "offset":
 			number, err := tracksInteger(value, true)
 			if err != nil || !number.IsInt64() {
@@ -139,6 +157,9 @@ func parseTracksQuery(raw []byte) (tracksQuery, error) {
 			return q, fmt.Errorf("unknown catalog field %s", key)
 		}
 	}
+	if q.ArtistRole != "" && q.ArtistID == "" {
+		return q, errors.New("artist role requires an artist ID")
+	}
 	if q.Limit < 1 || q.Limit > 5000 || q.Offset < 0 {
 		return q, errors.New("invalid catalog pagination")
 	}
@@ -148,6 +169,15 @@ func parseTracksQuery(raw []byte) (tracksQuery, error) {
 		return q, errors.New("invalid catalog sort")
 	}
 	return q, nil
+}
+
+func validArtistRole(role string) bool {
+	switch role {
+	case "primary", "featured", "album", "composer", "lyricist", "remixer", "conductor":
+		return true
+	default:
+		return false
+	}
 }
 
 func tracksUUID(value string) (string, error) {

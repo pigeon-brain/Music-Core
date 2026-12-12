@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
@@ -80,7 +81,8 @@ CREATE TABLE remote_sources (
 CREATE TABLE api_tokens(digest varchar PRIMARY KEY,user_id varchar NOT NULL,library_ids jsonb NOT NULL,revoked boolean NOT NULL DEFAULT false);
 CREATE TABLE scan_jobs(id varchar PRIMARY KEY,library_id varchar NOT NULL REFERENCES libraries(id),
  status varchar NOT NULL DEFAULT 'queued',created_at varchar NOT NULL,finished_at varchar,
- progress jsonb NOT NULL DEFAULT '{}',error text);`)
+ progress jsonb NOT NULL DEFAULT '{}',error text);
+CREATE TABLE scan_job_requests(job_id varchar PRIMARY KEY REFERENCES scan_jobs(id) ON DELETE CASCADE,operation json NOT NULL,source_fingerprint varchar NOT NULL,initiator varchar,retry_of varchar UNIQUE REFERENCES scan_jobs(id));`)
 	if err != nil {
 		t.Fatalf("disposable fixture tables failed: %T", err)
 	}
@@ -231,6 +233,12 @@ func TestScanJobsPostgresActualAPIContracts(t *testing.T) {
 				}
 				got, want := actual.(map[string]any), expected.(map[string]any)
 				got["id"], got["created_at"] = want["id"], want["created_at"]
+				if c.Name == "job get" {
+					if !reflect.DeepEqual(got["operation"], map[string]any{"kind": "full"}) {
+						t.Fatal("new scan operation was not retained")
+					}
+					delete(got, "operation")
+				}
 			}
 			if !reflect.DeepEqual(actual, expected) {
 				t.Fatalf("API response differs from actual Python fixture: got=%#v want=%#v", actual, expected)
@@ -257,6 +265,11 @@ func TestScanJobsPostgresActualAPIContracts(t *testing.T) {
 	request.Header.Set("Authorization", "Bearer "+scanJobsRuntimeAdmin)
 	if s.serveScanJobs(local, request) {
 		t.Fatal("local scans must remain in compatibility scope during remote-only migration")
+	}
+	for _, id := range []string{f.LibraryID, f.SecondLibraryID} {
+		path := "/api/libraries/" + id + "/verify-scan"
+		artistEditHTTP(t, s, "POST", path, "Bearer "+scanJobsRuntimeReader, nil, 403)
+		artistEditHTTP(t, s, "POST", path, "Bearer "+scanJobsRuntimeAdmin, nil, 409)
 	}
 }
 
@@ -507,5 +520,82 @@ func TestScanJobsPostgresDueContracts(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestScanJobsPostgresDoesNotScheduleDisabledSources(t *testing.T) {
+	ctx, s, f := scanJobsPostgresFixture(t)
+	owner := scanJobsOwner(t, ctx, s, 300*time.Second, false)
+	owner.started = time.Now().Add(-10 * time.Minute)
+
+	scanJobsSQL(t, ctx, s.pool, `UPDATE remote_sources SET enabled=false WHERE library_id=$1`, f.LibraryID)
+	startup, err := owner.scheduledLibraries(ctx)
+	if err != nil || len(startup) != 0 {
+		t.Fatalf("disabled source selected at startup: %v, %v", startup, err)
+	}
+	if jobs, err := owner.enqueueDue(ctx, time.Now()); err != nil || len(jobs) != 0 {
+		t.Fatalf("disabled source selected periodically: %v, %v", jobs, err)
+	}
+	var count int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM scan_jobs`).Scan(&count); err != nil || count != 0 {
+		t.Fatalf("disabled source created jobs: %d, %v", count, err)
+	}
+
+	scanJobsSQL(t, ctx, s.pool, `UPDATE remote_sources SET enabled=true WHERE library_id=$1`, f.LibraryID)
+	startup, err = owner.scheduledLibraries(ctx)
+	if err != nil || !reflect.DeepEqual(startup, []string{f.LibraryID}) {
+		t.Fatalf("re-enabled source was not selected at startup: %v, %v", startup, err)
+	}
+	jobs, err := owner.enqueueDue(ctx, time.Now())
+	if err != nil || len(jobs) != 1 || jobs[0].Library != f.LibraryID {
+		t.Fatalf("re-enabled source was not selected periodically: %v, %v", jobs, err)
+	}
+}
+
+func TestScanJobsPostgresLibraryLastSuccessfulFullScan(t *testing.T) {
+	ctx, s, f := scanJobsPostgresFixture(t)
+	s.upstream, s.proxy = nil, nil
+	s.lifecycle = &standaloneLifecycle{ctx: ctx}
+	const success = "2026-01-02T00:00:00+00:00"
+	const lastPartial = "2026-01-03T00:00:00+00:00"
+	scanJobsSQL(t, ctx, s.pool, `UPDATE libraries SET last_scan=$2 WHERE id=$1`, f.LibraryID, lastPartial)
+	scanJobsSQL(t, ctx, s.pool, `UPDATE libraries SET last_scan=$2 WHERE id=$1`, f.SecondLibraryID, lastPartial)
+	scanJobsSQL(t, ctx, s.pool, `
+INSERT INTO scan_jobs(id,library_id,status,created_at,finished_at,progress) VALUES
+ ('complete',$1,'complete',$3,$3,jsonb_build_object('status','complete','finished_at',$3::varchar)),
+ ('earlier',$1,'complete',$3,'2026-01-02T02:00:00+03:00','{"status":"complete","finished_at":"2026-01-02T02:00:00+03:00"}'),
+ ('partial',$1,'partial',$4,$4,jsonb_build_object('status','partial','finished_at',$4::varchar)),
+ ('failed',$1,'failed',$4,'2026-01-04T00:00:00Z','{}'),
+ ('folder',$1,'complete',$4,'2026-01-05T00:00:00Z','{"status":"complete","finished_at":"2026-01-05T00:00:00Z","folder_path":"Synthetic"}'),
+ ('recovery',$1,'complete',$4,'2026-01-06T00:00:00Z','{"status":"complete","finished_at":"2026-01-06T00:00:00Z","recovery":"apply"}'),
+ ('invalid',$1,'complete',$4,'not-a-time','{"status":"complete","finished_at":"not-a-time"}'),
+ ('legacy',$2,'complete',$4,$4,'{}')`, f.LibraryID, f.SecondLibraryID, success, lastPartial)
+
+	read := func(token string) map[string]map[string]any {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodGet, "/api/libraries", nil)
+		r.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		var rows []map[string]any
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &rows) != nil {
+			t.Fatalf("GET libraries: %d %s", w.Code, w.Body.String())
+		}
+		out := make(map[string]map[string]any, len(rows))
+		for _, row := range rows {
+			out[row["id"].(string)] = row
+		}
+		return out
+	}
+	owner := read(scanJobsRuntimeAdmin)
+	if len(owner) != 2 || owner[f.LibraryID]["last_successful_scan"] != success || owner[f.LibraryID]["last_scan"] != lastPartial {
+		t.Fatalf("owner timestamps: %+v", owner)
+	}
+	if value, present := owner[f.SecondLibraryID]["last_successful_scan"]; !present || value != nil {
+		t.Fatalf("unproven history should remain null: %+v", owner[f.SecondLibraryID])
+	}
+	reader := read(scanJobsRuntimeReader)
+	if row := reader[f.LibraryID]; len(reader) != 1 || row["last_successful_scan"] != success || row["path"] != nil || row["scan_report"] != nil {
+		t.Fatalf("scoped library metadata: %+v", reader)
 	}
 }

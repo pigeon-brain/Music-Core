@@ -59,6 +59,19 @@ func (s *server) artworkActionState(ctx context.Context, tx pgx.Tx, auth, id str
 			return state, err
 		}
 	}
+	if locked {
+		// Take the library lock before touching the track. A physical row
+		// update fences any scanner snapshot older than this manual change.
+		var library string
+		err = tx.QueryRow(ctx, `UPDATE libraries l SET catalog_revision=l.catalog_revision FROM file_assets a
+ WHERE a.id=$1 AND a.library_id=l.id AND l.id=ANY($2::varchar[]) RETURNING l.id`, id, state.actor.Libraries).Scan(&library)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return state, &coreHTTPError{404, "곡을 찾을 수 없습니다."}
+		}
+		if err != nil {
+			return state, err
+		}
+	}
 	query := `SELECT track.release_id FROM file_assets a JOIN libraries l ON l.id=a.library_id JOIN release_tracks track ON track.id=a.release_track_id WHERE a.id=$1`
 	if locked {
 		query += ` FOR SHARE OF a,l,track`
@@ -112,7 +125,7 @@ func decodeArtworkUpload(encoded string) ([]byte, error) {
 	if err != nil {
 		return nil, invalid
 	}
-	if len(data) > 32<<20 {
+	if len(data) > artworkOriginalMaxBytes {
 		return nil, &coreHTTPError{413, "사진은 32MiB까지 지원합니다."}
 	}
 	return data, nil
@@ -126,7 +139,7 @@ func (s *server) writeArtworkAction(ctx context.Context, auth, id string, input 
 	if before.version != input.expected {
 		return nil, artworkActionConflict(cover, false)
 	}
-	var converted []byte
+	var original []byte
 	var choice *artworkChoice
 	if cover {
 		modes := 0
@@ -143,7 +156,6 @@ func (s *server) writeArtworkAction(ctx context.Context, auth, id string, input 
 			return nil, &coreHTTPError{422, "이미지 파일 선택 또는 기본 커버 복원 중 하나를 선택하세요."}
 		}
 		if !input.reset {
-			var art artworkBytes
 			if input.filename != nil {
 				if before.asset.Remote {
 					return nil, &coreHTTPError{409, "외부 서버의 이미지 폴더는 열 수 없습니다. 사진 파일을 선택하세요."}
@@ -153,25 +165,26 @@ func (s *server) writeArtworkAction(ctx context.Context, auth, id string, input 
 					return nil, err
 				}
 				defer choice.close()
-				art = choice.art
+				original = choice.art.data
 			} else {
-				art.data, err = decodeArtworkUpload(*input.content)
-				if err != nil {
-					return nil, err
-				}
-				art.mime = artworkImageType(art.data)
-			}
-			if art.mime != "" {
-				if s.artwork == nil || s.artwork.render == nil {
-					return nil, errMediaLegacy
-				}
-				converted, _, err = s.artwork.render(ctx, art.data, 960)
+				original, err = decodeArtworkUpload(*input.content)
 				if err != nil {
 					return nil, err
 				}
 			}
-			if len(converted) == 0 || len(converted) > 2<<20 {
-				return nil, &coreHTTPError{422, "사진을 읽을 수 없습니다. JPEG는 1억 6천만, PNG·WebP는 2천만 픽셀까지 지원합니다."}
+			if err = validateOriginalArtwork(original); err != nil {
+				return nil, err
+			}
+			if s.artwork == nil || s.artwork.render == nil {
+				return nil, errMediaLegacy
+			}
+			// Decode within the renderer budget before storing the untouched input.
+			thumb, _, err := s.artwork.render(ctx, original, 960)
+			if err != nil {
+				return nil, err
+			}
+			if len(thumb) == 0 {
+				return nil, &coreHTTPError{422, "원본 사진을 읽을 수 없습니다."}
 			}
 		}
 	}
@@ -212,8 +225,8 @@ func (s *server) writeArtworkAction(ctx context.Context, auth, id string, input 
 		if input.reset {
 			_, err = tx.Exec(finalCtx, `DELETE FROM artwork_overrides WHERE user_id=$1 AND release_id=$2`, current.actor.User, current.release)
 		} else {
-			digest := sha256.Sum256(converted)
-			_, err = tx.Exec(finalCtx, `INSERT INTO artwork_overrides(user_id,release_id,data,digest) VALUES($1,$2,$3,$4) ON CONFLICT(user_id,release_id) DO UPDATE SET data=EXCLUDED.data,digest=EXCLUDED.digest`, current.actor.User, current.release, converted, hex.EncodeToString(digest[:]))
+			digest := sha256.Sum256(original)
+			_, err = tx.Exec(finalCtx, `INSERT INTO artwork_overrides(user_id,release_id,data,digest) VALUES($1,$2,$3,$4) ON CONFLICT(user_id,release_id) DO UPDATE SET data=EXCLUDED.data,digest=EXCLUDED.digest`, current.actor.User, current.release, original, hex.EncodeToString(digest[:]))
 		}
 		if err != nil {
 			return nil, artworkActionWriteError(err, cover)

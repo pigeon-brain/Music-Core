@@ -1,6 +1,16 @@
-import {restoreConnectionToken,playerConnection} from './connectionBridge';
-import {directProvider} from './api/musicProvider';
+import CountInput from './CountInput';
+import PlaylistArtwork from './PlaylistArtwork';
+import TitleExclusions from './TitleExclusions';
+import TrackAnalysis from './TrackAnalysis';
+import TrackRetention from './TrackRetention';
+import SmartStoragePreview,{validSelectionStorage,type SelectionStorage} from './SmartStoragePreview';
+import {smartPreviewQuery,smartStarters,validSmartLimit} from './smartPreview';
+import {connectionRequest,restoreConnectionToken,playerConnection,packagedHost} from './connectionBridge';
+import {directPermissionDenied,directProvider,type DirectConnectionState} from './api/musicProvider';
 import {createDirectApi} from './api/directApi';
+import {startOfflineAutoRefresh} from './playback/offlineAutoRefresh';
+import {startLibraryScanMonitor} from './libraryScanMonitor';
+import {startDirectConnectionMonitor} from './directConnectionMonitor';
 import {useDisplayPreferences} from './displayPreferences';
 import AlbumViewButtons from './AlbumViewButtons';
 import {runBackAction,runOverlayBackAction} from './useBackAction';
@@ -37,7 +47,7 @@ import {
   Users,
   Settings,
 } from "lucide-react";
-import Artwork, { ArtworkAuth, ArtworkUser, ArtworkVisibility } from './Artwork';
+import Artwork, { ArtworkAuth, ArtworkUser, ArtworkVisibility, ArtworkNetwork } from './Artwork';
 import {clearArtworkCache} from './artworkCache';
 import AlbumCover from './AlbumCover';
 import AlbumPreferences from './AlbumPreferences';
@@ -49,11 +59,12 @@ import HomeMixes from './HomeMixes';
 import PlayerUpdates from './PlayerUpdates';
 import {albumTaste,tasteRule} from './homeMix';
 import ArtistBrowser, {type ArtistRef} from './ArtistBrowser';
-import ArtistCredits from './ArtistCredits';
-import ArtistSplit from './ArtistSplit';
+const ArtistCredits=deferredView(()=>import('./ArtistCredits'));
+const ArtistSplit=deferredView(()=>import('./ArtistSplit'));
 const ArtistInfo=deferredView(()=>import('./ArtistInfo'));
 const ArtistResolve=deferredView(()=>import('./ArtistResolve'));
-import OfflineView, {SaveOffline} from './OfflineView';
+import SaveOffline from './SaveOffline';
+const OfflineView=deferredView(()=>import('./OfflineView'));
 import OfflineStartupView from './OfflineStartupView';
 const PlayerOfflineView=deferredView(()=>import('./PlayerOfflineView'));
 import type {RadioSeed} from './DiscoveryView';
@@ -63,11 +74,11 @@ import {ruleError} from './ruleValidation';
 import { TrackPreferences, TrackLyrics } from './TrackExtras';
 import InlinePreferences from './InlinePreferences';
 import type { Album } from './AlbumBrowser';
-import RuleEditor from "./RuleEditor";
+const RuleEditor=deferredView(()=>import('./RuleEditor'));
 import {CoreProvider} from './api/coreProvider';
-import FilterPresets from './FilterPresets';
-import { condition, defaultRule, display, duration } from "./types";
-import type { Rule, Track, Playlist, Library, ScanJob } from "./types";
+const FilterPresets=deferredView(()=>import('./FilterPresets'));
+import { artistRoleNames, condition, defaultRule, display, duration } from "./types";
+import type { ArtistRole, Rule, Track, Playlist, Library, ScanJob, ScanSettings } from "./types";
 import "./style.css";
 import {installScrollbars} from './scrollbars';
 import { createCoreApi } from "./api/client";
@@ -76,6 +87,7 @@ const SettingsPage=deferredView(()=>import('./SettingsPage'));
 const LibraryStorage=deferredView(()=>import('./LibraryStorage'));
 import NowPlaying from './playback/NowPlaying';
 import { PlaybackFooter, PlaybackQueue } from "./playback/PlaybackView";
+import AlbumContinuation from "./playback/AlbumContinuation";
 import TaskbarPreview from './playback/TaskbarPreview';
 import QueuePanel from './playback/QueuePanel';
 import { NativeEndpoint, nativeTransport } from './playback/NativeEndpoint';
@@ -85,10 +97,11 @@ import { pageOffset, selectPage } from './listPage';
 
 import { ScreenHistory, browserHistory, pageScroll, lockPageScroll } from './navigation';
 declare global { interface Window { MusicCoreBack?: () => boolean } }
-type Page = 'folders' | 'favorites' | 'rated' | 'frequent' | 'library' | 'smart' | 'settings' | 'player-settings' | 'playlist' | 'queue' | 'albums' | 'random-albums' | 'album' | 'playlists' | 'home' | 'artists' | 'artist' | 'artist-albums' | 'offline' | 'discovery' | 'playlist-files';
+const UnifiedSearch=deferredView(()=>import('./UnifiedSearch'));
+type Page = 'search' | 'folders' | 'favorites' | 'rated' | 'frequent' | 'library' | 'smart' | 'settings' | 'player-settings' | 'playlist' | 'queue' | 'albums' | 'random-albums' | 'album' | 'playlists' | 'home' | 'artists' | 'artist' | 'artist-albums' | 'offline' | 'discovery' | 'playlist-files';
 type BrowseState = {query: string; sort: string; offset: number;seed?:string;filters?:Record<string,string>};
 const emptyBrowse = (): BrowseState => ({query: '', sort: 'added', offset: 0});
-type Screen = {folderLocation: FolderLocation; page: Page; album: Album | null; artist: ArtistRef | null; playlist: Playlist | null; radioSeed: RadioSeed | null;
+type Screen = {folderLocation: FolderLocation; page: Page; album: Album | null; artist: ArtistRef | null; artistRole: ArtistRole | null; playlist: Playlist | null; radioSeed: RadioSeed | null;
   menuOpen: boolean; playerOpen: boolean; detail: Track | null; query: string; sort: string; offset: number; collectionOffset: number;
   rule: Rule; appliedRule: Rule | null; name: string; limit: number; browse: BrowseState; scroll: {x: number; y: number}};
 
@@ -99,6 +112,7 @@ type Status = {
   file_count: number;
   library_count: number;
   navidrome_configured: boolean;
+  capabilities?: {discovery_analysis_retry?:boolean;autodj_addition_history?:boolean;discovery_track_analysis?:boolean;catalog_selection_storage?:boolean;artist_role_filter?: boolean;artist_album_role_filter?: boolean;offline_artist_selection?: boolean;offline_genre_selection?: boolean;offline_favorites_selection?: boolean;library_root_recovery?: boolean;library_verify_contents?: boolean;library_folder_scan?: boolean};
   auth_mode: "local" | "tailscale" | "token";
 };
 export function App() {
@@ -113,7 +127,7 @@ export function App() {
   const [checkingAccess, setCheckingAccess] = useState(true);
   const desktopCore = !!window.MusicCoreHost && playerConnection?.kind === 'core';
   // Keep the local adapter enabled across settings navigation and Core recovery.
-  const [desktopOfflineEntered, setDesktopOfflineEntered] = useState(false);
+  const [offlinePlayerEntered, setOfflinePlayerEntered] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -127,6 +141,7 @@ export function App() {
   const [browse, setBrowse] = useState<BrowseState>(emptyBrowse);
   const [album, setAlbum] = useState<Album | null>(null);
   const [artist, setArtist] = useState<ArtistRef | null>(null);
+  const [artistRole, setArtistRole] = useState<ArtistRole | null>(null);
   const [radioSeed,setRadioSeed]=useState<RadioSeed|null>(null);
   const [playerOpen, setPlayerOpen] = useState(false);
   const [playerPresent, setPlayerPresent] = useState(false);
@@ -142,12 +157,13 @@ export function App() {
   const sidebarRef = useRef<HTMLElement>(null), detailRef = useRef<HTMLElement>(null);
   const [libraries, setLibraries] = useState<Library[]>([]);
   const [scanJobs, setScanJobs] = useState<ScanJob[]>([]);
-  const [scanSettings,setScanSettings]=useState<{interval_seconds:number;scan_on_startup:boolean;schedule_error:string|null}|null>(null);
-  const runningScans = useRef(new Set<string>());
+  const [scanSettings,setScanSettings]=useState<ScanSettings|null>(null);
   const kickScanPoll = useRef<() => void>(()=>{});
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [items, setItems] = useState<Track[]>([]);
   const [total, setTotal] = useState(0);
+  const [smartMatches,setSmartMatches]=useState(0);
+  const [smartStorage,setSmartStorage]=useState<{key:string;value:SelectionStorage|null}|null>(null);
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
   const [collectionOffset, setCollectionOffset] = useState(0);
@@ -175,9 +191,16 @@ export function App() {
   >([]);
   const [reload, setReload] = useState(0);
   const provider = useMemo(() => directProvider(), []);
+  const remoteDirect=!!provider&&provider.kind!=='files';
+  const [directConnection,setDirectConnection]=useState<DirectConnectionState>();
+  const [directConnectionError,setDirectConnectionError]=useState('');
+  const [directChecksEnabled,setDirectChecksEnabled]=useState(true);
+  const directMonitor=useRef<ReturnType<typeof startDirectConnectionMonitor>|null>(null);
   const api = useMemo(() => provider ? createDirectApi(provider) : new CoreProvider(playerConnection?.id||location.origin,{ token: () => token, transport: NativeEndpoint.present() ? nativeTransport : undefined }).api, [token,provider]);
-  const playback = usePlayback(api, !!status || desktopOfflineEntered, setError, token, !!status,
+  const playback = usePlayback(api, !!status || offlinePlayerEntered, setError, token, !!status||!!provider,
     status&&!provider?JSON.stringify([playerConnection?.id||location.origin,status.user_id]):'');
+  const canAutoRefresh=packagedHost()&&(provider?remoteDirect&&directConnection==='live':!!window.MusicCoreHost&&!!status);
+  useEffect(()=>{if(canAutoRefresh)return startOfflineAutoRefresh(api);},[api,canAutoRefresh]);
   const [pageSize, setPageSize] = usePageSize();
   const currentPageSize = useRef(pageSize); currentPageSize.current = pageSize;
   const fullCollection = page === 'playlist' || page === 'album';
@@ -206,7 +229,7 @@ export function App() {
     const focusable = () => Array.from(region.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea,summary,[tabindex="0"]')).filter(el => el.getClientRects().length > 0);
     focusable()[0]?.focus();
     const keys = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); back(); }
+      if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); back(); }
       if (e.key === 'Tab') {
         const nodes = focusable(), first = nodes[0], last = nodes[nodes.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
@@ -218,7 +241,7 @@ export function App() {
   }, [!!detail, menuOpen, mobile, playerPresent]);
   const [canBack, setCanBack] = useState(false);
   const navigation = useRef<ScreenHistory<Screen> | null>(null);
-  const snapshot: Screen = {folderLocation,page, album, artist, playlist, radioSeed, menuOpen, playerOpen, detail, query, sort, offset,
+  const snapshot: Screen = {folderLocation,page, album, artist, artistRole, playlist, radioSeed, menuOpen, playerOpen, detail, query, sort, offset,
     collectionOffset, rule, appliedRule, name, limit, browse, scroll: pageScroll()};
   const currentScreen = useRef(snapshot); currentScreen.current = snapshot;
   const pendingScroll = useRef<{x: number; y: number} | null>(null);
@@ -234,12 +257,13 @@ export function App() {
       value => {
         const before = currentScreen.current;
         setFolderLocation(value.folderLocation||{library_id:null,path:''}); setPage(value.page); setAlbum(value.album); setArtist(value.artist); setPlaylist(value.playlist); setRadioSeed(value.radioSeed);
+        setArtistRole(value.artistRole??null);
         setMenuOpen(value.menuOpen); setPlayerOpen(value.playerOpen); setDetail(value.detail); setBrowse(value.browse);
         setQuery(value.query); setSort(value.sort); setOffset(Math.floor(value.offset / currentPageSize.current) * currentPageSize.current); setCollectionOffset(value.collectionOffset);
         setRule(value.rule); setAppliedRule(value.appliedRule); setName(value.name); setLimit(value.limit);
-        if (before.page !== value.page || before.album?.id !== value.album?.id || before.playlist?.id !== value.playlist?.id || before.artist?.id !== value.artist?.id || before.artist?.name !== value.artist?.name) {
+        if (before.page !== value.page || before.album?.id !== value.album?.id || before.playlist?.id !== value.playlist?.id || before.artist?.id !== value.artist?.id || before.artist?.name !== value.artist?.name || before.artistRole !== (value.artistRole??null)) {
           setItems([]); setTotal(0); setSelected(new Set()); setError('');
-          setCatalogLoading(['library', 'smart', 'playlist', 'album'].includes(value.page));
+          setCatalogLoading(['library', 'smart', 'playlist', 'album', 'artist'].includes(value.page));
         }
         pendingScroll.current = value.scroll;
       }, setCanBack);
@@ -279,6 +303,11 @@ export function App() {
     }
   }
   async function refresh(signal?: AbortSignal) {
+    if(remoteDirect){
+      if(directMonitor.current)await directMonitor.current.check(true);
+      else setDirectChecksEnabled(true);
+      return;
+    }
     const [s, l, p] = await Promise.all([
       api<Status>("/status", "GET", undefined, {signal}),
       api<Library[]>("/libraries", "GET", undefined, {signal}),
@@ -290,50 +319,95 @@ export function App() {
     setPlaylists(p);
   }
   useEffect(()=>{const changed=()=>setReload(v=>v+1);window.addEventListener('music-core-records-imported',changed);return()=>window.removeEventListener('music-core-records-imported',changed);},[]);
+  useEffect(()=>{
+    if(!remoteDirect||!directChecksEnabled)return;
+    let previous:DirectConnectionState|undefined,permissionDenied=false;
+    const monitor=startDirectConnectionMonitor(async(signal,manual)=>{
+      if(signal.aborted||(!manual&&permissionDenied))return;
+      let next:Status & {direct_connection:DirectConnectionState};
+      try{next=await api<typeof next>('/status','GET',undefined,{signal});}
+      catch(failure){
+        if(signal.aborted)return;
+        permissionDenied=directPermissionDenied(failure);
+        setDirectConnectionError(failure instanceof Error?failure.message:'연결을 확인하세요.');
+        if(previous)setOfflinePlayerEntered(true);
+        previous=undefined;
+        setDirectConnection(undefined);
+        setStatus(null);
+        return;
+      }
+      if(signal.aborted)return;
+      permissionDenied=false;
+      setDirectConnectionError('');
+      const connection=next.direct_connection;
+      const recovered=previous!=='live'&&connection==='live';
+      const readCatalog=manual||!previous||recovered;
+      previous=connection;
+      setDirectConnection(connection);
+      // Keep the current view and selection stable when only reachability changes.
+      setStatus(current=>current?.user_id===next.user_id&&current.file_count===next.file_count?current:next);
+      if(recovered)setReload(v=>v+1);
+      if(!readCatalog)return;
+      const [libraries,playlists]=await Promise.allSettled([
+        api<Library[]>('/libraries','GET',undefined,{signal}),
+        api<Playlist[]>('/playlists','GET',undefined,{signal}),
+      ]);
+      if(signal.aborted)return;
+      if(libraries.status==='fulfilled')setLibraries(libraries.value);
+      if(playlists.status==='fulfilled')setPlaylists(playlists.value);
+      else if(directPermissionDenied(playlists.reason))setPlaylists([]);
+    });
+    directMonitor.current=monitor;
+    setCheckingAccess(true);
+    void monitor.check(true).finally(()=>{if(directMonitor.current===monitor)setCheckingAccess(false);});
+    return ()=>{directMonitor.current=null;monitor.stop();};
+  },[api,remoteDirect,directChecksEnabled]);
   useEffect(() => {
+    if(remoteDirect)return;
     setCheckingAccess(true);
     setError("");
     const abort = new AbortController();
     void refresh(abort.signal)
       .catch((e: Error & { status?: number }) => {
         if (abort.signal.aborted) return;
-        if (e.status === 401 && token) {
+        if (e.status === 401 && token && !provider) {
           sessionStorage.removeItem("core-token");
           setToken("");
-        } else if (e.status !== 401) {
+        } else if (e.status !== 401 || provider) {
           setError(e.message || "연결을 확인하세요.");
         }
       })
       .finally(() => { if (!abort.signal.aborted) setCheckingAccess(false); });
     return () => abort.abort();
-  }, [token]);
+  }, [token,remoteDirect]);
   useEffect(() => {
     if (!status?.admin) return;
-    let stopped = false;
-    const abort = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    const poll = async () => {
-      try {
-        const [jobs,settings] = await Promise.all([api<ScanJob[]>("/scans", 'GET', undefined, {signal: abort.signal}),api<{interval_seconds:number;scan_on_startup:boolean;schedule_error:string|null}>("/scan-settings", 'GET', undefined, {signal: abort.signal})]);
-        if (stopped) return;
-        const active = new Set(jobs.filter(j => ["queued", "running"].includes(j.status)).map(j => j.id));
-        const finished = jobs.some(j => runningScans.current.has(j.id) && !active.has(j.id));
-        runningScans.current = active;
+    const monitor = startLibraryScanMonitor(api,
+      (jobs, settings) => {
         setScanJobs(jobs);
-        setScanSettings(settings);
-        if (finished) { await refresh(abort.signal); if (!stopped) setReload(v => v + 1); }
-      } catch (e) {
-        if (!stopped) setError(e instanceof Error ? e.message : "스캔 상태를 확인할 수 없습니다.");
-      } finally {
-        if (!stopped) timer = setTimeout(poll, runningScans.current.size ? 5000 : 60000);
-      }
+        if (settings) setScanSettings(settings);
+      },
+      async signal => {
+        await refresh(signal);
+        if (!signal.aborted) setReload(v => v + 1);
+      },
+      error => setError(error instanceof Error ? error.message : "스캔 상태를 확인할 수 없습니다."),
+    );
+    kickScanPoll.current = monitor.kick;
+    return () => {
+      monitor.stop();
+      kickScanPoll.current = () => {};
     };
-    kickScanPoll.current=()=>{clearTimeout(timer);timer=setTimeout(poll,100);};
-    void poll();
-    return () => { stopped = true; abort.abort(); clearTimeout(timer);kickScanPoll.current=()=>{}; };
-  }, [token, status?.user_id, status?.admin]);
+  }, [api, status?.user_id, status?.admin]);
+  const smartStorageKey=JSON.stringify([status?.user_id,appliedRule,sort,limit]);
+  const artistRoleEnabled = status?.capabilities?.artist_role_filter === true;
+  const albumRoleEnabled = artistRoleEnabled && status?.capabilities?.artist_album_role_filter === true;
+  const catalogRole = page === 'artist' && artistRoleEnabled && artist?.id ? artistRole || undefined : undefined;
+  const albumRole = page === 'artist-albums' && albumRoleEnabled && artist?.id ? artistRole || undefined : undefined;
+  const artistScope = page === 'artist' ? {artist_id:artist?.id,artist_name:artist?.id?undefined:artist?.name,artist_role:catalogRole} : {};
   useEffect(() => {
-    if (!status || ['folders', 'settings', 'player-settings', 'queue', 'albums', 'random-albums', 'playlists', 'home', 'artists', 'artist-albums', 'offline', 'discovery', 'playlist-files'].includes(page)) return;
+    if (!status || ['search', 'folders', 'settings', 'player-settings', 'queue', 'albums', 'random-albums', 'playlists', 'home', 'artists', 'artist-albums', 'offline', 'discovery', 'playlist-files'].includes(page)) return;
+    if(page==='smart'&&!validSmartLimit(limit)){setItems([]);setTotal(0);setCatalogLoading(false);return;}
     setCatalogLoading(true);
     const abort = new AbortController();
     setError("");
@@ -343,10 +417,10 @@ export function App() {
         void (async () => {
           const result =
             page === "playlist" && playlist
-              ? await api<{ items: Track[]; total: number }>(
+              ? await api<{ items: Track[]; total: number;selection_storage?:SelectionStorage }>(
                   `/playlists/${playlist.id}/items`, "GET", undefined, {signal: abort.signal},
                 )
-              : await api<{ items: Track[]; total: number }>(
+              : await api<{ items: Track[]; total: number;selection_storage?:SelectionStorage }>(
                   "/catalog/query",
                   "POST",
                   {
@@ -356,10 +430,11 @@ export function App() {
                     offset,
                     limit: page === 'album' ? 5000 : pageSize,
                     release_id: page === 'album' ? album?.id : undefined,
-                    artist_id: page === 'artist' ? artist?.id : undefined,
-                    artist_name: page === 'artist' && !artist?.id ? artist?.name : undefined,
+                    ...artistScope,
                     rule: page === "favorites" ? tasteRule("favorite") : page === "rated" ? tasteRule("rated") : page === "smart" || page === 'album' ? appliedRule : page === "frequent" ? {kind:"condition",field:"total_play_count",op:"gt",value:0} : null,
                     include_unavailable: page !== "smart" && page !== "artist",
+                    ...(page==='smart'?smartPreviewQuery(appliedRule,sort,limit,offset,pageSize):{}),
+                    ...(page==='smart'&&status.capabilities?.catalog_selection_storage?{selection_limit:limit}:{}),
                   }, {signal: abort.signal},
                 );
           if (abort.signal.aborted) return;
@@ -367,9 +442,10 @@ export function App() {
             (Number(a.metadata.disc_number) || 1) - (Number(b.metadata.disc_number) || 1) ||
             (Number(a.metadata.track_number) || 0) - (Number(b.metadata.track_number) || 0) ||
             display(a.metadata.title).localeCompare(display(b.metadata.title))) : result.items);
-          setTotal(result.total);
+          setTotal(page==='smart'?Math.min(result.total,limit):result.total);
+          if(page==='smart'){setSmartMatches(result.total);setSmartStorage({key:smartStorageKey,value:validSelectionStorage(result.selection_storage)?result.selection_storage:null});}
           setSelected(new Set());
-        })().catch(e => { if (!abort.signal.aborted) { setError(e instanceof Error ? e.message : "연결을 확인하세요."); setItems([]); setTotal(0); } })
+        })().catch(e => { if (!abort.signal.aborted) { setError(e instanceof Error ? e.message : "연결을 확인하세요."); setItems([]); setTotal(0);setSmartStorage(null); } })
           .finally(() => { if (!abort.signal.aborted) setCatalogLoading(false); }),
       180,
     );
@@ -377,20 +453,46 @@ export function App() {
       clearTimeout(timer);
       abort.abort();
     };
-  }, [api, status, page, playlist?.id, album?.id, artist?.id, artist?.name, query, sort, offset, appliedRule, reload, pageSize]);
+  }, [api, status, page, playlist?.id, album?.id, artist?.id, artist?.name, catalogRole, query, sort, offset, appliedRule, reload, pageSize, limit]);
   function navigate(next: Page, p: Playlist | null = null, extra: Partial<Screen> = {}, preserveOverlay = false) {
     const value: Screen = {...currentScreen.current, page: next, playlist: p, menuOpen: false, playerOpen: false, detail: null,
-      query: '', offset: 0, collectionOffset: 0, browse: emptyBrowse(), appliedRule: next==='album'?null:currentScreen.current.appliedRule, scroll: {x: 0, y: 0}, ...extra};
+      query: '', offset: 0, collectionOffset: 0, artistRole: null, browse: emptyBrowse(), appliedRule: next==='album'?null:currentScreen.current.appliedRule, scroll: {x: 0, y: 0}, ...extra};
     if (next === 'smart') Object.assign(value, {rule: p?.rule || defaultRule(), appliedRule: p?.rule || null,
-      name: p?.name || '', limit: p?.limit || 100, sort: p?.sort_by || 'title'});
+      name: p?.name || '', limit: p?.limit || 100, sort: p?.sort_by || 'title', ...extra});
     if (page === next && playlist?.id === p?.id && !Object.keys(extra).length && !playerOpen && !detail) {
       if (menuOpen) back();
       return;
     }
     navigation.current?.open(value, false, false, preserveOverlay);
   }
-  function openArtist(value: ArtistRef) {
-    navigate('artist-albums', null, {artist: value, browse: {...emptyBrowse(), sort: 'title'}});
+  useEffect(()=>{
+    const shortcut=(event:KeyboardEvent)=>{
+      if(!status||event.repeat||event.isComposing||event.altKey||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='k'||playerOpen||detail||document.querySelector('[aria-modal="true"]'))return;
+      event.preventDefault();
+      if(page==='search')document.getElementById('music-search')?.focus();
+      else navigate('search');
+    };
+    window.addEventListener('keydown',shortcut);
+    return()=>window.removeEventListener('keydown',shortcut);
+  });
+  function openArtist(value: ArtistRef, role?: ArtistRole, preserveOverlay = false) {
+    if (role && value.id && artistRoleEnabled) {
+      navigate('artist', null, {artist: value, artistRole: role}, preserveOverlay);
+      return;
+    }
+    navigate('artist-albums', null, {artist: value, browse: {...emptyBrowse(), sort: 'title'}}, preserveOverlay);
+  }
+  function selectArtistRole(role:ArtistRole|null) {
+    if(!artist?.id || !artistRoleEnabled)return;
+    const view = page==='artist-albums' && albumRoleEnabled ? 'artist-albums' : 'artist';
+    if(page===view && artistRole===role)return;
+    if(view==='artist-albums')navigate(view, null, {artist,artistRole:role,browse:{...browse,offset:0}});
+    else navigate(view, null, {artist,artistRole:role,query:page==='artist'?query:''});
+  }
+  function switchArtistView(view:'artist'|'artist-albums') {
+    if(!artist || page===view)return;
+    navigate(view, null, {artist,artistRole:view==='artist-albums'&&!albumRoleEnabled?null:artistRole,
+      browse:{...emptyBrowse(),sort:'title'}});
   }
   function showDetail(t: Track) {
     navigation.current?.open({...currentScreen.current, scroll: pageScroll(), detail: t}, true);
@@ -443,6 +545,7 @@ export function App() {
   async function saveSmart() {
     await run(async () => {
       if (!name.trim()) throw new Error("재생 목록 이름을 입력하세요.");
+      if(!validSmartLimit(limit))throw Error("최대 곡 수는 1~5,000 사이의 정수로 입력하세요.");
       const p = await api<Playlist>(
         playlist ? `/playlists/${playlist.id}` : "/playlists",
         playlist ? "PUT" : "POST",
@@ -500,8 +603,7 @@ export function App() {
         await playback.act('replace', {source:{catalog_query:{query,
           sort_by:page==='frequent'?'total_play_count':sort,
           descending:page==='frequent'||sort==='total_play_count',
-          artist_id:page==='artist'?artist?.id:undefined,
-          artist_name:page==='artist'&&!artist?.id?artist?.name:undefined,
+          ...artistScope,
           rule:page==='favorites'?tasteRule('favorite'):page==='rated'?tasteRule('rated'):page==='smart'?appliedRule:page==='frequent'?{kind:'condition',field:'total_play_count',op:'gt',value:0}:null}},start_asset_id:t.id});
         return;
       }
@@ -512,23 +614,38 @@ export function App() {
     });
   }
   function logout() {
-    navigation.current?.reset({...currentScreen.current, page: 'home', playlist: null, album: null, artist: null,
+    if(remoteDirect){
+      directMonitor.current?.stop();
+      setDirectChecksEnabled(false);
+      setCheckingAccess(false);
+      setDirectConnection(undefined);
+      setDirectConnectionError('');
+    }
+    navigation.current?.reset({...currentScreen.current, page: 'home', playlist: null, album: null, artist: null, artistRole: null,
       detail: null, menuOpen: false, playerOpen: false, radioSeed: null, browse: emptyBrowse(), query: '', rule: defaultRule(), appliedRule: null, name: '', scroll: {x: 0, y: 0}});
     setPlaylistUndo(null);
     playback.stopLocal();
     clearArtworkCache();
     setToken("");
     setStatus(null);
-    setDesktopOfflineEntered(false);
+    setOfflinePlayerEntered(false);
     sessionStorage.removeItem("core-token");
   }
   const randomSource = page === 'playlist' && playlist ? {playlist_id: playlist.id, expected_playlist_version: playlist.version}
     : page === 'album' && album ? {catalog: {kind: 'album' as const, album_id: album.id}}
+    : catalogRole || albumRole ? {catalog_query:{query:catalogRole?query:undefined,artist_id:artist?.id,artist_role:catalogRole||albumRole}}
     : (page === 'artist' || page === 'artist-albums') && artist ? {catalog: artist.id ? {kind: 'artist' as const, artist_id: artist.id} : {kind: 'artist' as const, artist: artist.name}}
     : null;
-  const randomLabel = page === 'album' ? '앨범 랜덤 재생' : (page === 'artist' || page === 'artist-albums') ? '아티스트 랜덤 재생' : page === 'playlist' ? '재생목록 랜덤 재생' : '전체 곡 랜덤 재생';
+  const randomLabel = catalogRole || albumRole ? '선택 역할 랜덤 재생' : page === 'album' ? '앨범 랜덤 재생' : (page === 'artist' || page === 'artist-albums') ? '아티스트 랜덤 재생' : page === 'playlist' ? '재생목록 랜덤 재생' : '전체 곡 랜덤 재생';
+  const offlineRole=catalogRole||albumRole;
+  const artistOffline=!provider&&status?.capabilities?.offline_artist_selection&&artist?.id&&(page==='artist'||page==='artist-albums');
+  const directArtistOffline=provider?.kind==='subsonic'&&artist?.id&&(page==='artist'||page==='artist-albums');
+  const genreOffline=provider?provider.kind==='subsonic':status?.capabilities?.offline_genre_selection;
+  const favoritesOffline=provider?provider.kind==='subsonic':status?.capabilities?.offline_favorites_selection;
+  const offlineGenre=page==='albums'&&genreOffline?browse.filters?.genre:undefined;
+  const genrePlanName=offlineGenre?`장르 · ${offlineGenre}`:'';
   const title =
-    page === 'folders' ? '폴더' : page === 'favorites' ? '좋아요' : page === 'rated' ? '높은 별점 곡' : page === 'frequent' ? '즐겨 듣는 곡' : page === 'playlist-files' ? '재생목록 파일' : page === 'discovery' ? '믹스·라디오' : page === 'offline' ? '저장된 음악' : page === 'artists' ? '아티스트' : (page === 'artist' || page === 'artist-albums') ? artist?.name || '아티스트' : page === 'home' ? '홈' : page === 'random-albums' ? '랜덤 믹스' : page === 'albums' ? '앨범' : page === 'album' ? album?.title || '앨범' : page === 'playlists' ? '재생목록' : page === "library"
+    page === 'search' ? '검색' : page === 'folders' ? '폴더' : page === 'favorites' ? '좋아요' : page === 'rated' ? '높은 별점 곡' : page === 'frequent' ? '즐겨 듣는 곡' : page === 'playlist-files' ? '재생목록 파일' : page === 'discovery' ? '믹스·라디오' : page === 'offline' ? '저장된 음악' : page === 'artists' ? '아티스트' : (page === 'artist' || page === 'artist-albums') ? artist?.name || '아티스트' : page === 'home' ? '홈' : page === 'random-albums' ? '랜덤 믹스' : page === 'albums' ? '앨범' : page === 'album' ? album?.title || '앨범' : page === 'playlists' ? '재생목록' : page === "library"
       ? "모든 곡"
       : page === "smart"
         ? "스마트 재생 목록"
@@ -547,14 +664,32 @@ export function App() {
     ...(page==='album'?[{label:'앨범',page:'albums' as Page}]:page==='artist'||page==='artist-albums'?[{label:'아티스트',page:'artists' as Page}]:page==='playlist'||page==='smart'?[{label:'재생목록',page:'playlists' as Page}]:[]),
     {label:title},
   ];
+  function watchScan(job:ScanJob) {
+    kickScanPoll.current();
+    setScanJobs(jobs=>[job,...jobs.filter(existing=>existing.id!==job.id)]);
+  }
+  const canScanFolder=status?.admin&&status.capabilities?.library_folder_scan&&
+    libraries.some(l=>l.id===folderLocation.library_id&&l.kind!=='navidrome'&&l.status!=='unavailable');
+  const folderScanJob=scanJobs.find(job=>job.library_id===folderLocation.library_id);
   const libraryContent = status ? <>
-    <LibraryStorage api={api} libraries={libraries.filter(l=>!status.admin||l.kind!=='navidrome')} admin={status.admin} busy={!!busy} scanJobs={scanJobs} scanSettings={scanSettings} navidromeConfigured={status.navidrome_configured}
-      scan={id=>void run(async()=>{
-        const result=await api<ScanJob>(`/libraries/${id}/scans`,'POST');
-        runningScans.current.add(result.id);kickScanPoll.current();setScanJobs(jobs=>[result,...jobs.filter(j=>j.id!==result.id)]);
-        setMessage('백그라운드 스캔을 시작했습니다. 화면을 닫아도 계속 진행합니다.');
+    <LibraryStorage retrySubmitted={watchScan} api={api} libraries={libraries.filter(l=>!status.admin||l.kind!=='navidrome')} admin={status.admin} busy={!!busy} scanJobs={scanJobs} scanSettings={scanSettings} navidromeConfigured={status.navidrome_configured}
+      canVerifyContents={status.capabilities?.library_verify_contents}
+      scan={(id,verifyContents)=>void run(async()=>{
+        const result=await api<ScanJob>(`/libraries/${id}/${verifyContents?'verify-scan':'scans'}`,'POST');
+        watchScan(result);
+        setMessage(`${verifyContents?'원본 검증':'백그라운드'} 스캔을 시작했습니다. 화면을 닫아도 계속 진행합니다.`);
       })}
+      recoverRoot={status.capabilities?.library_root_recovery ? (id,verificationID)=>void run(async()=>{
+        const job=await api<ScanJob>(`/libraries/${id}/root-recovery`,'POST',verificationID?{verification_id:verificationID}:{});
+        watchScan(job);
+      }) : undefined}
       add={value=>void run(async()=>{await api('/libraries','POST',value);await refresh();setMessage('음악 폴더를 등록했습니다. 스캔을 실행하면 음악이 나타납니다.');})}
+      pickLocalFolder={playerConnection?.kind==='local'&&window.MusicCoreHost ? ()=>void run(async()=>{
+        const result=await connectionRequest<{cancelled:true}|{cancelled:false;job:ScanJob}>('local-add');
+        if(result.cancelled)return;
+        watchScan(result.job);
+        await refresh();setMessage('음악 폴더를 등록하고 스캔을 시작했습니다.');
+      }) : undefined}
       link={(id,verify)=>void run(async()=>{
         const result=await api<{mapped:number;states_updated:number;ambiguous:number;unmatched:number;state_conflicts:number}>('/providers/navidrome/sync','POST',{library_id:id,verify_duplicate_paths:verify});
         await refresh();setMessage(`새로 연결 ${result.mapped}곡 · 정보 확인 ${result.states_updated}곡 · 일치하는 파일 없음 ${result.unmatched}곡 · 연결 보류 ${result.ambiguous}곡 (사용자 정보 충돌 ${result.state_conflicts}곡)`);
@@ -603,14 +738,15 @@ export function App() {
 
     </div></details>}
   </> : undefined;
-  function enterOfflinePage(next: 'offline' | 'player-settings') {
-    if (desktopCore) setDesktopOfflineEntered(true);
+  function enterOfflinePage(next: 'offline' | 'settings' | 'player-settings') {
+    if (desktopCore||provider) setOfflinePlayerEntered(true);
     navigate(next);
   }
-  const desktopOffline = !status && desktopOfflineEntered;
-  if (!status && !desktopOfflineEntered && page==='offline' && NativeEndpoint.present()) return <main className="offline-standalone"><OfflineView back={()=>{navigate('home');setCheckingAccess(true);void refresh().catch(e=>setError(e.message)).finally(()=>setCheckingAccess(false));}}/></main>;
-  if(!status && !desktopOfflineEntered && (page==='player-settings'||page==='settings'))return <main className="offline-standalone"><button onClick={()=>back()}><ArrowLeft size={18}/>이전 화면으로</button><h1>설정</h1><SettingsPage playback={playback} api={api} profileId={playback.qualityProfileId} userId="offline" online={false} pageSize={pageSize} resize={setPageSize} openOffline={()=>navigate('offline')} libraryContent={libraryContent}/></main>;
-  if (!status && !desktopOfflineEntered && checkingAccess)
+  const offlineStartup = !status && offlinePlayerEntered;
+  const cachedDirect=remoteDirect&&directConnection==='cached';
+  if (!status && !offlinePlayerEntered && page==='offline' && NativeEndpoint.present()) return <main className="offline-standalone"><OfflineView back={()=>{navigate('home');setCheckingAccess(true);void refresh().catch(e=>setError(e.message)).finally(()=>setCheckingAccess(false));}}/></main>;
+  if(!status && !offlinePlayerEntered && (page==='player-settings'||page==='settings'))return <main className="offline-standalone"><button onClick={()=>back()}><ArrowLeft size={18}/>이전 화면으로</button><h1>설정</h1><SettingsPage playback={playback} api={api} profileId={playback.qualityProfileId} userId="offline" online={false} pageSize={pageSize} resize={setPageSize} openOffline={()=>navigate('offline')} libraryContent={libraryContent}/></main>;
+  if (!status && !offlinePlayerEntered && checkingAccess)
     return (
       <main className="login">
         <div className="login-card">
@@ -618,12 +754,27 @@ export function App() {
             <Disc3 /> MUSIC CORE
           </div>
           <p role="status">서버에 연결 중…</p>
-          {(NativeEndpoint.present()||desktopCore)&&<button onClick={()=>enterOfflinePage('offline')}>저장된 음악</button>}
-          <button onClick={()=>enterOfflinePage('player-settings')}>설정·저장소</button>
+          {(NativeEndpoint.present()||desktopCore||provider)&&<button onClick={()=>enterOfflinePage('offline')}>저장된 음악</button>}
+          <button onClick={()=>enterOfflinePage(provider?'settings':'player-settings')}>설정·저장소</button>
         </div>
       </main>
     );
-  if (!status && !desktopOfflineEntered)
+  if(!status&&!offlinePlayerEntered&&provider)return (
+    <main className="login">
+      <div className="login-card">
+        <div className="brand"><Disc3/> MUSIC CORE</div>
+        <h1>음악 소스 연결</h1>
+        <p>{playerConnection?.name}에 연결하지 못했습니다.</p>
+        {(directConnectionError||error)&&<p role="alert" className="error">{directConnectionError||error}</p>}
+        <div className="row">
+          <button disabled={!!busy} onClick={()=>void run(refresh)}>다시 연결</button>
+          <button onClick={()=>enterOfflinePage('offline')}>저장된 음악</button>
+        </div>
+        <button onClick={()=>enterOfflinePage('settings')}>설정·저장소</button>
+      </div>
+    </main>
+  );
+  if (!status && !offlinePlayerEntered)
     return (
       <main className="login">
         <div className="login-card">
@@ -669,10 +820,10 @@ export function App() {
       </main>
     );
   return (
-    <ArtworkAuth.Provider value={token}><ArtworkUser.Provider value={status?.user_id || playerConnection?.id || 'offline'}>
+    <ArtworkAuth.Provider value={token}><ArtworkUser.Provider value={status?.user_id || playerConnection?.id || 'offline'}><ArtworkNetwork.Provider value={!cachedDirect&&(!offlineStartup||!provider)}>
     <PlayerUpdates/>
     <TaskbarPreview client={playback} run={work=>void run(async()=>{await work();})}/>
-    <div className={`shell ${desktopOffline ? 'offline-startup-shell' : ''} ${menuOpen ? 'menu-open' : ''} ${displayPreferences.collapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className={`shell ${offlineStartup ? 'offline-startup-shell' : ''} ${menuOpen ? 'menu-open' : ''} ${displayPreferences.collapsed ? 'sidebar-collapsed' : ''}`}>
       {menuOpen && <button className="nav-backdrop" aria-label="메뉴 닫기" onClick={() => back()} />}
       {status && <aside className="sidebar" aria-label="음악 탐색" ref={sidebarRef} inert={playerPresent || !!detail || mobile && !menuOpen} role={mobile && menuOpen ? 'dialog' : undefined} aria-modal={mobile && menuOpen ? true : undefined}>
         <div className="sidebar-top">
@@ -683,6 +834,7 @@ export function App() {
         <div className="sidebar-scroll"><div className="sidebar-label">라이브러리</div>
         <nav>
           <button className={page === 'home' ? 'active' : ''} title="홈" onClick={() => navigate('home')}><Home size={19} />홈</button>
+          <button className={page==='search'?'active':''} title="검색" onClick={()=>navigate('search')}><Search size={19}/>검색</button>
           <button className={page === 'albums' || page === 'album' ? 'active' : ''} title="앨범" onClick={() => navigate('albums')}><Disc3 size={19} />앨범</button>
           <button className={page === 'artists' || page === 'artist' || page === 'artist-albums' ? 'active' : ''} title="아티스트" onClick={() => navigate('artists')}><Users size={19} />아티스트</button>
           <button
@@ -699,13 +851,13 @@ export function App() {
           <button className={page==='folders'?'active':''} title="폴더" onClick={()=>navigate('folders',null,{folderLocation:{library_id:null,path:''}})}><Folder size={19}/>폴더</button>
         </nav>
         </div><div className="sidebar-bottom"><button className={page==='player-settings'||page==='settings'?'active':''} title="설정" onClick={()=>navigate('player-settings')}><Settings size={19}/>설정</button>
-          <div className="connection">
+          <div className={`connection${cachedDirect?' connection-cached':''}`}>
             <i />{" "}
             {status.auth_mode === "local"
               ? "자동 연결"
               : status.auth_mode === "tailscale"
                 ? "자동 연결"
-                : (provider?`${playerConnection?.name||"음악 서버"} 연결됨`:"Core 연결됨")}{" "}
+                : (provider?`${playerConnection?.name||"음악 서버"} ${cachedDirect?'연결 끊김':'연결됨'}`:"Core 연결됨")}{" "}
             {status.auth_mode === "token" && (
               <button
                 className="icon-button"
@@ -727,6 +879,11 @@ export function App() {
           <nav className="breadcrumb" aria-label="현재 위치"><ol>{breadcrumbs.map((item,index)=><li key={index}>{index>0&&<ChevronRight size={14} aria-hidden="true"/>}{item.page?<button onClick={()=>navigate(item.page!)}>{item.label}</button>:<span aria-current="page">{item.label}</span>}</li>)}</ol></nav></div>
           <span className="library-total"><Disc3 size={15} />{status.file_count.toLocaleString()}곡</span>
         </header>
+        {cachedDirect&&<div className="direct-connection-notice">
+          <p role="status">서버에 연결되지 않아 저장된 라이브러리 정보를 표시합니다.</p>
+          <button disabled={!!busy} onClick={()=>void run(refresh)}><RefreshCw size={16}/>다시 연결</button>
+          {page!=='offline'&&<button onClick={()=>navigate('offline')}>저장된 음악</button>}
+        </div>}
         <section className={`page-heading ${page === 'album' || page === 'playlist' ? 'with-art' : ''} ${page === 'artist' || page === 'artist-albums' ? 'artist-heading' : ''}`}>
           {page === 'album' && <AlbumCover key={album?.id} api={api} assetId={album?.cover_id} label={album?.title} />}
           {page === 'playlist' && <Artwork assetId={items[0]?.id} label={playlist?.name} className="heading-art" />}
@@ -736,6 +893,13 @@ export function App() {
               const next = await playback.random(randomSource);
               setMessage(`${randomLabel} · ${next.queue_count.toLocaleString()}곡`);
             })}><Shuffle size={17}/>{randomLabel}</button>}
+            {artistOffline&&artist?.id&&<SaveOffline api={api} name={offlineRole?`${artist.name} · ${artistRoleNames[offlineRole]}`:artist.name}
+              source={{artist_id:artist.id,artist_role:offlineRole}} label={offlineRole?'선택 역할 오프라인 보관':'참여 곡 오프라인 보관'} done={()=>navigate('offline')}/>}
+            {directArtistOffline&&artist?.id&&<>
+              <SaveOffline key={artist.id} api={api} name={artist.name} source={{artist_id:artist.id}}
+                label="아티스트 오프라인 보관" done={()=>navigate('offline')}/>
+              <p>서버가 이 아티스트에 연결한 앨범에서 참여 곡을 보관합니다.</p>
+            </>}
             {description && <p>{description}</p>}
             {page === 'album' && <div className="row artist-links">{(album?.artist_refs || album?.artists.map((name): ArtistRef => ({name})) || []).map(value => <button key={value.id || value.name} onClick={() => openArtist(value)}>{value.name}</button>)}</div>}
             {page === 'album' && album && <AlbumPreferences key={album.id} api={api} albumId={album.id} label={album.title}/>}
@@ -750,6 +914,8 @@ export function App() {
             disabled={!!busy}
             onClick={() =>
               void run(async () => {
+                clearArtworkCache();
+                window.dispatchEvent(new Event('music-core-artwork-changed'));
                 await refresh();
                 await playback.refresh();
                 setReload((v) => v + 1);
@@ -760,7 +926,7 @@ export function App() {
           </button>
           </div>
         </section>
-        {(page === 'artist' || page === 'artist-albums') && <div className="artist-view-switch" role="group" aria-label="아티스트 보기"><button aria-pressed={page === 'artist-albums'} onClick={() => artist && openArtist(artist)}><Disc3 size={17}/>앨범</button><button aria-pressed={page === 'artist'} onClick={() => navigate('artist', null, {artist})}><Music2 size={17}/>참여 곡</button>{status.admin&&!provider&&artist?.id&&<><ArtistResolve key={'resolve:'+artist.id} api={api} artist={artist} done={()=>{setReload(v=>v+1);navigate('artists');setMessage('확인된 참여자 정보를 적용했습니다.');}}/><ArtistSplit key={artist.id} api={api} artist={artist} done={artists=>{setReload(v=>v+1);if(artists[0])openArtist(artists[0]);setMessage('아티스트를 분리했습니다.');}}/></>}</div>}
+        {(page === 'artist' || page === 'artist-albums') && <div className="artist-view-switch" role="group" aria-label="아티스트 보기"><button aria-pressed={page === 'artist-albums'} onClick={() => switchArtistView('artist-albums')}><Disc3 size={17}/>앨범</button><button aria-pressed={page === 'artist'} onClick={() => switchArtistView('artist')}><Music2 size={17}/>참여 곡</button>{status.admin&&!provider&&artist?.id&&<><ArtistResolve key={'resolve:'+artist.id} api={api} artist={artist} done={()=>{setReload(v=>v+1);navigate('artists');setMessage('확인된 참여자 정보를 적용했습니다.');}}/><ArtistSplit key={artist.id} api={api} artist={artist} done={artists=>{setReload(v=>v+1);if(artists[0])openArtist(artists[0]);setMessage('아티스트를 분리했습니다.');}}/></>}</div>}
         {error && (
           <div className="notice error" role="alert">
             {error}
@@ -785,19 +951,27 @@ export function App() {
         {page==='home'&&!!status.storage?.unavailable_libraries&&<section className="settings-card" role="status"><h2>음악 저장소 연결 확인 필요</h2><p>마지막 스캔에서 저장소 {status.storage.unavailable_libraries}개에 접근하지 못했습니다. 기존 음악 목록과 청취 기록은 유지됩니다.</p><button onClick={()=>{sessionStorage.setItem('music-core.settings-tab','storage');navigate('player-settings');}}>저장소 상태 확인</button></section>}
         {page==='home'&&playback.restoredSession===playback.state?.id&&playback.state?.current&&!playback.state.output.connected&&<section className="settings-card core-resume" aria-label="마지막 재생 이어 듣기"><h2>마지막 재생 이어 듣기</h2><p>{display(playback.state.current.track.metadata.title)} · {duration(playback.state.position)} · {playback.state.name}</p><button className="primary" disabled={playback.busy} onClick={()=>void run(playback.resumeCore)}><Play size={18}/>이어서 재생</button></section>}
         {status.admin && status.library_count === 0 && page === 'home' && <section className="settings-card"><h2>음악 저장소 추가</h2><p>등록된 저장소가 없습니다. 음악 폴더 또는 Navidrome 서버를 연결하세요.</p><button className="primary" onClick={()=>{sessionStorage.setItem('music-core.settings-tab','storage');navigate('player-settings');}}>저장소 설정</button></section>}
-        {(page === 'artist' || page === 'artist-albums') && artist && <ArtistInfo key={artist.id||artist.name} api={api} artist={artist} admin={status.admin&&!provider} open={openArtist} reload={reload}/>}
+        {(page === 'artist' || page === 'artist-albums') && artist && <ArtistInfo key={artist.id||artist.name} api={api} artist={artist} admin={status.admin&&!provider} open={openArtist} reload={reload} activeRole={page==='artist'||albumRoleEnabled?artistRole:undefined} selectRole={artistRoleEnabled&&artist.id?selectArtistRole:undefined} filterAlbums={page==='artist-albums'&&albumRoleEnabled}/>}
         {page === 'playlist-files' ? <PlaylistFiles key={`${status.user_id}:${playlist?.id||'import'}:${playlist?.version||0}`} api={api} userId={status.user_id} libraries={libraries} playlist={playlist} close={()=>back()} saved={p=>{navigate('playlist',p);setMessage('재생목록을 가져왔습니다.');void run(refresh);}}/>
-        : page === 'discovery' ? <DiscoveryView api={api} userId={status?.user_id||''} playlists={playlists} playback={playback} seed={radioSeed} savedPlaylist={refresh}/>
+        : page === 'search' ? <UnifiedSearch api={api} reload={reload} query={browse.query} changed={query=>setBrowse({...browse,query,offset:0})} ready={restoreScroll} busy={!!busy||playback.busy} openAlbum={album=>navigate('album',null,{album})} openArtist={openArtist} more={kind=>kind==='tracks'?navigate('library',null,{query:browse.query}):navigate(kind==='albums'?'albums':'artists',null,{browse:{...emptyBrowse(),query:browse.query}})} play={track=>void run(async()=>{await playback.replace({asset_ids:[track.id]});})} next={track=>void run(async()=>{await playback.act('insert_next',{source:{asset_ids:[track.id]}});setMessage('다음 재생에 추가했습니다.');})}/>
+        : page === 'discovery' ? <DiscoveryView analysisRetryAvailable={!provider&&!!status.capabilities?.discovery_analysis_retry} historyAvailable={!provider&&!!status.capabilities?.autodj_addition_history} admin={status.admin&&!provider} api={api} userId={status?.user_id||''} playlists={playlists} playback={playback} seed={radioSeed} savedPlaylist={refresh}/>
         : page === 'random-albums' ? <RandomMixView api={api} playback={playback} direct={!!provider} browse={browse} changed={setBrowse} reload={reload} ready={restoreScroll} smart={()=>navigate('smart')} open={(album,rule)=>navigate('album',null,{album,appliedRule:rule||null})}/>
-        : page === 'folders' ? <React.Suspense fallback={<p role="status">폴더 화면을 불러오는 중…</p>}><FolderBrowser api={api} reload={reload} ready={restoreScroll} playback={playback} openTrack={showDetail} location={folderLocation} onNavigate={location=>navigate('folders',null,{folderLocation:location})} onSettings={()=>navigate('settings')}/></React.Suspense>
-        : page === 'offline' ? provider||window.MusicCoreHost?<PlayerOfflineView api={api} playback={playback}/>:<OfflineView/> : page === 'artists' ? <ArtistBrowser api={api} browse={browse} changed={setBrowse} ready={restoreScroll} open={openArtist} />
-        : page === 'albums' || page === 'home' || page === 'artist-albums' ? <AlbumBrowser key={`${page}:${artist?.id || artist?.name}`} playback={playback} browse={browse} changed={setBrowse} ready={restoreScroll} api={api} reload={reload} artist={page === 'artist-albums' ? artist || undefined : undefined} smart={() => navigate('smart')} open={a => { navigate('album', null, {album: a}); }}
-          homeContent={page==='home'?<HomeMixes api={api} playback={playback} direct={!!provider} reload={reload} openTrack={t=>void run(async()=>{await playback.replace({asset_ids:[t.id]});})} openAlbum={album=>navigate('album',null,{album})} editMix={()=>navigate('discovery')} browseTaste={taste=>{if(taste.endsWith('albums'))navigate('albums',null,{browse:{...emptyBrowse(),sort:'rating:desc',filters:albumTaste(taste)}});else navigate(taste==='favorite'?'favorites':'rated',null,{sort:'total_play_count'});}}/>:undefined} home={page === 'home' ? { tracks: status.file_count, playlists: playlists.length, albums: () => navigate('albums'), songs: () => navigate('library'), lists: () => navigate('playlists') } : undefined} />
+        : page === 'folders' ? <React.Suspense fallback={<p role="status">폴더 화면을 불러오는 중…</p>}><FolderBrowser api={api} reload={reload} ready={restoreScroll} playback={playback} openTrack={showDetail} location={folderLocation} onNavigate={location=>navigate('folders',null,{folderLocation:location})} onSettings={()=>navigate('settings')}
+          scanJob={folderScanJob} scanBusy={!!busy} onScanFolder={canScanFolder?(id,path)=>void run(async()=>{
+            const job=await api<ScanJob>(`/libraries/${id}/folder-scan`,'POST',{path});
+            watchScan(job);
+          }):undefined}/></React.Suspense>
+        : page === 'offline' ? provider||window.MusicCoreHost?<PlayerOfflineView api={api} playback={playback}/>:<OfflineView/> : page === 'artists' ? <ArtistBrowser admin={status.admin&&!provider} api={api} browse={browse} changed={setBrowse} ready={restoreScroll} open={openArtist} />
+        : page === 'albums' || page === 'home' || page === 'artist-albums' ? <AlbumBrowser key={`${page}:${artist?.id || artist?.name}:${albumRole||''}`} playback={playback} browse={browse} changed={setBrowse} ready={restoreScroll} api={api} reload={reload} artist={page === 'artist-albums' ? artist || undefined : undefined} artistRole={albumRole} smart={() => navigate('smart')} open={a => { navigate('album', null, {album: a}); }}
+          beforeResults={offlineGenre&&<div className="browse-toolbar"><SaveOffline key={offlineGenre} api={api} source={{genre:offlineGenre}}
+            name={genrePlanName.length>200?genrePlanName.slice(0,199).replace(/[\uD800-\uDBFF]$/,'')+'…':genrePlanName}
+            label="이 장르 전체 곡 오프라인 보관" done={()=>navigate('offline')}/></div>}
+          homeContent={page==='home'?<HomeMixes api={api} playback={playback} direct={!!provider} reload={reload} openTrack={t=>void run(async()=>{await playback.replace({asset_ids:[t.id]});})} openAlbum={album=>navigate('album',null,{album})} editMix={()=>navigate('discovery')} similar={track=>navigate('discovery',null,{radioSeed:{id:track.id,title:display(track.metadata.title)}})} browseTaste={taste=>{if(taste==='new-unheard'||taste==='rediscover')navigate('smart',null,{rule:tasteRule(taste),appliedRule:tasteRule(taste),name:taste==='new-unheard'?'최근 추가한 미청취 곡':'오래 듣지 않은 좋아요',limit:100,sort:taste==='new-unheard'?'added_at':'total_play_count'});else if(taste.endsWith('albums'))navigate('albums',null,{browse:{...emptyBrowse(),sort:'rating:desc',filters:albumTaste(taste)}});else navigate(taste==='favorite'?'favorites':'rated',null,{sort:'total_play_count'});}}/>:undefined} home={page === 'home' ? { tracks: status.file_count, playlists: playlists.length, albums: () => navigate('albums'), songs: () => navigate('library'), lists: () => navigate('playlists') } : undefined} />
         : page === 'playlists' ? <section>
           <div className="browse-toolbar"><button className="primary" onClick={() => navigate('smart')}><Plus size={17} />스마트 목록 만들기</button>
             <button onClick={() => navigate('library')}>곡을 골라 목록 만들기</button><button onClick={()=>navigate('playlist-files')}>M3U 가져오기</button></div>
           <ListPagination size={pageSize} resize={n => {setPageSize(n); setOffset(0); window.scrollTo(0,0);}} offset={offset} total={playlists.length} change={changeListPage} label="재생목록 위 페이지"/><div className="album-grid playlist-grid">{playlists.slice(offset, offset + pageSize).map(p => <button className="album-card" key={p.id} onClick={() => navigate('playlist', p)}>
-            <Artwork assetId={p.kind === 'STATIC' ? p.entries[0] : undefined} label={p.name} />
+            <PlaylistArtwork api={api} playlist={p} reload={reload}/>
             <strong>{p.name}</strong><span>{p.kind === 'SMART' ? '스마트 재생목록' : `${p.entries.length}곡 · 재생목록`}</span>
           </button>)}</div><ListPagination size={pageSize} resize={n => {setPageSize(n); setOffset(0); window.scrollTo(0,0);}} offset={offset} total={playlists.length} change={changeListPage} label="재생목록 아래 페이지"/>
           {!playlists.length && <div className="empty"><ListMusic size={38} /><h3>재생목록 없음</h3><p>곡을 선택하거나 스마트 목록 조건을 설정해 새 목록을 만듭니다.</p></div>}
@@ -812,6 +986,7 @@ export function App() {
               <button disabled={!!busy || catalogLoading || playback.busy || !items.length} onClick={() => void run(async () => {await playback.act('insert_next', {source: {catalog: {kind: 'album', album_id: album!.id}}});setMessage('현재 곡 다음에 앨범을 추가했습니다.');})}><SkipForward size={16}/>다음 곡에 추가</button>
               <button disabled={!!busy || catalogLoading || playback.busy || !items.length} onClick={() => void run(async () => { await playback.act('append', {source: {catalog: {kind: 'album', album_id: album!.id}}}); setMessage('앨범을 큐에 추가했습니다.'); })}><Plus size={16}/>큐에 추가</button>
             </div>}
+            {page==='album'&&!provider&&!playback.state?.device_offline&&album&&<AlbumContinuation client={playback} albumId={album.id} disabled={!!busy||catalogLoading||!items.length} run={work=>void run(work)}/>}
             {page === "smart" && (
               <section className="panel smart-panel">
                 <div className="row">
@@ -825,17 +1000,20 @@ export function App() {
                   </label>
                   <label>
                     최대 곡 수
-                    <input
-                      type="number"
+                    <CountInput
                       min={1}
                       max={5000}
                       value={limit}
-                      onChange={(e) => setLimit(Number(e.target.value))}
+                      onChange={(value) => {setLimit(value);setOffset(0);}}
                     />
                   </label>
                 </div>
+                {!playlist&&<details className="smart-starters"><summary>예시 조건으로 시작</summary><div className="smart-starter-list">{smartStarters.map(starter=><button key={starter.name} onClick={event=>{setName(starter.name);setRule(structuredClone(starter.rule));setSort('title');setOffset(0);const panel=event.currentTarget.closest('details');if(panel)panel.open=false;}}><strong>{starter.name}</strong><span className="small muted">{starter.description}</span></button>)}</div></details>}
+                <TitleExclusions rule={rule} onChange={next=>setRule(next??defaultRule())}/>
                 <RuleEditor rule={rule} onChange={setRule} />
-                <p className="small" role="status">{ruleError(rule)|| (smartRulePending?'조건 변경을 미리보기에 반영하는 중…':'현재 조건의 결과입니다. 조건을 바꾸면 자동으로 갱신합니다.')}</p>
+                <p className="small" role="status">{!validSmartLimit(limit)?'최대 곡 수는 1~5,000 사이의 정수로 입력하세요.':ruleError(rule)|| (smartRulePending?'조건 변경을 미리보기에 반영하는 중…':'현재 조건의 결과입니다. 조건을 바꾸면 자동으로 갱신합니다.')}</p>
+                {!smartRulePending&&!catalogLoading&&validSmartLimit(limit)&&!ruleError(rule)&&<p className="small muted">조건 일치 {smartMatches.toLocaleString()}곡 · 현재 정렬에서 최대 {Math.min(smartMatches,limit).toLocaleString()}곡을 저장합니다.</p>}
+                {!smartRulePending&&validSmartLimit(limit)&&!ruleError(rule)&&<SmartStoragePreview loading={catalogLoading} value={smartStorage?.key===smartStorageKey?smartStorage.value:null}/>}
                 <FilterPresets api={api} userId={status?.user_id||''} rule={rule} onChange={setRule}/>
                 <div className="row between">
                   <p className="small muted">
@@ -844,7 +1022,7 @@ export function App() {
                   </p>
                   <div className="row">
                     <button
-                      disabled={!!busy||!!ruleError(rule)}
+                      disabled={!!busy||!!ruleError(rule)||!validSmartLimit(limit)}
                       onClick={() => {
                         setItems([]);setAppliedRule(structuredClone(rule));
                         setOffset(0);
@@ -854,7 +1032,7 @@ export function App() {
                     </button>
                     <button
                       className="primary"
-                      disabled={!!busy||!!ruleError(rule)}
+                      disabled={!!busy||!!ruleError(rule)||!validSmartLimit(limit)}
                       onClick={() => void saveSmart()}
                     >
                       목록 저장
@@ -936,7 +1114,7 @@ export function App() {
             )}
             <section className="collection" ref={collectionRef}>
               <div className="collection-tools"><div className="collection-toolbar" inert={selected.size>0} aria-hidden={selected.size>0}>
-                {page !== 'playlist' && page !== 'album' && <div className="search">
+                {page !== 'playlist' && page !== 'album' && page !== 'smart' && <div className="search">
                   <Search size={18} />
                   <input
                     aria-label="음악 검색"
@@ -949,11 +1127,12 @@ export function App() {
                   />
                 </div>}
                 <span className="count">{total.toLocaleString()}곡</span>
+                {page==='favorites'&&favoritesOffline&&<SaveOffline api={api} name="좋아요" label="좋아요 자동 보관"
+                  source={{favorites:true}} done={()=>navigate('offline')}/>}
                 {!!query.trim() && !fullCollection && <button disabled={playback.busy || !!busy || catalogLoading || !items.some(t=>t.available)} onClick={() => void run(async () => {
                   await playback.replace({catalog_query:{query,sort_by:page==='frequent'?'total_play_count':sort,
                     descending:page==='frequent'||sort==='total_play_count',
-                    artist_id:page==='artist'?artist?.id:undefined,
-                    artist_name:page==='artist'&&!artist?.id?artist?.name:undefined,
+                    ...artistScope,
                     rule:page==='favorites'?tasteRule('favorite'):page==='rated'?tasteRule('rated'):page==='smart'?appliedRule:page==='frequent'?{kind:'condition',field:'total_play_count',op:'gt',value:0}:null}});
                 })}><Play size={16}/>모두 재생</button>}
                 {page === 'library' && <button className="focus-button" onClick={() => navigate('smart')}><SlidersHorizontal size={16} />조건으로 찾기</button>}
@@ -1215,8 +1394,8 @@ export function App() {
         )}
         </>}
       </main> : <main className="offline-startup-main" inert={playerPresent || !!detail || mobile && menuOpen}>
-        {!playerPresent && <OfflineStartupView settings={page==='player-settings'||page==='settings'} busy={!!busy||checkingAccess} error={error} message={message}
-          openOffline={()=>navigate('offline')} openSettings={()=>navigate('player-settings')} reconnect={()=>void run(refresh)}>
+        {!playerPresent && <OfflineStartupView settings={page==='player-settings'||page==='settings'} busy={!!busy||checkingAccess} error={directConnectionError||error} message={message}
+          direct={!!provider} openOffline={()=>navigate('offline')} openSettings={()=>navigate(provider?'settings':'player-settings')} reconnect={()=>void run(refresh)}>
           {page==='player-settings'||page==='settings'
             ? <SettingsPage playback={playback} api={api} profileId={playback.qualityProfileId} userId={playerConnection?.id || 'offline'} output={playback.state?.output} online={false} pageSize={pageSize} resize={setPageSize} openOffline={()=>navigate('offline')} initialTab={page==='settings'?'storage':undefined}/>
             : <PlayerOfflineView api={api} playback={playback}/>}
@@ -1226,7 +1405,7 @@ export function App() {
       <audio ref={playback.audio} hidden preload="metadata" crossOrigin="anonymous" />
       <div inert={playerPresent || !!detail || mobile && menuOpen}>{!playerPresent&&(page!=='offline'||!!provider||desktopCore)&&<PlaybackFooter api={api} preferencesChanged={()=>setReload(v=>v+1)} client={playback} run={work => void run(async () => { await work(); })} openPlayer={openPlayer} openQueue={() => setQueueOpen(value => !value)} queueOpen={queueOpen} onOutputOpen={()=>setQueueOpen(false)} openSettings={()=>navigate('player-settings')} />}</div>
       {queueOpen && !playerPresent && !detail && !(mobile && menuOpen) && <QueuePanel client={playback} close={() => setQueueOpen(false)} run={work => void run(async () => {await work();})}/>}
-      {playerPresent && <NowPlaying queueOpen={queueOpen} openQueue={()=>setQueueOpen(v=>!v)} closeQueue={()=>setQueueOpen(false)} openAlbum={album=>navigate('album',null,{album},true)} openArtist={artist=>navigate('artist-albums',null,{artist,browse:{...emptyBrowse(),sort:'title'}},true)} openSettings={()=>navigate('player-settings',null,{},true)} client={playback} api={api} changed={() => setReload(v => v + 1)} close={() => back()} open={playerOpen} panelRef={playerRef} error={error} run={work => void run(async () => {await work();})}/>}
+      {playerPresent && <NowPlaying queueOpen={queueOpen} openQueue={()=>setQueueOpen(v=>!v)} closeQueue={()=>setQueueOpen(false)} openAlbum={album=>navigate('album',null,{album},true)} openArtist={(artist,role)=>openArtist(artist,role,true)} artistRoleEnabled={artistRoleEnabled} openSettings={()=>navigate('player-settings',null,{},true)} client={playback} api={api} changed={() => setReload(v => v + 1)} close={() => back()} open={playerOpen} panelRef={playerRef} error={error} run={work => void run(async () => {await work();})}/>}
       {detail && (
         <div className="drawer-backdrop" onClick={() => back()}>
           <aside
@@ -1250,7 +1429,9 @@ export function App() {
             <Artwork assetId={detail.id} label={display(detail.metadata.album)} className="detail-art" />
             <h2>{display(detail.metadata.title)}</h2>
             <button disabled={!detail.available} onClick={()=>{navigate('discovery', null, {radioSeed: {id:detail.id,title:display(detail.metadata.title)}});}}>이 곡으로 라디오</button>
-            <ArtistCredits key={`credits:${detail.id}`} api={api} assetId={detail.id} admin={!!status?.admin} open={openArtist} changed={() => setReload(v => v + 1)}/>
+            <ArtistCredits key={`credits:${detail.id}`} api={api} assetId={detail.id} admin={!provider&&!!status?.admin} metadata={provider?detail.metadata:undefined} open={(artist,role)=>openArtist(artist,role,true)} artistRoleEnabled={artistRoleEnabled} changed={() => setReload(v => v + 1)}/>
+            {!provider&&status?.capabilities?.discovery_track_analysis&&<TrackAnalysis key={`analysis:${detail.id}`} api={api} assetId={detail.id}/>}
+            {(provider||desktopCore||window.MusicCoreNativeBridge)&&<TrackRetention key={`retention:${detail.id}`} api={api} assetId={detail.id} native={!!window.MusicCoreNativeBridge&&!provider&&!desktopCore}/>}
             <TrackPreferences key={`preferences:${detail.id}`} api={api} assetId={detail.id} changed={() => setReload(v => v + 1)} />
             <dl>
               <dt>앨범</dt>
@@ -1294,7 +1475,7 @@ export function App() {
         </div>
       )}
     </div>
-    </ArtworkUser.Provider></ArtworkAuth.Provider>
+    </ArtworkNetwork.Provider></ArtworkUser.Provider></ArtworkAuth.Provider>
   );
 }
 const root = document.getElementById("root");

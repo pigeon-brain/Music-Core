@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -18,7 +19,7 @@ import time
 import zipfile
 
 
-REPOSITORY = "kimwoo666/Music-Core"
+REPOSITORY = "kimwoo666/Music-Core-Next"
 SOURCE = "6ddd860117283d2b528d8f83d279164b6c54eb12"
 ARTIFACT_ID = 11527602817
 ARTIFACT_SHA256 = "2b4b688bc3d7fdb89bf688d98f1549abe35203a99be3ba3c65acb7dbf4c3e367"
@@ -70,11 +71,17 @@ def main():
     global SOURCE, ARTIFACT_ID, ARTIFACT_SHA256, PREVIOUS_ASSET, PREVIOUS_SHA256
     version = "0.4.0"
     request = {}
+    scanner = Path(__file__).with_name("check-publication.py")
     if len(sys.argv) > 1:
-        request = json.loads(Path(sys.argv[1]).read_text())
+        request_path = Path(sys.argv[1])
+        request_bytes = request_path.read_bytes()
+        check = runpy.run_path(str(scanner))["file_problems"]
+        if any(check(request_path.name, request_bytes)):
+            raise SystemExit("Publication check rejected the transfer metadata.")
+        request = json.loads(request_bytes)
         version = request['version']
         assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version)
-        assert Path(sys.argv[1]).name == version + '.json'
+        assert request_path.name == version + '.json'
         SOURCE = request['source_commit']
         ARTIFACT_ID = request['artifact']['id']
         ARTIFACT_SHA256 = request['artifact']['sha256']
@@ -84,6 +91,7 @@ def main():
         assert re.fullmatch(r'[0-9a-f]{64}', ARTIFACT_SHA256)
         assert re.fullmatch(r'[0-9a-f]{64}', PREVIOUS_SHA256)
     assert os.environ["GITHUB_REPOSITORY"] == REPOSITORY
+    subprocess.run([sys.executable, str(scanner), "--history", SOURCE], check=True)
     with tempfile.TemporaryDirectory(prefix="musiccore-public-apk-") as folder:
         root = Path(folder)
         metadata = gh_api(f"/repos/{REPOSITORY}/actions/artifacts/{ARTIFACT_ID}")

@@ -4,12 +4,25 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 )
 
 // Enabled with an explicitly configured discovery runtime in the isolated
 // owner. The pilot CLI remains unchanged until all Core owners are migrated.
 func (s *server) serveDiscovery(w http.ResponseWriter, r *http.Request) bool {
+	if (r.URL.Path == analysisRetryPath || strings.HasPrefix(r.URL.Path, analysisRetryPath+"/")) && (s.discovery != nil || s.lifecycle != nil) {
+		s.serveAnalysisRetry(w, r)
+		return true
+	}
+	if r.URL.Path == "/api/discovery/track-analysis" && (s.discovery != nil || s.lifecycle != nil) {
+		s.serveTrackAnalysis(w, r)
+		return true
+	}
+	if r.URL.Path == "/api/discovery/analysis-status" && (s.discovery != nil || s.lifecycle != nil) {
+		s.serveAnalysisStatus(w, r)
+		return true
+	}
 	if s.discovery == nil || r.URL.Path != "/api/discovery/preview" {
 		return false
 	}

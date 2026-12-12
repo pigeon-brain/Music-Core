@@ -1,10 +1,12 @@
 import type {Api} from './playback/types';
 import type {Album} from './AlbumBrowser';
 import type {Rule,Track} from './types';
+import {smartStarters} from './smartPreview';
 import {readPlaybackPreferences} from './playback/preferences';
 
-export type Taste = 'favorite'|'rated'|'favorite-albums'|'rated-albums';
-export const tasteRule=(taste:Taste):Rule=>({kind:'condition',field:taste==='favorite'?'favorite':'rating',op:taste==='favorite'?'eq':'gte',value:taste==='favorite'?true:4});
+export type Taste = 'new-unheard'|'rediscover'|'favorite'|'rated'|'favorite-albums'|'rated-albums';
+export const tasteRule=(taste:Taste):Rule=>taste==='new-unheard'?smartStarters[0].rule:taste==='rediscover'?smartStarters[1].rule:({kind:'condition',field:taste==='favorite'?'favorite':'rating',op:taste==='favorite'?'eq':'gte',value:taste==='favorite'?true:4});
+export const tasteSort=(taste:Taste)=>taste==='new-unheard'?'added_at':'total_play_count';
 export const decadeRule=(year:number):Rule=>({kind:'all',children:[{kind:'condition',field:'year',op:'gte',value:year},{kind:'condition',field:'year',op:'lte',value:year+9}]});
 export function decades(years:number[]){return [...new Set(years.filter(y=>Number.isInteger(y)&&y>0).map(y=>Math.floor(y/10)*10))].sort((a,b)=>b-a);}
 export const albumTaste=(taste:Taste):Record<string,string>=>taste==='favorite-albums'?{favorite:'true'}:{min_rating:'4'};

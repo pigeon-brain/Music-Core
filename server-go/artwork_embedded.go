@@ -12,9 +12,13 @@ import (
 	"unicode/utf8"
 )
 
-const artworkEmbeddedPayloadLimit int64 = 8 << 20
+// Raw image payloads use the original artwork byte ceiling. Structured tag
+// values (including transformed ID3 and base64 text) have a separate budget.
+const artworkEmbeddedPayloadLimit = int64(artworkOriginalMaxBytes)
 const artworkEmbeddedValueLimit int64 = 12 << 20
 const artworkEmbeddedReadLimit int64 = 64 << 20
+
+var errEmbeddedArtworkTooLarge = &coreHTTPError{413, "내장 원본 사진은 32MiB까지 지원합니다."}
 
 type artworkEmbeddedCandidate struct {
 	front bool
@@ -113,11 +117,16 @@ func artworkEmbedded(ctx context.Context, file *os.File) ([]byte, string, error)
 	}
 	selection.pictures = append(selection.pictures, selection.comments...)
 	sort.SliceStable(selection.pictures, func(i, j int) bool { return selection.pictures[i].front && !selection.pictures[j].front })
+	oversized := false
 	for _, candidate := range append(selection.pictures, selection.covers...) {
 		if err := ctx.Err(); err != nil {
 			return nil, "", err
 		}
-		if candidate.mime == "" || candidate.size > artworkEmbeddedPayloadLimit {
+		if candidate.mime == "" {
+			continue
+		}
+		if candidate.size > artworkEmbeddedPayloadLimit {
+			oversized = true
 			continue
 		}
 		data, err := candidate.load()
@@ -125,6 +134,9 @@ func artworkEmbedded(ctx context.Context, file *os.File) ([]byte, string, error)
 			return artworkEmbeddedFailure(err)
 		}
 		return data, candidate.mime, nil
+	}
+	if oversized {
+		return nil, "", errEmbeddedArtworkTooLarge
 	}
 	return nil, "", nil
 }
@@ -145,18 +157,40 @@ func artworkEmbeddedRaw(r *lyricsEmbeddedReader, pos, size int64, front bool) (a
 	if size < 0 || pos < 0 || pos > r.size || size > r.size-pos {
 		return c, errLyricsEmbeddedMalformed
 	}
-	if size > artworkEmbeddedPayloadLimit {
-		return c, nil
-	}
 	prefix, err := r.read(pos, min(size, 12))
 	if err != nil {
 		return c, err
 	}
 	c.mime = artworkEmbeddedMIME(prefix)
-	if c.mime != "" {
-		c.load = func() ([]byte, error) { return r.read(pos, size) }
+	if c.mime != "" && size <= artworkEmbeddedPayloadLimit {
+		c.load = func() ([]byte, error) { return artworkReadRaster(r, pos, size) }
 	}
 	return c, nil
+}
+
+// Read a previously inspected raw image in chunks under the same cumulative
+// reader budget. Never raise the structured tag's single-value allocation cap.
+func artworkReadRaster(r *lyricsEmbeddedReader, pos, size int64) ([]byte, error) {
+	if r.readBytes+size > r.byteLimit {
+		return nil, errLyricsEmbeddedBudget
+	}
+	data := make([]byte, int(size))
+	for offset := int64(0); offset < size; {
+		if err := r.ctx.Err(); err != nil {
+			return nil, err
+		}
+		if r.operations >= 65536 {
+			return nil, errLyricsEmbeddedBudget
+		}
+		end := min(offset+(64<<10), size)
+		r.operations++
+		r.readBytes += end - offset
+		if _, err := r.r.ReadAt(data[offset:end], pos+offset); err != nil {
+			return nil, err
+		}
+		offset = end
+	}
+	return data, nil
 }
 
 // Picture structures are validated before selection, including those that will

@@ -225,6 +225,81 @@ try:
         catalog,_=request('/api/catalog/query','POST',{'library_ids':[lib]})
         assert catalog['total']==1 and catalog['items'][0]['id']==asset['id']
         check('native synchronous rescan preserves asset identity and avoids duplicate catalog rows')
+
+        diagnostics = '/api/libraries/'+lib+'/diagnostics'
+        held_root = run/'music-original'
+        music.rename(held_root)
+        detached,_ = request(diagnostics)
+        assert detached['root_status'] == 'unreachable'
+        blocked,_ = request(scanpath,'POST',{})
+        assert blocked['status'] == 'unavailable' and blocked['missing'] == 0
+        stored,_ = request(diagnostics)
+        assert stored['available'] == 1 and stored['missing'] == 0
+        offline_queue,_ = request(sessionpath)
+        assert [row['track']['available'] for row in offline_queue['queue']] == [False,False]
+        assert [row['id'] for row in offline_queue['queue']] == [row['id'] for row in queued['queue']]
+        request(ticket['url'],wanted=409)
+        music.mkdir()
+        shutil.copy2(held_root/'track.flac',music/'track.flac')
+        replacement,_ = request(diagnostics)
+        assert replacement['root_status'] == 'identity_changed'
+        blocked,_ = request(scanpath,'POST',{})
+        assert blocked['status'] == 'unavailable' and blocked['missing'] == 0
+        request(ticket['url'],wanted=409)
+        music.rename(run/'music-replacement')
+        held_root.rename(music)
+        restored_root,_ = request(scanpath,'POST',{})
+        assert restored_root['status'] == 'complete' and restored_root['unchanged'] == 1
+        stored,_ = request(diagnostics)
+        assert stored['root_status'] == 'accessible' and stored['missing'] == 0
+        restored_catalog,_ = request('/api/catalog/query','POST',{'library_ids':[lib]})
+        assert restored_catalog['items'][0]['id'] == aid
+        restored_queue,_ = request(sessionpath)
+        assert restored_queue['queue'] == queued['queue']
+        content,_ = request(ticket['url'])
+        assert hashlib.sha256(content).hexdigest() == source_hash
+        check('detached root and byte-identical replacement are rejected, and the original root restores the same asset and queue')
+
+        subprocess.run([str(a.ffmpeg.resolve()), '-nostdin', '-v', 'error', '-f', 'lavfi', '-i',
+                        'sine=frequency=660:duration=3', '-c:a', 'flac', '-metadata',
+                        'title=Synthetic Present Track', str(music/'present.flac')],env=env,check=True,timeout=20)
+        present,_ = request(scanpath,'POST',{})
+        assert present['status'] == 'complete' and present['added'] == 1
+        both,_ = request('/api/catalog/query','POST',{'library_ids':[lib]})
+        second = next(row['id'] for row in both['items'] if row['id'] != aid)
+        cache_session,_ = request('/api/playback/sessions','POST',
+                                  {'id':str(uuid.uuid4()),'name':'Synthetic cached queue'},wanted=201)
+        cached_path = '/api/playback/sessions/'+cache_session['id']
+        def queue_command(action, version, **values):
+            response,_ = request(cached_path+'/commands','POST',dict(command_id=str(uuid.uuid4()),
+                expected_version=version,action=action,**values))
+            return response['session']
+        playing = queue_command('replace', cache_session['version'], source={'asset_ids':[second,aid,aid]},
+                                play_when_ready=False)
+        playing = queue_command('seek', playing['version'], position=1.25)
+        held_track = run/'temporarily-missing.flac'
+        (music/'track.flac').rename(held_track)
+        missing,_ = request(scanpath,'POST',{})
+        assert missing['status'] == 'complete' and missing['missing'] == 1
+        unavailable,_ = request(cached_path)
+        assert [row['track']['available'] for row in unavailable['queue']] == [True,False,False]
+        repeated_missing,_ = request(scanpath,'POST',{})
+        assert repeated_missing['status'] == 'complete' and repeated_missing['missing'] == 1
+        unchanged_missing,_ = request(cached_path)
+        held_track.rename(music/'track.flac')
+        found,_ = request(scanpath,'POST',{})
+        assert found['status'] == 'complete' and found['unchanged'] == 2 and found['missing'] == 0
+        refreshed,_ = request(cached_path+'?known_queue_version='+str(unchanged_missing['queue_version']))
+        assert refreshed['queue_version'] == unchanged_missing['queue_version'] + 1, 'restored unchanged file did not invalidate the cached queue once'
+        assert [row['track']['available'] for row in refreshed['queue']] == [True,True,True]
+        assert [row['id'] for row in refreshed['queue']] == [row['id'] for row in playing['queue']]
+        assert refreshed['current_entry_id'] == playing['current_entry_id'] and refreshed['desired_position'] == 1.25
+        assert unchanged_missing['queue_version'] == unavailable['queue_version'], 'unchanged missing file invalidated the queue again'
+        assert repeated_missing['album_groups']['skipped_unchanged'] is True
+        result['storage_recovery'] = {'original_root_preserved':True,'unregistered_replacement_rejected':True,
+                                      'restored_original_kept_asset_and_queue_ids':True,
+                                      'restored_noncurrent_entries_refreshed':2,'paused_position_seconds':1.25}
+        check('unchanged restored file invalidates the cached queue once without changing occurrences or pause position')
         process.terminate();process.wait(timeout=10);process=None
         start(log)
         restored,_=request(propspath)

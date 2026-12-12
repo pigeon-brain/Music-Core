@@ -2347,6 +2347,52 @@
       }
     },
     {
+      "name": "reviewed split",
+      "mode": "split",
+      "input": {
+        "names": [
+          "合成",
+          "Other"
+        ],
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "preview_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expected": {
+        "names": [
+          "合成",
+          "Other"
+        ],
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "preview_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "name": "invalid split preview hash",
+      "mode": "split",
+      "input": {
+        "names": [
+          "合成",
+          "Other"
+        ],
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "preview_revision": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "status": 422
+    },
+    {
+      "name": "null split preview hash",
+      "mode": "split",
+      "input": {
+        "names": [
+          "合成",
+          "Other"
+        ],
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "preview_revision": null
+      },
+      "status": 422
+    },
+    {
       "name": "negative expected",
       "mode": "evidence",
       "input": {

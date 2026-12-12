@@ -7,6 +7,53 @@ function checked(width: number, height: number) {
   return {width, height};
 }
 
+/** Match the large Core profile before exposing untrusted bytes to the browser decoder. */
+async function largeBaselineJPEG(blob: Blob, width: number, height: number, signal?: AbortSignal) {
+  if (width > 13000 || height > 13000 || width * height > 120_000_000 || blob.size > 32 * 1024 * 1024) throw invalid();
+  const data = new Uint8Array(await blob.arrayBuffer());
+  signal?.throwIfAborted();
+  const components: number[] = [];
+  for (let pos = 2; pos + 4 <= data.length;) {
+    if (data[pos] !== 255) throw invalid();
+    while (data[pos] === 255) pos++;
+    if (pos + 3 > data.length) throw invalid();
+    const marker = data[pos], size = data[pos+1] << 8 | data[pos+2];
+    if (size < 2 || size > data.length - pos - 1) throw invalid();
+    const segment = data.subarray(pos+3, pos+1+size);
+    pos += 1 + size;
+    if (marker === 192) {
+      const count = segment[5];
+      if (components.length || segment.length !== 6 + 3 * count || segment[0] !== 8 ||
+          count !== 1 && count !== 3 || (segment[1] << 8 | segment[2]) !== height ||
+          (segment[3] << 8 | segment[4]) !== width) throw invalid();
+      let blocks = 0;
+      for (let offset = 6; offset < segment.length; offset += 3) {
+        const component = segment[offset], sample = segment[offset+1];
+        const h = sample >> 4, v = sample & 15;
+        if (components.includes(component) || h < 1 || h > 2 || v < 1 || v > 2 || segment[offset+2] > 3) throw invalid();
+        blocks += h * v;
+        components.push(component);
+      }
+      if (blocks > 10) throw invalid();
+    } else if (marker === 218) {
+      const count = components.length;
+      if (!count || segment.length !== 4 + 2 * count || segment[0] !== count ||
+          segment.at(-3) !== 0 || segment.at(-2) !== 63 || segment.at(-1) !== 0 ||
+          components.some((id, i) => segment[1+2*i] !== id || (segment[2+2*i] & 238))) throw invalid();
+      const start = pos;
+      for (; pos < data.length; pos++) {
+        if (data[pos] !== 255) continue;
+        while (data[pos] === 255) pos++;
+        if (data[pos] === 217 && pos > start + 1 && pos + 1 === data.length) return {width, height};
+        if (data[pos] !== 0 && !(data[pos] >= 208 && data[pos] <= 215)) throw invalid();
+      }
+      break;
+    } else if (marker !== 196 && marker !== 219 && marker !== 221 && marker !== 254 &&
+               !(marker >= 224 && marker <= 239)) throw invalid();
+  }
+  throw invalid();
+}
+
 /** Inspect encoded headers before handing an original to the browser decoder.
  * Reads at most 30 bytes per marker; metadata payloads are skipped, never decoded.
  */
@@ -38,7 +85,10 @@ export async function originalArtworkDimensions(blob: Blob, signal?: AbortSignal
       if (length < 2 || offset + 2 + length > blob.size) throw invalid();
       if ([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)) {
         if (length < 8 || data.length < 9) throw invalid();
-        return checked(data[7] << 8 | data[8], data[5] << 8 | data[6]);
+        const width = data[7] << 8 | data[8], height = data[5] << 8 | data[6];
+        if (width * height <= MAX_PIXELS) return checked(width, height);
+        if (marker !== 192) throw invalid();
+        return largeBaselineJPEG(blob, width, height, signal);
       }
       offset += 2 + length;
     }

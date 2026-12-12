@@ -28,6 +28,11 @@ try{
  await until(`return document.querySelector('[data-cover="permanent"] img')?.naturalWidth===384;`);
  await js(`const frame=document.createElement('iframe');frame.id='mobile';frame.style='border:0;width:320px;height:900px';frame.src=location.href;document.body.replaceChildren(frame);`);
  const widths=[];
+ const gainLayout=`return ['음량 보정','음량 보정 추가 조정'].map(label=>{
+  const select=document.querySelector('select[aria-label="'+label+'"]'),row=select.closest('.setting-row');
+  const field=select.getBoundingClientRect(),copy=row.querySelector('div').getBoundingClientRect();
+  return copy.width>=80&&field.left>copy.left&&field.right<=row.getBoundingClientRect().right+1;
+ });`;
  for(const width of [320,360,390,412]){
   await call(`/session/${session}/frame`,'POST',{id:null});
   await js(`document.querySelector('iframe').style.width='${width}px';`);
@@ -36,6 +41,7 @@ try{
   await until('return !!document.querySelector(".import-completed")');
   const result=await js(`const root=document.querySelector('.state-import'),button=root.querySelector('.import-services button'),receipt=button.querySelector('.import-completed');return {width:innerWidth,root:root.getBoundingClientRect().width,button:button.getBoundingClientRect().width,receipt:receipt.getBoundingClientRect().width,overflow:root.scrollWidth>root.clientWidth||button.scrollWidth>button.clientWidth,closed:!root.querySelector('details').open};`);
   assert.equal(result.width,width);assert.equal(result.overflow,false,JSON.stringify(result));assert.equal(result.closed,true);widths.push(result);
+  assert.deepEqual(await js(gainLayout),[true,true],`ReplayGain controls at ${width}px`);
   const logos=await js(`return [...document.querySelectorAll('.source-choice-grid')].slice(0,2).map(grid=>[...grid.querySelectorAll('button')].map(b=>({offset:b.firstElementChild.getBoundingClientRect().left-b.getBoundingClientRect().left,name:b.textContent,overflow:b.scrollWidth>b.clientWidth})));`);
   for(const group of logos){assert.ok(group.every(x=>!x.overflow));assert.ok(group.every(x=>Math.abs(x.offset-group[0].offset)<1));}
  }
@@ -46,7 +52,9 @@ try{
  await js(`document.querySelector('[aria-label="이전 버튼으로 현재 곡 다시 시작"]').click()`);
  assert.equal(await js(`return document.querySelector('[aria-label="다시 시작 기준 시간"]').disabled`),true);
  assert.equal(await js(`return document.querySelector('.quality-settings').textContent.includes('저장된 설정')||document.querySelector('.quality-settings').textContent.includes('변환 방식과 적용 시점')||document.querySelector('.quality-settings').textContent.includes('자동 판정이 불가능')`),false);
- console.log(JSON.stringify({passed:true,coverRecoveryWithoutNavigation:true,boundedRetry:true,noRetryForMissingOrDenied:true,cancelledRetryOnUnmount:true,recoveryOnReconnect:true,mobileImport:widths,sourceIconsAligned:true,userDisclosurePreserved:true,restartSecondsSaved:true,streamTextRemoved:true}));
+ await js(`const select=document.querySelector('select[aria-label="음량 보정"]');select.value='track';select.dispatchEvent(new Event('change',{bubbles:true}));`);
+ assert.equal(await js(`return JSON.parse(localStorage.getItem('music-core.replay-gain')).mode`),'track');
+ console.log(JSON.stringify({passed:true,coverRecoveryWithoutNavigation:true,boundedRetry:true,noRetryForMissingOrDenied:true,cancelledRetryOnUnmount:true,recoveryOnReconnect:true,mobileImport:widths,sourceIconsAligned:true,userDisclosurePreserved:true,restartSecondsSaved:true,streamTextRemoved:true,replayGainLayout:true,trackGainSaved:true}));
 }finally{
  if(session)await call(`/session/${session}`,'DELETE').catch(()=>{});
  driver.kill();await server?.close();await rm(folder,{recursive:true,force:true});

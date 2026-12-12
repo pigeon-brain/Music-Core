@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
 import {AlignLeft, X} from 'lucide-react';
-import {LyricsContent, useTrackLyrics, type Lyrics} from '../TrackExtras';
+import {LyricsContent, useTrackLyrics, type TrackLyricsState} from '../TrackExtras';
 import {useBackAction} from '../useBackAction';
 import type {Api} from './types';
 import type {PlaybackClient} from './usePlayback';
@@ -10,7 +10,7 @@ import {lyricAssetKey} from './lyricOffset';
 import {continuityFor} from './coreContinuity';
 
 export default function LyricsButton({api, client, run, data}: {api: Api; client: PlaybackClient;
-  run: (work: () => Promise<unknown>) => void; data?: {value: Lyrics | null; error: string}}) {
+  run: (work: () => Promise<unknown>) => void; data?: TrackLyricsState}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
   const id = useId(), track = client.state?.current?.track;

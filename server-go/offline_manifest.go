@@ -8,14 +8,19 @@ import (
 	"errors"
 	"math/big"
 	"net/http"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 )
 
 type offlineManifestInput struct {
-	Assets   []string
-	Playlist string
+	Assets             []string
+	Playlist           string
+	Artist, ArtistRole string
+	Genre              string
+	Favorites          bool
 }
 
 func offlineManifestIDs(ids []string) []string {
@@ -59,11 +64,47 @@ func parseOfflineManifestInput(raw []byte) (offlineManifestInput, error) {
 				}
 				body.Playlist = id
 			}
+		case "artist_id":
+			id, err := playbackUUID(value)
+			if err != nil {
+				return body, invalid
+			}
+			body.Artist = id
+		case "artist_role":
+			role, ok := value.(string)
+			if !ok || !validArtistRole(role) {
+				return body, invalid
+			}
+			body.ArtistRole = role
+		case "genre":
+			genre, ok := value.(string)
+			if !ok || strings.TrimSpace(genre) == "" || utf8.RuneCountInString(genre) > 500 || strings.ContainsRune(genre, 0) {
+				return body, invalid
+			}
+			body.Genre = genre
+		case "favorites":
+			if value != true || len(fields) != 1 {
+				return body, invalid
+			}
+			body.Favorites = true
 		default:
 			return body, invalid
 		}
 	}
-	if (len(body.Assets) > 0) == (body.Playlist != "") {
+	if body.Favorites {
+		return body, nil
+	}
+	if body.Genre != "" {
+		if len(fields) != 1 {
+			return body, invalid
+		}
+	} else if body.Artist != "" {
+		_, assets := fields["asset_ids"]
+		_, playlist := fields["playlist_id"]
+		if assets || playlist {
+			return body, invalid
+		}
+	} else if body.ArtistRole != "" || (len(body.Assets) > 0) == (body.Playlist != "") {
 		return body, invalid
 	}
 	return body, nil
@@ -173,6 +214,51 @@ func buildOfflineManifest(actor principal, source map[string]any, tracks []track
 }
 
 func offlineManifestSelection(ctx context.Context, tx pgx.Tx, actor principal, input offlineManifestInput) (map[string]any, []tracksItem, error) {
+	if input.Artist != "" || input.Genre != "" || input.Favorites {
+		query := tracksQuery{ArtistID: input.Artist, ArtistRole: input.ArtistRole, SortBy: "title", IncludeUnavailable: true}
+		label := "아티스트"
+		limitMessage := "아티스트 보관은 최대 5,000곡입니다. 참여 역할을 선택해 범위를 줄이세요."
+		source := map[string]any{"kind": "ARTIST", "artist_id": input.Artist}
+		if input.Favorites {
+			query.Rule = &tracksRule{Kind: "condition", Field: "favorite", Op: "eq", Value: true}
+			label = "좋아요"
+			limitMessage = "좋아요 보관은 최대 5,000곡입니다."
+			source = map[string]any{"kind": "FAVORITES", "favorites": true}
+		} else if input.Genre != "" {
+			query.Rule = &tracksRule{Kind: "condition", Field: "genre", Op: "eq", Value: input.Genre}
+			label = "장르"
+			limitMessage = "장르 보관은 최대 5,000곡입니다."
+			source = map[string]any{"kind": "GENRE", "genre": input.Genre}
+		} else if input.ArtistRole != "" {
+			source["artist_role"] = input.ArtistRole
+		}
+		total, ids, err := playbackSourceIDs(ctx, tx, actor, query, true, 5000, time.Now())
+		if err != nil {
+			return nil, nil, err
+		}
+		if total > 5000 {
+			return nil, nil, &coreHTTPError{422, limitMessage}
+		}
+		if total == 0 && input.Favorites {
+			return source, []tracksItem{}, nil
+		}
+		if total == 0 {
+			return nil, nil, &coreHTTPError{404, "보관할 " + label + " 곡이 없습니다."}
+		}
+		tracks, err := hydrateTracks(ctx, tx, actor.User, ids)
+		if err != nil {
+			return nil, nil, err
+		}
+		if int64(len(tracks)) != total {
+			return nil, nil, errors.New("incomplete offline catalog selection")
+		}
+		for _, track := range tracks {
+			if !track.Available {
+				return nil, nil, &coreHTTPError{503, label + "의 음악 저장소가 연결되면 보관을 다시 시도합니다."}
+			}
+		}
+		return source, tracks, nil
+	}
 	if input.Playlist != "" {
 		playlist, err := ownedPlaylist(ctx, tx, actor.User, input.Playlist)
 		if err != nil {
@@ -325,6 +411,17 @@ func (s *server) readOfflineManifest(parent context.Context, authorization strin
 		file, err := openOriginal(asset.Root, asset.Identity, asset.Relative, asset.Size, asset.Mtime)
 		if err == nil {
 			return file.Close()
+		}
+		if errors.Is(err, errOriginalChanged) || errors.Is(err, errOriginalUnavailable) {
+			if input.Artist != "" {
+				return &coreHTTPError{503, "아티스트의 원본 연결 또는 스캔이 끝나면 보관을 다시 시도합니다."}
+			}
+			if input.Genre != "" {
+				return &coreHTTPError{503, "장르의 원본 연결 또는 스캔이 끝나면 보관을 다시 시도합니다."}
+			}
+			if input.Favorites {
+				return &coreHTTPError{503, "좋아요 원본의 연결 또는 스캔이 끝나면 보관을 다시 시도합니다."}
+			}
 		}
 		if errors.Is(err, errOriginalChanged) {
 			return &coreHTTPError{409, "원본이 변경됐습니다. 스캔 후 다운로드를 갱신하세요."}

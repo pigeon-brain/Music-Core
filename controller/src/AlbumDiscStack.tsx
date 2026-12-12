@@ -12,7 +12,7 @@ import {display, duration, type Track} from './types';
 import './albumDiscStack.css';
 
 type Api = ReturnType<typeof createCoreApi>;
-type TrackPage = {items: Track[]; total: number; offset: number; unavailable_count?: number};
+type TrackPage = {items: Track[]; total: number; offset: number; disc_number?: number; unavailable_count?: number};
 const pageSize = 100;
 
 /** Only supplied disc metadata establishes a stack; album titles are never grouped. */
@@ -55,7 +55,8 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
   const body = useRef<HTMLDivElement>(null);
   const firstTab = useRef<HTMLButtonElement>(null);
   // Retained only while this popover is open; at most four 100-track pages.
-  const pages = useRef(new Map<number, TrackPage>());
+  const pages = useRef(new Map<string, TrackPage>());
+  const hasDiscPages = useRef<boolean | undefined>(undefined);
   const [position, setPosition] = useState<CSSProperties>({visibility: 'hidden'});
   const [selected, setSelected] = useState(discs[0]?.number ?? 1);
   const [page, setPage] = useState(0);
@@ -64,7 +65,8 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
   const selectedIndex = Math.max(0, discs.findIndex(disc => disc.number === selected));
   const disc = discs[selectedIndex];
   const start = discs.slice(0, selectedIndex).reduce((count, disc) => count + disc.count, 0);
-  const offset = start + page * pageSize;
+  const pageKey = `${selected}:${page}`;
+  const offset = page * pageSize;
   const close = useCallback(() => {dismiss(); anchor?.focus({preventScroll: true});}, [dismiss, anchor]);
 
   useLayoutEffect(() => {
@@ -101,17 +103,29 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
   }, [anchor, close]);
   useEffect(() => {
     const abort = new AbortController();
-    const cached = pages.current.get(offset);
+    const cached = pages.current.get(pageKey);
     setError('');
     if (cached) {
       setSnapshot({result: cached, number: selected, page}); setLoading(false);
       return () => abort.abort();
     }
     setLoading(true);
-    void api<TrackPage>(`/browse/collections/album/${encodeURIComponent(album.id)}?offset=${offset}&limit=${pageSize}`, 'GET', undefined, {signal: abort.signal})
-      .then(value => {
+    const path = `/browse/collections/album/${encodeURIComponent(album.id)}`;
+    const fetchPage = (rowOffset: number, discNumber?: number) => api<TrackPage>(`${path}?offset=${rowOffset}&limit=${pageSize}${discNumber === undefined ? '' : `&disc_number=${discNumber}`}`,
+      'GET', undefined, {signal: abort.signal});
+    const load = async () => {
+      if (hasDiscPages.current !== false) {
+        const value = await fetchPage(offset, selected);
+        abort.signal.throwIfAborted();
+        hasDiscPages.current = value.disc_number === selected;
+        if (hasDiscPages.current) return value;
+        if (start === 0) return value;
+      }
+      return fetchPage(start + offset);
+    };
+    void load().then(value => {
         if (abort.signal.aborted) return;
-        pages.current.set(offset, value);
+        pages.current.set(pageKey, value);
         if (pages.current.size > 4) pages.current.delete(pages.current.keys().next().value!);
         // Commit the disc identity and its rows together; never label old rows as the new CD.
         setSnapshot({result: value, number: selected, page});
@@ -119,7 +133,7 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
       .catch(cause => {if (!abort.signal.aborted) setError(cause instanceof Error ? cause.message : '곡을 불러오지 못했습니다.');})
       .finally(() => {if (!abort.signal.aborted) setLoading(false);});
     return () => abort.abort();
-  }, [api, album.id, selected, page, offset, retry]);
+  }, [api, album.id, selected, page, pageKey, start, offset, retry]);
   useEffect(() => {body.current?.scrollTo({top: 0});}, [snapshot?.number, snapshot?.page]);
 
   function choose(number: number) {setSelected(number); setPage(0);}
@@ -137,7 +151,9 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
   const shownPage = snapshot?.page || 0;
   const pending = loading || !snapshot || snapshot.number !== selected || snapshot.page !== page;
   const result = snapshot?.result;
-  const tracks = result?.items.filter(track => {
+  const activeCount = result?.disc_number === selected ? result.total : disc.count;
+  const shownCount = result?.disc_number === shownDisc.number ? result.total : shownDisc.count;
+  const tracks = result?.disc_number === shownDisc.number ? result.items : result?.items.filter(track => {
     const number = Number(track.metadata.disc_number);
     return (Number.isInteger(number) && number > 0 ? number : 1) === shownDisc.number;
   }).slice(0, Math.min(pageSize, Math.max(0, shownDisc.count - shownPage * pageSize))) || [];
@@ -151,9 +167,9 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
         onClick={() => choose(item.number)} onKeyDown={event => moveTab(event, index)}>{item.label || `CD ${item.number}`}<small>{item.count}곡</small></button>)}
     </div>
     <div ref={body} className="album-disc-body" id={`${id}-tracks`} role="tabpanel" aria-labelledby={`${id}-disc-${snapshot?.number ?? selected}`} aria-busy={pending && !error} tabIndex={0}>
-      <div className="album-disc-summary"><strong>{shownDisc.label || `CD ${shownDisc.number}`}</strong><small>{shownDisc.count}곡</small></div>
+      <div className="album-disc-summary"><strong>{shownDisc.label || `CD ${shownDisc.number}`}</strong><small>{shownCount}곡</small></div>
       <div className="album-disc-loading" role="status">{pending && !error ? `${disc.label || `CD ${disc.number}`} 곡을 불러오는 중…` : ''}</div>
-      {error && <div className="album-disc-status error" role="alert"><p>{error}</p><button onClick={() => {pages.current.delete(offset); setRetry(value => value + 1);}}>다시 시도</button></div>}
+      {error && <div className="album-disc-status error" role="alert"><p>{error}</p><button onClick={() => {pages.current.delete(pageKey); setRetry(value => value + 1);}}>다시 시도</button></div>}
       {snapshot && <>
         {!!result?.unavailable_count && <p className="album-disc-status">연결되지 않은 {result.unavailable_count}곡 제외</p>}
         {tracks.length ? <ol className="album-disc-tracks">{tracks.map((track, index) => <li key={track.id}>
@@ -163,10 +179,10 @@ function DiscPopover({id, album, discs, api, anchor, dismiss, open}: {
         </li>)}</ol> : <p className="album-disc-status">이 디스크의 곡이 없습니다. 앨범을 열어 최신 목록을 확인하세요.</p>}
       </>}
     </div>
-    <div className={`album-disc-pages${disc.count <= pageSize ? ' album-disc-pages-empty' : ''}`} aria-label="디스크 곡 페이지" aria-hidden={disc.count <= pageSize || undefined}>
-      <button aria-label="이전 곡 페이지" disabled={pending || page === 0 || disc.count <= pageSize} onClick={() => setPage(value => value - 1)}><ChevronLeft size={15}/></button>
-      <span>{page + 1} / {Math.ceil(disc.count / pageSize)}</span>
-      <button aria-label="다음 곡 페이지" disabled={pending || (page + 1) * pageSize >= disc.count} onClick={() => setPage(value => value + 1)}><ChevronRight size={15}/></button>
+    <div className={`album-disc-pages${activeCount <= pageSize ? ' album-disc-pages-empty' : ''}`} aria-label="디스크 곡 페이지" aria-hidden={activeCount <= pageSize || undefined}>
+      <button aria-label="이전 곡 페이지" disabled={pending || page === 0 || activeCount <= pageSize} onClick={() => setPage(value => value - 1)}><ChevronLeft size={15}/></button>
+      <span>{page + 1} / {Math.ceil(activeCount / pageSize)}</span>
+      <button aria-label="다음 곡 페이지" disabled={pending || (page + 1) * pageSize >= activeCount} onClick={() => setPage(value => value + 1)}><ChevronRight size={15}/></button>
     </div>
     <footer className="album-preview-footer"><AlbumPreviewOpen album={album} open={openAlbum}/></footer>
   </div>, document.body);

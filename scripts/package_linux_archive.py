@@ -18,7 +18,7 @@ def package(folder: Path) -> Path:
         info.uid = info.gid = 0
         info.uname = info.gname = ''
         info.mode = 0o755 if info.isdir() or Path(info.name).name in executable else 0o644
-        if info.name.endswith('/native/core/MusicCoreLocal/MusicCoreLocal'):
+        if info.name.endswith(('/native/core/MusicCoreLocal/MusicCoreLocal', '/native/core/MusicCoreGo/music-core-go')):
             info.mode = 0o755
         return info
     try:

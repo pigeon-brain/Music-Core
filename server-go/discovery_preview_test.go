@@ -164,7 +164,7 @@ func TestDiscoveryPreviewPostgres(t *testing.T) {
 				}
 				remote[external] = candidates
 			}
-			got, err := discoveryPreviewSnapshot(ctx, tx, actor, body, choose, sources, rule, tc.Exclude, tc.Targets, seeds, remote, failed, now)
+			got, err := discoveryPreviewSnapshot(ctx, tx, actor, body, choose, sources, rule, tc.Exclude, tc.Targets, seeds, remote, failed, now, nil)
 			if tc.Error != nil {
 				var failure *coreHTTPError
 				if !errors.As(err, &failure) || failure.Status != tc.Error.Status || failure.Error() != tc.Error.Detail {

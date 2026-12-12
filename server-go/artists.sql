@@ -19,8 +19,16 @@ WITH files AS NOT MATERIALIZED (
  count(DISTINCT album) AS albums,min(asset) AS cover_id
  FROM selected
  GROUP BY id
+), homonyms AS MATERIALIZED (
+ SELECT name FROM groups GROUP BY name HAVING count(*)>1
+), ordered AS NOT MATERIALIZED (
+ SELECT a.id,g.name,a.musicbrainz_id,g.tracks,g.albums,g.cover_id,
+ h.name IS NOT NULL AS homonym
+ FROM groups g JOIN artists a ON a.id=g.id LEFT JOIN homonyms h ON h.name=g.name
+ ORDER BY g.name_key,a.id
 ), page AS (
- SELECT a.id,g.name,a.musicbrainz_id,g.tracks,g.albums,g.cover_id
- FROM groups g JOIN artists a ON a.id=g.id ORDER BY g.name_key,a.id OFFSET $3 LIMIT $4
+ SELECT * FROM ordered OFFSET $3 LIMIT $4
 )
-SELECT (SELECT count(*) FROM groups),coalesce(json_agg(page),'[]'::json) FROM page
+SELECT total,coalesce((SELECT json_agg(page) FROM page),'[]'::json),
+ CASE WHEN $5>0 AND total<=$5 THEN coalesce((SELECT json_agg(ordered) FROM ordered),'[]'::json) END
+FROM (SELECT count(*) AS total FROM groups) stats

@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import func, select, update, text
+from sqlalchemy import DateTime, cast, func, select, update, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import load_only
 
@@ -29,6 +29,7 @@ from .access import TrustedAccess
 from .playback import PlaybackService, install_playback_routes
 from .playback_compression import PlaybackCompression
 from .thumbnail_cache import ThumbnailCache
+from .artwork import image_type
 from .artwork_warmer import ArtworkWarmer, ForegroundArtworkPriority
 from .albums import AlbumCatalog
 from .lyrics import lyrics_for
@@ -50,10 +51,11 @@ from .remote_media import RemoteMedia
 from .remote_offline import RemoteOfflineCache
 from .remote_artwork import RemoteArtwork, lyrics as remote_lyrics
 from .models import RemoteAsset, RemoteSource
-from .models import ArtworkState, ArtworkOverride, AlbumUserState
+from .models import ArtworkState, ArtworkOverride, AlbumUserState, Release
 from .artwork_actions import install_routes as install_artwork_routes
+from .album_edition_review import install_routes as install_album_edition_routes
 from . import catalog_index
-from .catalog_sql import catalog_page
+from .catalog_sql import CatalogSQL
 from .folders import install_folder_routes
 
 
@@ -75,6 +77,7 @@ class CatalogQuery(Payload):
     descending: bool = False
     limit: int = Field(default=100, ge=1, le=5000)
     offset: int = Field(default=0, ge=0)
+    selection_limit: int | None = Field(default=None, ge=1, le=5000, strict=True)
     include_unavailable: bool = True
     release_id: str | None = None
     artist_id: UUID | None = None
@@ -196,13 +199,13 @@ def create_app(settings: Settings):
     album_catalog = AlbumCatalog()
     artist_catalog = artists.ArtistCatalog()
     from .artwork_renderer import ArtworkRenderer
-    artwork_renderer = ArtworkRenderer(settings.artwork_max_jobs)
+    artwork_renderer = ArtworkRenderer(settings.artwork_max_jobs, settings.ffmpeg)
     remote_artwork = RemoteArtwork(sources, renderer=artwork_renderer)
     thumbnail_cache = ThumbnailCache(settings.artwork_cache_dir, settings.artwork_cache_bytes, settings.artwork_max_jobs, renderer=artwork_renderer)
     artwork_warmer = ArtworkWarmer(factory, thumbnail_cache, settings.artwork_precache, settings.artwork_max_jobs)
     original_scan = sources.scan_library
-    def scan_and_precache(factory, library_id, progress=None):
-        report = original_scan(factory, library_id, progress=progress)
+    def scan_and_precache(factory, library_id, progress=None, **options):
+        report = original_scan(factory, library_id, progress=progress, **options)
         if report.get('status') in {'complete', 'partial'} and any(report.get(k,0) for k in ('added','updated','moved')):
             # Navidrome phase_1_folders.go enqueues only after the DB commits.
             artwork_warmer.submit(library_id)
@@ -312,9 +315,13 @@ def create_app(settings: Settings):
         if query.query:
             statement = statement.where(FileAsset.search_text.contains(normalize(query.query), autoescape=True) |
                 FileAsset.id.in_(select(TrackArtist.asset_id).where(TrackArtist.name_key.contains(normalize(query.query), autoescape=True))))
-        page_total, page_ids = catalog_page(db, actor.user_id, scope, query, all_items)
+        planner = CatalogSQL(db, actor.user_id, scope, query)
+        page_total, page_ids = planner.page(query, all_items)
+        summary = {}
+        if query.selection_limit is not None:
+            summary['selection_storage'] = planner.selection_storage(query)
         if not page_ids:
-            return {'total': page_total, 'items': []}
+            return {'total': page_total, 'items': [], **summary}
         statement = statement.where(FileAsset.id.in_(page_ids))
         user_tag_query=select(UserTags).where(UserTags.user_id==actor.user_id)
         preference_query=select(CoreUserState).where(CoreUserState.user_id==actor.user_id)
@@ -353,7 +360,7 @@ def create_app(settings: Settings):
                             "available": available, "metadata": fields, "user_tags": tags.values if tags else {},
                             "user_tags_version": tags.version if tags else 0})
         by_id = {row['id']: row for row in results}
-        return {'total': page_total, 'items': [by_id[aid] for aid in page_ids if aid in by_id]}
+        return {'total': page_total, 'items': [by_id[aid] for aid in page_ids if aid in by_id], **summary}
 
     install_folder_routes(app, allowed_ids, catalog, CatalogQuery, auth, session)
 
@@ -367,7 +374,7 @@ def create_app(settings: Settings):
         return {"user_id": actor.user_id, "admin": actor.admin, "auth_mode": actor.auth_mode,
                 "library_count": len(ids), "file_count": db.scalar(select(func.count()).select_from(FileAsset).where(FileAsset.library_id.in_(ids))),
                 "protocols": {"core": {"version":1,"base":"/api"}, "opensubsonic": {"version":"1.16.1","base":"/rest"}},
-                "capabilities": {"catalog": True, "nested_rules": True, "user_tags": True, "playback_sessions": True,
+                "capabilities": {"discovery_track_analysis": False, "catalog": True, "catalog_selection_storage": True, "album_edition_review": True, "nested_rules": True, "user_tags": True, "playback_sessions": True,
                                  "standard_saved_queue": True, "shared_queue": True, "direct_player_required": False,
                                  "server_playback": False, "dsp": False, "endpoints": False, "sonic_recommendations": True,
                                  "playlist_mixer": True, "filter_presets": True, "autodj": True, "offline_manifest": True, "offline_history_progress": True},
@@ -390,10 +397,29 @@ def create_app(settings: Settings):
 
     @app.get("/api/libraries")
     def libraries(actor=Depends(auth), db=Depends(session)):
+        finished = ScanJob.finished_at
+        is_postgres = db.bind.dialect.name == 'postgresql'
+        chronological = cast(finished, DateTime(timezone=True)) if is_postgres else func.julianday(finished)
+        valid_finished = (finished.regexp_match(
+            r'^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]'
+            r'(\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$'
+        ) if is_postgres else chronological.is_not(None))
+        last_successful = (select(finished)
+                           .where(ScanJob.library_id == Library.id, ScanJob.status == "complete", valid_finished,
+                                  ScanJob.progress["status"].as_string() == "complete",
+                                  ScanJob.progress["finished_at"].as_string().is_not(None),
+                                  func.coalesce(ScanJob.progress["folder_path"].as_string(), "") == "",
+                                  func.coalesce(ScanJob.progress["recovery"].as_string(), "") == "")
+                           .order_by(chronological.desc(), finished.desc(), ScanJob.id.desc()).limit(1).scalar_subquery())
+        query = select(Library, last_successful)
+        if not actor.admin:
+            query = query.where(Library.id.in_(actor.library_ids))
         return [{"id": item.id, "name": item.name, "status": item.status, "last_scan": item.last_scan,
+                 "last_successful_scan": last_success,
                  "kind": "navidrome" if item.root.startswith('navidrome:') else "folder",
-                 "path": item.root if actor.admin else None, "scan_report": item.scan_report if actor.admin else None}
-                for item in db.scalars(select(Library).where(Library.id.in_(allowed_ids(db, actor))))]
+                 "path": item.root if actor.admin else None, "scan_report": item.scan_report if actor.admin else None,
+                 **({"auto_scan": scans.auto_scan_state(db, item.id)} if actor.admin else {})}
+                for item, last_success in db.execute(query).all()]
 
     @app.post("/api/libraries", status_code=201)
     def add_library(body: LibraryInput, _=Depends(admin), db=Depends(session)):
@@ -412,7 +438,7 @@ def create_app(settings: Settings):
 
     @app.post("/api/libraries/{library_id}/scan")
     def scan_library(library_id: str, _=Depends(admin)):
-        return sources.scan_library(factory, library_id)
+        return scans.scan_now(library_id)
 
     @app.post("/api/libraries/{library_id}/scans", status_code=202)
     def start_scan(library_id: str, _=Depends(admin), db=Depends(session)):
@@ -422,17 +448,40 @@ def create_app(settings: Settings):
 
     @app.get("/api/scans")
     def scan_jobs(_=Depends(admin), db=Depends(session)):
-        return [job_data(job) for job in db.scalars(select(ScanJob).order_by(ScanJob.created_at.desc()).limit(50))]
+        return [job_data(job, db) for job in db.scalars(select(ScanJob).order_by(ScanJob.created_at.desc()).limit(50)).all()]
 
     @app.get("/api/scans/{job_id}")
     def scan_job(job_id: str, _=Depends(admin), db=Depends(session)):
         job = db.get(ScanJob, job_id)
         if job is None:
             raise HTTPException(404, "스캔 작업을 찾을 수 없습니다.")
-        return job_data(job)
+        return job_data(job, db)
+
+    @app.post("/api/scans/{job_id}/retry", status_code=202)
+    async def retry_scan(job_id: str, request: Request, _=Depends(admin)):
+        raw = bytearray()
+        try:
+            async for chunk in request.stream():
+                if len(raw) + len(chunk) > 16 << 10:
+                    raise ValueError()
+                raw.extend(chunk)
+            if raw.strip() and json.loads(raw) != {}:
+                raise ValueError()
+        except ValueError:
+            raise HTTPException(422, "재시도에는 새 스캔 범위를 지정할 수 없습니다.") from None
+        from starlette.concurrency import run_in_threadpool
+        return await run_in_threadpool(scans.retry, job_id)
 
     @app.post("/api/catalog/query")
     def query_catalog(body: CatalogQuery, actor=Depends(auth), db=Depends(session)):
+        if body.selection_limit is not None:
+            if db.bind.dialect.name == 'postgresql':
+                db.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ'))
+            elif db.bind.dialect.name == 'sqlite':
+                connection = db.connection()
+                # sqlite3's legacy transaction mode skips BEGIN for SELECT.
+                if not connection.connection.driver_connection.in_transaction:
+                    connection.exec_driver_sql('BEGIN')
         return catalog(db, actor, body)
 
     @app.get("/api/browse/albums")
@@ -478,8 +527,12 @@ def create_app(settings: Settings):
 
     @app.patch('/api/browse/albums/{release_id}/preferences')
     def update_album_preferences(release_id: UUID, body: PreferenceInput, actor=Depends(auth), db=Depends(session)):
-        from .album_groups import canonical_release
-        rid=canonical_release(db,str(release_id)); scope=accessible_album(db,actor,rid)
+        from .album_groups import canonical_release, lock_album_library
+        release = str(release_id)
+        library_id = db.scalar(select(Release.library_id).where(Release.id == release))
+        if library_id not in allowed_ids(db, actor) or not lock_album_library(db, library_id):
+            raise HTTPException(404,'앨범을 찾을 수 없습니다.')
+        rid=canonical_release(db,release); scope=accessible_album(db,actor,rid)
         current=db.get(AlbumUserState,(actor.user_id,rid))
         if (current.version if current else 0)!=body.expected_version:
             raise HTTPException(409,'앨범의 좋아요·별점이 변경됐습니다. 최신 값을 불러오세요.')
@@ -600,19 +653,26 @@ def create_app(settings: Settings):
         if hidden:
             return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
         if custom:
+            custom_art = (custom, image_type(custom))
             art = thumbnail_cache._get(('override',actor.user_id,digest,size,'webp-v1'),
-                lambda: artwork_renderer((custom,'image/webp'),size)) if size else (custom,'image/webp')
+                lambda: artwork_renderer(custom_art,size)) if size else custom_art
         else:
-            art = remote_artwork.get(asset, db, size) if remote else thumbnail_cache.get(
-                resolve_asset(asset, db), size, embedded=embedded is True, revision=asset.content_hash)
+            from .artwork import OriginalArtworkError
+            try:
+                art = remote_artwork.get(asset, db, size) if remote else thumbnail_cache.get(
+                    resolve_asset(asset, db), size, embedded=embedded is True, revision=asset.content_hash)
+            except OriginalArtworkError as error:
+                raise HTTPException(error.status_code, str(error)) from None
         if art is None:
             return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
         if not size:
             # Originals belong only to this response/viewer. Reopening must
             # reread the authorized source rather than revalidate stored bytes.
-            from .artwork import original_artwork, OriginalArtworkError
+            from .artwork import large_artwork, original_artwork, OriginalArtworkError
             try:
                 art = original_artwork(art)
+                if not custom and large_artwork(art) and not artwork_renderer(art, 960):
+                    raise OriginalArtworkError(422, '원본 사진을 읽을 수 없습니다.')
             except OriginalArtworkError as error:
                 raise HTTPException(error.status_code, str(error), headers={"Cache-Control": "private, no-store"}) from None
             return Response(art[0], media_type=art[1], headers={
@@ -627,6 +687,7 @@ def create_app(settings: Settings):
         return Response(art[0], media_type=art[1], headers=headers)
 
     install_artwork_routes(app, auth, session, accessible_asset, thumbnail_cache, catalog, CatalogQuery)
+    install_album_edition_routes(app, admin, session, allowed_ids)
     from .subsonic import install_routes as install_subsonic_routes
     install_subsonic_routes(app, settings, factory, catalog, CatalogQuery, allowed_ids, accessible_asset,
         album_catalog, artwork, lyrics)

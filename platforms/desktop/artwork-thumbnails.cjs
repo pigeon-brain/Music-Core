@@ -1,26 +1,43 @@
 const crypto=require('node:crypto');
-const fs=require('node:fs/promises');
-const {fileURLToPath}=require('node:url');
+const {originalArtwork,MAX_PIXELS}=require('./original-artwork.cjs');
 
-// Album tracks often share one folder.jpg. Cache only the small encoded result,
-// never the native image/original pixels, and do not decode each track's copy.
+const unsupported='MUSIC_LARGE_LOCAL_ARTWORK';
+
+// Cache only artwork proofs and compressed thumbnails, never the encoded
+// originals or full bitmaps. A content-based proof cannot outlive byte changes.
 class ArtworkThumbnails {
- constructor(nativeImage){this.nativeImage=nativeImage;this.entries=new Map();this.bytes=0;}
- async get(cover,size){
-  let file,key;
-  if(cover.url){file=fileURLToPath(cover.url);const stat=await fs.stat(file);key=`${file}:${stat.size}:${stat.mtimeMs}:${size}`;}
-  else key=`${crypto.createHash('sha256').update(cover.data).digest('hex')}:${size}`;
-  const old=this.entries.get(key);
-  if(old){this.entries.delete(key);this.entries.set(key,old);return old;}
-  const original=file?this.nativeImage.createFromPath(file):this.nativeImage.createFromBuffer(Buffer.from(cover.data));
-  if(original.isEmpty())return null;
-  const bounds=original.getSize(),scale=Math.min(1,size/Math.max(bounds.width,bounds.height));
-  const result=original.resize({width:Math.max(1,Math.round(bounds.width*scale)),height:Math.max(1,Math.round(bounds.height*scale)),quality:'good'}).toJPEG(85);
-  if(result.length<=4*1024*1024){this.entries.set(key,result);this.bytes+=result.length;
-   while(this.entries.size>32||this.bytes>4*1024*1024){const [id,data]=this.entries.entries().next().value;this.entries.delete(id);this.bytes-=data.length;}
+ constructor(nativeImage){this.nativeImage=nativeImage;this.entries=new Map();this.proofs=new Set();this.bytes=0;}
+ async select(candidates,size,signal){
+  let limited;
+  for await(const cover of candidates){
+   let source;
+   try{source=await originalArtwork(cover,signal,true);}
+   catch(error){if(signal?.aborted)throw error;if(error.code===unsupported)limited=error;continue;}
+   if(!source)continue;
+   const hash=crypto.createHash('sha256').update(source.data).digest('hex'),key=hash+':'+size;
+   const old=this.entries.get(key);
+   if(old){this.entries.delete(key);this.entries.set(key,old);return {data:old,mime:'image/jpeg'};}
+   if(!size&&this.proofs.has(hash))return source;
+   let native;
+   try{native=this.nativeImage.createFromBuffer(source.data);}catch{continue;}
+   if(native.isEmpty())continue;
+   const {width,height}=native.getSize();
+   if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<=0||height<=0||width*height>MAX_PIXELS)continue;
+   this.proofs.delete(hash);this.proofs.add(hash);
+   if(this.proofs.size>64)this.proofs.delete(this.proofs.values().next().value);
+   if(!size)return source;
+   const scale=Math.min(1,size/Math.max(width,height));
+   const data=native.resize({width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale)),quality:'good'}).toJPEG(85);
+   if(!data.length)return null;
+   if(data.length<=4*1024*1024){
+    this.entries.set(key,data);this.bytes+=data.length;
+    while(this.entries.size>32||this.bytes>4*1024*1024){const [id,buffer]=this.entries.entries().next().value;this.entries.delete(id);this.bytes-=buffer.length;}
+   }
+   return {data,mime:'image/jpeg'};
   }
-  return result;
+  if(limited)throw limited;
+  return null;
  }
- clear(){this.entries.clear();this.bytes=0;}
+ clear(){this.entries.clear();this.proofs.clear();this.bytes=0;}
 }
-module.exports={ArtworkThumbnails};
+module.exports={ArtworkThumbnails,unsupported};

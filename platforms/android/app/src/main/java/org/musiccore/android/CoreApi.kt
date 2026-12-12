@@ -43,6 +43,10 @@ open class CoreApi(private val context: Context, private val http: CoreHttp = Co
     }
 
     class Failure(val status: Int, message: String): Exception(message)
+    internal suspend fun playbackEvents(origin: String, credential: String, changed: (JSONObject) -> Unit) {
+        require(base == origin && token == credential && settings.getLong("epoch",0) == epoch)
+        http.playbackEvents(origin, credential, changed)
+    }
     open suspend fun request(path: String, method: String = "GET", body: JSONObject? = null, expectedOrigin:String?=null): JSONObject {
         val value = exchange(path, method, body,expectedOrigin)
         return if (value is JSONObject) value else JSONObject().put("items", value)

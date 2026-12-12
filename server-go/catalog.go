@@ -22,11 +22,11 @@ import (
 var albumStatsSQL string
 
 type albumQuery struct {
-	Query, Artist, ArtistID, Genre, LibraryID, Format, Seed, Sort string
-	Offset, Limit                                                 int
-	Year                                                          *int
-	Favorite, Descending                                          *bool
-	MinRating                                                     *float64
+	Query, Artist, ArtistID, ArtistRole, Genre, LibraryID, Format, Seed, Sort string
+	Offset, Limit                                                             int
+	Year                                                                      *int
+	Favorite, Descending                                                      *bool
+	MinRating                                                                 *float64
 }
 
 func normalized(s string) string { return cases.Fold().String(norm.NFKC.String(s)) }
@@ -50,7 +50,7 @@ func unique(ids []string) []string {
 }
 
 func parseQuery(v url.Values) (albumQuery, error) {
-	q := albumQuery{Query: v.Get("query"), Artist: v.Get("artist"), ArtistID: v.Get("artist_id"),
+	q := albumQuery{Query: v.Get("query"), Artist: v.Get("artist"), ArtistID: v.Get("artist_id"), ArtistRole: v.Get("artist_role"),
 		Genre: v.Get("genre"), LibraryID: v.Get("library_id"), Format: v.Get("format"),
 		Seed: v.Get("seed"), Sort: v.Get("sort"), Limit: 48}
 	if q.Sort == "" {
@@ -109,6 +109,9 @@ func parseQuery(v url.Values) (albumQuery, error) {
 			return q, fmt.Errorf("noncanonical UUID")
 		}
 	}
+	if v.Has("artist_role") && (q.ArtistID == "" || !validArtistRole(q.ArtistRole)) {
+		return q, fmt.Errorf("artist role requires a valid role and artist ID")
+	}
 	// FastAPI takes the last repeated query parameter. Route unusual repeated
 	// text/UUID/sort parameters through its validator rather than changing semantics.
 	for key, values := range v {
@@ -143,9 +146,19 @@ const filteredSQL = `filtered AS MATERIALIZED (
         OR $6::text<>'' AND artist_ids @> jsonb_build_array($6::text))
    AND ($7::text='' OR genres @> jsonb_build_array($7::text))
    AND ($8::int IS NULL OR (payload->>'year')::int=$8)
-   AND ($9::text='' OR payload->'library_ids' @> jsonb_build_array($9::text))
-   AND ($10::text='' OR payload->'formats' @> jsonb_build_array($10::text))
-)`
+   AND ($10::text='' OR payload->'formats' @> jsonb_build_array($10::text))`
+
+// The projection contains all credited artist IDs. Match the requested role
+// against live credits using the same visible-asset scope as projection.sql.
+const albumRoleSQL = `
+   AND release_id IN (
+     SELECT rt.release_id FROM track_artists ta
+     JOIN file_assets f ON f.id=ta.asset_id
+     JOIN release_tracks rt ON rt.id=f.release_track_id
+     JOIN libraries l ON l.id=f.library_id
+     WHERE ta.artist_id=$6 AND ta.role=$16 AND f.library_id=ANY($2::varchar[])
+       AND ($9::text='' OR f.library_id=$9) AND f.status='available'
+       AND NOT f.catalog_duplicate AND l.status NOT IN ('unavailable','not_scanned'))`
 
 const enrichedSQL = `enriched AS (
  SELECT f.*, coalesce(s.play_count,0) AS play_count,
@@ -157,6 +170,11 @@ const enrichedSQL = `enriched AS (
 )`
 
 func (q albumQuery) statement() string {
+	filtered := filteredSQL + "\n   AND ($9::text='' OR payload->'library_ids' @> jsonb_build_array($9::text))"
+	if q.ArtistRole != "" {
+		filtered = filteredSQL + albumRoleSQL
+	}
+	filtered += "\n)"
 	direction := "ASC NULLS LAST"
 	if q.Descending != nil && *q.Descending || q.Descending == nil && q.Sort == "added" {
 		direction = "DESC NULLS FIRST"
@@ -167,14 +185,14 @@ func (q albumQuery) statement() string {
 		pageStats := strings.ReplaceAll(albumStatsSQL, "stats AS MATERIALIZED", "page_stats AS MATERIALIZED")
 		pageEnriched := strings.ReplaceAll(fmt.Sprintf(enrichedSQL, "page"), "enriched AS", "hydrated AS")
 		pageEnriched = strings.ReplaceAll(pageEnriched, "LEFT JOIN stats s", "LEFT JOIN page_stats s")
-		return "WITH " + filteredSQL + argsNeeded + `, ` + rankingStats(q) + ", " + fmt.Sprintf(enrichedSQL, "filtered") + `, matched AS MATERIALIZED (
+		return "WITH " + filtered + argsNeeded + `, ` + rankingStats(q) + ", " + fmt.Sprintf(enrichedSQL, "filtered") + `, matched AS MATERIALIZED (
  SELECT * FROM enriched WHERE ($11::boolean IS NULL OR favorite=$11) AND ($12::double precision IS NULL OR rating>=$12)
 ), page AS MATERIALIZED (SELECT scope_id,release_id,payload,title_key,artist_key,search_text,genres,artist_ids,artist_names FROM matched ORDER BY ` + order + ` LIMIT $14 OFFSET $15),
  stats_targets AS (SELECT release_id FROM page), ` + pageStats + ", " + pageEnriched + `
  SELECT jsonb_build_object('total',(SELECT count(*) FROM matched),'items',coalesce((
  SELECT jsonb_agg(payload||jsonb_build_object('play_count',play_count,'favorite',favorite,'rating',rating,'preference_version',preference_version) ORDER BY ` + order + `) FROM hydrated),'[]'::jsonb))`
 	}
-	return "WITH " + filteredSQL + argsNeeded + `, page AS MATERIALIZED (SELECT * FROM filtered ORDER BY ` + order + ` LIMIT $14 OFFSET $15),
+	return "WITH " + filtered + argsNeeded + `, page AS MATERIALIZED (SELECT * FROM filtered ORDER BY ` + order + ` LIMIT $14 OFFSET $15),
  stats_targets AS (SELECT release_id FROM page), ` + albumStatsSQL + ", " + fmt.Sprintf(enrichedSQL, "page") + `
  SELECT jsonb_build_object('total',(SELECT count(*) FROM filtered),'items',coalesce((
  SELECT jsonb_agg(payload||jsonb_build_object('play_count',play_count,'favorite',favorite,'rating',rating,'preference_version',preference_version) ORDER BY ` + order + `) FROM enriched),'[]'::jsonb))`
@@ -198,8 +216,12 @@ func browse(ctx context.Context, tx pgx.Tx, actor principal, q albumQuery) (json
 		q.ArtistID = id
 	}
 	var result json.RawMessage
-	err := tx.QueryRow(ctx, q.statement(), scopeID(actor.Libraries), actor.Libraries, actor.User,
+	args := []any{scopeID(actor.Libraries), actor.Libraries, actor.User,
 		normalized(q.Query), normalized(strings.TrimSpace(q.Artist)), q.ArtistID, normalized(q.Genre), q.Year,
-		strings.ToLower(q.LibraryID), strings.ToUpper(q.Format), q.Favorite, q.MinRating, q.Seed, q.Limit, q.Offset).Scan(&result)
+		strings.ToLower(q.LibraryID), strings.ToUpper(q.Format), q.Favorite, q.MinRating, q.Seed, q.Limit, q.Offset}
+	if q.ArtistRole != "" {
+		args = append(args, q.ArtistRole)
+	}
+	err := tx.QueryRow(ctx, q.statement(), args...).Scan(&result)
 	return result, err
 }

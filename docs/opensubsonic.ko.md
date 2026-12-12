@@ -9,7 +9,8 @@
 - `apiKey`, `u/p`, `u/t/s`를 혼용하지 않는다. API 키의 권한·폐기를 기존 Core 접속 키와 함께 확인한다.
 - `u/t/s` MD5 인증은 현재 관리자 `owner`만 지원한다. 일반 사용자의 단방향 저장된 키로 MD5를 복원할 수 없어 거절한다. 일반 사용자에는 API 키 또는 HTTPS 위의 `u/p`를 사용한다.
 - 응답의 `status`와 `error`를 검사한다. HTTP 200이어도 표준 오류 봉투가 반환될 수 있다.
-- Feishin 1.17에서 실제 운영 Core의 곡·앨범·재생목록 탐색과 원본 재생을 확인했다. 모든 클라이언트·기능의 호환성 검증은 아니다.
+- Feishin 1.17에서 일반 사용자로 연결할 때는 서버 유형을 **OpenSubsonic**으로 선택한다. 사용자 이름과 Core 접속 키를 입력하고 **Enable legacy authentication**을 켠다. 키를 교체한 뒤에는 저장된 서버 프로필을 선택하고 같은 사용자 이름과 새 키를 입력한다. [Feishin 연결 설정](https://github.com/jeffvli/feishin#configuration)
+- Music Assistant의 OpenSubsonic 공급자도 일반 사용자 이름과 Core 접속 키를 비밀번호 필드에 지정하고 legacy 인증을 켜야 한다. 다른 서버에서 이전할 때는 기존 공급자의 주소만 덮어쓰지 않는다. 서버별 곡 ID가 다르므로 Core를 별도 공급자로 연결하고 동기화·재생·기존 목록과 기록의 보존을 검증한 뒤 이전 공급자를 정리한다. 이 설정 안내는 실제 Music Assistant 이전 완료를 뜻하지 않는다.
 
 ## 지원 범위
 
@@ -35,4 +36,22 @@
 - 표준 저장 큐는 Core의 공유 재생 세션·출력 임대와 분리한다. 저장만으로 다른 기기의 재생을 시작하거나 중지하지 않는다. 현재 곡 ID는 저장 목록에 있어야 하며 곡 없이 저장하면 큐를 비운다. `indexBasedQueue` 확장은 광고하지 않는다.
 - 제한 범위를 넘는 요청, 지원하지 않는 엔드포인트는 오류로 응답한다. 접근 가능한 카탈로그와 Core 권한을 공유한다.
 
-공식 계약: [OpenSubsonic API](https://opensubsonic.netlify.app/docs/opensubsonic-api/). 구현: `core/subsonic.py`; 검증: `tests/test_subsonic.py`.
+[OpenSubsonic API](https://opensubsonic.netlify.app/docs/opensubsonic-api/)와 [Go 구현](../server-go/subsonic.go), [PostgreSQL 통합 테스트](../server-go/subsonic_test.go)를 참고한다.
+
+## AudioMuse 직접 연결
+
+AudioMuse에 Music Core를 음악 공급자로 추가하면 Core의 곡 ID로 음원을 읽고 분석할 수 있다. AudioMuse의 OpenSubsonic 어댑터는 공급자 유형 이름으로 `navidrome`을 사용한다. 공급자 주소에는 Music Core 주소를 지정하고, `api_key`에는 허용 라이브러리가 지정된 Core 접속 키를 사용한다.
+
+AudioMuse의 음악 폴더 필터에는 폴더 ID가 아닌 이름을 입력한다. 필터를 비워 두면 접속 키에 허용된 라이브러리를 사용한다. 공급자 연결 시험이 성공하더라도 잘못된 폴더 필터 때문에 정합성 작업이 0곡으로 끝날 수 있으므로 실제 연결된 곡 수를 확인한다.
+
+Core의 음향 추천 공급자는 다음 서버 설정으로 AudioMuse에 직접 연결한다.
+
+| 설정 | 값 |
+|---|---|
+| `MUSIC_AUDIOMUSE_URL` | AudioMuse의 기본 주소 |
+| `MUSIC_AUDIOMUSE_TOKEN` | AudioMuse의 서버 간 API 토큰 |
+| `MUSIC_AUDIOMUSE_SERVER` | AudioMuse에 등록한 Music Core 공급자의 ID 또는 고유 이름 |
+
+세 설정을 지정한 뒤 Core를 다시 시작한다. 직접 연결을 설정하면 음향 추천은 AudioMuse의 `/api/similar_tracks`를 호출한다. 반환된 Core 곡 ID에는 현재 사용자의 라이브러리 권한, 곡 가용성, 믹스 제외 조건을 다시 적용한다. 거리는 `1 / (1 + distance)`로 변환해 가까운 곡이 높은 점수를 받는다.
+
+기존 AudioMuse 분석을 사용하는 경우 공급자 정합성 작업으로 Core 곡과 분석 결과를 연결한 뒤 결과 수와 매칭 상태를 확인한다. 신규 곡의 음원 다운로드와 분석도 Core 공급자로 검증한다. 이전 공급자의 서비스 종료 전에는 해당 서비스를 중지한 상태에서 추천 조회와 신규 분석을 각각 검증한다.

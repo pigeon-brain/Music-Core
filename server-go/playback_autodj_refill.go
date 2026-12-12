@@ -298,7 +298,8 @@ func (s *server) refillPlaybackAutoDJ(ctx context.Context, sessionID string) (ti
 	if err != nil {
 		return 30 * time.Second, err
 	}
-	body := discoveryPreviewInput{Recipe: plan.Settings, Seed: seed, RecentAssetIDs: plan.Recent}
+	body := discoveryPreviewInput{Recipe: plan.Settings, Seed: seed, RecentAssetIDs: plan.Recent,
+		RecentAdditionRecordings: autoDJExcludedRecordings(plan.Config, int(playbackInteger(plan.Settings["exclude_recent"])))}
 	authenticate := func(ctx context.Context, tx pgx.Tx) (principal, error) {
 		actor, err := s.playbackBackgroundActor(ctx, tx, owner, digest)
 		if err == nil {
@@ -378,6 +379,9 @@ func (s *server) refillPlaybackAutoDJ(ctx context.Context, sessionID string) (ti
 		entries[i] = map[string]any{"asset_id": item.(map[string]any)["track"].(map[string]any)["id"]}
 	}
 	if _, err = playbackLoadAssets(ctx, tx, actor, admin, entries, true); err != nil {
+		return 30 * time.Second, err
+	}
+	if err := recordAutoDJAdditions(state, preview["items"].([]any), now); err != nil {
 		return 30 * time.Second, err
 	}
 	written, err := playbackAutoDJWrite(ctx, tx, fresh, state, plan, time.Now().UTC())

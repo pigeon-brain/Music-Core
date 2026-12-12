@@ -1,14 +1,20 @@
 import {connectionRequest} from '../connectionBridge';
-import {PlayerStore} from '../api/playerStore';
+import {PlayerStore,planRefreshSource,sameArtistOfflineSource,samePlanOrder,type ArtistOfflineSource} from '../api/playerStore';
 import type {Track} from '../types';
 import {LocalQueue} from './localQueue';
 import type {Api,PlaybackState,ClaimResult,CommandResult,Action,ActionValues} from './types';
 import {browserContext} from './streamQuality';
 import type {PlaybackTicket} from './BrowserEndpoint';
-import {readResume,resumeQueue,type ResumeCursor} from './coreResume';
+import {readResume,resumeQueue,type ResumeCursor,type ResumeQueue} from './coreResume';
+import {offlineAutoMode,offlineRefreshSchedule,OfflineRefreshSourceError,refreshNextOfflinePlan,type AutoRefreshJob} from './offlineAutoRefresh';
+import type {PendingSave} from '../api/playerStore';
+import {pendingSaveError,pendingSaveSignature,withPendingSave} from './offlinePendingSave';
+import {retentionQuery,type MediaBinding} from '../api/offlineTrackRetention';
+import {reclaimRetiredMedia} from './offlineRetention';
+import {defaultRollingLimit,fitCoreRollingCache,rollingCacheAvailable,rollingLimitKey,rollingPlanId,rollingSelection,validRollingLimit} from '../api/rollingCache';
 
 type Resource={id:string;sha256:string;bytes:number;content_url:string};
-type Manifest={items:(Track&Resource)[];order:string[];unavailable:string[];pending_remote:string[]};
+type Manifest={items:(Track&Resource)[];order:string[];unavailable:string[];pending_remote:string[];source?:{kind:string;favorites?:boolean}};
 const adapters=new WeakMap<Api,CoreContinuity>();
 export const continuityFor=(api:Api)=>adapters.get(api);
 
@@ -17,6 +23,7 @@ export class CoreContinuity {
   readonly api:Api;
   private readonly store:Promise<PlayerStore>;
   private resources=new Map<string,Resource>();
+  private onlinePlayback:PlaybackState|null=null;
   private queue:LocalQueue|null=null;
   private baseline:PlaybackState|null=null;
   private leaseToken='';
@@ -31,13 +38,15 @@ export class CoreContinuity {
   private historyWrites=Promise.resolve();
   private historyError:string|null=null;
   private storageWrites:Promise<unknown>=Promise.resolve();
+  private offlineWrites=0;
+  private automaticWrite=false;
   private resumeWrites=Promise.resolve();
   private resumeError:string|null=null;
   private resumeNeedsFull=false;
   private lastResumeReport=-Infinity;
   private lastResumePosition=NaN;
   private lastResumeObserved='';
-  constructor(private remote:Api,connection:string,credential:string) {
+  constructor(private remote:Api,private connection:string,credential:string) {
     this.store=crypto.subtle.digest('SHA-256',new TextEncoder().encode(connection+'\n'+credential)).then(hash=>
       new PlayerStore('core:'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')));
     this.api=(async<T>(path:string,method='GET',body?:unknown,options?:{signal?:AbortSignal}):Promise<T>=>{
@@ -45,8 +54,40 @@ export class CoreContinuity {
       const url=new URL(path,'https://player.invalid');
       if(url.pathname==='/player/offline') {
         if(method==='GET')return await this.offline(method,body as Record<string,unknown>) as T;
-        const operation=this.storageWrites.then(()=>this.offline(method,body as Record<string,unknown>));
-        this.storageWrites=operation.catch(()=>{});return await operation as T;
+        const command=body as Record<string,unknown>;
+        if(command?.action==='track-retention'){
+          const {asset,plan}=retentionQuery(command), store=await this.store;
+          return await store.trackRetention(asset,plan,await this.retentionQueues(store),false,async(key,file)=>{
+            const {url}=await connectionRequest<{url:string|null}>('core-media-ticket',
+              {sha256:key,bytes:file.bytes,repairable:true,connection_id:this.connection},options?.signal);
+            return !!url;
+          }) as T;
+        }
+        if(command?.action==='auto-setting'){
+          await (await this.store).setPlanAutoRefresh(String(command.id),offlineAutoMode(command.mode));
+          window.dispatchEvent(new Event('music-core-offline-auto-configured'));
+          return await this.offline('GET') as T;
+        }
+        const pending=this.storageWrites;
+        // An automatic refresh keeps the published files. Play can read that
+        // snapshot while later cleanup still waits for both operations.
+        const playDuringRefresh=this.automaticWrite&&this.offlineWrites===1&&['play','resume'].includes(String(command?.action));
+        this.offlineWrites++;
+        const run=async()=>{
+          const automatic=command?.action==='auto-refresh';
+          if(automatic)this.automaticWrite=true;
+          const apply=()=>this.offline(method,command,options?.signal);
+          try{
+            const store=await this.store;
+            if(['play','resume','forget-resume'].includes(String(command?.action)))return await store.offlineLock('playback',apply);
+            return await store.offlineLock('write',()=>['remove','trim'].includes(String(command?.action))
+              ?store.offlineLock('playback',apply):apply());
+          }
+          finally{if(automatic)this.automaticWrite=false;this.offlineWrites--;}
+        };
+        const operation=playDuringRefresh?run():pending.then(run);
+        this.storageWrites=playDuringRefresh?Promise.allSettled([pending,operation]):operation.catch(()=>{});
+        return await operation as T;
       }
       if(this.queue&&url.pathname.startsWith('/playback/'))return await this.local(url.pathname,body as Record<string,unknown>) as T;
       const value=await remote<T>(path,method,body,options);
@@ -67,20 +108,32 @@ export class CoreContinuity {
     await (await this.store).set('core-user',user);
   }
   open(){this.closing=false;++this.epoch;}
+  observePlayback(state:PlaybackState){this.onlinePlayback=state.device_offline?null:state;}
   cancelDetach(){this.queue=null;this.baseline=null;this.queueResources.clear();this.receipts.clear();this.listen=null;}
+  async readCoreSession(sessionId: string | null): Promise<PlaybackState> {
+    const id = this.baseline?.id ?? sessionId;
+    const value = id
+      ? await this.remote<PlaybackState>(`/playback/sessions/${encodeURIComponent(id)}`)
+      : await this.remote<PlaybackState>('/playback/current', 'PUT');
+    if (!value?.id || value.device_offline || (id && value.id !== id)) throw Error('Core 재생 세션을 확인할 수 없습니다.');
+    return value;
+  }
   remember(resource:Resource) {
     this.resources.delete(resource.id);this.resources.set(resource.id,resource);
     while(this.resources.size>512)this.resources.delete(this.resources.keys().next().value!);
   }
-  private async saved(id:string,expected?:Resource) {
+  private async saved(id:string,expected?:Resource,repairable=false) {
     const store=await this.store,selected=expected??this.queueResources.get(id)??this.resources.get(id);
     if(!selected)return null;
     const resource=await store.get<Resource>('revision:'+id+':'+selected.sha256)??await store.get<Resource>('revision:'+selected.sha256);
     if(!resource||resource.id!==id||resource.sha256!==selected.sha256||resource.bytes!==selected.bytes)return null;
-    const {url}=await connectionRequest<{url:string|null}>('core-media-ticket',{sha256:resource.sha256,bytes:resource.bytes});
+    const {url}=await connectionRequest<{url:string|null}>('core-media-ticket',{sha256:resource.sha256,bytes:resource.bytes,...(repairable?{repairable:true,connection_id:this.connection}:{})});
     return url?{url,resource}:null;
   }
   async detach(state:PlaybackState,position:number,playing:boolean):Promise<ClaimResult|null> {
+    return (await this.store).offlineLock('playback',()=>this.detachSaved(state,position,playing));
+  }
+  private async detachSaved(state:PlaybackState,position:number,playing:boolean):Promise<ClaimResult|null> {
     if(this.queue||this.closing||!state.current||!state.queue||!Number.isFinite(position))return null;
     const epoch=this.epoch,resource=this.resources.get(state.current.asset_id);
     if(!resource||!await this.saved(state.current.asset_id,resource))return null;
@@ -154,9 +207,10 @@ export class CoreContinuity {
     const queue=this.queue,base=this.baseline;
     if(!queue||!base||this.reconnecting||this.blockedReconnect||this.closing)return null;
     this.reconnecting=true;let claimed:ClaimResult|null=null;
-    let owned:PlaybackState|null=null;
+    let owned:PlaybackState|null=null,requestingTicket=false;
     const transport=queue.state.transport_revision,entry=queue.state.current_entry_id;
-    const stable=()=>!this.closing&&this.queue===queue&&queue.state.transport_revision===transport&&queue.state.current_entry_id===entry;
+    const sameQueue=()=>!this.closing&&this.queue===queue;
+    const stable=()=>sameQueue()&&queue.state.transport_revision===transport&&queue.state.current_entry_id===entry;
     try {
       const remote=await this.remote<PlaybackState>(`/playback/sessions/${base.id}`);
       await this.syncHistory();
@@ -166,7 +220,8 @@ export class CoreContinuity {
         remote.output.id===base.output.id&&remote.desired_state==='paused'&&remote.observed_state==='offline';
       if(remote.playback_id!==base.playback_id||remote.current_entry_id!==base.current_entry_id||remote.queue_version!==base.queue_version||
         remote.output.connected||!restarted&&(remote.version!==base.version||remote.transport_revision!==base.transport_revision||remote.output.generation!==base.output.generation)) {
-        this.blockedReconnect=true;return null;
+        if(sameQueue())this.blockedReconnect=true;
+        return null;
       }
       if(!stable()||queue.state.queue_version!==base.queue_version)return null;
       const started=performance.now();
@@ -178,35 +233,45 @@ export class CoreContinuity {
         const result=await this.remote<CommandResult>(`/playback/sessions/${base.id}/commands`,'POST',
           {command_id:crypto.randomUUID(),expected_version:current.version,action,...values});current=result.session;owned=current;
       };
-      await command('select',{entry_id:entry!,play_when_ready:false});
+      if(current.current_entry_id!==entry)await command('select',{entry_id:entry!,play_when_ready:false});
+      else if(current.desired_state==='playing')await command('pause');
       if(queue.state.repeat_mode!==base.repeat_mode)await command('repeat',{repeat_mode:queue.state.repeat_mode});
-      await command('seek',{position:position()??queue.state.position});
-      if(queue.state.desired_state==='playing'&&!blocked())await command('play');
+      const cursor=position()??queue.state.position;
+      await command('seek',{position:cursor});
       if(!stable())throw Error('기기의 재생 명령이 변경됐습니다.');
-      // Confirm a fresh media ticket before silencing the working saved file.
+      // Use the same cursor for the Core state and its ticket, including converted streams.
+      requestingTicket=true;
       const ticket=await this.remote<PlaybackTicket>(`/playback/sessions/${base.id}/output/ticket`,'POST',{
-        lease_token:claimed.lease_token,generation:current.output.generation,context:browserContext(),
-        start:position()??queue.state.position});
+        lease_token:claimed.lease_token,generation:current.output.generation,context:browserContext(),start:cursor});
       if(ticket.playback_id!==current.playback_id||ticket.entry_id!==current.current_entry_id)throw Error('서버 재생 상태가 변경됐습니다.');
-      if(!stable()||performance.now()-started>=claimed.lease_seconds*1000)throw Error('출력 연결이 만료됐습니다.');
+      const leaseDeadline=started+claimed.lease_seconds*1000;
+      if(!stable()||performance.now()>=leaseDeadline)throw Error('출력 연결이 만료됐습니다.');
       await this.historyWrites;
       if(this.historyError)throw Error(this.historyError);
+      if(!stable()||performance.now()>=leaseDeadline)throw Error('출력 연결이 만료됐습니다.');
+      if(queue.state.desired_state==='playing'&&!blocked()){
+        await command('play');
+        if(blocked())await command('pause');
+      }
+      if(!stable()||performance.now()>=leaseDeadline)throw Error('출력 연결이 만료됐습니다.');
       this.queue=null;this.baseline=null;this.queueResources.clear();this.listen=null;
       return {claim:{...claimed,session:current},started,ticket};
     } catch(error) {
-      if([401,403,404].includes((error as {status?:number}).status||0)) {
+      const status=(error as {status?:number})?.status;
+      // A ticket can be missing while the authenticated session is still valid.
+      if(sameQueue()&&(status===401||status===403||(status===404&&!requestingTicket))) {
         this.cancelDetach();throw error;
       }
       if(claimed) {
         // A failed return never leaves a silent claimed output indefinitely.
         await this.remote(`/playback/sessions/${base.id}/commands`,'POST',{
           command_id:crypto.randomUUID(),expected_version:owned!.version,action:'release_output'}).catch(()=>{});
-        this.blockedReconnect=true;
+        if(sameQueue())this.blockedReconnect=true;
       }
       return null;
     } finally {this.reconnecting=false;}
   }
-  close(){void this.checkpoint(true);this.closing=true;++this.epoch;this.cancelDetach();this.resources.clear();}
+  close(){void this.checkpoint(true);this.closing=true;++this.epoch;this.cancelDetach();this.resources.clear();this.onlinePlayback=null;}
   private checkpoint(full:boolean) {
     const queue=this.queue;
     if(!queue)return this.resumeWrites;
@@ -234,6 +299,35 @@ export class CoreContinuity {
     const store=await this.store;
     const [queue,cursor]=await store.getMany<unknown>(['core-resume','core-resume-position']);
     return readResume(queue,cursor);
+  }
+  private async retentionQueues(store:PlayerStore){
+    await this.resumeWrites;
+    const saved=await store.get<ResumeQueue>('core-resume');
+    const current:MediaBinding[]=[],resume:MediaBinding[]=[];
+    for(const entry of this.queue?.state.queue??[]){
+      const resource=this.queueResources.get(entry.asset_id);
+      if(resource)current.push([entry.asset_id,resource.sha256]);
+    }
+    for(const entry of this.onlinePlayback?.queue??[]){
+      const resource=this.resources.get(entry.asset_id);
+      if(resource)current.push([entry.asset_id,resource.sha256]);
+    }
+    if(Array.isArray(saved?.resources)&&Array.isArray(saved.queue)){
+      const assets=new Set(saved.queue.map(entry=>entry.asset_id));
+      for(const resource of saved.resources)if(assets.has(resource.id))resume.push([resource.id,resource.sha256]);
+    }
+    return {current,saved:resume};
+  }
+  private async pinnedMedia(store:PlayerStore){
+    const {current,saved}=await this.retentionQueues(store);
+    return [...new Set([...current,...saved].map(([,key])=>key))];
+  }
+  private reclaim(store:PlayerStore){
+    return reclaimRetiredMedia(store,()=>this.pinnedMedia(store),async ids=>
+      (await connectionRequest<{removed:string[]}>('core-media-prune',{ids,connection_id:this.connection})).removed);
+  }
+  private async rollingLimit(store:PlayerStore){
+    return await store.get<number>(rollingLimitKey)??defaultRollingLimit;
   }
   private async resumeSummary() {
     try {
@@ -285,40 +379,138 @@ export class CoreContinuity {
       return this.remote(endpoint,'POST',body);
     });
   }
-  private async offline(method:string,body:Record<string,unknown>={}) {
+  private async offline(method:string,body:Record<string,unknown>={},signal?:AbortSignal,job?:AutoRefreshJob,pending?:PendingSave):Promise<unknown> {
     const store=await this.store;
+    signal?.throwIfAborted();
+    if(method==='POST'&&!job&&!pending&&['save','refresh','retry-save'].includes(String(body.action))){
+      return withPendingSave(store,body,(request,next)=>this.offline('POST',request,signal,undefined,next));
+    }
+    if(method==='POST'&&body.action==='discard-save'){
+      await store.cancelPendingSave(String(body.id));
+      if(!this.closing)await this.reclaim(store);
+      window.dispatchEvent(new Event('music-core-offline-changed'));
+      return this.offline('GET');
+    }
+    if(method==='POST'&&body.action==='auto-refresh'){
+      if(!this.closing)await this.reclaim(store);
+      await refreshNextOfflinePlan(store,this.connection,signal,async next=>{await this.offline('POST',{action:'refresh',id:next.plan.id},signal,next);});
+      return null;
+    }
     if(!this.user)this.user=await store.get<string>('core-user')||'';
     if(method==='POST') {
-      if(body.action==='save') {
+      const rolling=body.action==='rolling-save';
+      if((rolling||body.action==='rolling-limit')&&!rollingCacheAvailable())
+        throw Error('이 기기에서는 순환 보관을 사용할 수 없습니다.');
+      if(body.action==='save'||rolling||body.action==='refresh') {
         const epoch=this.epoch;
-        let manifest=await this.remote<Manifest>('/offline/manifest','POST',body.source);
+        const refreshing=body.action==='refresh';
+        const requested=body.source;
+        const rollingInput=rolling?rollingSelection(requested):null;
+        if(rolling&&!rollingInput)throw Error('순환 보관할 곡이나 재생목록을 선택하세요.');
+        if(refreshing&&body.id===rollingPlanId)throw Error('순환 보관 목록은 직접 곡을 추가해 갱신하세요.');
+        const selection=!refreshing&&requested&&typeof requested==='object'?requested:undefined;
+        const requestedFavorites=selection&&'favorites' in selection;
+        if(requestedFavorites&&(selection.favorites!==true||Object.keys(selection).length!==1))
+          throw Error('좋아요 보관 범위를 확인하세요.');
+        const artistSource=selection&&'artist_id' in selection?selection as ArtistOfflineSource:undefined;
+        const genre=selection&&'genre' in selection&&typeof selection.genre==='string'?selection.genre:undefined;
+        let previous=rolling?await store.plan(rollingPlanId):job?.plan;
+        if(!previous&&refreshing)previous=await store.plan(String(body.id));
+        if(!previous&&(artistSource||genre||requestedFavorites)){
+          previous=(await store.plans()).find(plan=>requestedFavorites?plan.favorites:
+            artistSource?sameArtistOfflineSource(plan.artistSource,artistSource):plan.genre===genre);
+        }
+        const favorites=refreshing?previous?.favorites:requestedFavorites;
+        const source=refreshing?planRefreshSource(previous):rollingInput??requested;
+        if(refreshing&&!source)throw new OfflineRefreshSourceError('갱신할 서버 재생목록 또는 아티스트·장르 보관 목록을 찾을 수 없습니다.');
+        if(pending)await store.bindPendingSaveTarget(pending.id,previous);
+        if(!job&&!this.closing)await this.reclaim(store);
+        const playlistId=(source as {playlist_id?:unknown}|undefined)?.playlist_id;
+        const name=rolling?'순환 보관':previous?.name??String(body.name);
+        let manifest=await this.remote<Manifest>('/offline/manifest','POST',source,{signal});
         for(const id of manifest.pending_remote??[]) {
           if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
-          await this.remote('/offline/assets/'+encodeURIComponent(id)+'/prepare','POST',{});
+          await job?.check(true);
+          await this.remote('/offline/assets/'+encodeURIComponent(id)+'/prepare','POST',{},{signal});
         }
-        if(manifest.pending_remote?.length)manifest=await this.remote<Manifest>('/offline/manifest','POST',body.source);
-        if(manifest.pending_remote?.length)throw Error('원격 음악 원본이 바뀌었습니다. 목록을 다시 확인하세요.');
-        if(manifest.unavailable?.length)throw Error('연결되지 않은 곡이 있습니다. 목록을 확인하세요.');
+        if(manifest.pending_remote?.length)manifest=await this.remote<Manifest>('/offline/manifest','POST',source,{signal});
+        if(manifest.pending_remote?.length)throw new OfflineRefreshSourceError('원격 음악 원본이 바뀌었습니다. 목록을 다시 확인하세요.');
+        if(manifest.unavailable?.length)throw new OfflineRefreshSourceError('연결되지 않은 곡이 있습니다. 목록을 확인하세요.');
+        if(favorites&&(manifest.source?.kind!=='FAVORITES'||manifest.source.favorites!==true))
+          throw new OfflineRefreshSourceError('서버에서 좋아요 곡 전체를 확인할 수 없습니다.');
+        if(!favorites&&(rolling||refreshing||artistSource||genre)&&!manifest.order.length)
+          throw new OfflineRefreshSourceError('보관할 곡 목록이 비어 있어 기존 보관 목록을 유지했습니다.');
+        if(rollingInput&&'asset_ids' in rollingInput&&!samePlanOrder(manifest.order,rollingInput.asset_ids))
+          throw new OfflineRefreshSourceError('선택한 곡을 모두 확인하지 못했습니다. 기존 순환 보관 목록을 유지했습니다.');
         const max=await store.get<number>('offline-limit')||2*1024**3;
         const map=new Map(manifest.items.map(t=>[t.id,t]));
-        await store.set('download-state',{name:body.name,total:manifest.items.length,done:0,error:null});
+        const hashes=manifest.order.map(id=>{const track=map.get(id);if(!track)throw Error('보관 목록이 변경됐습니다.');return track.sha256;});
+        const sizes=new Map(manifest.items.map(t=>[t.sha256,t.bytes]));
+        const bytes=[...new Set(hashes)].reduce((sum,h)=>sum+sizes.get(h)!,0);
+        if(bytes>max)throw Error('오프라인 저장 한도를 넘었습니다.');
+        const rollingBudget=rolling?await this.rollingLimit(store):null;
+        if(rollingBudget!==null&&bytes>rollingBudget)
+          throw Error('선택한 음악이 순환 보관 한도를 넘습니다. 곡을 줄이거나 한도를 늘리세요.');
+        if(job?.plan.coreAssetIds&&samePlanOrder(job.plan.coreAssetIds,manifest.order)&&samePlanOrder(job.plan.trackIds,hashes)&&
+          await store.hasPlanMedia(hashes))return null;
+        const verifiedPrefix=pending?await store.preparePendingSave(pending.id,name,manifest.items.length,[...sizes.keys()],
+          await pendingSaveSignature([manifest.order,hashes,manifest.items.map(track=>[track.id,track.sha256,track.bytes])]),
+          manifest.items.map(track=>[track.id,track.sha256])):0;
+        await store.stagePlanMedia(manifest.items.map(track=>track.sha256));
+        const assets=new Map<string,Resource>();
+        let done=0,lastProgressEvent=-Infinity;
+        const progress=async(error:string|null=null)=>{
+          if(pending&&!error)await store.updatePendingSave(pending.id,null,done);
+          await store.set('download-state',{name,total:manifest.items.length,done,error});
+          if(error||performance.now()-lastProgressEvent>=250){
+            lastProgressEvent=performance.now();
+            window.dispatchEvent(new Event('music-core-offline-changed'));
+          }
+        };
+        await progress();
         try {
-          for(const [index,track] of manifest.items.entries()) {
+          for(const track of manifest.items) {
             if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+            await job?.check();
             const resource={id:track.id,sha256:track.sha256,bytes:track.bytes,content_url:track.content_url};
-            const result=await connectionRequest<{bytes:number;sha256:string}>('core-media-download',{spec:resource,max_bytes:max});
+            const saved=done<verifiedPrefix?await this.saved(track.id,resource,true):null;
+            const result=saved?.resource??await connectionRequest<{bytes:number;sha256:string}>('core-media-download',{spec:resource,max_bytes:max,
+              connection_id:this.connection},signal);
             if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
             if(result.bytes!==resource.bytes||result.sha256!==resource.sha256)throw Error('저장 파일 확인에 실패했습니다.');
-            await store.saveNativeMedia(track,result.bytes,resource.sha256);await store.set('revision:'+resource.sha256,resource);
-            await store.set('revision:'+track.id+':'+resource.sha256,resource);
-            await store.set('core-track:'+track.id+':'+resource.sha256,track);
-            await store.set('asset:'+track.id,resource);
-            await store.set('download-state',{name:body.name,total:manifest.items.length,done:index+1,error:null});
+            await store.saveNativeMedia(track,result.bytes,resource.sha256,{assetId:track.id});
+            await store.setMany([
+              ['revision:'+resource.sha256,resource],['revision:'+track.id+':'+resource.sha256,resource],
+              ['core-track:'+track.id+':'+resource.sha256,track],
+            ]);
+            assets.set(track.id,resource);
+            done++;
+            await progress();
           }
-          const hashes=manifest.order.map(id=>{const track=map.get(id);if(!track)throw Error('보관 목록이 변경됐습니다.');return track.sha256;});
-          await store.savePlan({id:crypto.randomUUID(),name:String(body.name),trackIds:hashes,coreAssetIds:manifest.order,bytes:[...new Set(hashes)].reduce((sum,h)=>sum+(manifest.items.find(t=>t.sha256===h)?.bytes||0),0),updated:Date.now()});
+          if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+          await job?.check(true);
+          const retained=rollingBudget===null?{trackIds:hashes,coreAssetIds:manifest.order,bytes}:
+            fitCoreRollingCache(hashes,manifest.order,previous,await store.mediaInfo(),rollingBudget);
+          signal?.throwIfAborted();
+          if(this.closing||epoch!==this.epoch)throw new DOMException('Aborted','AbortError');
+          const plan={id:rolling?rollingPlanId:previous?.id??crypto.randomUUID(),name,...retained,updated:Date.now(),
+            ...(!rolling&&typeof playlistId==='string'&&playlistId?{playlistId}:{}),
+            ...(previous?.artistSource||artistSource?{artistSource:previous?.artistSource??artistSource}:{}),
+            ...(previous?.genre||genre?{genre:previous?.genre??genre}:{}),...(favorites?{favorites:true as const}:{})};
+          const pointers=[...new Set(manifest.order)].map<[string,Resource]>(id=>['asset:'+id,assets.get(id)!]);
+          if(previous)await store.replacePlan(plan,previous,{automatic:!!job,
+            manualRefresh:!job&&(refreshing||requestedFavorites)
+              ?offlineRefreshSchedule(requestedFavorites?'unmetered':undefined):undefined,pointers,pendingId:pending?.id});
+          else await store.savePlan(favorites?{...plan,autoRefresh:{mode:'unmetered',...offlineRefreshSchedule()}}:plan,pointers,pending?.id);
           await store.set('download-state',null);
-        } catch(error) {await store.set('download-state',{name:body.name,error:error instanceof Error?error.message:'저장 실패'});throw error;}
+        } catch(error) {
+          if(job)await store.set('download-state',null);
+          else await progress(pending?pendingSaveError(error,'저장 실패'):error instanceof Error?error.message:'저장 실패');
+          if(!this.closing)await this.reclaim(store);
+          throw error;
+        }
+        if(previous&&!signal?.aborted&&!this.closing)await this.reclaim(store);
+        if(job)return null;
       } else if(body.action==='play') {
         const epoch=this.epoch;
         const plan=(await store.plans()).find(p=>p.id===body.id);
@@ -371,23 +563,36 @@ export class CoreContinuity {
         if(this.queue)throw Error('현재 저장곡 재생을 끝낸 뒤 마지막 큐를 지우세요.');
         await this.resumeWrites;
         await store.setMany([['core-resume',null],['core-resume-position',null]]);this.resumeError=null;this.resumeNeedsFull=false;
-      } else if(body.action==='remove')await store.removePlan(String(body.id),[...this.queueResources.values()].map(r=>r.sha256));
-      else if(body.action==='trim')await store.trim([...this.queueResources.values()].map(r=>r.sha256));
+      } else if(body.action==='remove')await store.removePlan(String(body.id),await this.pinnedMedia(store),body.expected_updated);
+      else if(body.action==='trim')await store.trim(await this.pinnedMedia(store));
       else if(body.action==='limit') {
         if(!Number.isSafeInteger(body.bytes)||Number(body.bytes)<1||Number(body.bytes)>32*1024**3)throw Error('저장 한도를 확인하세요.');
         await store.set('offline-limit',body.bytes);
+      } else if(body.action==='rolling-limit') {
+        const limit=body.bytes;
+        if(!validRollingLimit(limit))throw Error('순환 보관 한도를 확인하세요.');
+        const previous=await store.plan(rollingPlanId);
+        if(previous){
+          const retained=fitCoreRollingCache([],[],previous,await store.mediaInfo(),limit);
+          await store.replacePlan({...previous,...retained},previous,{pointers:[[rollingLimitKey,limit]]});
+          if(!this.closing)await this.reclaim(store);
+        }else await store.set(rollingLimitKey,limit);
       } else if(body.action==='sync')await this.syncHistory();
       else throw Error('지원하지 않는 저장 작업');
       if(['remove','trim'].includes(String(body.action))) {
         const retained=await Promise.all((await store.mediaInfo()).map(t=>store.get<Resource>('revision:'+t.id)));
-        await connectionRequest('core-media-trim',{retained:retained.filter((t):t is Resource=>!!t).map(t=>t.sha256)});
+        const hashes=new Set([...retained.filter((t):t is Resource=>!!t).map(t=>t.sha256),...await store.stagedMediaKeys()]);
+        await connectionRequest('core-media-trim',{retained:[...hashes],connection_id:this.connection});
+        if(body.action==='trim')await store.set('offline-reclaim-error',null);
       }
       window.dispatchEvent(new Event('music-core-offline-changed'));
     }
     await this.historyWrites;
     const resume=await this.resumeSummary();
-    return {plans:await store.plans(),used_bytes:(await store.mediaInfo()).reduce((sum,t)=>sum+t.bytes,0),
-      max_bytes:await store.get<number>('offline-limit')||2*1024**3,pending:(await store.scoped('outbox')).length,history_error:this.historyError,
-      resume,resume_error:this.resumeError,download:await store.get('download-state')};
+    return {...await store.offlineStorage(await this.pinnedMedia(store)),
+      capabilities:{offline_track_retention:true},max_bytes:await store.get<number>('offline-limit')||2*1024**3,pending:(await store.scoped('outbox')).length,history_error:this.historyError,
+      ...(rollingCacheAvailable()?{rolling_limit:await this.rollingLimit(store)}:{}),
+      resume,resume_error:this.resumeError,download:await store.get('download-state'),
+      reclaim_error:await store.get<boolean>('offline-reclaim-error'),pending_save:await store.pendingSaveSummary()};
   }
 }

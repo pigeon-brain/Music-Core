@@ -1,3 +1,4 @@
+import CountInput from './CountInput';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Play,Plus,Search,Shuffle,X} from 'lucide-react';
 import type {Api,QueueSource} from './playback/types';
@@ -102,7 +103,7 @@ export default function RandomMixView({api,playback,direct,browse,changed,reload
     <button disabled={disabled} title="현재 목록을 큐에 추가" onClick={()=>void run(async()=>{const tracks=await listTracks();if(!tracks.length)throw Error('조건에 맞는 재생 가능한 곡이 없습니다.');await playback.act('append',{source:{asset_ids:tracks.map(track=>track.id)}});setMessage('큐에 추가했습니다.');})}><Plus size={16}/>큐에 추가</button>
   </>;
   const settings=<details className="random-mix-settings"><summary>상세설정{rule?' · 조건 적용 중':''}</summary>
-    {unit==='track'&&<label className="random-track-count">고를 곡 수<input aria-label="랜덤 곡 수" type="number" min={1} max={500} value={trackCount} onChange={event=>setTrackCount(Number(event.target.value))}/></label>}
+    {unit==='track'&&<label className="random-track-count">고를 곡 수<CountInput aria-label="랜덤 곡 수" min={1} max={500} value={trackCount} onChange={setTrackCount}/></label>}
     <div className="rule-actions"><button onClick={()=>setRules(rows=>[...rows,condition()])}><Plus size={14}/>조건 추가</button><button onClick={()=>setRules(rows=>[...rows,{kind:'any',children:[condition()]}])}><Plus size={14}/>조건 그룹 추가</button>
       {!showExclusions&&<button onClick={()=>setShowExclusions(true)}><Plus size={14}/>제목 제외 추가</button>}</div>
     {rules.map((child,index)=><div className="random-mix-condition" key={index}><RuleEditor rule={child} onChange={next=>setRules(rows=>rows.map((row,i)=>i===index?next:row))}/><button className="icon-button" aria-label={`${index+1}번 조건 삭제`} onClick={()=>setRules(rows=>rows.filter((_,i)=>i!==index))}><X size={15}/></button></div>)}

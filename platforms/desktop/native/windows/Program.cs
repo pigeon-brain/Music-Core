@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
 using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
@@ -69,6 +70,11 @@ try
         if (remoteEndpoint) result["route_status"] += " · 원격 오디오 경로 (수신 기기 DAC 정보는 별도)";
         if (failures.Count > 0 && !(bool)result["route_verified"]!) result["route_status"] += " · 일부 세션 조회 실패";
         result["device_name"] = chosen.FriendlyName.Length <= 160 ? chosen.FriendlyName : chosen.FriendlyName[..160];
+        if ((bool)result["route_verified"]!)
+        {
+            var id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("windows\n" + chosen.ID)))[..32].ToLowerInvariant();
+            result["gain_output"] = new { id, name = result["device_name"] };
+        }
         // User's shared-mode default format, separate from the engine's float mix format.
         var key = new PropertyKey(new Guid("f19f064d-082c-4e27-bc73-6882a1bb8e4c"), 0);
         try

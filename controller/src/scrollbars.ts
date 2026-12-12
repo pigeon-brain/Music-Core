@@ -2,7 +2,7 @@ import './scrollbars.css';
 
 // Native scrolling and thumb dragging stay intact. Only paint changes at the edge;
 // pointer movement does not update React state or run a timer.
-const regions = '.sidebar-scroll,.queue-panel-scroll,.drawer,.output-popover,.now-playing-scroll,.lyric-lines,.mix-results,.album-table-scroll,.table-scroll,.player-layout-menu,.artist-split-modal,.home-decade-dialog,.lyrics-full,.lyrics-popover,.playing-album-list,.playback-tools-dialog,.mini-body,.settings-tabs,.import-table-scroll,.filter-inspect,.recent-albums .album-grid,.home-taste-tabs,.home-taste-albums,.about-document pre,.storage-disclosure-body pre,.collection-toolbar,.selection-bar,.plain-lyrics,.player-error';
+const regions = '.sidebar-scroll,.queue-panel-scroll,.queue-panel-body,.drawer,.output-popover,.now-playing-scroll,.lyric-lines,.mix-results,.album-table-scroll,.table-scroll,.player-layout-menu,.artist-split-modal,.home-decade-dialog,.lyrics-full,.lyrics-popover,.playing-album-list,.playback-tools-dialog,.mini-body,.settings-tabs,.import-table-scroll,.filter-inspect,.recent-albums .album-grid,.home-taste-tabs,.home-taste-albums,.about-document pre,.storage-disclosure-body pre,.collection-toolbar,.selection-bar,.plain-lyrics,.player-error';
 export function installScrollbars() {
   const root = document.documentElement;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');

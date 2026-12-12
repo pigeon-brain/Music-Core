@@ -1,0 +1,4 @@
+.playlist-card-cover{display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:4px}
+.playlist-card-cover>.artwork{width:100%;height:100%}
+.playlist-grid .album-card>.playlist-card-cover{margin:0 0 13px;overflow:visible}
+.playlist-grid .playlist-card-cover>.artwork{margin:0}

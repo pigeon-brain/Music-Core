@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Heart } from 'lucide-react';
 import RatingStars from './RatingStars';
 import type { Api } from './playback/types';
-import {lyricParagraphs, lyricWindow, lyricSeekTime} from './lyricsWindow';
+import {decodeLyrics, lyricParagraphs, lyricWindow, lyricSeekTime, type Lyrics} from './lyricsWindow';
 import {useLyricOffset} from './playback/lyricOffset';
 
 type Preference = { version: number; favorite: boolean; rating: number; overrides: { favorite?: boolean; rating?: number } };
-export type Lyrics = { source: string | null; synced: boolean; text: string; lines: { time: number; text: string }[] };
+export type TrackLyricsState = {value: Lyrics | null; error: string; retry?: () => void};
 
 export function TrackPreferences({ api, assetId, changed, showRating = true, disabledReason }: { api: Api; assetId: string; changed?: () => void; showRating?: boolean; disabledReason?: string }) {
   const [value, setValue] = useState<Preference | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
@@ -39,18 +39,28 @@ export function TrackPreferences({ api, assetId, changed, showRating = true, dis
   </div>;
 }
 
-export function useTrackLyrics(api: Api, assetId?: string) {
+export function useTrackLyrics(api: Api, assetId?: string): TrackLyricsState {
   const [result, setResult] = useState<{asset: string; value: Lyrics | null; error: string} | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt(value => value + 1), []);
   useEffect(() => {
     const abort = new AbortController();
     setResult(null);
     if (!assetId) return;
-    void api<Lyrics>(`/assets/${assetId}/lyrics`, 'GET', undefined, {signal: abort.signal})
-      .then(value => {if (!abort.signal.aborted) setResult({asset: assetId, value, error: ''});})
-      .catch(e => {if (!abort.signal.aborted) setResult({asset: assetId, value: null, error: e.message});});
+    void api<unknown>(`/assets/${assetId}/lyrics`, 'GET', undefined, {signal: abort.signal})
+      .then(payload => {
+        if (abort.signal.aborted) return;
+        const value = decodeLyrics(payload);
+        setResult({asset: assetId, value, error: value ? '' : '가사 응답 형식을 읽을 수 없습니다.'});
+      })
+      .catch(error => {
+        if (abort.signal.aborted) return;
+        setResult({asset: assetId, value: null, error: error instanceof Error && error.message ? error.message : '가사를 불러오지 못했습니다.'});
+      });
     return () => abort.abort();
-  }, [api, assetId]);
-  return {value: result && result.asset === assetId ? result.value : null, error: result && result.asset === assetId ? result.error : ''};
+  }, [api, assetId, attempt]);
+  const current = result?.asset === assetId ? result : null;
+  return {value: current?.value ?? null, error: current?.error ?? '', retry: assetId ? retry : undefined};
 }
 
 export function TrackLyrics({ api, assetId, position, seek, preview = false }: { api: Api; assetId: string; position?: number; seek?: (seconds: number) => void; preview?: boolean }) {
@@ -58,7 +68,7 @@ export function TrackLyrics({ api, assetId, position, seek, preview = false }: {
   return <LyricsContent {...data} position={position} seek={seek} preview={preview}/>;
 }
 
-export function LyricsContent({value,error='',position,seek,preview=false,responsive=false,assetKey,duration}:{value:Lyrics|null;error?:string;position?:number;seek?:(seconds:number)=>void;preview?:boolean;responsive?:boolean;assetKey?:string;duration?:number}) {
+export function LyricsContent({value,error='',retry,position,seek,preview=false,responsive=false,assetKey,duration}:Omit<TrackLyricsState,'error'>&{error?:string;position?:number;seek?:(seconds:number)=>void;preview?:boolean;responsive?:boolean;assetKey?:string;duration?:number}) {
   const [expanded, setExpanded] = useState<boolean|null>(null), [wide,setWide]=useState(()=>matchMedia('(min-width:1000px)').matches);
   const [follow,setFollow]=useState(true),[settings,setSettings]=useState(false);
   const [offset,setOffset]=useLyricOffset(assetKey);
@@ -76,7 +86,13 @@ export function LyricsContent({value,error='',position,seek,preview=false,respon
     list.current.scrollTo({top:list.current.scrollTop+line.top-box.top-(list.current.clientHeight-line.height)/2,behavior:'instant'});
   },[window.active,full,follow]);
   return <details className={`lyrics-panel lyrics-preview ${responsive?'lyrics-responsive':''}`} open><summary><h3>가사</h3></summary>
-    {error ? <p className="error" role="alert">{error}</p> : !value ? <p role="status">불러오는 중…</p> : !value.text && !paragraphs.length ? <p className="muted">등록된 가사 없음</p> : <>
+    {error ? <>
+      <p className="error" role="alert">{error}</p>
+      {retry && <button className="lyrics-expand" onClick={event => {
+        event.currentTarget.closest('details')?.querySelector('summary')?.focus({preventScroll:true});
+        retry();
+      }}>가사 다시 불러오기</button>}
+    </> : !value ? <p role="status">불러오는 중…</p> : !paragraphs.length ? <p className="muted">등록된 가사 없음</p> : <>
       {!preview && <p className="small muted">{value.source === 'embedded' ? '음원 내장 가사' : '같은 이름의 가사 파일'}{value.synced ? ' · 시간 동기화' : ''}</p>}
       {!value.synced && <p className="small muted">시간 정보가 없는 가사 · 줄을 눌러 재생 위치를 이동할 수 없습니다.</p>}
       <ol ref={list} className={`lyric-lines ${full ? 'lyrics-full' : ''} ${!value.synced ? 'unsynced' : ''}`} aria-label={full?'전체 가사':'가사 5문단'} onWheel={()=>setFollow(false)} onTouchMove={()=>setFollow(false)} onPointerDown={e=>{if(e.target===e.currentTarget)setFollow(false);}} onKeyDown={e=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown'].includes(e.key))setFollow(false);}}>{rows.map((line, i) => <li key={start + i} aria-current={window.active === start + i ? 'true' : undefined}>

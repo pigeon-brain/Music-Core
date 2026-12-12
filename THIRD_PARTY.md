@@ -25,6 +25,7 @@ This table lists the main components. It is not an exhaustive inventory of trans
 | .NET runtime, NAudio.Wasapi | Windows output device probe | MIT, plus .NET third-party notices | [.NET](https://github.com/dotnet/runtime), [NAudio](https://github.com/naudio/NAudio) |
 | AndroidX Core, WebKit, WorkManager, Media3 | Android shell, background work and playback | Apache-2.0 | [AndroidX](https://android.googlesource.com/platform/frameworks/support/), [Media3 license](https://github.com/androidx/media/blob/1.10.1/LICENSE) |
 | Kotlin coroutines, OkHttp | Android asynchronous work and HTTP transport | Apache-2.0 | [Coroutines](https://github.com/Kotlin/kotlinx.coroutines), [OkHttp](https://github.com/square/okhttp) |
+| Tink Android | Verification of the publisher signature on player update feeds | Apache-2.0 | [Tink Java](https://github.com/tink-crypto/tink-java/tree/v1.24.0) |
 | Python | Core runtime | PSF license and included third-party licenses | [Python license](https://docs.python.org/3/license.html) |
 | Go 1.27.1 | Experimental server runtime and standard library | BSD-3-Clause, plus bundled third-party notices | [Go source](https://go.dev/dl/), [included notices](server-go/licenses/Go-LICENSE.txt) |
 | fernet-go 20240119011108-303da6aec611 | Experimental Go server reads existing encrypted remote-source credentials | MIT | [fernet/fernet-go](https://github.com/fernet/fernet-go/tree/303da6aec611527ea06a4f2aeff243625e6ccba5), [included license](server-go/licenses/fernet-LICENSE.txt) |

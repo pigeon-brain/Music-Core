@@ -2,3 +2,9 @@
 .album-cover-button{padding:0;border:0;background:transparent;overflow:hidden;border-radius:6px;cursor:zoom-in}
 .album-cover-button:hover{background:transparent}.album-cover-button .album-cover-image{width:100%;height:100%}
 .player-layout-menu .album-menu-rating{padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.album-menu-rating>span{font-size:11px;color:var(--muted)}.player-layout-menu .album-menu-rating .inline-preferences{width:auto}.player-layout-menu .album-menu-shuffle[aria-checked=true]{color:var(--accent)}.album-menu-check{margin-left:auto}
+
+.page-heading>.album-cover-frame{flex:0 0 auto;position:relative;border-radius:6px;overflow:hidden}
+.album-cover-frame>.album-cover-button{display:block;width:100%;height:100%}
+.album-cover-error{position:absolute;inset:auto 4px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;background:var(--surface,#fff);border-radius:4px;font-size:11px;line-height:1.3;text-align:center;color:var(--text,#28233b)}
+.album-cover-error .album-cover-retry{padding:4px 7px;min-height:28px;gap:4px;font-size:11px;background:var(--surface,#fff)}
+@media(max-width:700px){.album-cover-error>span{display:none}.album-cover-error{inset:auto 2px 3px;padding:2px}.album-cover-error .album-cover-retry{font-size:10px;padding:3px}}

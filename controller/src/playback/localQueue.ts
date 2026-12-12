@@ -28,8 +28,13 @@ export class LocalQueue {
     if(action==='replace'&&values.start_asset_id&&!tracks.some(t=>t.id===values.start_asset_id))throw Error('선택한 곡이 현재 검색·필터에 없습니다. 목록을 새로 불러오세요.');
     this.state={...this.state,output:{...this.state.output}};
     const s=this.state,queue=s.queue||[];let queueChanged=false,newTrack=false;
-    const make=(t:Track):QueueEntry=>({id:crypto.randomUUID(),asset_id:t.id,provider_id:t.provider_id||this.connection,origin:{kind:'local',evaluated_at:new Date().toISOString()},track:{id:t.id,library_id:t.library_id,metadata:t.metadata,available:t.available}});
     if(['replace','append','insert_next'].includes(action)){
+      const source=values.source;
+      const album=source&&typeof source==='object'&&(('catalog' in source&&source.catalog?.kind==='album')||
+        ('collection' in source&&source.collection?.kind==='album'));
+      const kind=album?'album':'local',evaluated_at=new Date().toISOString();
+      const make=(t:Track):QueueEntry=>({id:crypto.randomUUID(),asset_id:t.id,provider_id:t.provider_id||this.connection,
+        origin:{kind,evaluated_at},track:{id:t.id,library_id:t.library_id,metadata:t.metadata,available:t.available}});
       const added=tracks.map(make);queueChanged=true;
       if(action==='replace'){
         s.queue=added;this.original=added.map(e=>e.id);if(values.random_start){this.shuffle(s.queue);s.shuffled=true;}
@@ -56,7 +61,16 @@ export class LocalQueue {
       s.shuffled=!!values.shuffled;s.queue=[...queue];if(s.shuffled){this.original=queue.map(e=>e.id);const current=queue.find(e=>e.id===s.current_entry_id);const rest=queue.filter(e=>e!==current);this.shuffle(rest);s.queue=current?[current,...rest]:rest;}else{const positions=new Map(this.original.map((id,n)=>[id,n]));s.queue.sort((a,b)=>(positions.get(a.id)||0)-(positions.get(b.id)||0));}queueChanged=true;
     }else if(action==='seek'){s.desired_position=Math.max(0,values.position||0);s.position=s.desired_position;s.seek_revision++;}
     else if(action==='release_output'){s.output={...s.output,connected:false,id:null};s.desired_state='paused';}
-    else if(action==='play'){if(!s.current_entry_id&&queue.length){s.current_entry_id=queue[0].id;newTrack=true;}s.desired_state='playing';}
+    else if(action==='play'){
+      if(!s.current_entry_id&&queue.length){s.current_entry_id=queue[0].id;newTrack=true;}
+      if(s.observed_state==='error'){
+        s.desired_position=s.position;
+        s.seek_revision++;
+        s.observed_state='pending';
+        s.reported_error=null;
+      }
+      s.desired_state='playing';
+    }
     else if(action==='pause')s.desired_state='paused';
     else if(action==='stop'){s.desired_state='stopped';s.desired_position=0;s.position=0;s.seek_revision++;}
     if(newTrack){s.desired_position=0;s.position=0;s.seek_revision++;}
@@ -67,7 +81,7 @@ export class LocalQueue {
   report(body:any){
     const old=this.state;if(body.playback_id&&body.playback_id!==old.playback_id||body.entry_id&&body.entry_id!==old.current_entry_id||body.transport_revision&&body.transport_revision!==old.transport_revision)return old;
     const s=this.state={...old,output:{...old.output}};
-    s.observed_state=body.state;s.position=body.position||0;s.desired_position=s.position;s.reported_at=Date.now()/1000;s.reported_sequence=body.sequence||0;
+    s.observed_state=body.state;s.reported_error=body.error??null;s.position=body.position||0;s.desired_position=s.position;s.reported_at=Date.now()/1000;s.reported_sequence=body.sequence||0;
     if(body.state==='ended'){
       if(s.repeat_mode==='one'){s.seek_revision++;s.transport_revision++;s.position=s.desired_position=0;return this.publish(false,true);}
       return this.command('next');

@@ -3,7 +3,6 @@
 package main
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -46,19 +45,15 @@ func standaloneRegistrationRoot(requested, canonical string) (*os.File, string, 
 	if err != nil || !info.IsDir() {
 		return fail(errOriginalUnavailable)
 	}
-	stat, ok := info.Sys().(*syscall.Stat_t)
-	if !ok {
-		return fail(errOriginalUnavailable)
-	}
-	mounts, err := os.ReadFile("/proc/self/mountinfo")
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fail(err)
-	}
-	identity, err := originalRootIdentity(canonical, string(mounts), uint64(stat.Dev), stat.Ino)
+	legacy, filesystem, err := linuxRootMountIdentity(canonical, info)
 	if err != nil {
 		return fail(err)
 	}
-	validate := func() error { return checkOriginalRoot(requested, canonical, identity, info) }
+	identity, err := protectLinuxRootIdentity(directory, legacy, filesystem)
+	if err != nil {
+		return fail(err)
+	}
+	validate := func() error { return checkOriginalRootWithDirectory(requested, canonical, identity, info, directory) }
 	if err = validate(); err != nil {
 		return fail(err)
 	}

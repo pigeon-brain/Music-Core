@@ -66,6 +66,81 @@ func scanArtistAssertJSON(t *testing.T, actual, expected any) {
 	}
 }
 
+func TestScanArtistFileRoleTags(t *testing.T) {
+	for _, keys := range [][]string{
+		{"LYRICIST", "REMIXER", "CONDUCTOR"},
+		{"TEXT", "TPE4", "TPE3"},
+		{"----:com.apple.iTunes:LYRICIST", "----:com.apple.iTunes:REMIXER", "----:com.apple.iTunes:CONDUCTOR"},
+	} {
+		t.Run(keys[0], func(t *testing.T) {
+			raw := map[string]any{
+				keys[0]:     []string{"Synthetic A feat. B", "Synthetic Lyricist"},
+				keys[1]:     []string{"Synthetic Remix"},
+				keys[2]:     []string{"Synthetic Conductor"},
+				"USLT::eng": []string{"Not an artist"},
+			}
+			row, _, err := scanBuildArtistIndex(nil, raw, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			credits := row.Values["artist_credits"].([]any)
+			wantRoles := []string{"lyricist", "lyricist", "remixer", "conductor"}
+			wantNames := []string{"Synthetic A feat. B", "Synthetic Lyricist", "Synthetic Remix", "Synthetic Conductor"}
+			if len(credits) != len(wantRoles) {
+				t.Fatalf("credits = %v", credits)
+			}
+			for i, value := range credits {
+				credit := value.(map[string]any)
+				if credit["role"] != wantRoles[i] || credit["name"] != wantNames[i] || credit["source"] != "artists_tag" {
+					t.Fatalf("credit %d = %v", i, credit)
+				}
+			}
+			oldHash, err := scanArtistHash([]any{scanArtistIndexVersion, nil, raw, nil})
+			if err != nil || oldHash == row.SourceHash {
+				t.Fatal("old index must be rebuilt for existing role tags", err)
+			}
+		})
+	}
+}
+
+func TestScanArtistSparseSlotsDoNotAttachIDs(t *testing.T) {
+	const first = "11111111-1111-4111-8111-111111111111"
+	const second = "22222222-2222-4222-8222-222222222222"
+	tests := []struct {
+		name, role string
+		raw        map[string]any
+	}{
+		{"blank artist name", "primary", map[string]any{"ARTISTS": []any{"First", "\u3000", "Second"}, "MUSICBRAINZ_ARTISTID": []string{first, second}}},
+		{"blank album artist ID", "album", map[string]any{"TXXX:ALBUMARTISTS": []string{"First", "Second"}, "TXXX:MusicBrainz Album Artist Id": []any{first, nil, second}}},
+		{"blank composer name", "composer", map[string]any{"©wrt": []string{"First", "", "Second"}, "----:com.apple.iTunes:MusicBrainz Composer Id": []string{first, second}}},
+		{"gaps on both sides", "primary", map[string]any{"ARTISTS": []string{"First", "", "Second"}, "MUSICBRAINZ_ARTISTID": []string{first, "", second}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			oldHash, err := scanArtistHash([]any{scanArtistIndexVersion, nil, tt.raw, nil})
+			if err != nil {
+				t.Fatal(err)
+			}
+			old := &scanArtistIndexRow{SourceHash: oldHash, Version: 1}
+			row, changed, err := scanBuildArtistIndex(nil, tt.raw, old)
+			if err != nil || !changed || row.Version != 2 {
+				t.Fatalf("sparse tag was not reindexed: changed=%v error=%v", changed, err)
+			}
+			scanArtistAssertJSON(t, row.Values["artist_credit_issues"], []any{tt.role + ":mbid_mismatch"})
+			credits := row.Values["artist_credits"].([]any)
+			if len(credits) != 2 {
+				t.Fatalf("named credits were not preserved: %v", credits)
+			}
+			for i, name := range []string{"First", "Second"} {
+				credit := credits[i].(map[string]any)
+				if credit["name"] != name || credit["role"] != tt.role || credit["musicbrainz_id"] != nil {
+					t.Fatalf("incorrect credit: %v", credit)
+				}
+			}
+		})
+	}
+}
+
 func TestScanArtistIndexPython(t *testing.T) {
 	for _, c := range scanArtistGoldens(t) {
 		t.Run(c.Name, func(t *testing.T) {

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -30,6 +31,10 @@ class MainActivity: Activity() {
     private var controllerFailed = false
     private val controllerScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val controllerCalls = ControllerCalls(controllerScope)
+    private var outputEvents:Job?=null
+    private val appVolumeChanged=SharedPreferences.OnSharedPreferenceChangeListener {_,key->
+        if(key=="app_volume"&&::web.isInitialized)web.evaluateJavascript("window.dispatchEvent(new Event('music-core-app-volume-changed'));",null)
+    }
     private lateinit var sharing:TrackSharing
     private lateinit var playerUpdate:PlayerUpdate
     private lateinit var documents:PlaylistDocuments
@@ -109,8 +114,16 @@ class MainActivity: Activity() {
                                     "player-updates"->{respond(profiles.playerUpdates())}
                                     "player-update-state"->respond(playerUpdate.snapshot())
                                     "player-update-download"->respond(playerUpdate.download(body.getString("version")))
-                                    "player-update-install"->respond(playerUpdate.install())
+                                    "player-update-install"->respond(playerUpdate.install(body.optString("version").ifEmpty { null }))
                                     "playback-preferences"->respond(PreviousTrackPolicy(this@MainActivity).update(body))
+                                    "auto-volume-settings"->respond(PlaybackAutoVolume.settings(this@MainActivity,!profiles.direct()))
+                                    "auto-volume"->{
+                                        val saved=PlaybackAutoVolume.update(this@MainActivity,body,!profiles.direct())
+                                        CorePlaybackService.refreshAutoVolume()
+                                        respond(saved)
+                                    }
+                                    "replay-gain-settings"->respond(PlaybackGain.settings(this@MainActivity))
+                                    "gain-output"->respond((if(profiles.direct())DirectPlaybackService.gainOutput() else CorePlaybackService.gainOutput()) ?: JSONObject.NULL)
                                     "replay-gain"->{val saved=PlaybackGain.update(this@MainActivity,body);CorePlaybackService.refreshGain();DirectPlaybackService.refreshGain();respond(saved)}
                                     "context"->respond(profiles.context() ?: JSONObject.NULL)
                                     "configuration"->respond(withContext(Dispatchers.IO) {profiles.configuration(body.getString("id"))})
@@ -118,7 +131,15 @@ class MainActivity: Activity() {
                                         android.security.KeyChain.choosePrivateKeyAlias(this@MainActivity,{alias->if(waiter.isActive)waiter.resumeWith(Result.success(alias))},null,null,null,-1,null)
                                     };respond(if(selected==null)JSONObject().put("cancelled",true) else JSONObject().put("alias",selected).put("name",selected))}
                                     "credential"->respond(JSONObject().put("token",if(profiles.direct())"" else profiles.credential()))
-                                    "subsonic-request"->{require(profiles.subsonic());respond(withContext(Dispatchers.IO) {SubsonicTransport.json(profiles.transportRow(),profiles.credential(),body.getString("endpoint"),body.optJSONObject("params") ?: JSONObject())})}
+                                    "subsonic-request"->{
+                                        require(profiles.subsonic())
+                                        val scope=profiles.current()
+                                        require(!body.has("connection_id") || body.getString("connection_id")==scope){"음악 소스 연결이 변경됐습니다."}
+                                        val row=profiles.transportRow();val secret=profiles.credential()
+                                        val result=withContext(Dispatchers.IO){SubsonicTransport.json(row,secret,body.getString("endpoint"),body.optJSONObject("params") ?: JSONObject())}
+                                        require(scope==profiles.current()){"음악 소스 연결이 변경됐습니다."}
+                                        respond(result)
+                                    }
                                     "source-request"->{require(profiles.source());val scope=profiles.current();val row=profiles.transportRow();val secret=profiles.credential();val spec=body.optJSONObject("spec") ?: body.optJSONObject("request") ?: body
                                         val result=withContext(Dispatchers.IO){SourceTransport.exchange(row,secret,spec)};require(scope==profiles.current()){ "소스 연결이 변경됐습니다." };respond(result)}
                                     "save"->respond(withContext(Dispatchers.IO) {profiles.add(body)})
@@ -147,16 +168,13 @@ class MainActivity: Activity() {
                     }
                     "playback-options" -> respond(if(profiles.direct())DirectPlaybackService.playbackOptions(request.optJSONObject("body")) else CorePlaybackService.playbackOptions(request.optJSONObject("body")))
                     "volume" -> {
-                        val manager = getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
-                        val stream = android.media.AudioManager.STREAM_MUSIC
-                        val maximum = manager.getStreamMaxVolume(stream)
                         val body = request.optJSONObject("body")
-                        if (body != null && body.has("value") && !manager.isVolumeFixed) {
-                            val value = body.getDouble("value")
-                            require(value.isFinite())
-                            manager.setStreamVolume(stream, value.toInt().coerceIn(0, maximum), 0)
+                        if (body != null && body.has("value")) {
+                            PlaybackGain.setAppVolume(this,body.getDouble("value"))
+                            CorePlaybackService.refreshGain()
+                            DirectPlaybackService.refreshGain()
                         }
-                        respond(JSONObject().put("value", manager.getStreamVolume(stream)).put("max", maximum).put("fixed", manager.isVolumeFixed))
+                        respond(JSONObject().put("value",PlaybackGain.appVolume(this)).put("max",100).put("fixed",false))
                     }
                     "capabilities" -> respond(JSONObject().put("documents",true).put("state_import_documents",true).put("bluetooth_details",true))
                     "open-external" -> {
@@ -204,7 +222,14 @@ class MainActivity: Activity() {
                     "document-import" -> documents.start(id,null,{respond(it)},{failure->reply.postMessage(JSONObject().put("id",id).put("error",failure).toString())},16*1024*1024)
                     "document-settings-open" -> documents.start(id,null,{respond(it)},{failure->reply.postMessage(JSONObject().put("id",id).put("error",failure).toString())},16384)
                     "cancel-document" -> documents.cancel(request.getJSONObject("body").getString("request_id"))
-                    "continuity-exit" -> controllerScope.launch {try{respond(CorePlaybackService.exitContinuity())}catch(failure:Exception){reply.postMessage(JSONObject().put("id",id).put("error",failure.message ?: "Core 상태를 확인할 수 없습니다.").toString())}}
+                    "continuity-exit" -> controllerScope.launch {
+                        try{respond(CorePlaybackService.exitContinuity())}
+                        catch(cancelled:CancellationException){throw cancelled}
+                        catch(failure:Exception){
+                            reply.postMessage(JSONObject().put("id",id).put("status",(failure as? CoreApi.Failure)?.status ?: 0)
+                                .put("error",failure.message ?: "Core 상태를 확인할 수 없습니다.").toString())
+                        }
+                    }
                     "api" -> {
                         require(!profiles.direct()) {"직접 연결에서는 Core API를 사용하지 않습니다."}
                         val body = request.getJSONObject("body")
@@ -247,11 +272,21 @@ class MainActivity: Activity() {
                         respond(JSONObject().put("accepted",true).put("applied",applied))
                     }
                     "direct-stop" -> {DirectPlaybackService.disconnect();respond(JSONObject().put("stopped",true))}
-                    "direct-download", "direct-trim" -> controllerScope.launch {
+                    "direct-offline-network" -> respond(JSONObject().put("network",playbackNetwork(this)))
+                    "direct-download", "direct-trim", "direct-prune", "direct-media-available" -> controllerScope.launch {
                         try{require(profiles.direct());val body=request.getJSONObject("body")
-                            respond(withContext(Dispatchers.IO){val files=DirectMediaFiles(this@MainActivity,profiles)
-                                if(action=="direct-download")files.download(body.getString("id"),body.getLong("max_bytes"),body.optJSONObject("spec"))
-                                else {files.trim(body.getJSONArray("retained"));JSONObject().put("trimmed",true)}})
+                            respond(withContext(Dispatchers.IO){
+                                val connection=body.optString("connection_id")
+                                require(connection.isEmpty()||connection==profiles.current()) {"소스 연결이 변경됐습니다."}
+                                val files=DirectMediaFiles(this@MainActivity,profiles)
+                                when(action){
+                                    "direct-download"->files.download(body.getString("id"),body.getLong("max_bytes"),body.optJSONObject("spec"),body.optBoolean("unmetered"),connection,
+                                        body.optString("cache_key",body.getString("id")),if(body.has("expected_bytes"))body.getLong("expected_bytes") else null)
+                                    "direct-media-available"->JSONObject().put("available",
+                                        files.available(body.getString("id"),body.getLong("bytes"),connection))
+                                    "direct-prune"->JSONObject().put("removed",files.prune(body.getJSONArray("ids"),connection))
+                                    else->{files.trim(body.getJSONArray("retained"),connection);JSONObject().put("trimmed",true)}
+                                }})
                         }catch(e:Exception){reply.postMessage(JSONObject().put("id",id).put("error",e.message ?: "원본 저장 실패").toString())}
                     }
                     "offline" -> {
@@ -259,12 +294,16 @@ class MainActivity: Activity() {
                         controllerScope.launch {
                             try {
                                 val result=withContext(Dispatchers.IO) {
+                                    if(body.optString("action")=="track-retention"&&api.userId.isBlank())
+                                        throw CoreApi.Failure(401,"먼저 Core에 연결하세요.")
                                     OfflineStore(this@MainActivity,api).use {store->
                                         when(body.getString("action")) {
                                             "state"->store.snapshot().put("playback",JSONObject(CorePlaybackService.offlineState)).put("stream_cache",PlaybackCache.snapshot(this@MainActivity,api))
                                             "stream-cache-config"->{PlaybackCache.settings(this@MainActivity,body);PlaybackCache.snapshot(this@MainActivity,api)}
                                             "stream-cache-clear"->{PlaybackCache.clear(this@MainActivity,api);PlaybackCache.snapshot(this@MainActivity,api)}
                                             "tracks"->store.controllerTracks(body.getString("plan_id"))
+                                            "track-retention"->store.trackRetention(body.getString("asset_id"),
+                                                body.optString("plan_id").takeIf {it.isNotEmpty()})
                                             "extras"->store.extras.state(body.getString("asset_id"),body.getString("revision"))
                                             "playlist-open"->store.playlists.open(body.getString("plan_id"))
                                             "playlist-catalog"->store.playlists.catalog(body.optString("query"),body.optInt("offset"))
@@ -276,6 +315,7 @@ class MainActivity: Activity() {
                                             "save"->{store.savePlan(body);OfflineWorker.schedule(this@MainActivity,store,false);store.snapshot()}
                                             "remove"->{store.deletePlan(body.getString("plan_id"));store.trim();store.snapshot()}
                                             "config"->{store.config(body);OfflineWorker.schedule(this@MainActivity,store,false);store.snapshot()}
+                                            "retry-plan"->{OfflineWorker.retryPlan(this@MainActivity,store,body.getString("plan_id"));store.snapshot()}
                                             "sync"->{OfflineWorker.schedule(this@MainActivity,store);store.snapshot()}
                                             "trim"->{store.trim();store.snapshot()}
                                             "forget-playback"->{store.clearPlayback();store.trim();store.snapshot()}
@@ -286,7 +326,19 @@ class MainActivity: Activity() {
                                     }
                                 }
                                 respond(result)
-                            } catch(failure:Exception) {reply.postMessage(JSONObject().put("id",id).put("error",failure.message ?: "저장 관리 실패").toString())}
+                            } catch(failure:Exception) {
+                                val result=JSONObject().put("id",id).put("error",failure.message ?: "저장 관리 실패")
+                                if(body.optString("action")=="track-retention"){
+                                    val status=when(failure){
+                                        is CoreApi.Failure->failure.status
+                                        is NoSuchElementException->404
+                                        is IllegalArgumentException, is org.json.JSONException->422
+                                        else->500
+                                    }
+                                    result.put("status",status)
+                                }
+                                reply.postMessage(result.toString())
+                            }
                         }
                     }
                     "offline-play", "offline-resume", "offline-command" -> {
@@ -348,12 +400,27 @@ class MainActivity: Activity() {
         }
     }
     override fun onPause() {
+        outputEvents?.cancel();outputEvents=null
+        PlaybackGain.volumePrefs(this).unregisterOnSharedPreferenceChangeListener(appVolumeChanged)
         if(::web.isInitialized){web.evaluateJavascript("window.MusicCoreBackground=true;window.dispatchEvent(new Event('music-core-visibility'));",null);web.onPause()}
         super.onPause()
     }
     override fun onResume() {
         super.onResume()
         if(::web.isInitialized){web.onResume();web.evaluateJavascript("window.MusicCoreBackground=false;window.dispatchEvent(new Event('music-core-visibility'));",null)}
+        PlaybackGain.volumePrefs(this).registerOnSharedPreferenceChangeListener(appVolumeChanged)
+        if(!profiles.direct()&&api.base.isNotBlank())outputEvents=controllerScope.launch {
+            val origin=api.base
+            val credential=CoreApi.token
+            while(isActive&&api.base==origin&&CoreApi.token==credential) {
+                runCatching {api.playbackEvents(origin,credential) {event->
+                    if(event.optBoolean("outputs_changed"))launch {
+                        if(isActive&&api.base==origin&&CoreApi.token==credential)web.evaluateJavascript("window.dispatchEvent(new Event('music-core-output-changed'));",null)
+                    }
+                }}
+                delay(1500)
+            }
+        }
     }
     override fun onDestroy() {
         if(::playerUpdate.isInitialized)playerUpdate.close()

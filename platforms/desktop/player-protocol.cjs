@@ -1,9 +1,12 @@
 const path=require('node:path');const {pathToFileURL}=require('node:url');
 const {requestURL}=require('./subsonic-client.cjs');
 const sources=require('./source-client.cjs');
+const {ArtworkThumbnails,unsupported}=require('./artwork-thumbnails.cjs');
+const {ArtworkReadBudget,artworkResponse,busy}=require('./artwork-read-budget.cjs');
 const playerURL='music-core://player/index.html';
 function install(protocol,net,root,active){
  let thumbnails,thumbnailScope;
+ const artworkReads=new ArtworkReadBudget();
  // Electron's native file loader transfers bytes without a Node/Undici body
  // bridge. Resolve IDs against the selected library/account on every request.
  protocol.registerFileProtocol('music-core-file',(request,callback)=>{
@@ -54,19 +57,31 @@ function install(protocol,net,root,active){
    const original=/^\/api\/assets\/[^/]+\/artwork$/.test(url.pathname)&&url.searchParams.get('size')==='0';
    if(original){headers.set('Cache-Control','no-store');headers.set('Pragma','no-cache');}
    if(current.item.kind==='files'){
+    const noStore=original?{'Cache-Control':'no-store'}:{};
+    let release;
     try {
      if(url.pathname==='/subsonic-stream')return localRedirect(current,url);
      const match=/^\/api\/assets\/([^/]+)\/artwork$/.exec(url.pathname);if(!match)return new Response(null,{status:404});
-     const cover=await current.files.artwork(current.item,decodeURIComponent(match[1]),original);if(!cover)return new Response(null,{status:404,...(original?{headers:{'Cache-Control':'no-store'}}:{})});
-     if(original){
-      const image=await require('./original-artwork.cjs').originalArtwork(cover,request.signal);if(!image)return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
-      return new Response(image.data,{headers:{'Content-Type':image.mime,'Content-Length':String(image.data.length),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
-     }
-     if(thumbnailScope!==current.item.id){thumbnails?.clear();thumbnails=new (require('./artwork-thumbnails.cjs').ArtworkThumbnails)(current.nativeImage);thumbnailScope=current.item.id;}
-     const size=Number(url.searchParams.get('size'))>384?960:384;
-     const image=await thumbnails.get(cover,size);if(!image)return new Response(null,{status:404});
-     return new Response(image,{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=3600'}});
-    }catch{return new Response(null,{status:404,...(original?{headers:{'Cache-Control':'no-store'}}:{})});}
+     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...noStore,Allow:'GET, HEAD'}});
+     const id=decodeURIComponent(match[1]);
+     const stillActive=()=>{
+      const selected=active();
+      return selected?.item?.kind==='files'&&selected.item.id===current.item.id&&
+       selected.item.url===current.item.url&&selected.files===current.files;
+     };
+     release=await artworkReads.acquire(request.signal);
+     request.signal.throwIfAborted();
+     if(!stillActive())return new Response(null,{status:404,headers:noStore});
+     const scope=JSON.stringify([current.item.id,current.item.url]);
+     if(thumbnailScope!==scope){thumbnails?.clear();thumbnails=new ArtworkThumbnails(current.nativeImage);thumbnailScope=scope;}
+     const size=original?0:Number(url.searchParams.get('size'))>384?960:384;
+     const image=await thumbnails.select(current.files.artworkCandidates(current.item,id,request.signal),size,request.signal);
+     if(!image||!stillActive())return new Response(null,{status:404,headers:noStore});
+     const response=artworkResponse(image,original?'no-store':'private, no-cache',request.signal,stillActive,release,request.method==='HEAD');
+     release=null;
+     return response;
+    }catch(error){return new Response(null,{status:error?.code===unsupported?415:error?.code===busy?503:404,headers:noStore});}
+    finally{release?.();}
    }else if(current.item.kind==='subsonic'){
     const match=/^\/api\/assets\/([^/]+)\/artwork$/.exec(url.pathname);
     if(match)destination=requestURL(current.item,current.secret,'getCoverArt',{id:decodeURIComponent(match[1]),...(!original?{size:url.searchParams.get('size')||384}:{})});

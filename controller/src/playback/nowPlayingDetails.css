@@ -19,7 +19,11 @@
 .now-playing-detail-card .now-playing-biography-toggle{min-height:40px;max-width:100%;padding:6px 0;margin-top:6px;border:0;background:none;color:var(--accent,#7760c8);font:inherit;font-size:12px;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .now-playing-detail-status{color:var(--now-playing-muted,#77717a);font-size:12px;line-height:1.6}
 .now-playing-credits{display:grid;gap:14px;list-style:none;margin:0;padding:0;max-height:350px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.now-playing-credits li{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.now-playing-credits li+li{padding-top:14px;border-top:1px solid var(--now-playing-card-line,#e8e3df)}.now-playing-credits .now-playing-detail-name{font-size:14px;font-weight:600;min-height:30px}.now-playing-credits .now-playing-detail-muted{font-size:12px}
+.now-playing-credits li{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.now-playing-credits li>div{max-width:100%;min-width:0}.now-playing-credits li+li{padding-top:14px;border-top:1px solid var(--now-playing-card-line,#e8e3df)}.now-playing-credits .now-playing-detail-name{font-size:14px;font-weight:600;min-height:30px}.now-playing-credits .now-playing-detail-muted{font-size:12px}
+.now-playing-credit-roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.now-playing-credit-roles button{min-height:44px;padding:6px 12px;font-size:13px;white-space:normal;color:#51417d;background:#f4effa;border-color:#ded5ed}
+.layout-full:is(.scene-cover,.scene-flow) .now-playing-credit-roles button{color:#f5f3fa;background:#343041;border-color:#706680}
+.layout-full:is(.scene-cover,.scene-flow) .now-playing-credit-roles button:hover{background:#463e58}
 .now-playing-detail-album{font-size:18px;font-weight:600;line-height:1.5}.now-playing-detail-card button.now-playing-detail-album{display:flex;align-items:center;gap:8px;font-weight:600;width:100%}.now-playing-detail-album>span{min-width:0;overflow-wrap:anywhere}.now-playing-detail-album>svg{flex:none}
 .now-playing-detail-facts{display:grid;gap:11px;margin:18px 0 0;font-size:13px;line-height:1.6}
 .now-playing-detail-facts>div{display:grid;grid-template-columns:minmax(78px,.4fr) minmax(0,1fr);gap:16px}.now-playing-detail-facts dt{color:var(--now-playing-muted,#77717a)}.now-playing-detail-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}

@@ -2,8 +2,8 @@ import type { createCoreApi } from '../api/client';
 import type {QualityState} from './streamQuality';
 
 export type Api = ReturnType<typeof createCoreApi>;
-export type QueueSource = { asset_ids: string[] } | { playlist_id: string; expected_playlist_version?: number }
-  | {catalog_query: {query?:string;sort_by?:string;descending?:boolean;rule?:import('../types').Rule|null;release_id?:string;artist_id?:string;artist_name?:string}}
+export type QueueSource = { asset_ids: string[] } | { offline_plan_id: string } | { playlist_id: string; expected_playlist_version?: number }
+  | {catalog_query: {query?:string;sort_by?:string;descending?:boolean;rule?:import('../types').Rule|null;release_id?:string;artist_id?:string;artist_name?:string;artist_role?:import('../types').ArtistRole}}
   | {collection: {kind: 'album'; id: string; expected_revision: string}}
   | {catalog: {kind: 'library'} | {kind: 'album'; album_id: string} | {kind: 'artist'; artist: string} | {kind: 'artist'; artist_id: string}};
 export type QueueEntry = {
@@ -15,6 +15,9 @@ export type QueueEntry = {
 };
 export type PlaybackState = {
   prepared_transitions?: boolean;
+  output_reconnect?: boolean;
+  track_level_reporting?: boolean;
+  track_level_preparation?: boolean;
   device_offline?: boolean;
   id: string; name: string; version: number;
   repeat_mode: 'off' | 'all' | 'one'; shuffled: boolean;
@@ -57,3 +60,17 @@ export const stateLabel: Record<PlaybackState['observed_state'], string> = {
   playing: '재생 중', paused: '일시정지', stopped: '정지', ended: '재생 끝',
   blocked: '기기에서 재생 허용 필요', error: '재생 오류',
 };
+
+export function playbackStatus({observed_state, reported_error}: PlaybackState): string {
+  if (observed_state === 'loading' && reported_error === 'track_level_pending') return '곡 음량 확인 중';
+  if (observed_state === 'error') {
+    switch (reported_error) {
+      case 'track_level_failed': return '곡 음량을 확인하지 못했습니다';
+      case 'network': return '재생 연결이 끊겼습니다';
+      case 'file_unavailable': return '음원 파일을 불러올 수 없습니다';
+      case 'decode': return '음원을 읽는 중 오류가 발생했습니다';
+      case 'media_unsupported': return '이 기기에서 재생할 수 없는 음원 형식입니다';
+    }
+  }
+  return stateLabel[observed_state];
+}

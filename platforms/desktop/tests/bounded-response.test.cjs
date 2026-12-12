@@ -56,8 +56,10 @@ test('success and Subsonic auth errors retain JSON status and total contracts',a
  const mock=t.mock.method(global,'fetch',async()=>Response.json({'subsonic-response':{status:'ok',song:{title:'음악 🎵'}}},{headers:{'x-total-count':'7'}}));
  const args=[{url:'https://fixture.invalid',username:'listener'},'fixture','getSong',{id:'one'}];
  const result=await subsonic.jsonRequest(...args);assert.equal(result.data.song.title,'음악 🎵');assert.equal(result.total,7);
- mock.mock.mockImplementation(async()=>Response.json({'subsonic-response':{status:'failed',error:{code:40,message:'denied'}}}));
- await assert.rejects(subsonic.jsonRequest(...args),error=>error.status===401&&error.message==='denied');
+ for(const [code,status] of [[40,401],[41,401],[44,401],[50,403],[70,400]]){
+  mock.mock.mockImplementation(async()=>Response.json({'subsonic-response':{status:'failed',error:{code,message:'denied'}}}));
+  await assert.rejects(subsonic.jsonRequest(...args),error=>error.status===status&&error.message==='denied');
+ }
  mock.mock.mockImplementation(async()=>new Response('invalid JSON'));
  await assert.rejects(subsonic.jsonRequest(...args),/올바르지 않습니다/);
 });

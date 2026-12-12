@@ -126,6 +126,7 @@ func artworkResizeUsing(parent context.Context, data []byte, size int, render ar
 	if width > maxPixels/height {
 		return nil, "", nil
 	}
+	large := mime == "image/jpeg" && width > artworkOriginalMaxPixels/height && artworkLargeJPEG(data, width, height)
 	lowres := 0
 	if mime == "image/jpeg" {
 		for candidate := 1; candidate <= 3; candidate++ {
@@ -141,9 +142,15 @@ func artworkResizeUsing(parent context.Context, data []byte, size int, render ar
 	}
 	w, h := artworkThumbnailSize(int(reducedWidth), int(reducedHeight), size)
 	orientation := artworkOrientation(data, mime)
-	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
+	deadline := 30 * time.Second
+	estimate := int64(reducedWidth*reducedHeight*8) + int64(size*size*12)
+	if large {
+		deadline = 12 * time.Second
+		estimate = artworkDecodeBudgetLimit // One large decode at a time.
+	}
+	ctx, cancel := context.WithTimeout(parent, deadline)
 	defer cancel()
-	release, err := artworkRendererBudget.reserve(ctx, int64(reducedWidth*reducedHeight*8)+int64(size*size*12))
+	release, err := artworkRendererBudget.reserve(ctx, estimate)
 	if err != nil {
 		return nil, "", err
 	}
@@ -226,6 +233,18 @@ func artworkRenderProcess(ctx context.Context, cancel context.CancelFunc, binary
 	if mime == "image/jpeg" && lowres > 0 {
 		args = append(args, "-lowres", strconv.Itoa(lowres))
 	}
+	limit := ""
+	if mime == "image/jpeg" && artworkSupportedLargeJPEG(input) {
+		var err error
+		limit, err = artworkJPEGProcessLimit()
+		if err != nil {
+			return nil, err
+		}
+		if lowres == 0 {
+			return nil, errArtworkDecode
+		}
+		args = append(args, "-xerror", "-err_detect", "explode", "-max_error_rate", "0", "-f", "mjpeg")
+	}
 	args = append(args, "-i", "pipe:0")
 	filter := fmt.Sprintf("scale=%d:%d:flags=lanczos,format=bgra", width, height)
 	switch orientation {
@@ -256,6 +275,10 @@ func artworkRenderProcess(ctx context.Context, cancel context.CancelFunc, binary
 		args = append(args, "-vf", filter)
 	}
 	args = append(args, "-frames:v", "1", "-an", "-sn", "-dn", "-c:v", "libwebp", "-quality", "82", "-compression_level", "3", "-pix_fmt", "bgra", "-threads", "1", "-f", "webp", "pipe:1")
+	if limit != "" {
+		args = append([]string{"--as=536870912", "--cpu=8", "--", binary}, args...)
+		binary = limit
+	}
 	command := exec.CommandContext(ctx, binary, args...)
 	transcodeProcess(command, nil)
 	command.Stdin = bytes.NewReader(input)

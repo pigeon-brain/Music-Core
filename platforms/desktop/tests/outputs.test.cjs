@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {pipewireContext,pulseContext}=require('../outputs.cjs');
+const {pipewireContext,pulseContext,publicOutput,privateGainOutput}=require('../outputs.cjs');
 const node=(id,props,format)=>({id,type:'PipeWire:Interface:Node',info:{props,params:{Format:format?[format]:[]}}});
 const sink=node(20,{'media.class':'Audio/Sink','node.name':'usb','device.id':5,'node.description':'Test DAC'},{format:'S24LE',rate:48000,channels:2});
 const stream=node(40,{'media.class':'Stream/Output/Audio','application.process.id':'123'});
@@ -32,4 +32,22 @@ test('PulseAudio duplicate streams to one sink are supported; multiple sinks sta
   const input=sink=>({sink,properties:{'application.process.id':'123'}});
   assert.equal(pulseContext(sinks,[input(1),input(1)],[123]).route_verified,true);
   assert.equal(pulseContext(sinks,[input(1),input(2)],[123]).route_verified,false);
+});
+test('verified local profiles distinguish equal labels and never appear in Core telemetry',()=>{
+  const a=node(20,{'media.class':'Audio/Sink','node.name':'synthetic.endpoint.a','node.description':'Same name'});
+  const b=node(21,{'media.class':'Audio/Sink','node.name':'synthetic.endpoint.b','node.description':'Same name'});
+  const first=pipewireContext([a,b,stream,link(40,20)],[123]);
+  const second=pipewireContext([a,b,stream,link(40,21)],[123]);
+  const firstProfile=privateGainOutput(first),secondProfile=privateGainOutput(second);
+  assert.match(firstProfile.id,/^[a-f0-9]{32}$/);
+  assert.notEqual(firstProfile.id,secondProfile.id);
+  assert.equal(firstProfile.name,secondProfile.name);
+  const pulse=pulseContext([{index:1,name:'synthetic.endpoint.a',description:'Same name'}],[{sink:1,properties:{'application.process.id':'123'}}],[123]);
+  assert.deepEqual(privateGainOutput(pulse),firstProfile);
+  assert.equal(privateGainOutput({...first,route_verified:false}),null);
+  assert.equal(privateGainOutput(pipewireContext([a,b,stream,link(40,20),link(40,21)],[123])),null);
+  const telemetry=JSON.stringify(publicOutput(first));
+  assert.ok(!telemetry.includes(firstProfile.id));
+  assert.ok(!telemetry.includes('gain_output'));
+  assert.ok(!telemetry.includes('synthetic.endpoint.a'));
 });

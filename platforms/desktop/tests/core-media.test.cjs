@@ -44,6 +44,27 @@ test('embedded Core changing its loopback port preserves originals without shari
  assert.equal(await media.ticket({...first,id:'different-engine'},'fixture',s.sha256,s.bytes),null);
  assert.equal(await media.ticket(first,'different-identity',s.sha256,s.bytes),null);
 });
+test('targeted pruning removes only the acknowledged revision in the selected account',async t=>{
+ const media=await setup(t),a=spec(Buffer.from('old')),b=spec(Buffer.from('keep'));
+ for(const [user,revision,bytes] of [['fixture',a,'old'],['fixture',b,'keep'],['other',a,'old']]){
+  await media.download(item,user,revision,1024,{fetch:async()=>new Response(bytes)});
+ }
+ const partial=user=>media.file(media.scope(item,user),b.sha256)+'.aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.partial';
+ await fs.writeFile(partial('fixture'),'interrupted');
+ await fs.writeFile(partial('other'),'interrupted');
+ assert.deepEqual(await media.prune(item,'fixture',[a.sha256]),[a.sha256]);
+ assert.deepEqual(await media.prune(item,'fixture',[a.sha256]),[a.sha256]);
+ assert.equal(await media.ticket(item,'fixture',a.sha256),null);
+ assert.ok(await media.ticket(item,'fixture',b.sha256));
+ assert.ok(await media.ticket(item,'other',a.sha256));
+ await assert.rejects(fs.stat(partial('fixture')),{code:'ENOENT'});
+ assert.equal(await fs.readFile(partial('other'),'utf8'),'interrupted');
+ await fs.writeFile(partial('fixture'),'interrupted');
+ const c=spec(Buffer.from('new'));
+ await media.download(item,'fixture',c,1024,{fetch:async()=>new Response('new')});
+ await assert.rejects(fs.stat(partial('fixture')),{code:'ENOENT'});
+ assert.ok(await media.ticket(item,'fixture',b.sha256));
+});
 test('repairing a corrupt original verifies new bytes before replacement and counts quota once',async t=>{
  const media=await setup(t),b=Buffer.from('complete original'),s=spec(b),net={fetch:async()=>new Response(b)};
  await media.download(item,'fixture',s,b.length,net);
@@ -55,4 +76,59 @@ test('repairing a corrupt original verifies new bytes before replacement and cou
   assert.deepEqual(await media.download(item,'fixture',s,b.length,net),{bytes:b.length,sha256:s.sha256});
   assert.ok(await media.ticket(item,'fixture',s.sha256,s.bytes));
  }
+});
+
+test('retry treats a verified-cache corruption as a miss while regular playback still rejects it',async t=>{
+ const media=await setup(t),bytes=Buffer.from('verified original'),s=spec(bytes);
+ let requests=0;
+ const net={fetch:async()=>{requests++;return new Response(bytes);}};
+ await media.download(item,'fixture',s,1024,net);
+ const file=media.file(media.scope(item,'fixture'),s.sha256);
+ await fs.writeFile(file,Buffer.alloc(bytes.length,4));
+ await assert.rejects(media.ticket(item,'fixture',s.sha256,s.bytes),{code:'MUSIC_MEDIA_CORRUPT'});
+ assert.equal(await media.ticket(item,'fixture',s.sha256,s.bytes,true),null);
+ await media.download(item,'fixture',s,1024,net);
+ assert.ok(await media.ticket(item,'fixture',s.sha256,s.bytes,true));
+ assert.equal(requests,2);
+ await fs.unlink(file);const target=file+'.target';await fs.writeFile(target,bytes);await fs.symlink(target,file);
+ await assert.rejects(media.ticket(item,'fixture',s.sha256,s.bytes,true),/경로/);
+});
+
+test('an interrupted Core revision resumes after reopening and publishes only the validated original',async t=>{
+ const media=await setup(t),bytes=Buffer.from('immutable original'),s=spec(bytes),prefix=5;
+ const revision={'X-Content-SHA256':s.sha256};
+ await assert.rejects(media.download(item,'fixture',s,1024,{fetch:async()=>new Response(bytes.subarray(0,prefix),{headers:revision})}),/중단/);
+ assert.equal(await media.ticket(item,'fixture',s.sha256,s.bytes),null);
+ const reopened=new CoreMedia(path.dirname(media.root));
+ const part=media.file(media.scope(item,'fixture'),s.sha256)+'.resume';
+ assert.deepEqual(await fs.readFile(part),bytes.subarray(0,prefix));
+ const range='bytes '+prefix+'-'+(bytes.length-1)+'/'+bytes.length;
+ await assert.rejects(reopened.download(item,'fixture',s,1024,{fetch:async()=>new Response(bytes.subarray(prefix),{
+  status:206,headers:{...revision,'Content-Range':'bytes 0-1/2'}
+ })}),/범위/);
+ assert.deepEqual(await fs.readFile(part),bytes.subarray(0,prefix));
+ await reopened.download(item,'fixture',s,1024,{fetch:async(_url,init)=>{
+  assert.equal(init.headers.get('Range'),'bytes='+prefix+'-');
+  return new Response(bytes.subarray(prefix),{status:206,headers:{...revision,'Content-Range':range}});
+ }});
+ assert.ok(await reopened.ticket(item,'fixture',s.sha256,s.bytes));
+ assert.equal(await reopened.ticket(item,'other',s.sha256,s.bytes),null);
+ await assert.rejects(fs.stat(part),{code:'ENOENT'});
+});
+
+test('staged Core bytes are discarded on cancellation or replaced when the server returns a full response',async t=>{
+ const media=await setup(t),bytes=Buffer.from('complete original'),s=spec(bytes);
+ const revision={'X-Content-SHA256':s.sha256};
+ const interrupt=()=>assert.rejects(media.download(item,'fixture',s,1024,{fetch:async()=>new Response(bytes.subarray(0,4),{headers:revision})}),/중단/);
+ const part=media.file(media.scope(item,'fixture'),s.sha256)+'.resume';
+ await interrupt();
+ await media.trim(item,'fixture',[s.sha256]);assert.equal((await fs.stat(part)).size,4);
+ await media.prune(item,'fixture',[s.sha256]);await assert.rejects(fs.stat(part),{code:'ENOENT'});
+ await interrupt();
+ await media.download(item,'fixture',s,1024,{fetch:async(_url,init)=>{
+  assert.equal(init.headers.get('Range'),'bytes=4-');
+  return new Response(bytes,{headers:revision});
+ }});
+ assert.ok(await media.ticket(item,'fixture',s.sha256,s.bytes));
+ await assert.rejects(fs.stat(part),{code:'ENOENT'});
 });

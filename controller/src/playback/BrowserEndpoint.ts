@@ -1,11 +1,13 @@
-import {queueHint} from './types';
+import {queueHint, type CommandResult} from './types';
 import type { Action, Api, ClaimResult, PlaybackState, ReportResult } from './types';
 import {browserContext, qualityContextKey, streamProfileKey, type StreamContext, type StreamDecision} from './streamQuality';
 import {PreparedTransition,type PreparedNext} from './preparedTransition';
 import {continuityFor} from './coreContinuity';
+import {readAutoVolume,trackLevelMultiplier} from './autoVolume';
+import {isDirectConnection} from '../connectionBridge';
 
 type Lease = { token: string; generation: number; deadline: number; sequence: number; session: string };
-type Failure = 'autoplay' | 'media_unsupported' | 'network' | 'file_unavailable' | 'decode' | 'unknown';
+type Failure = 'autoplay' | 'media_unsupported' | 'network' | 'file_unavailable' | 'decode' | 'unknown' | 'track_level_failed';
 export type PlaybackTicket={url:string;entry_id:string;playback_id:string;stream?:StreamDecision;quality_version?:number};
 
 /** Only browser-specific audio belongs here; queue and session decisions belong to Core. */
@@ -18,6 +20,7 @@ export class BrowserEndpoint {
   private appliedRevision = -1;
   private appliedSeek = -1;
   private loadedKey = '';
+  private awaitingPlay = false;
   private streamOffset = 0;
   private converted = false;
   private qualityKey = '';
@@ -45,13 +48,18 @@ export class BrowserEndpoint {
   private returnTicket:PlaybackTicket|null=null;
   private networkLost=false;
   private detaching=false;
+  private interrupted:{state:PlaybackState;position:number;paused:boolean}|null=null;
+  private reconnecting=false;
   private timer: ReturnType<typeof setInterval>;
   private watchdog: ReturnType<typeof setInterval>;
   private listeners: Array<[string, EventListener]> = [];
+  private trackLevelKey: string | null = null;
+  private levelRequest: AbortController | null = null;
 
   constructor(private audio: HTMLAudioElement, private api: Api, readonly clientId: string,
     private ingest: (state: PlaybackState) => void, private refresh: () => Promise<void>,
-    private onError: (message: string) => void, private onPause: () => void,private sleepBlocked:()=>boolean=()=>false) {
+    private onError: (message: string) => void, private onPause: () => void,private sleepBlocked:()=>boolean=()=>false,
+    private setTrackLevel:(multiplier:number|null)=>void=()=>{}) {
     this.listen('ended', () => void this.report());
     this.listen('playing', () => {
       this.failure = null;
@@ -81,15 +89,24 @@ export class BrowserEndpoint {
       void this.prepareNext();
     },1000);
     this.watchdog = setInterval(() => {
-      if (this.lease && performance.now() >= this.lease.deadline) {
-        const state=this.state,position=this.streamOffset+(Number.isFinite(this.audio.currentTime)?this.audio.currentTime:0);
-        const canContinue=this.networkLost&&state&&this.loadedKey&&this.appliedSeek===state.seek_revision&&!this.localCommand&&!this.next?.request;
-        const playing=state?.desired_state==='playing'&&!this.audio.paused&&!this.sleepBlocked()||state?.desired_state==='playing'&&this.failure==='network'&&!this.sleepBlocked();
-        this.stop();
-        if(canContinue&&continuityFor(this.api)) {void this.continueSaved(state,position,playing);return;}
-        this.onError('출력 연결이 만료되어 이 브라우저의 재생을 멈췄습니다. 연결을 확인하고 여기서 다시 재생하세요.');
-      }
+      if (this.lease && performance.now() >= this.lease.deadline) this.expireOutput(this.state);
     }, 500);
+  }
+
+  private expireOutput(state:PlaybackState|null) {
+    const position=this.streamOffset+(Number.isFinite(this.audio.currentTime)?this.audio.currentTime:0);
+    const canContinue=this.networkLost&&state&&!state.device_offline&&this.loadedKey===`${this.lease?.generation}:${state.playback_id}`&&
+      this.appliedSeek===state.seek_revision&&!this.localCommand&&!this.next?.request&&!this.audio.ended&&state.desired_state!=='stopped'&&!isDirectConnection();
+    const playing=state?.desired_state==='playing'&&(!this.audio.paused||this.failure==='network')&&!this.sleepBlocked();
+    this.stop();
+    if(canContinue){
+      const duration=Number(state.current?.track.metadata.duration)||Infinity;
+      const cursor=Math.max(0,Math.min(duration,position));
+      if(state.output_reconnect)this.interrupted={state,position:cursor,paused:!playing};
+      if(!readAutoVolume()&&continuityFor(this.api)){void this.continueSaved(state,cursor,playing);return;}
+      if(this.interrupted)return;
+    }
+    this.onError('출력 연결이 만료되어 이 브라우저의 재생을 멈췄습니다. 연결을 확인하고 여기서 다시 재생하세요.');
   }
 
   private listen(name: string, handler: EventListener) {
@@ -104,16 +121,17 @@ export class BrowserEndpoint {
   }
 
   position() {
-    if(!this.owns() || !this.loadedKey || this.appliedSeek !== this.state?.seek_revision)return null;
+    if(!this.owns() || this.loadedKey!==`${this.lease?.generation}:${this.state?.playback_id}` || this.appliedSeek !== this.state?.seek_revision)return null;
     return this.streamOffset + (Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0);
   }
 
-  acceptClaim(result: ClaimResult, requestStarted: number,ticket?:PlaybackTicket) {
+  acceptClaim(result: ClaimResult, requestStarted: number,ticket?:PlaybackTicket,awaitingPlay=false) {
     this.stop();
     if (!result.lease_token || result.lease_seconds <= 0) throw new Error('출력 연결이 만료됐습니다. 다시 연결하세요.');
     this.lease = { token: result.lease_token, generation: result.session.output.generation,
       deadline: requestStarted + result.lease_seconds * 1000, sequence: 0, session: result.session.id };
     this.returnTicket=ticket??null;
+    this.awaitingPlay=awaitingPlay;
     this.update(result.session);
   }
 
@@ -126,7 +144,11 @@ export class BrowserEndpoint {
       this.discardNext();
     }
     if (!this.owns()) {
-      if (this.lease) this.stop();
+      if (this.lease) {
+        const sameOutput=state.id===previous?.id && state.output.id===this.clientId && state.output.generation===this.lease.generation;
+        if(sameOutput && this.networkLost && state.transport_revision===previous.transport_revision)this.expireOutput(previous);
+        else this.stop();
+      }
       return;
     }
     if(this.localCommand)return;
@@ -135,11 +157,94 @@ export class BrowserEndpoint {
     if (state.transport_revision === this.targetRevision && quality === this.targetQuality) return;
     this.targetQuality = quality;
     this.targetRevision = state.transport_revision;
+    this.levelRequest?.abort();
     const generation = ++this.generation;
     void this.apply(state, generation);
   }
 
   private valid(generation: number) { return generation === this.generation && this.owns(); }
+
+  private levelKey(state:PlaybackState) {
+    return JSON.stringify([state.id,state.playback_id,state.current?.track.id]);
+  }
+
+  private async prepareTrackLevel(state:PlaybackState,generation:number) {
+    const key=this.levelKey(state);
+    if(this.trackLevelKey===key)return true;
+    this.pauseAudio();
+    if(!readAutoVolume()||isDirectConnection()){
+      this.setTrackLevel(null);
+      this.trackLevelKey=key;
+      return true;
+    }
+    const track=state.current?.track;
+    if(!track)return false;
+    const request=new AbortController();
+    this.levelRequest=request;
+    this.preparing={generation,position:state.desired_position};
+    this.appliedRevision=state.transport_revision;
+    void this.report();
+    try{
+      const result=await this.api<{multiplier:number}>(`/assets/${encodeURIComponent(track.id)}/track-level`,'GET',undefined,{signal:request.signal});
+      if(!this.valid(generation))return false;
+      request.signal.throwIfAborted();
+      const multiplier=trackLevelMultiplier(result.multiplier);
+      this.setTrackLevel(multiplier);
+      this.trackLevelKey=key;
+      return true;
+    }catch(error){
+      if(this.valid(generation) && !request.signal.aborted){
+        this.preparing=null;
+        this.failure='track_level_failed';
+        const status=(error as {status?:number}).status;
+        const transient=error instanceof TypeError || (status!==undefined && [408,429,500,502,503,504].includes(status));
+        if(transient)this.scheduleRecovery();
+        if(!state.track_level_reporting && this.recoveryTimer===null)this.onError('곡의 음량을 확인하지 못해 재생을 멈췄습니다. 서버 연결을 확인하고 다시 시도하세요.');
+        void this.report();
+      }
+      return false;
+    }finally{
+      if(this.levelRequest===request)this.levelRequest=null;
+    }
+  }
+
+  async reconnectOutput() {
+    const recovery=this.interrupted;
+    if(!recovery||this.detaching||this.reconnecting||this.disposed||this.lease)return;
+    this.reconnecting=true;
+    const base=recovery.state,session=`/playback/sessions/${encodeURIComponent(base.id)}`;
+    const unchanged=()=>this.interrupted===recovery&&!this.disposed&&!this.lease&&this.state?.id===base.id;
+    let claim:ClaimResult|undefined;
+    try {
+      const fresh=await this.api<PlaybackState>(session);
+      if(!unchanged())return;
+      if(!fresh.output_reconnect||fresh.output.connected||fresh.output.id!==this.clientId||
+        fresh.version!==base.version||fresh.queue_version!==base.queue_version||fresh.playback_id!==base.playback_id||
+        fresh.current_entry_id!==base.current_entry_id||fresh.transport_revision!==base.transport_revision||
+        fresh.output.generation!==base.output.generation) {this.interrupted=null;return;}
+      const paused=recovery.paused||this.sleepBlocked();
+      const started=performance.now();
+      claim=await this.api<ClaimResult>(session+'/output/claim','POST',{
+        command_id:crypto.randomUUID(),expected_version:fresh.version,client_id:this.clientId,
+        label:fresh.output.label||'Music Core',reconnect:{position:recovery.position,paused}});
+      if(unchanged()&&claim.lease_token&&!paused&&this.sleepBlocked()){
+        const parked=await this.api<CommandResult>(session+'/commands','POST',{
+          command_id:crypto.randomUUID(),expected_version:claim.session.version,action:'pause'});
+        claim={...claim,session:parked.session};
+      }
+      if(!unchanged())return;
+      this.ingest(claim.session);
+      this.acceptClaim(claim,started);
+      claim=undefined;
+    } catch(error) {
+      const status=(error as {status?:number}).status;
+      if(unchanged() && status && status<500 && status!==408 && status!==429)this.interrupted=null;
+    } finally {
+      if(claim?.lease_token)await this.api(session+'/commands','POST',{
+        command_id:crypto.randomUUID(),expected_version:claim.session.version,action:'release_output'}).catch(()=>{});
+      this.reconnecting=false;
+    }
+  }
 
   private async continueSaved(state:PlaybackState,position:number,playing:boolean) {
     const continuity=continuityFor(this.api),generation=this.generation;
@@ -147,7 +252,10 @@ export class BrowserEndpoint {
     try {
       const result=await continuity?.detach(state,position,playing);
       if(this.disposed||generation!==this.generation){continuity?.cancelDetach();return;}
-      if(!result){this.onError('연결이 끊겼고 이 곡의 확인된 저장 파일이 없습니다. 연결 후 다시 재생하세요.');return;}
+      if(!result){
+        if(!this.interrupted)this.onError('연결이 끊겼고 이 곡의 확인된 저장 파일이 없습니다. 연결 후 다시 재생하세요.');
+        return;
+      }
       result.session.desired_state=this.sleepBlocked()?'paused':result.session.desired_state;
       this.ingest(result.session);this.acceptClaim(result,performance.now());
     } catch {if(!this.disposed&&generation===this.generation)this.onError('저장 파일을 확인하지 못했습니다. 저장 공간과 보관 상태를 확인하세요.');}
@@ -160,20 +268,27 @@ export class BrowserEndpoint {
 
   private async prepareNext() {
     const state=this.state,lease=this.lease;
-    if(!state||!lease||!this.owns()||!state.prepared_transitions||this.converted||this.failure||this.preparing||
+    const warmLevel=readAutoVolume()&&!isDirectConnection();
+    if(!state||!lease||!this.owns()||!state.prepared_transitions||
+      (warmLevel ? !state.track_level_preparation : this.converted)||this.failure||this.preparing||
       this.localCommand||this.sleepBlocked()||state.desired_state!=='playing'||this.audio.paused||this.audio.ended||
       this.appliedSeek!==state.seek_revision||this.next||this.nextAbort||this.transitioning)return;
     const duration=Number(state.current?.track.metadata.duration)||this.audio.duration;
-    if(!Number.isFinite(duration)||duration<=0||duration-this.audio.currentTime>60)return;
+    if(!Number.isFinite(duration)||duration<=0||duration-this.streamOffset-this.audio.currentTime>60)return;
     const key=`${lease.generation}:${state.version}:${state.transport_revision}:${state.playback_id}:${this.targetQuality}`;
     if(this.nextAttempt===key&&performance.now()<this.nextRetryAt)return;
     this.nextAttempt=key;this.nextRetryAt=performance.now()+10000;
     const abort=new AbortController();this.nextAbort=abort;
     const started=performance.now(),generation=this.generation;
     try {
-      const value=await this.api<{next:PreparedNext|null}>(`/playback/sessions/${state.id}/output/prepare-next`,'POST',
-        {generation:lease.generation,lease_token:lease.token,expected_version:state.version},{signal:abort.signal});
-      if(abort.signal.aborted||!this.valid(generation)||this.localCommand||this.sleepBlocked()||!value.next||!this.state)return;
+      const value=await this.api<{next:PreparedNext|null;track_level_accepted?:boolean}>(`/playback/sessions/${state.id}/output/prepare-next`,'POST',
+        {generation:lease.generation,lease_token:lease.token,expected_version:state.version,...(warmLevel&&{track_level_only:true})},{signal:abort.signal});
+      if(abort.signal.aborted||!this.valid(generation)||this.localCommand||this.sleepBlocked()||!this.state)return;
+      if(warmLevel){
+        if(value.track_level_accepted)this.nextRetryAt=Infinity;
+        return;
+      }
+      if(!value.next)return;
       const candidate=new PreparedTransition(value.next,lease.generation,started);
       if(candidate.valid(this.state)&&value.next.url.startsWith('/api/media/')&&!value.next.url.includes('://'))this.next=candidate;
     } catch(error) {
@@ -221,25 +336,29 @@ export class BrowserEndpoint {
   }
 
   private scheduleRecovery() {
-    if(this.recoveryTimer!==null||this.failure!=='network'||this.state?.desired_state!=='playing'||
+    const failure=this.failure;
+    if(this.recoveryTimer!==null||(failure!=='network'&&failure!=='track_level_failed')||this.state?.desired_state!=='playing'||
       !this.owns()||this.localCommand||this.sleepBlocked()||this.recoveryAttempts>=3)return;
-    if(this.loadedKey&&this.appliedSeek===this.state.seek_revision)this.recoveryPosition=this.streamOffset+(Number.isFinite(this.audio.currentTime)?this.audio.currentTime:0);
-    else if(this.recoveryPosition===null)this.recoveryPosition=this.state.desired_position;
+    if(failure==='network'){
+      this.recoveryPosition=this.position()??this.recoveryPosition??this.state.desired_position;
+    }
     const generation=this.generation;
     const delay=[1000,2000,4000][this.recoveryAttempts++];
     this.recoveryTimer=setTimeout(()=>{
       this.recoveryTimer=null;
-      if(!this.valid(generation)||this.failure!=='network'||this.localCommand||this.sleepBlocked()||this.state?.desired_state!=='playing')return;
-      this.retryReload=true;
+      if(!this.valid(generation)||this.failure!==failure||this.localCommand||this.sleepBlocked()||this.state?.desired_state!=='playing')return;
+      this.retryReload=failure==='network';
       this.targetRevision=-1;
       this.update(this.state);
     },delay);
   }
 
   beginCommand(id:string, action:Action) {
+    this.interrupted=null;
     if(this.detaching){++this.generation;continuityFor(this.api)?.cancelDetach();}
     if(!this.owns() || !['pause','stop','next','previous','select','replace','clear','release_output'].includes(action))return;
     this.localCommand=id;
+    this.levelRequest?.abort();
     this.discardNext();this.preparedTicket=null;
     this.resetRecovery();
     ++this.generation; // An older ticket/metadata callback cannot undo this click.
@@ -280,6 +399,12 @@ export class BrowserEndpoint {
     const lease = this.lease;
     if (!lease) return;
     try {
+      if (this.awaitingPlay && state.desired_state !== 'playing') {
+        this.appliedRevision = state.transport_revision;
+        void this.report();
+        return;
+      }
+      this.awaitingPlay=false;
       if (!state.current) {
         this.pauseAudio();
         this.audio.removeAttribute('src');
@@ -290,7 +415,12 @@ export class BrowserEndpoint {
         return;
       }
       const key = `${lease.generation}:${state.playback_id}`;
+      const retryFailedStream=this.loadedKey===key && this.failure!==null && this.appliedSeek!==state.seek_revision;
+      if(retryFailedStream){this.preparedTicket=null;this.returnTicket=null;}
       this.failure = null;
+      if(state.desired_state==='playing'&&!this.sleepBlocked()){
+        if(!await this.prepareTrackLevel(state,generation)||!this.valid(generation))return;
+      }
       const context=browserContext();
       const contextKey=qualityContextKey(context,this.policyContext);
       let qualityChanged=this.qualityKey!==this.targetQuality;
@@ -313,7 +443,7 @@ export class BrowserEndpoint {
           if(context.route_verified || !this.policyContext)this.policyContext=context;
         }
       }
-      const reload=this.retryReload || this.loadedKey!==key || !!this.audio.error || qualityChanged || (this.converted && this.appliedSeek!==state.seek_revision);
+      const reload=this.retryReload || retryFailedStream || this.loadedKey!==key || !!this.audio.error || qualityChanged || (this.converted && this.appliedSeek!==state.seek_revision);
       if (reload) {
         const position=this.retryReload&&this.recoveryPosition!==null ? this.recoveryPosition :
           this.loadedKey===key && this.appliedSeek===state.seek_revision ? this.streamOffset + (this.audio.currentTime || 0) : state.desired_position;
@@ -379,6 +509,7 @@ export class BrowserEndpoint {
   async allowAudio() {
     if(this.localCommand)return;
     if (!this.owns() || this.state?.desired_state !== 'playing') throw new Error('먼저 이 브라우저를 출력으로 연결하고 재생을 요청하세요.');
+    if(this.trackLevelKey!==this.levelKey(this.state)||this.preparing)throw new Error('곡 재생 준비가 끝난 뒤 다시 시도하세요.');
     try {
       await this.audio.play();
       this.failure = null;
@@ -404,12 +535,15 @@ export class BrowserEndpoint {
       preparing ? 'loading' :
       this.audio.ended && state.desired_state === 'playing' && !this.sleepBlocked() ? 'ended' :
       this.retryReload ? 'loading' : this.audio.paused ? 'paused' : this.audio.readyState < 3 ? 'loading' : 'playing';
+    const checkingLevel=observed==='loading' && ((preparing && this.levelRequest) || this.failure==='track_level_failed');
+    const reason = checkingLevel ? state.track_level_reporting ? 'track_level_pending' : null
+      : !state.track_level_reporting && this.failure==='track_level_failed' ? 'file_unavailable' : this.failure;
     try {
       const response = await this.api<ReportResult>(`/playback/sessions/${state.id}/output/report?known_version=${state.version}&${queueHint(state)}`, 'POST', {
         generation: lease.generation, lease_token: lease.token, sequence: ++lease.sequence,
         transport_revision: this.appliedRevision, entry_id: state.current_entry_id,
         state: observed, position: Math.min(Number(state.current?.track.metadata.duration) || Infinity,
-          preparing?.position ?? this.streamOffset + (Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0)), error: this.failure,
+          preparing?.position ?? this.position() ?? state.desired_position), error: reason,
         context:browserContext(),
       });
       if (this.disposed || this.lease !== lease) return;
@@ -429,6 +563,8 @@ export class BrowserEndpoint {
   }
 
   stop() {
+    this.interrupted=null;
+    this.levelRequest?.abort();this.levelRequest=null;this.trackLevelKey=null;
     this.discardNext();this.preparedTicket=null;this.returnTicket=null;this.nextAttempt='';this.nextRetryAt=0;
     this.resetRecovery();
     this.preparing=null;
@@ -438,6 +574,7 @@ export class BrowserEndpoint {
     ++this.generation;
     this.targetRevision = this.appliedRevision = this.appliedSeek = -1;
     this.loadedKey = '';
+    this.awaitingPlay = false;
     this.streamOffset=0;this.converted=false;this.qualityKey=this.targetQuality='';
     this.policyContext=undefined;this.profileKey='original';
     this.failure = null;

@@ -391,6 +391,49 @@ CREATE TEMP TABLE playlists(id varchar PRIMARY KEY,owner_id varchar,name varchar
 			t.Fatal("pool unusable after canceled preview")
 		}
 	})
+	t.Run("audiomuse_direct_core_ids_without_provider_mappings", func(t *testing.T) {
+		for _, revoke := range []bool{false, true} {
+			reset()
+			exec("DELETE FROM provider_mappings")
+			directCalls := 0
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				directCalls++
+				if r.URL.Path != "/api/similar_tracks" || r.URL.Query().Get("item_id") != seedID ||
+					r.URL.Query().Get("server") != "synthetic-core" {
+					t.Error("direct provider did not receive the Core asset ID and server")
+				}
+				if revoke {
+					exec("UPDATE api_tokens SET revoked=true")
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = io.WriteString(w, `[{"item_id":"b","distance":0.25},{"item_id":"p","distance":0.01}]`)
+			}))
+			provider, err := newAudioMuseProvider(upstream.URL, "synthetic-audiomuse-token", "synthetic-core")
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.discovery = &discoveryRuntime{provider: provider, coreIDs: true}
+			status, result := request(http.MethodPost, authorization, "application/json", body(false))
+			provider.close()
+			upstream.Close()
+			if directCalls != 1 {
+				t.Fatal("direct provider was not called exactly once")
+			}
+			if revoke {
+				if status != 401 {
+					t.Fatal("direct provider bypassed renewed authentication", status)
+				}
+				continue
+			}
+			if status != 200 || playbackInteger(result["selected"]) != 1 {
+				t.Fatal("direct preview failed", status, result)
+			}
+			items := result["items"].([]any)
+			if items[0].(map[string]any)["track"].(map[string]any)["id"] != "b" {
+				t.Fatal("direct provider exposed an inaccessible candidate")
+			}
+		}
+	})
 	if trap.calls.Load() != 0 {
 		t.Fatal("owned Preview HTTP or provider failure reached compatibility proxy")
 	}

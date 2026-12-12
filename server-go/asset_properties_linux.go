@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -46,16 +47,25 @@ func propertyWindowsRootSnapshot(root, snapshot string) (string, error) {
 		if !matches {
 			continue
 		}
-		relative := "."
-		if len(parts) > len(prefix) {
-			relative = strings.Join(parts[len(prefix):], "/")
+		sourceParts := originalPosixParts(originalMountUnescape(source[1]))
+		mountRoot := originalPosixParts(originalMountUnescape(fields[3]))
+		if len(sourceParts) < 3 || sourceParts[0] != "//" || len(mountRoot) == 0 || mountRoot[0] != "/" {
+			continue
 		}
-		value := strings.TrimRight(originalMountUnescape(source[1]), "/") + "/" + relative
+		// mountinfo describes a bind mount's root within the share. A source
+		// may already include that prefix when mounted via a UNC subdirectory.
+		sharePath, bindPath := sourceParts[3:], mountRoot[1:]
+		if len(bindPath) >= len(sharePath) && slices.Equal(bindPath[:len(sharePath)], sharePath) {
+			sharePath = bindPath
+		} else {
+			sharePath = append(sharePath, bindPath...)
+		}
+		value := "//" + strings.Join(append(append(sourceParts[1:3:3], sharePath...), parts[len(prefix):]...), "/")
 		if len(prefix) > depth || len(prefix) == depth && value > best {
 			depth, best = len(prefix), value
 		}
 	}
-	return strings.ReplaceAll(strings.TrimRight(best, "/."), "/", "\\"), nil
+	return strings.ReplaceAll(best, "/", "\\"), nil
 }
 
 func propertyWindowsRoot(ctx context.Context, root string) (string, error) {

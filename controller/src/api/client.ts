@@ -4,6 +4,7 @@ export type CoreApiOptions = {
   token?: () => string;
   transport?: typeof fetch;
   timeoutMs?: number;
+  displayQueueMetadata?: boolean;
 };
 
 export class CoreApiError extends Error {
@@ -14,6 +15,9 @@ export class CoreApiError extends Error {
     this.status = status;
   }
 }
+
+// Current/session mutations can return an entire queue. Non-Core providers use their own transport.
+const playbackSnapshot = /^\/playback\/(?:current|sessions\/[^/?]+(?:\/(?:commands|autodj|output\/(?:claim|report|transition)))?)(?:\?|$)/;
 
 export function createCoreApi(options: CoreApiOptions = {}) {
   const base = (options.baseUrl || "").replace(/\/$/, "");
@@ -34,10 +38,13 @@ export function createCoreApi(options: CoreApiOptions = {}) {
     const timeout = setTimeout(() => {
       rejectAbort(new Error('서버 응답 시간이 초과됐습니다. 연결을 확인하세요.'));
       controller.abort();
-    }, options.timeoutMs ?? (path.startsWith('/imports/')?120000:path.startsWith('/source-playlists/')||path.startsWith('/sources')?45000:path==='/discovery/preview'?45000:path.startsWith('/browse/artists/')&&path.endsWith('/resolve')?120000:path.startsWith('/browse/artists/')&&path.endsWith('/info')?25000:12000));
+    }, options.timeoutMs ?? (path.endsWith('/track-level')?35000:path.startsWith('/imports/')?120000:path.startsWith('/source-playlists/')||path.startsWith('/sources')?45000:path==='/discovery/preview'?45000:path.startsWith('/browse/artists/')&&path.endsWith('/resolve')?120000:path.startsWith('/browse/artists/')&&path.endsWith('/info')?25000:12000));
     try {
       return await Promise.race([cancelled, (async () => {
-        const response = await transport(`${base}/api${path}`, {
+        const requestsQueue = playbackSnapshot.test(path) || method === "POST" && path === "/playback/sessions";
+        const query = options.displayQueueMetadata && requestsQueue
+          ? `${path.includes("?") ? "&" : "?"}queue_metadata=display` : "";
+        const response = await transport(`${base}/api${path}${query}`, {
           method,
           signal: controller.signal,
           redirect: "error",

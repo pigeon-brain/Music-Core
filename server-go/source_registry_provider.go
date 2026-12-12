@@ -20,6 +20,7 @@ import (
 	"regexp"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"time"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -28,7 +29,16 @@ import (
 const sourceRegistryResponseLimit = 8 << 20
 
 func sourceRegistryFailure(kind string) error {
-	return &coreHTTPError{400, "Navidrome 연결 실패 (" + kind + ")"}
+	code := scanInvalidFormat
+	switch kind {
+	case "ReadTimeout", "ConnectTimeout":
+		code = scanTimeout
+	case "ConnectError", "ReadError":
+		code = scanConnection
+	case "HTTPStatusError":
+		code = scanInternal
+	}
+	return scanCategorize(code, &coreHTTPError{400, "Navidrome 연결 실패 (" + kind + ")"})
 }
 
 // Only read-only registry, scan and source-playlist requests use this path. Credentials stay
@@ -69,7 +79,7 @@ func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, b
 		if owned.Err() != nil {
 			return nil, owned.Err()
 		}
-		return nil, &coreHTTPError{400, "추천 요청 대기 시간이 끝났습니다."}
+		return nil, scanCategorize(scanTimeout, &coreHTTPError{400, "추천 요청 대기 시간이 끝났습니다."})
 	}
 	var random [12]byte
 	if _, err := rand.Read(random[:]); err != nil {
@@ -85,7 +95,7 @@ func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, b
 		form[key] = append([]string(nil), values...)
 	}
 	u, parseErr := url.Parse(base)
-	if parseErr != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") {
+	if parseErr != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || strings.Contains(base, "#") || (u.Scheme != "http" && u.Scheme != "https") {
 		return nil, sourceRegistryFailure("InvalidURL")
 	}
 	r, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(base, "/")+"/rest/"+method+".view", strings.NewReader(form.Encode()))
@@ -111,7 +121,7 @@ func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, b
 			return sourceRegistryFailure("ReadTimeout")
 		}
 		if ctx.Err() != nil {
-			return &coreHTTPError{400, "추천 요청 대기 시간이 끝났습니다."}
+			return scanCategorize(scanTimeout, &coreHTTPError{400, "추천 요청 대기 시간이 끝났습니다."})
 		}
 		return sourceRegistryFailure(kind)
 	}
@@ -130,7 +140,20 @@ func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, b
 	}
 	defer response.Body.Close()
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		return nil, failure("HTTPStatusError")
+		err := failure("HTTPStatusError")
+		if scanFailureCodeOf(err) == scanInternal {
+			switch response.StatusCode {
+			case http.StatusUnauthorized:
+				err = scanCategorize(scanAuthentication, err)
+			case http.StatusForbidden:
+				err = scanCategorize(scanPermission, err)
+			case http.StatusRequestTimeout, http.StatusGatewayTimeout:
+				err = scanCategorize(scanTimeout, err)
+			case http.StatusBadGateway, http.StatusServiceUnavailable:
+				err = scanCategorize(scanConnection, err)
+			}
+		}
+		return nil, err
 	}
 	// Runtime's shared download transport uses longer timeouts. Each probe owns
 	// its cancellation timer, including blocked reads on a reused connection.
@@ -159,9 +182,9 @@ func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, b
 	}
 	if err != nil {
 		if errors.Is(err, errSourceRegistrySize) {
-			return nil, &coreHTTPError{400, "추천 응답 크기 한도를 초과했습니다."}
+			return nil, scanCategorize(scanInvalidFormat, &coreHTTPError{400, "추천 응답 크기 한도를 초과했습니다."})
 		}
-		return nil, failure("DecodingError")
+		return nil, failure(sourceRegistryReadFailure(err, "DecodingError"))
 	}
 	if decoder != nil {
 		defer decoder.Close()
@@ -172,15 +195,29 @@ func sourceRegistryRead(parent context.Context, runtime *remoteSourcesRuntime, b
 		return nil, failure("ReadError")
 	}
 	if errors.Is(err, errSourceRegistrySize) || len(raw) > sourceRegistryResponseLimit {
-		return nil, &coreHTTPError{400, "추천 응답 크기 한도를 초과했습니다."}
+		return nil, scanCategorize(scanInvalidFormat, &coreHTTPError{400, "추천 응답 크기 한도를 초과했습니다."})
 	}
 	if err != nil {
 		if decoder != nil {
-			return nil, failure("DecodingError")
+			return nil, failure(sourceRegistryReadFailure(err, "DecodingError"))
 		}
-		return nil, failure("RemoteProtocolError")
+		return nil, failure(sourceRegistryReadFailure(err, "RemoteProtocolError"))
 	}
 	return sourceRegistryDecode(raw)
+}
+
+func sourceRegistryReadFailure(err error, fallback string) string {
+	var network net.Error
+	var operation *net.OpError
+	switch {
+	case errors.As(err, &network) && network.Timeout():
+		return "ReadTimeout"
+	case errors.As(err, &operation), errors.Is(err, syscall.ECONNRESET), errors.Is(err, syscall.ECONNABORTED),
+		errors.Is(err, net.ErrClosed):
+		return "ReadError"
+	default:
+		return fallback
+	}
 }
 
 type sourceRegistryReader struct {
@@ -269,7 +306,7 @@ func sourceRegistryJSONBytes(raw []byte) ([]byte, error) {
 			}
 		}
 		if r >= 0xd800 && r <= 0xdfff {
-			return nil, &coreHTTPError{400, "Navidrome 응답의 Unicode 형식을 지원하지 않습니다."}
+			return nil, scanCategorize(scanInvalidFormat, &coreHTTPError{400, "Navidrome 응답의 Unicode 형식을 지원하지 않습니다."})
 		}
 		if r < 0 || r > utf8.MaxRune {
 			return nil, sourceRegistryFailure("UnicodeDecodeError")
@@ -291,7 +328,7 @@ func sourceRegistryDecode(raw []byte) (map[string]any, error) {
 		return nil, sourceRegistryFailure("JSONDecodeError")
 	}
 	if !documentJSONUnicode(raw) {
-		return nil, &coreHTTPError{400, "Navidrome 응답의 Unicode 형식을 지원하지 않습니다."}
+		return nil, scanCategorize(scanInvalidFormat, &coreHTTPError{400, "Navidrome 응답의 Unicode 형식을 지원하지 않습니다."})
 	}
 	envelope, ok := value.(map[string]any)
 	if !ok {
@@ -303,20 +340,29 @@ func sourceRegistryDecode(raw []byte) (map[string]any, error) {
 	}
 	root, ok := rawRoot.(map[string]any)
 	if !ok {
-		return nil, &coreHTTPError{400, "Navidrome 응답 형식이 올바르지 않습니다."}
+		return nil, scanCategorize(scanInvalidFormat, &coreHTTPError{400, "Navidrome 응답 형식이 올바르지 않습니다."})
 	}
 	if root["status"] != "ok" {
 		code := "unknown"
 		if value, exists := root["error"]; exists {
 			failure, ok := value.(map[string]any)
 			if !ok {
-				return nil, &coreHTTPError{500, "Internal Server Error"}
+				return nil, scanCategorize(scanInvalidFormat, &coreHTTPError{500, "Internal Server Error"})
 			}
 			if number, ok := failure["code"].(json.Number); ok && sourceRegistrySafeCode.MatchString(string(number)) {
 				code = string(number)
 			}
 		}
-		return nil, &coreHTTPError{400, "Navidrome API 오류 (" + code + ")"}
+		category := scanInternal
+		switch code {
+		case "40", "41":
+			category = scanAuthentication
+		case "50":
+			category = scanPermission
+		case "10", "20", "30", "unknown":
+			category = scanInvalidFormat
+		}
+		return nil, scanCategorize(category, &coreHTTPError{400, "Navidrome API 오류 (" + code + ")"})
 	}
 	return root, nil
 }

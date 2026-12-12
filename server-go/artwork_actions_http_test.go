@@ -11,6 +11,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image"
+	"image/jpeg"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -37,9 +39,10 @@ type artworkActionHTTPResult struct {
 }
 
 func TestArtworkActionsPostgres(t *testing.T) {
-	dsn, binary := os.Getenv("MUSIC_GO_REMOTE_MEDIA_TEST_DSN"), os.Getenv("MUSIC_GO_ARTWORK_NATIVE_WORKER")
-	if dsn == "" || binary == "" {
-		t.Skip("requires disposable PostgreSQL and native worker")
+	dsn, worker := os.Getenv("MUSIC_GO_REMOTE_MEDIA_TEST_DSN"), os.Getenv("MUSIC_GO_ARTWORK_NATIVE_WORKER")
+	ffmpeg := os.Getenv("MUSIC_GO_ARTWORK_TEST_FFMPEG")
+	if dsn == "" || worker == "" && ffmpeg == "" {
+		t.Skip("requires disposable PostgreSQL and an artwork renderer")
 	}
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil || !strings.HasPrefix(cfg.ConnConfig.Database, "musiccore_go_probe_") {
@@ -64,6 +67,7 @@ func TestArtworkActionsPostgres(t *testing.T) {
 	exec(`CREATE SCHEMA ` + schema)
 	defer pool.Exec(context.Background(), `DROP SCHEMA `+schema+` CASCADE`)
 	exec(strings.ReplaceAll(strings.ReplaceAll(artworkStorageFixtureSQL, "CREATE TEMP TABLE", "CREATE TABLE"), " ON COMMIT PRESERVE ROWS", ""))
+	exec(`ALTER TABLE libraries ADD COLUMN catalog_revision bigint NOT NULL DEFAULT 1`)
 	asset, parent := artworkLocalFixture(t, true, []byte("synthetic audio"))
 	const id = "synthetic-action-local"
 	const remote = "synthetic-action-remote"
@@ -93,7 +97,13 @@ func TestArtworkActionsPostgres(t *testing.T) {
 	defer backend.Close()
 	upstream, _ := url.Parse(backend.URL)
 	s := newServer(pool, "synthetic-action-admin", upstream)
-	s.artwork = newNativeArtworkRuntime("", 0, binary)
+	if worker != "" {
+		s.artwork = newNativeArtworkRuntime("", 0, worker)
+	} else {
+		s.artwork = newArtworkRuntime("", 0, func(ctx context.Context, data []byte, size int) ([]byte, string, error) {
+			return artworkResizeWithBinary(ctx, ffmpeg, data, size)
+		})
+	}
 	defer s.artwork.close()
 	native := s.artwork.render
 	var renderer atomic.Value
@@ -173,15 +183,21 @@ func TestArtworkActionsPostgres(t *testing.T) {
 		}
 		assert(request("PATCH", "artwork-state", id, token, map[string]any{"hidden": false, "expected_version": 0}), 409)
 	})
-	t.Run("native-upload-selected-file-reset", func(t *testing.T) {
+	t.Run("upload-original-thumbnails-selected-file-reset", func(t *testing.T) {
 		reset()
 		renderer.Store(func(ctx context.Context, data []byte, size int) ([]byte, string, error) {
 			if pool.Stat().AcquiredConns() != 0 {
-				return nil, "", errors.New("DB lease held during image conversion")
+				return nil, "", errors.New("DB lease held during image validation")
 			}
 			return native(ctx, data, size)
 		})
-		result := request("PUT", "artwork-override", id, token, put(0))
+		var upload bytes.Buffer
+		if err := jpeg.Encode(&upload, image.NewGray(image.Rect(0, 0, 3000, 3000)), nil); err != nil {
+			t.Fatal(err)
+		}
+		result := request("PUT", "artwork-override", id, token, map[string]any{
+			"expected_version": 0, "content_base64": base64.StdEncoding.EncodeToString(upload.Bytes()),
+		})
 		assert(result, 200)
 		if result.value["custom_artwork"] != true || result.value["hidden"] != false || result.value["version"] != float64(1) {
 			t.Fatal("upload contract")
@@ -191,20 +207,79 @@ func TestArtworkActionsPostgres(t *testing.T) {
 		if pool.QueryRow(ctx, `SELECT data,digest FROM artwork_overrides WHERE user_id='viewer' AND release_id='release'`).Scan(&data, &storedDigest) != nil {
 			t.Fatal("override missing")
 		}
-		hash := sha256.Sum256(data)
-		if artworkImageType(data) != "image/webp" || len(data) > 2<<20 || storedDigest != hex.EncodeToString(hash[:]) || bytes.Equal(data, raster) {
-			t.Fatal("stored derivative contract")
+		hash := sha256.Sum256(upload.Bytes())
+		if !bytes.Equal(data, upload.Bytes()) || storedDigest != hex.EncodeToString(hash[:]) {
+			t.Fatal("stored override changed the original bytes")
 		}
-		assert(request("GET", "artwork", id, token, nil), 200)
+		original := request("GET", "artwork?size=0", id, token, nil)
+		assert(original, 200)
+		if original.header.Get("Content-Type") != "image/jpeg" || !bytes.Equal(original.raw, upload.Bytes()) {
+			t.Fatal("original response did not preserve the 3000×3000 JPEG")
+		}
 		if s.artwork.bytes != 0 || len(s.artwork.items) != 0 {
 			t.Fatal("original response was cached")
 		}
+		var cover384 artworkActionHTTPResult
+		for _, size := range []int{384, 960} {
+			thumbnail := request("GET", fmt.Sprintf("artwork?size=%d", size), duplicate, token, nil)
+			assert(thumbnail, 200)
+			width, height, err := artworkWebPHeader(thumbnail.raw)
+			if err != nil || width != uint64(size) || height != uint64(size) || thumbnail.header.Get("Content-Type") != "image/webp" {
+				t.Fatalf("thumbnail %d dimensions/type incorrect: %d×%d, %v", size, width, height, err)
+			}
+			if size == 384 {
+				cover384 = thumbnail
+			}
+		}
+		var oversized bytes.Buffer
+		if err := jpeg.Encode(&oversized, largeJPEGTestImage{width: 13001, height: 2000}, nil); err != nil {
+			t.Fatal(err)
+		}
+		assert(request("PUT", "artwork-override", id, token, map[string]any{
+			"expected_version": 1, "content_base64": base64.StdEncoding.EncodeToString(oversized.Bytes()),
+		}), 413)
+		retained := request("GET", "artwork", id, token, nil)
+		assert(retained, 200)
+		if !bytes.Equal(retained.raw, upload.Bytes()) {
+			t.Fatal("oversized upload replaced the existing original")
+		}
 		result = request("PUT", "artwork-override", id, token, map[string]any{"expected_version": 1, "filename": "cover.png"})
 		assert(result, 200)
+		selected := request("GET", "artwork", id, token, nil)
+		assert(selected, 200)
+		if selected.header.Get("Content-Type") != "image/png" || !bytes.Equal(selected.raw, raster) {
+			t.Fatal("folder selection did not preserve its original PNG")
+		}
+		thumbnail := request("GET", "artwork?size=384", duplicate, token, nil)
+		assert(thumbnail, 200)
+		if thumbnail.header.Get("ETag") == cover384.header.Get("ETag") || bytes.Equal(thumbnail.raw, cover384.raw) {
+			t.Fatal("replacing the override returned the cached previous thumbnail")
+		}
 		result = request("PUT", "artwork-override", id, token, map[string]any{"expected_version": 2, "reset": true})
 		assert(result, 200)
 		if result.value["version"] != float64(3) || result.value["custom_artwork"] != false || count("artwork_overrides") != 0 {
 			t.Fatal("reset contract")
+		}
+	})
+	t.Run("large-baseline-jpeg-override-preserves-original", func(t *testing.T) {
+		reset()
+		var upload bytes.Buffer
+		if err := jpeg.Encode(&upload, largeJPEGTestImage{width: 4500, height: 4500}, nil); err != nil {
+			t.Fatal(err)
+		}
+		assert(request("PUT", "artwork-override", id, token, map[string]any{
+			"expected_version": 0, "content_base64": base64.StdEncoding.EncodeToString(upload.Bytes()),
+		}), 200)
+		original := request("GET", "artwork?size=0", id, token, nil)
+		assert(original, 200)
+		if original.header.Get("Content-Type") != "image/jpeg" || !bytes.Equal(original.raw, upload.Bytes()) {
+			t.Fatal("large baseline override did not preserve the original JPEG bytes")
+		}
+		thumbnail := request("GET", "artwork?size=384", id, token, nil)
+		assert(thumbnail, 200)
+		width, height, err := artworkWebPHeader(thumbnail.raw)
+		if err != nil || width != 384 || height != 384 || thumbnail.header.Get("Content-Type") != "image/webp" {
+			t.Fatalf("large baseline override thumbnail: %d×%d, %v", width, height, err)
 		}
 	})
 	t.Run("large-upload-and-missing-mount", func(t *testing.T) {

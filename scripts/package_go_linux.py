@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import zipfile
@@ -66,11 +67,30 @@ def copy_notice(source, target):
     if not files: raise ValueError('Missing dependency license: '+source.name)
     for p in files: shutil.copy2(p, target/p.name)
 
+def source_identity(ref, root):
+    env = dict(os.environ, GIT_NO_REPLACE_OBJECTS='1')
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=root, env=env, text=True).strip()
+
+    object_id = git('rev-parse', '--verify', '--end-of-options', ref+'^{}')
+    kind = git('cat-file', '-t', object_id)
+    if kind not in ('commit', 'tree'):
+        raise ValueError('Source must resolve to a Git commit or tree')
+    tree = git('rev-parse', '--verify', object_id+'^{tree}')
+    return {
+        'source_commit': object_id if kind == 'commit' else None,
+        'source_tree': tree,
+        'version': git('show', tree+':VERSION'),
+    }
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('go', 'bridge-source', 'taglib-source', 'utfcpp-source', 'output-dir'): parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--target', choices=('linux','windows'), default='linux')
     parser.add_argument('--ref', default='HEAD'); args = parser.parse_args()
+    identity = source_identity(args.ref, ROOT)
+    tree = identity['source_tree']
+    subprocess.run([sys.executable, str(ROOT/'scripts/check-publication.py'), '--ref', tree], cwd=ROOT, check=True)
     go = args.go.resolve(); output = args.output_dir.resolve()
     if digest(args.bridge_source) != BRIDGE_ARCHIVE_SHA or digest(args.taglib_source) != TAGLIB_ARCHIVE_SHA or digest(args.utfcpp_source) != UTFCPP_ARCHIVE_SHA:
         raise ValueError('Pinned metadata source checksum mismatch')
@@ -78,10 +98,10 @@ def main():
     env.update(GOTOOLCHAIN='local', GOWORK='off', GOPROXY='off', CGO_ENABLED='0', GOOS=args.target, GOARCH='amd64')
     version = subprocess.check_output([str(go), 'version'], env=env, text=True).strip()
     if 'go1.27.1 ' not in version: raise ValueError('Expected Go 1.27.1')
-    tree = subprocess.check_output(['git', 'rev-parse', args.ref+'^{tree}'], cwd=ROOT, text=True).strip()
     # Only product source, build recipes and notices; no repository-wide archive.
-    selectors = ['server-go', 'controller', 'platforms/desktop', 'platforms/android', 'platforms/musicbee', 'deploy/go-'+args.target, 'scripts/package_go_linux.py', 'scripts/package_desktop_go_candidate.py', 'scripts/export_desktop_sqlite.py', 'scripts/test_export_desktop_sqlite.py', 'core/scanner.py', 'docs/desktop-sqlite-transfer.ko.md', 'docs/desktop-go-package.ko.md', '.github/workflows/desktop-go-windows.yml', '.github/workflows/player-release-build.yml', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
-    snapshot = subprocess.check_output(['git', 'archive', '--format=tar', tree, '--', *selectors], cwd=ROOT)
+    selectors = ['server-go', 'controller', 'platforms/desktop', 'platforms/android', 'platforms/musicbee', 'deploy/go-'+args.target, 'deploy/audiomuse-revisions', 'docs/analysis-status.ko.md', 'scripts/package_go_linux.py', 'scripts/check-publication.py', 'scripts/package_desktop_go_candidate.py', 'scripts/export_desktop_sqlite.py', 'scripts/test_export_desktop_sqlite.py', 'core/scanner.py', 'docs/desktop-sqlite-transfer.ko.md', 'docs/desktop-go-package.ko.md', '.github/workflows/desktop-go-windows.yml', '.github/workflows/player-release-build.yml', 'LICENSE', 'THIRD_PARTY.md', 'VERSION']
+    snapshot = subprocess.check_output(['git', 'archive', '--format=tar', tree, '--', *selectors], cwd=ROOT,
+                                       env=dict(os.environ, GIT_NO_REPLACE_OBJECTS='1'))
     output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='.build-', dir=output) as tmp:
         work = Path(tmp); sources = work/'source'; source = sources/'MusicCore'
@@ -148,7 +168,7 @@ def main():
         if args.target=='linux': (runtime/launcher).chmod(0o755)
         source_name = 'music-core-go-'+tree[:12]+'-source.tar.gz'
         runtime_name = 'music-core-go-'+tree[:12]+'-'+args.target+'-amd64'+('.zip' if args.target=='windows' else '.tar.gz')
-        build = dict(source_tree=tree, go=version, target=args.target+'/amd64', controller_lock_sha256=digest(source/'controller/package-lock.json'),
+        build = dict(**identity, go=version, target=args.target+'/amd64', controller_lock_sha256=digest(source/'controller/package-lock.json'),
                      embedded_wasm_sha256=WASM_SHA, bridge_commit=BRIDGE, taglib_commit=TAGLIB, utfcpp_commit=UTFCPP,
                      source_archive=source_name, external_tools=['PostgreSQL','FFmpeg'], operating_replaced=False, release=False)
         (sources/'BUILD.json').write_text(json.dumps(build, indent=2)+'\n')

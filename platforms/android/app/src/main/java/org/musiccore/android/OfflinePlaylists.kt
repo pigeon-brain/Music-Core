@@ -151,8 +151,18 @@ class OfflinePlaylists(private val store:OfflineStore,private val db:SQLiteDatab
         db.execSQL("UPDATE playlist_drafts SET local_order=NULL WHERE plan_id=? AND dirty=0 AND operation IS NULL",arrayOf(plan))
     }
     fun remove(plan:String) {require(!pending(plan)) {"미전송 목록 변경을 동기화하거나 충돌을 해결한 뒤 보관을 해제하세요."};db.delete("playlist_drafts","plan_id=?",arrayOf(plan))}
-    fun summaries():JSONArray=db.rawQuery("SELECT plan_id,version,status,error,draft FROM playlist_drafts ORDER BY rowid",null).use {c->JSONArray().apply {while(c.moveToNext())put(JSONObject()
-        .put("plan_id",c.getString(0)).put("version",c.getInt(1)).put("status",c.getString(2)).put("kind",kind(JSONObject(c.getString(4)))).put("error",if(c.isNull(3)) JSONObject.NULL else c.getString(3)))}}
+    fun summaries(visit:(String,JSONArray)->Unit={_,_->}):JSONArray =
+        db.rawQuery("SELECT plan_id,version,status,error,draft FROM playlist_drafts ORDER BY rowid",null).use {c->
+            JSONArray().apply {
+                while(c.moveToNext()) {
+                    val plan=c.getString(0)
+                    val draft=JSONObject(c.getString(4))
+                    visit(plan,draft.getJSONArray("entries"))
+                    put(JSONObject().put("plan_id",plan).put("version",c.getInt(1)).put("status",c.getString(2))
+                        .put("kind",kind(draft)).put("error",if(c.isNull(3)) JSONObject.NULL else c.getString(3)))
+                }
+            }
+        }
     private fun knownIds():Set<String> = db.rawQuery("SELECT draft FROM playlist_drafts",null).use {c->buildSet {while(c.moveToNext()) {val entries=JSONObject(c.getString(0)).getJSONArray("entries");for(i in 0 until entries.length())add(entries.getString(i))}}}
     fun pinnedHashes():Set<String> = buildSet {
         for(batch in knownIds().toList().chunked(400)) db.rawQuery("SELECT hash FROM files WHERE asset_id IN (${batch.joinToString(","){"?"}})",batch.toTypedArray()).use {c->while(c.moveToNext())add(c.getString(0))}

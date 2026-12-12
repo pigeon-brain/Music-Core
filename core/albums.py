@@ -197,7 +197,10 @@ class AlbumCatalog:
                 members.setdefault(('id',aid),set()).add(rid)
                 members.setdefault(('name',name_key),set()).add(rid)
             if display:
-                groups[rid]['artists'].add(name);groups[rid]['artist_refs'][aid]=name
+                group = groups[rid]
+                group['artists'].add(name)
+                refs = group['artist_refs']
+                refs[aid] = min(refs.get(aid, name), name)
         # Disc metadata follows the same committed library revision as the
         # projection. Avoid scanning the page's files again on every request.
         discs = AlbumCatalog.disc_summaries(db, permitted, None)
@@ -205,7 +208,8 @@ class AlbumCatalog:
             g.update(discs.get(g['id'], {}))
             g['artists'] = sorted(g['artists'], key=normalize)
             g['genres'] = sorted(g['genres'], key=normalize)
-            g['artist_refs'] = [dict(id=aid, name=name) for aid, name in g['artist_refs'].items()]
+            g['artist_refs'] = [dict(id=aid, name=name) for aid, name in
+                                sorted(g['artist_refs'].items(), key=lambda item: (normalize(item[1]), str(item[0])))]
             g['library_ids'] = sorted(g['library_ids'])
             g['formats'] = sorted(g['formats'])
         return list(groups.values())

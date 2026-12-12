@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .media import resolve_asset
-from .artwork import artwork_for
+from .artwork import OriginalArtworkError, artwork_for
 from .lyrics import lyrics_for
 from .models import CoreUserState, FileAsset, Library, RemoteAsset, RemoteOriginal, RemoteSource
 from .remote_artwork import lyrics as remote_lyrics
@@ -57,7 +57,10 @@ def install_offline_routes(app, auth, session, accessible_asset, catalog_by_ids,
     def artwork(request: Request, asset_id: UUID, revision: str = Query(pattern=r'^[0-9a-f]{64}$'),
                 actor=Depends(auth), db=Depends(session)):
         asset, path = original(asset_id, revision, actor, db)
-        image = artwork_for(path) if path else remote_artwork.get(asset, db, 960)
+        try:
+            image = artwork_for(path) if path else remote_artwork.get(asset, db, 960)
+        except OriginalArtworkError as error:
+            raise HTTPException(error.status_code, str(error)) from None
         if image is None:
             return Response(status_code=204, headers={'Cache-Control': 'private, no-store'})
         data, mime = image
@@ -97,14 +100,21 @@ def install_offline_routes(app, auth, session, accessible_asset, catalog_by_ids,
                 raise HTTPException(404, '곡을 찾을 수 없습니다.')
             rows = [by_id[asset_id] for asset_id in ids]
         # Fetch bounded metadata in batches; large saved lists must not issue a query per song.
-        assets = {a.id: a for a in db.scalars(select(FileAsset).where(FileAsset.id.in_({r['id'] for r in rows})).options(
-            load_only(FileAsset.id, FileAsset.library_id, FileAsset.relative_path, FileAsset.status,
-                      FileAsset.size, FileAsset.mtime_ns, FileAsset.content_hash)))}
-        libraries = list(db.scalars(select(Library).where(Library.id.in_({a.library_id for a in assets.values()}))))
-        remote_rows = {r.asset_id:r for r in db.scalars(select(RemoteAsset).where(RemoteAsset.asset_id.in_(assets)))}
-        verified_rows = {r.asset_id:r for r in db.scalars(select(RemoteOriginal).where(RemoteOriginal.asset_id.in_(remote_rows)))}
-        source_rows = {s.library_id:s for s in db.scalars(select(RemoteSource).where(
-            RemoteSource.library_id.in_({r.source_id for r in remote_rows.values()})))}
+        asset_rows = db.execute(select(FileAsset, Library).join(Library, Library.id == FileAsset.library_id)
+            .where(FileAsset.id.in_({row['id'] for row in rows})).options(
+                load_only(FileAsset.id, FileAsset.library_id, FileAsset.relative_path, FileAsset.status,
+                          FileAsset.size, FileAsset.mtime_ns, FileAsset.content_hash),
+                load_only(Library.id, Library.root, Library.root_identity, Library.status))).all()
+        # Keep the joined libraries available to resolve_asset through the session identity map.
+        assets = {asset.id: asset for asset, _ in asset_rows}
+        remote_rows = {row.asset_id: row for row in db.scalars(
+            select(RemoteAsset).where(RemoteAsset.asset_id.in_(assets)))}
+        verified_rows, source_rows = {}, {}
+        if remote_rows:
+            verified_rows = {row.asset_id: row for row in db.scalars(
+                select(RemoteOriginal).where(RemoteOriginal.asset_id.in_(remote_rows)))}
+            source_rows = {row.library_id: row for row in db.scalars(select(RemoteSource).where(
+                RemoteSource.library_id.in_({remote.source_id for remote in remote_rows.values()})))}
         for source_row in source_rows.values():
             sources.adapter(source_row)
         states = {s.recording_id:s for s in db.scalars(select(CoreUserState).where(

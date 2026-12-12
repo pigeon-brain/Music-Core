@@ -7,7 +7,8 @@ import ListPagination from './ListPagination';
 import PlayerMenu from './playback/PlayerMenu';
 import type {Api} from './playback/types';
 import type {PlaybackClient} from './playback/usePlayback';
-import {display, duration, type Track} from './types';
+import {display, duration, type ScanJob, type Track} from './types';
+import {isActiveScan, scanStatusLabel} from './libraryStatus';
 import {FolderTreeCache, folderKey, folderPageSize, folderRequest, folderRoot, type FolderCrumb, type FolderEntry, type FolderLocation, type FolderResult} from './folderBrowserModel';
 import './folderBrowser.css';
 export type {FolderLocation} from './folderBrowserModel';
@@ -19,9 +20,10 @@ function updateTreeStatus(previous: Record<string, TreeStatus>, key: string, val
   return next;
 }
 type Props = {api: Api; reload: number; ready: () => void; playback: Pick<PlaybackClient, 'busy' | 'replace' | 'act'>;
-  openTrack: (track: Track) => void; location?: FolderLocation; onNavigate?: (location: FolderLocation) => void; onSettings?: () => void};
+  openTrack: (track: Track) => void; location?: FolderLocation; onNavigate?: (location: FolderLocation) => void; onSettings?: () => void;
+  onScanFolder?: (library: string, path: string) => void; scanJob?: ScanJob; scanBusy?: boolean};
 
-export default function FolderBrowser({api, reload, ready, playback, openTrack, location: controlled, onNavigate, onSettings}: Props) {
+export default function FolderBrowser({api, reload, ready, playback, openTrack, location: controlled, onNavigate, onSettings, onScanFolder, scanJob, scanBusy}: Props) {
   const [internal, setInternal] = useState<FolderLocation>(folderRoot);
   const location = controlled || internal, key = folderKey(location);
   const [pages, setPages] = useState({key, songs: 0, folders: 0});
@@ -187,6 +189,10 @@ export default function FolderBrowser({api, reload, ready, playback, openTrack, 
         {error && <div className="notice error" role="alert"><span>{error}</span><button onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
         {actionError && <p className="notice error" role="alert">{actionError}</p>}{actionNotice && <p className="folder-status" role="status">{actionNotice}</p>}
         {current && !error && <>
+          {onScanFolder && current.library_id && current.path && <div className="folder-section-heading">
+            <button type="button" disabled={loading || scanBusy || isActiveScan(scanJob)} onClick={() => onScanFolder(current.library_id!, current.path)}>이 폴더 스캔</button>
+            {scanJob?.progress.folder_path === current.path && <span role="status">{scanStatusLabel(scanJob.status)}{(scanJob.progress.message || scanJob.error) && ` · ${scanJob.progress.message || scanJob.error}`}</span>}
+          </div>}
           {!!current.folder_total && <section className="folder-direct-section" aria-label="현재 폴더의 하위 폴더">
             <div className="folder-section-heading"><h2>{current.library_id ? '폴더' : '음악 폴더'}</h2><span>{current.folder_total.toLocaleString()}개</span></div>
             <ul className="folder-direct-list">{current.folders.map(folder => <li key={folderKey(folder)}><button disabled={loading} onClick={() => navigate(folder,

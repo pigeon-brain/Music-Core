@@ -12,6 +12,31 @@ import (
 	"testing"
 )
 
+func TestLinuxRootIdentityDistinguishesSameNamedVolumes(t *testing.T) {
+	legacy := "the same mount source and root inode"
+	first := linuxRootIdentityWithFSID(legacy, [2]int32{123, 456})
+	if remounted := linuxRootIdentityWithFSID(legacy, [2]int32{123, 456}); remounted != first {
+		t.Fatal("the same filesystem identity did not survive remount")
+	}
+	if replacement := linuxRootIdentityWithFSID(legacy, [2]int32{123, 457}); replacement == first {
+		t.Fatal("the replacement filesystem matched the original")
+	}
+}
+
+func TestLinuxLibraryDiagnosisOffersVerificationForLegacyRegistration(t *testing.T) {
+	root, directory := scanIntegrationRoot(t)
+	legacy := originalTestIdentity(t, directory)
+	if legacy == root.identity {
+		t.Skip("filesystem does not provide a protected registration identity")
+	}
+	if state, verify := libraryRootStatus(directory, legacy); state != "accessible" || !verify {
+		t.Fatal("the original legacy registration should offer verification")
+	}
+	if state, verify := libraryRootStatus(directory, root.identity); state != "accessible" || verify {
+		t.Fatal("the verified registration should not require verification")
+	}
+}
+
 func originalTestIdentity(t *testing.T, root string) string {
 	t.Helper()
 	info, err := os.Stat(root)

@@ -38,8 +38,13 @@ func artworkImageType(data []byte) string {
 // particular Python/Pillow accepts JPEG without scan pixels and PNG without
 // IDAT pixels, provided its header parser reaches SOS/IDAT/IEND successfully.
 func validateOriginalArtwork(data []byte) error {
+	_, err := artworkOriginalResolution(data)
+	return err
+}
+
+func artworkOriginalResolution(data []byte) (uint64, error) {
 	if len(data) > artworkOriginalMaxBytes {
-		return &coreHTTPError{413, "원본 사진은 32MiB까지 지원합니다."}
+		return 0, &coreHTTPError{413, "원본 사진은 32MiB까지 지원합니다."}
 	}
 	var width, height uint64
 	var err error
@@ -54,12 +59,17 @@ func validateOriginalArtwork(data []byte) error {
 		err = errors.New("unsupported artwork raster")
 	}
 	if err != nil || width == 0 || height == 0 {
-		return &coreHTTPError{422, "원본 사진을 읽을 수 없습니다."}
+		return 0, &coreHTTPError{422, "원본 사진을 읽을 수 없습니다."}
 	}
 	if width > artworkOriginalMaxPixels/height {
-		return &coreHTTPError{413, "원본 사진은 2천만 픽셀까지 지원합니다."}
+		if !artworkLargeJPEG(data, width, height) {
+			return 0, &coreHTTPError{413, "원본 사진은 2천만 픽셀까지 지원합니다."}
+		}
+		if _, err := artworkJPEGProcessLimit(); err != nil {
+			return 0, err
+		}
 	}
-	return nil
+	return min(width, height), nil
 }
 
 func artworkJPEGHeader(data []byte) (uint64, uint64, error) {

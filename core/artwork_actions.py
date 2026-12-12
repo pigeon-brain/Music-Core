@@ -8,7 +8,8 @@ from sqlalchemy import update, select, func, cast, BigInteger, delete
 from sqlalchemy.exc import IntegrityError
 from .models import ArtworkState, ArtworkOverride, FileAsset, Library, ReleaseTrack, RemoteAsset
 from .media import resolve_asset
-from .artwork import folder_image, image_type
+from .artwork import OriginalArtworkError, folder_image, image_type, original_artwork
+from .album_groups import lock_album_library
 
 
 class ArtworkInput(BaseModel):
@@ -37,11 +38,22 @@ def windows_root(root):
     def decode(value):return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),value)
     matches=[]
     for line in Path('/proc/self/mountinfo').read_text().splitlines():
-        left,right=line.split(' - ',1);fields=right.split();mount=Path(decode(left.split()[4]))
-        if fields[0]=='cifs' and Path(root).is_relative_to(mount) and fields[1].startswith('//'):
-            matches.append((len(mount.parts),decode(fields[1]).rstrip('/')+'/'+Path(root).relative_to(mount).as_posix()))
-    if not matches:return ''
-    return max(matches)[1].rstrip('/.').replace('/','\\')
+        left, right = line.split(' - ', 1)
+        fields, source = left.split(), right.split()
+        mount = Path(decode(fields[4]))
+        if source[0] != 'cifs' or not Path(root).is_relative_to(mount) or not source[1].startswith('//'):
+            continue
+        smb = Path(decode(source[1])).parts
+        bind = Path(decode(fields[3])).parts
+        if len(smb) < 3 or smb[0] != '//' or not bind or bind[0] != '/':
+            continue
+        share_path, bind_path = smb[3:], bind[1:]
+        share_path = bind_path if bind_path[:len(share_path)] == share_path else share_path + bind_path
+        parts = smb[1:3] + share_path + Path(root).relative_to(mount).parts
+        matches.append((len(mount.parts), '//' + '/'.join(parts)))
+    if not matches:
+        return ''
+    return max(matches)[1].replace('/', '\\')
 
 
 def install_routes(app, auth, session, accessible_asset, thumbnails, catalog, catalog_query):
@@ -53,6 +65,15 @@ def install_routes(app, auth, session, accessible_asset, thumbnails, catalog, ca
         value = db.get(ArtworkState, (actor.user_id, release_id))
         return {'hidden': value.hidden if value else False, 'version': value.version if value else 0}
 
+    def locked_asset(db, actor, asset_id, library_id):
+        if not lock_album_library(db, library_id):
+            raise HTTPException(404, '곡을 찾을 수 없습니다.')
+        db.expire_all()
+        asset = accessible_asset(db, actor, asset_id)
+        if asset.library_id != library_id:
+            raise HTTPException(409, '저장소 목록이나 연결이 변경됐습니다. 다시 갱신하세요.')
+        return asset, db.get(ReleaseTrack, asset.release_track_id).release_id
+
     @app.get('/api/assets/{asset_id}/album-identity')
     def album_identity(asset_id: str, actor=Depends(auth), db=Depends(session)):
         return {'release_id': release(db,actor,asset_id)}
@@ -63,7 +84,11 @@ def install_routes(app, auth, session, accessible_asset, thumbnails, catalog, ca
 
     @app.patch('/api/assets/{asset_id}/artwork-state')
     def save_state(asset_id: str, body: ArtworkInput, actor=Depends(auth), db=Depends(session)):
-        rid = release(db, actor, asset_id)
+        asset = accessible_asset(db, actor, asset_id)
+        before = db.get(ReleaseTrack, asset.release_track_id).release_id
+        _, rid = locked_asset(db, actor, asset_id, asset.library_id)
+        if rid != before:
+            raise HTTPException(409, '저장소 목록이나 연결이 변경됐습니다. 다시 갱신하세요.')
         current = db.get(ArtworkState, (actor.user_id, rid))
         if (current.version if current else 0) != body.expected_version:
             raise HTTPException(409, '커버 설정이 바뀌었습니다. 메뉴를 다시 여세요.')
@@ -124,12 +149,13 @@ def install_routes(app, auth, session, accessible_asset, thumbnails, catalog, ca
     @app.put('/api/assets/{asset_id}/artwork-override')
     def assign_cover(asset_id: str, body: CoverInput, actor=Depends(auth), db=Depends(session)):
         asset=accessible_asset(db,actor,asset_id);rid=db.get(ReleaseTrack,asset.release_track_id).release_id
+        before = (rid, asset.relative_path, asset.size, asset.mtime_ns, asset.content_hash)
         state=db.get(ArtworkState,(actor.user_id,rid))
         if (state.version if state else 0)!=body.expected_version:
             raise HTTPException(409,'커버 설정이 변경됐습니다. 속성을 다시 여세요.')
         if sum((body.reset,body.filename is not None,body.content_base64 is not None))!=1:
             raise HTTPException(422,'이미지 파일 선택 또는 기본 커버 복원 중 하나를 선택하세요.')
-        converted=None
+        original=None
         if not body.reset:
             if body.filename is not None:
                 if db.get(RemoteAsset,asset_id):raise HTTPException(409,'외부 서버의 이미지 폴더는 열 수 없습니다. 사진 파일을 선택하세요.')
@@ -142,16 +168,29 @@ def install_routes(app, auth, session, accessible_asset, thumbnails, catalog, ca
                 except ValueError:raise HTTPException(422,'사진 데이터를 읽을 수 없습니다.') from None
                 if len(raw)>32*1024*1024:raise HTTPException(413,'사진은 32MiB까지 지원합니다.')
                 mime=image_type(raw);art=(raw,mime) if mime else None
-            converted=thumbnails.renderer(art,960)
-            if not converted or len(converted[0])>2*1024*1024:
-                raise HTTPException(422,'사진을 읽을 수 없습니다. JPEG는 1억 6천만, PNG·WebP는 2천만 픽셀까지 지원합니다.')
+            if art is None:
+                raise HTTPException(422,'원본 사진을 읽을 수 없습니다.')
+            try:
+                original_artwork(art)
+            except OriginalArtworkError as error:
+                raise HTTPException(error.status_code,str(error)) from None
+            if not thumbnails.renderer(art,960):
+                raise HTTPException(422,'원본 사진을 읽을 수 없습니다.')
+            original=art[0]
+        asset, rid = locked_asset(db, actor, asset_id, asset.library_id)
+        if rid != before[0] or (body.filename is not None and
+                (rid, asset.relative_path, asset.size, asset.mtime_ns, asset.content_hash) != before):
+            raise HTTPException(409, '저장소 목록이나 연결이 변경됐습니다. 다시 갱신하세요.')
+        state = db.get(ArtworkState, (actor.user_id, rid))
+        if (state.version if state else 0) != body.expected_version:
+            raise HTTPException(409, '커버 설정이 변경됐습니다. 속성을 다시 여세요.')
         if state is None:db.add(ArtworkState(user_id=actor.user_id,release_id=rid,hidden=False,version=1))
         else:
             changed=db.execute(update(ArtworkState).where(ArtworkState.user_id==actor.user_id,ArtworkState.release_id==rid,
                 ArtworkState.version==body.expected_version).values(hidden=False,version=body.expected_version+1))
             if changed.rowcount!=1:raise HTTPException(409,'다른 화면에서 커버 설정이 변경됐습니다.')
         if body.reset:db.execute(delete(ArtworkOverride).where(ArtworkOverride.user_id==actor.user_id,ArtworkOverride.release_id==rid))
-        else:db.merge(ArtworkOverride(user_id=actor.user_id,release_id=rid,data=converted[0],digest=hashlib.sha256(converted[0]).hexdigest()))
+        else:db.merge(ArtworkOverride(user_id=actor.user_id,release_id=rid,data=original,digest=hashlib.sha256(original).hexdigest()))
         try:db.commit()
         except IntegrityError:
             db.rollback();raise HTTPException(409,'다른 화면에서 커버 설정이 변경됐습니다.') from None

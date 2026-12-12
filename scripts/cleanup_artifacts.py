@@ -122,7 +122,7 @@ def published_download(path, release):
     if not report_path.is_file():
         return False
     report = json.loads(report_path.read_text('utf-8'))
-    if report.get('url') != f'https://github.com/kimwoo666/Music-Core/releases/tag/v{release}':
+    if report.get('url') != f'https://github.com/kimwoo666/Music-Core-Next/releases/tag/v{release}':
         return False
     if report.get('draft') or not (report.get('assets') or report.get('assetsVerified')):
         return False

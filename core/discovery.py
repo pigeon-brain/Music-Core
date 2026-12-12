@@ -6,12 +6,12 @@ from collections import Counter,deque
 from typing import Literal
 from uuid import UUID,uuid4
 
-from fastapi import Depends,HTTPException,Query
+from fastapi import Depends,HTTPException,Query,Request,Response
 from pydantic import BaseModel,ConfigDict,Field,model_validator
 from sqlalchemy import select,update,delete
 from sqlalchemy.exc import IntegrityError
 
-from .models import ListenEvent,MixRecipe,ProviderMapping
+from .models import ListenEvent,MixRecipe,ProviderMapping,now
 from .rules import Rule,evaluate,normalize,validate_tree
 from .sync import INSTANCE
 
@@ -215,6 +215,16 @@ def install_discovery_routes(app,service,auth,session):
     @app.post('/api/discovery/preview')
     def preview(body:Preview,actor=Depends(auth),db=Depends(session)):
         return service.preview(db,actor,body)
+
+    @app.get('/api/discovery/analysis-status')
+    def analysis_status(request: Request, response: Response, actor=Depends(auth)):
+        if not actor.admin:
+            raise HTTPException(403, '관리자 권한이 필요합니다.')
+        if request.url.query:
+            raise HTTPException(422, '분석 상태 조회는 쿼리 매개변수를 받지 않습니다.')
+        response.headers['Cache-Control'] = 'no-store'
+        return {'configured': False, 'provider': 'audiomuse', 'scope': 'engine',
+                'state': 'unavailable', 'reason': 'unsupported', 'checked_at': now()}
 
     @app.get('/api/mix/recipes')
     def recipes(actor=Depends(auth),db=Depends(session)):

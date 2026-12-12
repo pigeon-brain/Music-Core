@@ -70,3 +70,32 @@ func TestPlaybackOutputPythonInputs(t *testing.T) {
 		})
 	}
 }
+
+func TestPlaybackOutputTrackLevelReasons(t *testing.T) {
+	for _, item := range []struct{ state, reason string }{
+		{"loading", "track_level_pending"},
+		{"error", "track_level_failed"},
+	} {
+		t.Run(item.reason, func(t *testing.T) {
+			raw := []byte(`{"generation":1,"lease_token":"00000000000000000000000000000000","sequence":1,"transport_revision":1,"state":"` + item.state + `","position":0,"error":"` + item.reason + `"}`)
+			report, err := parsePlaybackOutputInput("report", raw)
+			if err != nil || report["error"] != item.reason {
+				t.Fatalf("expected report reason %q, got %v (%v)", item.reason, report["error"], err)
+			}
+			if issues := playbackHTTPModelIssues("report", report, []any{"body"}); len(issues) != 0 {
+				t.Fatalf("report schema rejected normalized report: %v", issues)
+			}
+		})
+	}
+}
+
+func TestPlaybackPrepareTrackLevelInput(t *testing.T) {
+	raw := []byte(`{"generation":1,"lease_token":"00000000000000000000000000000000","expected_version":1,"track_level_only":true}`)
+	body, err := parsePlaybackOutputInput("prepare", raw)
+	if err != nil || body["track_level_only"] != true {
+		t.Fatalf("prepare did not retain its track-level mode: %v (%v)", body, err)
+	}
+	if issues := playbackHTTPModelIssues("prepare", body, []any{"body"}); len(issues) != 0 {
+		t.Fatalf("prepare schema rejected track-level mode: %v", issues)
+	}
+}

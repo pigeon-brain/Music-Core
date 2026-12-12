@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"math/big"
 	"reflect"
 	"strings"
@@ -12,59 +13,16 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-var playbackArtistFields = map[string]bool{"artist": true, "album_artist": true, "composer": true, "artist_ids": true, "album_artist_ids": true, "composer_ids": true}
+var playbackArtistFields = [...]string{"artist", "album_artist", "composer", "artist_ids", "album_artist_ids", "composer_ids"}
 
-// Like artists.values_for, read only the assets being hydrated in batches of 500.
-func playbackArtistValues(ctx context.Context, tx pgx.Tx, assets map[string]playbackAsset) (map[string]map[string]any, error) {
-	ids := make([]string, 0, len(assets))
-	for id := range assets {
-		ids = append(ids, id)
-	}
-	result := map[string]map[string]any{}
-	for start := 0; start < len(ids); start += 500 {
-		end := start + 500
-		if end > len(ids) {
-			end = len(ids)
-		}
-		rows, err := tx.Query(ctx, `SELECT asset_id,"values" FROM artist_indexes WHERE asset_id=ANY($1::varchar[])`, ids[start:end])
-		if err != nil {
-			return nil, err
-		}
-		for rows.Next() {
-			var id string
-			var raw []byte
-			if err = rows.Scan(&id, &raw); err != nil {
-				break
-			}
-			var values map[string]any
-			if !documentJSONUnicode(raw) {
-				err = errPlaybackSessionUnsupported
-				break
-			}
-			if err = tracksDecode(raw, &values); err != nil {
-				break
-			}
-			if values == nil {
-				err = errPlaybackSessionUnsupported
-				break
-			}
-			selected := map[string]any{}
-			for key, value := range values {
-				if playbackArtistFields[key] {
-					selected[key] = value
-				}
-			}
-			result[id] = selected
-		}
-		if err == nil {
-			err = rows.Err()
-		}
-		rows.Close()
-		if err != nil {
-			return nil, err
-		}
-	}
-	return result, nil
+// The common Controller uses these fields in its queue, playback tools and
+// saved-audio fallback. Current-entry and legacy responses retain all metadata.
+var playbackQueueDisplayFields = [...]string{
+	"title", "artist", "artist_ids", "artist_credits", "album", "album_artist", "album_artist_ids",
+	"composer", "composer_ids", "genre", "year", "track_number", "disc_number", "duration",
+	"codec", "bitrate", "sample_rate", "bit_depth", "channels",
+	"replaygain_track_gain", "replaygain_track_peak", "replaygain_album_gain", "replaygain_album_peak",
+	"r128_track_gain", "r128_album_gain",
 }
 
 func playbackViewConnected(row map[string]any, now time.Time) bool {
@@ -190,62 +148,81 @@ func playbackViewUnchanged(row map[string]any, knownVersion, knownQueueVersion *
 	}
 	return knownVersion != nil && *knownVersion == playbackInteger(row["version"])
 }
-func viewPlaybackSession(ctx context.Context, tx pgx.Tx, actor principal, administrator bool, row map[string]any, knownVersion, knownQueueVersion *int64, quality map[string]any, now time.Time) (map[string]any, error) {
+
+func viewPlaybackSession(ctx context.Context, tx pgx.Tx, actor principal, administrator bool, row map[string]any, knownVersion, knownQueueVersion *int64, quality map[string]any, now time.Time, displayQueue bool) (map[string]any, error) {
 	queue, err := playbackQueue(row["queue"])
 	if err != nil {
 		return nil, err
 	}
+	currentAt := playbackIndex(queue, row["current_entry_id"])
+	var creditsFor string
+	if currentAt >= 0 {
+		creditsFor = queue[currentAt]["asset_id"].(string)
+	}
+	unchanged := playbackViewUnchanged(row, knownVersion, knownQueueVersion)
 	entries := queue
-	if playbackViewUnchanged(row, knownVersion, knownQueueVersion) {
-		entries = []map[string]any{}
-		if at := playbackIndex(queue, row["current_entry_id"]); at >= 0 {
-			entries = append(entries, queue[at])
+	if unchanged {
+		entries = nil
+		if currentAt >= 0 {
+			entries = queue[currentAt : currentAt+1]
 		}
 	}
-	assets, err := playbackLoadAssets(ctx, tx, actor, administrator, entries, false)
+	assets, err := playbackQueryAssets(ctx, tx, actor, administrator, entries, playbackAssetOptions{artistIndex: true, creditsFor: creditsFor, displayQueue: displayQueue})
 	if err != nil {
 		return nil, err
 	}
-	artists, err := playbackArtistValues(ctx, tx, assets)
-	if err != nil {
-		return nil, err
-	}
-	return playbackViewData(row, assets, artists, knownVersion, knownQueueVersion, quality, now)
+	return playbackViewData(row, queue, currentAt, assets, quality, now, unchanged, displayQueue)
 }
 
-// Pure response assembly preserves every queue occurrence field and raw tag.
-// Caller has already authorized the whole queue; condensed views load current only.
-func playbackViewData(row map[string]any, assets map[string]playbackAsset, artists map[string]map[string]any, knownVersion, knownQueueVersion *int64, quality map[string]any, now time.Time) (map[string]any, error) {
-	queue, err := playbackQueue(row["queue"])
-	if err != nil {
-		return nil, err
-	}
-	entryData := func(entry map[string]any) (map[string]any, error) {
+type playbackViewTrack struct {
+	Available bool           `json:"available"`
+	ID        string         `json:"id"`
+	LibraryID string         `json:"library_id"`
+	Metadata  map[string]any `json:"metadata"`
+}
+
+// The queue has already been validated and authorized, even on a version match.
+// HTTP serialization and playback events read this request-local snapshot.
+func playbackViewData(row map[string]any, queue []map[string]any, currentAt int, assets map[string]playbackAsset, quality map[string]any, now time.Time, unchanged, displayQueue bool) (map[string]any, error) {
+	entryData := func(entry map[string]any, current bool) (map[string]any, error) {
 		asset, ok := assets[entry["asset_id"].(string)]
 		if !ok {
 			return nil, &coreHTTPError{403, "이 세션의 음악에 접근할 권한이 없습니다."}
 		}
-		result := playbackClone(entry).(map[string]any)
-		metadata := playbackClone(asset.Metadata).(map[string]any)
-		for key, value := range artists[asset.ID] {
-			if playbackArtistFields[key] {
-				metadata[key] = playbackClone(value)
+		result := maps.Clone(entry)
+		metadata := asset.Metadata
+		if displayQueue && !current && !asset.displayOnly {
+			metadata = make(map[string]any)
+			for _, field := range playbackQueueDisplayFields {
+				if value, exists := asset.Metadata[field]; exists {
+					metadata[field] = value
+				}
 			}
+		} else if current && asset.Credits != nil {
+			metadata = maps.Clone(asset.Metadata)
+			metadata["artist_credits"] = asset.Credits
 		}
-		result["track"] = map[string]any{"id": asset.ID, "library_id": asset.LibraryID, "metadata": metadata, "available": asset.Available}
+		result["track"] = playbackViewTrack{Available: asset.Available, ID: asset.ID, LibraryID: asset.LibraryID, Metadata: metadata}
 		return result, nil
 	}
 	var current, publicQueue any
-	if at := playbackIndex(queue, row["current_entry_id"]); at >= 0 {
-		current, err = entryData(queue[at])
+	var active map[string]any
+	var err error
+	if currentAt >= 0 {
+		active, err = entryData(queue[currentAt], true)
 		if err != nil {
 			return nil, err
 		}
+		current = active
 	}
-	if !playbackViewUnchanged(row, knownVersion, knownQueueVersion) {
+	if !unchanged {
 		items := make([]map[string]any, len(queue))
 		for i, entry := range queue {
-			items[i], err = entryData(entry)
+			if i == currentAt {
+				items[i] = active
+				continue
+			}
+			items[i], err = entryData(entry, false)
 			if err != nil {
 				return nil, err
 			}
@@ -266,7 +243,7 @@ func playbackViewData(row map[string]any, assets map[string]playbackAsset, artis
 	if err != nil {
 		return nil, err
 	}
-	result := map[string]any{"prepared_transitions": true, "auto_dj": publicDJ, "queue": publicQueue, "queue_count": len(queue), "current": current,
+	result := map[string]any{"prepared_transitions": true, "output_reconnect": true, "track_level_reporting": true, "track_level_preparation": transcodeSupported, "auto_dj": publicDJ, "queue": publicQueue, "queue_count": len(queue), "current": current,
 		"observed_state": observed, "position": playbackPosition(row), "reported_sequence": row["report_sequence"], "reported_error": nil,
 		"server_time": float64(now.UnixNano()) / 1e9,
 		"output":      map[string]any{"id": row["output_id"], "label": row["output_label"], "generation": row["output_generation"], "connected": connected, "expires_at": row["lease_until"], "quality": playbackClone(quality)}}

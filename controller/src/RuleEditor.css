@@ -4,3 +4,5 @@
   font-size: 12px;
   line-height: 1.5;
 }
+
+.smart-starters{margin:16px 0}.smart-starters summary{cursor:pointer;min-height:44px;line-height:44px}.smart-starter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.smart-starter-list button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;gap:6px;padding:14px}.smart-starter-list span{line-height:1.5}

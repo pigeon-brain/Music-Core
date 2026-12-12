@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const bundle=await build({stdin:{contents:"export * from './src/playback/preferences';export * from './src/playback/ScreenAwake';export * from './src/playback/localQueue';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const {previousAction,readPlaybackPreferences,validatePlaybackPreferences,playbackDefaults,ScreenAwake,LocalQueue}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const bundle=await build({stdin:{contents:"export * from './src/playback/preferences';export * from './src/playback/ScreenAwake';export * from './src/playback/localQueue';export * from './src/playback/previousPresses';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
+const {previousAction,readPlaybackPreferences,validatePlaybackPreferences,playbackDefaults,ScreenAwake,LocalQueue,PreviousPresses}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 test('previous restarts at three seconds, second press goes back, disabled preference always changes item',()=>{
   assert.equal(previousAction(true,true,3),'seek');assert.equal(previousAction(true,true,0),'previous');assert.equal(previousAction(false,true,90),'previous');assert.equal(previousAction(true,false,90),'previous');
@@ -37,4 +37,28 @@ test('wake lease arriving after pause is released, and only active visible sourc
 });
 test('power-policy rejection does not create a retry loop',async()=>{
   let calls=0;const manager=new ScreenAwake(async()=>{calls++;throw Error('power saving');});manager.set(Symbol(),true);await turn();await turn();assert.equal(calls,1);assert.equal(manager.status,'unavailable');
+});
+
+test('three rapid previous presses restart once and then skip two items',async()=>{
+  const audio=new LocalQueue('queue');
+  audio.command('replace',{start_index:2},['a','b','c'].map(id=>({id,library_id:'l',metadata:{title:id},available:true})));
+  const gate=Promise.withResolvers(),presses=new PreviousPresses();
+  let operations=0;
+  const run=drain=>{operations++;return drain();};
+  const actions=[];
+  const click=()=>presses.press(run,async first=>{
+    const action=first?previousAction(true,true,25):'previous';
+    actions.push(action);
+    if(first)await gate.promise;
+    return audio.command(action,action==='seek'?{position:0}:undefined);
+  });
+  const first=click(),second=click(),third=click();
+  assert.equal(presses.active,true);
+  assert.equal(operations,1);
+  assert.deepEqual(actions,['seek']);
+  gate.resolve();
+  const results=await Promise.all([first,second,third]);
+  assert.deepEqual(actions,['seek','previous','previous']);
+  assert.ok(results.every(s=>s.current.asset_id==='a' && s.desired_state==='playing'));
+  assert.equal(presses.active,false);
 });

@@ -1,7 +1,7 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {FileActions}=require('../file-actions.cjs');
 test('original export streams into selected file and removes incomplete partials',async t=>{
- const base=path.resolve(__dirname,'../../../.local'),dir=await fs.mkdtemp(path.join(base,'file-share-test-'));t.after(async()=>{assert.equal(path.dirname(dir),base);await fs.rm(dir,{recursive:true,force:true});});
+ const base=await fs.realpath(os.tmpdir()),dir=await fs.mkdtemp(path.join(base,'musiccore-file-share-'));t.after(async()=>{assert.equal(path.dirname(dir),base);await fs.rm(dir,{recursive:true,force:true});});
  const target=path.join(dir,'song.flac'),files=new FileActions(dir,{dialog:{showSaveDialog:async()=>({canceled:false,filePath:target})}},null);
  assert.deepEqual(await files.share({id:'song',filename:'song.flac'},async()=>new Response(new Uint8Array([1,2,3]),{headers:{'Content-Length':'3'}})),{saved:true});assert.deepEqual([...await fs.readFile(target)],[1,2,3]);
  await assert.rejects(files.share({id:'song',filename:'song.flac'},async()=>new Response('short',{headers:{'Content-Length':'10'}})),/완료/);assert.deepEqual(await fs.readdir(dir),['song.flac']);assert.deepEqual([...await fs.readFile(target)],[1,2,3]);

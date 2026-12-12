@@ -24,8 +24,8 @@ try {
     await open('001');
     const panel=page.locator('.album-disc-popover'),rows=panel.locator('.album-disc-tracks li');
     await rows.first().waitFor();
-    const cover=await panel.locator('.album-disc-summary>.artwork').boundingBox();
-    assert.ok(cover.width >= (width < 760 ? 88 : 96));
+    const cover=await panel.locator('.album-preview-cover>.artwork').boundingBox();
+    assert.ok(cover.width >= (width <= 480 ? 56 : 60));
     const before=await panel.boundingBox();
     await page.evaluate(()=>{window.discDelay=550;window.discFrames=[];window.discObserve=true;
       const sample=()=>{if(!window.discObserve)return;const p=document.querySelector('.album-disc-popover'),b=p.getBoundingClientRect();
@@ -68,6 +68,21 @@ try {
     await page.screenshot({path:`../output/playwright/disc-popover-${width}.png`});
     await page.mouse.click(width-4,4); await panel.waitFor({state:'detached'});
     results.push({width,height,coverWidth:cover.width,frames:frames.length,emptyFrames:frames.filter(f=>f.rows===0).length,maxMovement:Math.max(...frames.map(f=>Math.abs(f.y-before.y))),cachedRevisit:true,errorRetainedRows:true,staleRequestIgnored:true});
+    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/now-playing-preview.html?disc-stack&missing-cover`);
+    if (width < 760) await page.getByRole('button',{name:'탐색 메뉴 열기',exact:true}).click();
+    await page.locator('.sidebar nav').getByRole('button',{name:'앨범',exact:true}).click();
+    await open('001');
+    const missing=panel.locator('.album-preview-cover>.artwork[data-artwork-status="absent"]');
+    await missing.locator('svg').waitFor();
+    for(const name of ['CD 1 65곡','CD 2 65곡']){
+      await panel.getByRole('tab',{name,exact:true}).click();
+      await page.waitForFunction(label=>document.querySelector('.album-disc-summary strong')?.textContent===label,name.slice(0,4));
+      const tile=await missing.boundingBox(),icon=await missing.locator('svg').boundingBox();
+      assert.ok(icon.width>=22 && icon.height>=22);
+      assert.ok(Math.abs(tile.x+tile.width/2-icon.x-icon.width/2)<1);
+      assert.ok(Math.abs(tile.y+tile.height/2-icon.y-icon.height/2)<1);
+      if(name.startsWith('CD 2'))assert.equal(await rows.first().locator('.album-disc-track-name').textContent(),'디스크 곡 66');
+    }
     await page.close();
   }
   assert.deepEqual(errors,[]);

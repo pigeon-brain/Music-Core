@@ -1,0 +1,21 @@
+import {createRoot} from 'react-dom/client';
+import AlbumCover from '../src/AlbumCover';
+import Artwork from '../src/Artwork';
+import type {Api} from '../src/playback/types';
+import '../src/style.css';
+import '../src/albumActions.css';
+const calls:Record<string,number>={};let recovered=false;
+const canvas=document.createElement('canvas');canvas.width=384;canvas.height=384;
+const context=canvas.getContext('2d')!;context.fillStyle='#7160b0';context.fillRect(0,0,384,384);context.fillStyle='#fff';context.font='48px sans-serif';context.fillText('Cover',110,208);
+const bytes=Uint8Array.from(atob(canvas.toDataURL().split(',')[1]),c=>c.charCodeAt(0));
+const original=window.fetch.bind(window);
+window.fetch=async(input,options)=>{
+ const url=String(input);if(!url.startsWith('/api/assets/'))return original(input,options);
+ const id=url.split('/')[3];calls[id]=(calls[id]||0)+1;
+ if(id==='absent')return new Response(null,{status:204});
+ if(!recovered)return new Response(null,{status:403});
+ return new Response(bytes,{headers:{'Content-Type':'image/png'}});
+};
+Object.assign(window,{artworkFailureTest:{calls,recover:()=>{recovered=true;}}});
+const api:Api=async<T,>()=>({} as T);
+createRoot(document.getElementById('root')!).render(<main style={{padding:24}}><section className="page-heading with-art"><AlbumCover api={api} assetId="denied" label="Test album"/><div><h1>Test album</h1><p>Artist · 16곡</p></div></section><div style={{display:'flex',gap:16}}><Artwork assetId="denied" className="failure-row"/><Artwork assetId="absent" className="failure-row"/></div><style>{'.failure-row{width:48px;height:48px}'}</style></main>);

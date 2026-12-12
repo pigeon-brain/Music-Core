@@ -1,4 +1,24 @@
-import type {Lyrics} from './TrackExtras';
+type TimedLine = {time: number; text: string};
+export type Lyrics = {source: string | null; synced: boolean; text: string; lines: TimedLine[]};
+
+function isTimedLine(value: unknown): value is TimedLine {
+  if (!value || typeof value !== 'object') return false;
+  const {time, text} = value as Partial<TimedLine>;
+  return typeof time === 'number' && Number.isFinite(time) && time >= 0 && typeof text === 'string';
+}
+
+export function decodeLyrics(value: unknown): Lyrics | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const {source, synced, text, lines} = value as Record<string, unknown>;
+  const label = typeof source === 'string' ? source : null;
+  if (synced === true && Array.isArray(lines)) {
+    const timed = lines.filter(isTimedLine);
+    if (timed.length) return {source: label, synced: true, text: typeof text === 'string' ? text : '', lines: timed};
+  }
+  if (typeof text !== 'string') return null;
+  if (synced === true && !text.trim() && (!Array.isArray(lines) || lines.length)) return null;
+  return {source: label, synced: false, text, lines: []};
+}
 
 export type LyricParagraph = {time?: number; text: string};
 export function lyricParagraphs(value: Lyrics): LyricParagraph[] {

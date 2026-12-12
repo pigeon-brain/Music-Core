@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 class PlaybackToolsTest {
     @Test fun actualMedia3SpeedAndTimerCancellation() {
         val context=RuntimeEnvironment.getApplication();val player=ExoPlayer.Builder(context).build();var stops=0
-        val tools=PlaybackTools(context,player){stops++}
+        val tools=PlaybackTools(context,player,PlaybackRoute(context)){stops++}
         try {
             tools.update(JSONObject().put("speed",1.5));assertEquals(1.5f,player.playbackParameters.speed);assertEquals(1f,player.playbackParameters.pitch)
             assertThrows(IllegalArgumentException::class.java){tools.update(JSONObject().put("speed",.75).put("minutes",181))};assertEquals(1.5f,player.playbackParameters.speed)
@@ -33,7 +33,9 @@ class PlaybackToolsTest {
         val player=Proxy.newProxyInstance(ExoPlayer::class.java.classLoader,arrayOf(ExoPlayer::class.java)){_,method,args->when(method.name){
             "setPlaybackSpeed"->{parameters=PlaybackParameters(args!![0] as Float);null}
             "getPlaybackParameters"->parameters
+            "getCurrentMediaItem"->null
             "getMediaMetadata"->androidx.media3.common.MediaMetadata.EMPTY
+            "getShuffleModeEnabled"->false
             "getAudioSessionId"->0
             "setVolume"->null
             "isPlaying"->true
@@ -43,7 +45,8 @@ class PlaybackToolsTest {
             "pause"->null
             else->error(method.name)
         }} as ExoPlayer
-        val tools=PlaybackTools(RuntimeEnvironment.getApplication(),player){stops++}
+        val context=RuntimeEnvironment.getApplication()
+        val tools=PlaybackTools(context,player,PlaybackRoute(context)){stops++}
         try {
             tools.update(JSONObject().put("minutes",.001).put("finishTrack",true));shadowOf(Looper.getMainLooper()).idleFor(100,TimeUnit.MILLISECONDS)
             assertTrue(pauseAtEnd);assertEquals(0,stops);assertTrue(tools.snapshot().getBoolean("waiting"))

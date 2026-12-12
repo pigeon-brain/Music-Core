@@ -68,7 +68,7 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
                 SavedPlayback(UUID.randomUUID().toString(),planId,loaded,loaded.indices.shuffled(),index,0,Player.REPEAT_MODE_OFF,false)
             }
             rows=value.tracks
-            rows.forEach {OfflineStore.retain(it.getString("sha256"))};retained=true
+            rows.forEach {OfflineStore.retain(it.getString("sha256"),store.scope,it.getString("id"),queue=true)};retained=true
             require(!store.missingPlaybackFiles(value)) {"마지막 재생에 필요한 저장 파일이 없습니다. 목록을 다시 다운로드하세요."}
             if(resumedHistory==null) resumedHistory=OfflineHistory.fresh(store.user,value.tracks[value.index].getString("id"))
             store.savePlayback(value,resumedHistory)
@@ -151,7 +151,7 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
             "play"->{if(decoder.playbackState==Player.STATE_ENDED) {checkpoint();decoder.seekToDefaultPosition();begin()};decoder.play()}
             "pause"->decoder.pause()
             "next"->decoder.seekToNextMediaItem()
-            "previous"->if(body.optBoolean("previous_item"))decoder.seekToPreviousMediaItem() else decoder.seekToPrevious()
+            "previous"->decoder.seekToPreviousMediaItem()
             "seek"->decoder.seekTo((body.getDouble("position").coerceAtLeast(0.0)*1000).toLong())
             "select"->{val index=body.getInt("index");require(index in rows.indices);decoder.seekToDefaultPosition(index);decoder.playWhenReady=body.optBoolean("play_when_ready",true)}
             "repeat"->decoder.repeatMode=when(body.getString("repeat_mode")){"one"->Player.REPEAT_MODE_ONE;"all"->Player.REPEAT_MODE_ALL;"off"->Player.REPEAT_MODE_OFF;else->error("반복 모드 오류")}
@@ -185,11 +185,12 @@ class OfflinePlayback(private val context:Context, private val api:CoreApi, priv
         attached=false;ready=false;artworkJob=null;artworkTarget=-1;artworkIndex=-1
         // Journal work needs only file hashes to release pins. Do not keep the
         // closed adapter's complete metadata/thumbnail graph while it drains.
-        val releaseHashes=if(retained)rows.map {it.getString("sha256")} else emptyList()
+        val releaseRows=if(retained)rows else emptyList()
+        val scope=if(retained)store.scope else null
         retained=false;rows=emptyList();playlist=emptyList();history=null;snapshotTrack=null;snapshotTrackJson="null"
         write {
             try {if(::store.isInitialized) store.close()}
-            finally {releaseHashes.forEach(OfflineStore::release)}
+            finally {releaseRows.forEach {OfflineStore.release(it.getString("sha256"),scope,it.getString("id"),queue=true)}}
         }
     }
 }

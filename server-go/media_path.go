@@ -68,20 +68,26 @@ func (m originalMount) greater(other originalMount) bool {
 // repr rules. mountinfo's root field is deliberately NOT unescaped: Python
 // stores fields[3] verbatim, but unescapes the mountpoint and source.
 func originalRootIdentity(root, snapshot string, dev, ino uint64) (string, error) {
+	identity, _, err := originalRootMountIdentity(root, snapshot, dev, ino)
+	return identity, err
+}
+
+func originalRootMountIdentity(root, snapshot string, dev, ino uint64) (string, string, error) {
 	if !utf8.ValidString(snapshot) {
-		return "", errOriginalUnavailable
+		return "", "", errOriginalUnavailable
 	}
 	parts := originalPosixParts(root)
 	var best originalMount
 	found := false
-	for _, line := range strings.Split(snapshot, "\n") {
+	for line := range strings.SplitSeq(snapshot, "\n") {
 		if line == "" {
 			continue
 		}
 		left, right, ok := strings.Cut(line, " - ")
-		fields, source := strings.Fields(left), strings.Fields(right)
-		if !ok || len(fields) < 6 || len(source) < 3 {
-			return "", errOriginalUnavailable
+		var fields [6]string
+		var source [3]string
+		if !ok || !originalMountFields(left, fields[:]) || !originalMountFields(right, source[:]) {
+			return "", "", errOriginalUnavailable
 		}
 		prefix := originalPosixParts(originalMountUnescape(fields[4]))
 		if len(prefix) > len(parts) {
@@ -103,11 +109,25 @@ func originalRootIdentity(root, snapshot string, dev, ino uint64) (string, error
 		}
 	}
 	if !found {
-		return fmt.Sprintf("%d:%d", dev, ino), nil
+		return fmt.Sprintf("%d:%d", dev, ino), "", nil
 	}
 	value := fmt.Sprintf("(%d, %s, %s, %s):%d", best.depth,
 		originalPythonRepr(best.root), originalPythonRepr(best.filesystem), originalPythonRepr(best.source), ino)
-	return fmt.Sprintf("%x", sha256.Sum256([]byte(value))), nil
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(value))), best.filesystem, nil
+}
+
+// Only the required mountinfo fields are needed. Leave optional fields in the
+// snapshot and avoid allocating a slice for each entry on every root check.
+func originalMountFields(line string, fields []string) bool {
+	i := 0
+	for field := range strings.FieldsSeq(line) {
+		fields[i] = field
+		i++
+		if i == len(fields) {
+			return true
+		}
+	}
+	return false
 }
 
 func originalPosixParts(value string) []string {
@@ -119,7 +139,7 @@ func originalPosixParts(value string) []string {
 		}
 		parts = append(parts, anchor)
 	}
-	for _, part := range strings.Split(value, "/") {
+	for part := range strings.SplitSeq(value, "/") {
 		if part != "" && part != "." {
 			parts = append(parts, part)
 		}
@@ -128,6 +148,9 @@ func originalPosixParts(value string) []string {
 }
 
 func originalMountUnescape(value string) string {
+	if !strings.ContainsRune(value, '\\') {
+		return value
+	}
 	var out strings.Builder
 	for i := 0; i < len(value); i++ {
 		if value[i] == '\\' && i+3 < len(value) {

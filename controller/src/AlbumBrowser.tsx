@@ -3,7 +3,7 @@ import AlbumDiscStack, {albumDiscs} from './AlbumDiscStack';
 import useAlbumGridZoom from './useAlbumGridZoom';
 import AlbumFilters from './AlbumFilters';
 import ListPagination, {usePageSize} from './ListPagination';
-import { useCallback,useEffect, useRef, useState } from 'react';
+import { useCallback,useEffect, useId, useRef, useState } from 'react';
 import { Search, SlidersHorizontal, Disc3, Music2, ListMusic, ChevronRight, Shuffle, MoreHorizontal } from 'lucide-react';
 import Artwork from './Artwork';
 import {AlbumActions} from './AlbumActions';
@@ -11,10 +11,11 @@ import AlbumCard from './AlbumCard';
 import AlbumTrackPreview from './AlbumTrackPreview';
 import type {PlaybackClient} from './playback/usePlayback';
 import type {ArtistRef} from './ArtistBrowser';
-import { display, duration } from './types';
+import { display, duration, type ArtistRole } from './types';
 import InlinePreferences from './InlinePreferences';
 import SortHeading from './SortHeading';
 import './albumTable.css';
+import './albumBrowseControls.css';
 import type { createCoreApi } from './api/client';
 import type {MouseEvent, ReactNode} from 'react';
 
@@ -23,16 +24,18 @@ export type Album = { id: string; title: string; artists: string[]; artist_refs?
 
 const noFilters:Record<string,string>={};
 type Browse={query:string;sort:string;offset:number;seed?:string;filters?:Record<string,string>};
-export default function AlbumBrowser({ api, playback, open, smart, reload, home, artist, browse, changed, ready, random=false,homeContent,toolbarContent,beforeResults,onAlbums,previewApi }: {
+export default function AlbumBrowser({ api, playback, open, smart, reload, home, artist, artistRole, browse, changed, ready, random=false,homeContent,toolbarContent,beforeResults,onAlbums,previewApi }: {
   api: ReturnType<typeof createCoreApi>; playback: PlaybackClient; open: (album: Album) => void; smart: () => void; reload: number;
   home?: { tracks: number; playlists: number; albums: () => void; songs: () => void; lists: () => void };
-  artist?: ArtistRef; browse: Browse; changed: (value: Browse) => void; ready: () => void;random?:boolean;
+  artist?: ArtistRef; artistRole?: ArtistRole; browse: Browse; changed: (value: Browse) => void; ready: () => void;random?:boolean;
   homeContent?:ReactNode;
   toolbarContent?:ReactNode; beforeResults?:ReactNode; onAlbums?:(albums:Album[],loading:boolean)=>void;
   previewApi?:ReturnType<typeof createCoreApi>;
 }) {
   const displayPreferences = useDisplayPreferences();
   const gridZoom = useAlbumGridZoom(displayPreferences.view !== 'list');
+  const controlsID=useId();
+  const [controlsOpen,setControlsOpen]=useState(false);
   const [stackAlbum,setStackAlbum]=useState<string|null>(null);
   const closeStack=useCallback(()=>setStackAlbum(null),[]);
   const [menu,setMenu]=useState<{album:Album;x:number;y:number}|null>(null);
@@ -64,13 +67,13 @@ export default function AlbumBrowser({ api, playback, open, smart, reload, home,
     const abort = new AbortController();
     setLoading(true); setError('');
     const timer = setTimeout(() => {
-      void api<typeof result>(`/browse/albums?${new URLSearchParams({ query, sort:sortKey, descending:String(descending), seed:browse.seed||'', offset: String(offset), limit: home ? '10' : String(pageSize), ...Object.fromEntries(Object.entries(filters).filter(([,v])=>v)), ...(artist ? artist.id ? {artist_id: artist.id} : {artist: artist.name} : {}) })}`, 'GET', undefined, {signal: abort.signal})
+      void api<typeof result>(`/browse/albums?${new URLSearchParams({ query, sort:sortKey, descending:String(descending), seed:browse.seed||'', offset: String(offset), limit: home ? '10' : String(pageSize), ...Object.fromEntries(Object.entries(filters).filter(([,v])=>v)), ...(artist ? artist.id ? {artist_id: artist.id} : {artist: artist.name} : {}), ...(artist?.id && artistRole ? {artist_role:artistRole} : {}) })}`, 'GET', undefined, {signal: abort.signal})
         .then(data => { if (!abort.signal.aborted) setResult(data); })
         .catch(e => { if (!abort.signal.aborted) { setError(e.message); setResult({ items: [], total: 0 }); } })
         .finally(() => { if (!abort.signal.aborted) setLoading(false); });
     }, delay);
     return () => { abort.abort(); clearTimeout(timer); };
-  }, [api, query, sort, offset, reload, artist, pageSize, random, browse.seed, filters,preferenceRevision]);
+  }, [api, query, sort, offset, reload, artist, artistRole, pageSize, random, browse.seed, filters,preferenceRevision]);
   useEffect(() => { if (!loading) ready(); }, [loading, result, ready]);
   useEffect(()=>{onAlbums?.(result.items,loading);},[result,loading,onAlbums]);
   return <section className="album-browser">
@@ -85,9 +88,12 @@ export default function AlbumBrowser({ api, playback, open, smart, reload, home,
         <option value="count">곡 수순</option><option value="play_count">들은 횟수순</option><option value="year">연도순</option><option value="duration">재생 시간순</option><option value="size_bytes">크기순</option><option value="rating">별점순</option><option value="favorite">좋아요순</option>
       </select>}
     </div>}
-    {!home&&<AlbumFilters api={api} values={filters} change={filters=>changed({...browse,filters,offset:0})} reload={reload}/>}
-    {!home && <div className="album-browse-summary">
+    {!home&&<div className="album-controls-heading">
       <span className="album-result-count" role="status">{loading ? '불러오는 중…' : `${result.total.toLocaleString()}개 앨범`}</span>
+      <button className="album-controls-toggle" aria-expanded={controlsOpen} aria-controls={controlsID} onClick={()=>setControlsOpen(v=>!v)}><SlidersHorizontal size={16}/>필터·페이지{Object.values(filters).filter(Boolean).length>0&&` · ${Object.values(filters).filter(Boolean).length}개 적용`}</button>
+    </div>}
+    {!home&&<div id={controlsID} className={`album-browse-controls${controlsOpen?' expanded':''}`}>
+      <AlbumFilters api={api} values={filters} change={filters=>changed({...browse,filters,offset:0})} reload={reload}/>
       <ListPagination size={pageSize} resize={n => {setPageSize(n); changePage(0);}} offset={offset} total={result.total} change={changePage} disabled={loading} label="앨범 위 페이지" />
     </div>}
     {beforeResults}

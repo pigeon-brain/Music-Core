@@ -15,8 +15,10 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import select
 
+from .album_groups import lock_album_library
 from .models import Library, RemoteSource, ScanJob, uid
 from .providers import NavidromeAdapter
+from .scan_failures import ScanFailureCode, ScanHTTPFailure
 
 
 def source_url(value):
@@ -75,25 +77,28 @@ class RemoteSources:
 
     def adapter(self, source):
         if not source.enabled:
-            raise HTTPException(409, '이 음악 저장소의 연결이 꺼져 있습니다.')
+            raise ScanHTTPFailure(ScanFailureCode.SOURCE_CHANGED, 409, '이 음악 저장소의 연결이 꺼져 있습니다.')
         from cryptography.fernet import InvalidToken
         try:
             library_id, password = json.loads(self.cipher.decrypt(source.credential.encode()))
             if library_id != source.library_id:
                 raise ValueError()
         except (InvalidToken, ValueError, TypeError):
-            raise HTTPException(409, '저장소 비밀번호를 다시 입력하세요. Core 암호화 키가 바뀌었습니다.') from None
+            raise ScanHTTPFailure(ScanFailureCode.AUTHENTICATION, 409, '저장소 비밀번호를 다시 입력하세요. Core 암호화 키가 바뀌었습니다.') from None
         return NavidromeAdapter(source.url, source.username, password, transport=self.transport)
 
-    def scan(self, factory, library_id, progress=None):
+    def scan(self, factory, library_id, progress=None, retry_fence=None):
         from .remote_scan import scan_remote
-        return scan_remote(self, factory, library_id, progress)
+        return scan_remote(self, factory, library_id, progress, retry_fence)
 
-    def scan_library(self, factory, library_id, progress=None):
+    def scan_library(self, factory, library_id, progress=None, retry_fence=None):
         from .scanner import scan
         with factory() as db:
             remote = db.get(RemoteSource, library_id)
-        return self.scan(factory, library_id, progress) if remote else scan(factory, library_id, progress)
+        scanner = self.scan if remote else scan
+        if retry_fence is None:
+            return scanner(factory, library_id, progress)
+        return scanner(factory, library_id, progress, retry_fence=retry_fence)
 
 
 def install_routes(app, sources, admin, session, scans):
@@ -143,20 +148,36 @@ def install_routes(app, sources, admin, session, scans):
 
     @app.put('/api/sources/{library_id}')
     def change(library_id: str, body: SourceUpdate, _=Depends(admin), db=Depends(session)):
-        source = db.get(RemoteSource, library_id)
-        if source is None:
-            raise HTTPException(404, '저장소를 찾을 수 없습니다.')
-        if db.scalar(select(ScanJob.id).where(ScanJob.library_id == library_id,
-                ScanJob.status.in_(['queued', 'running']))):
-            raise HTTPException(409, '목록 갱신이 끝난 뒤 연결 설정을 변경하세요.')
-        if not body.name.strip():
+        def read_source():
+            source = db.get(RemoteSource, library_id)
+            if source is None:
+                raise HTTPException(404, '저장소를 찾을 수 없습니다.')
+            if db.scalar(select(ScanJob.id).where(ScanJob.library_id == library_id,
+                    ScanJob.status.in_(['queued', 'running']))):
+                raise HTTPException(409, '목록 갱신이 끝난 뒤 연결 설정을 변경하세요.')
+            return source
+
+        name = body.name.strip()
+        if not name:
             raise HTTPException(400, '저장소 이름을 입력하세요.')
+        source = read_source()
+        generation = source.generation
+        credential = source.credential
         if body.password is not None:
-            source.credential = sources.seal(library_id, body.password.get_secret_value())
-        source.enabled = body.enabled
+            credential = sources.seal(library_id, body.password.get_secret_value())
+        proposed = RemoteSource(library_id=library_id, kind=source.kind, url=source.url,
+                                username=source.username, credential=credential, enabled=body.enabled)
+        db.rollback()
         if body.enabled:
-            sources.adapter(source).call('ping', deadline=time.monotonic() + 15)
+            sources.adapter(proposed).call('ping', deadline=time.monotonic() + 15)
+        if not lock_album_library(db, library_id):
+            raise HTTPException(404, '저장소를 찾을 수 없습니다.')
+        source = read_source()
+        if source.generation != generation:
+            raise HTTPException(409, '저장소 설정이 변경됐습니다. 다시 시도해 주세요.')
+        source.credential = credential
+        source.enabled = body.enabled
         source.generation += 1
-        db.get(Library, library_id).name = body.name.strip()
+        db.get(Library, library_id).name = name
         db.commit()
         return {'id': library_id, 'enabled': source.enabled}

@@ -1,4 +1,4 @@
-module github.com/kimwoo666/Music-Core/server-go
+module github.com/kimwoo666/Music-Core-Next/server-go
 
 go 1.27.1
 

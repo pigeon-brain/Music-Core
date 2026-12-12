@@ -82,7 +82,11 @@ class LocalCore {
   this.legacyVerified={stamp,source:receipt.source_sha256};
  }
  async request(route,body){const address=await this.start();const response=await fetch(address+'/api'+route,{method:'POST',headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});const result=await response.json();if(!response.ok)throw Error(typeof result.detail==='string'?result.detail:'폴더 등록 실패');return result;}
- async addFolder(folder){await this.request('/desktop/allow-folder',{path:folder});const library=await this.request('/libraries',{name:path.basename(folder)||folder,path:folder});await this.request('/libraries/'+library.id+'/scans',{});return library;}
+ async addFolder(folder){
+  await this.request('/desktop/allow-folder',{path:folder});
+  const library=await this.request('/libraries',{name:path.basename(folder)||folder,path:folder});
+  return this.request('/libraries/'+library.id+'/scans',{});
+ }
  stop(){
   const child=this.child;this.generation++;this.child=null;this.ready=null;this.address=null;
   if(!child)return this.stopping||Promise.resolve();

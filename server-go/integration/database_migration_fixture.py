@@ -37,7 +37,7 @@ while len(chain)<len(modules):
     nexts=[(m,p) for m,p in modules.values() if m.down_revision==previous]
     assert len(nexts)==1,'Migration chain must remain linear'
     m,p=nexts[0];chain.append((m,p));previous=m.revision
-assert previous=='c81925a30f62'
+assert previous=='47d50e6e39a1'
 inspect=(ROOT/'server-go/schema/inspect.sql').read_text()
 steps=[]
 for m,p in chain:

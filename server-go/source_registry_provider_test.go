@@ -326,7 +326,7 @@ func TestSourceRegistryProviderRejectUnsafeInput(t *testing.T) {
 		calls.Add(1)
 		return nil, errors.New("synthetic transport must not run")
 	})
-	for _, method := range []string{"stream", "getPlaylists", "ping/../stream", ""} {
+	for _, method := range []string{"stream", "createPlaylist", "deletePlaylist", "ping/../stream", ""} {
 		if _, err := sourceRegistryCall(context.Background(), runtime, "http://synthetic.invalid", "synthetic", "synthetic", method, nil); err == nil {
 			t.Fatal("unsupported method accepted")
 		}
@@ -336,7 +336,7 @@ func TestSourceRegistryProviderRejectUnsafeInput(t *testing.T) {
 			t.Fatal("authentication override accepted")
 		}
 	}
-	for _, base := range []string{"http://user:synthetic-password@synthetic.invalid", "http://synthetic.invalid/?secret=synthetic-password", "file:///synthetic", "http://synthetic.invalid/#synthetic-password"} {
+	for _, base := range []string{"http://user:synthetic-password@synthetic.invalid", "http://synthetic.invalid/?secret=synthetic-password", "file:///synthetic", "http://synthetic.invalid/#synthetic-password", "http://synthetic.invalid/?", "http://synthetic.invalid/#"} {
 		_, err := sourceRegistryCall(context.Background(), runtime, base, "synthetic", "synthetic", "ping", nil)
 		if err == nil || strings.Contains(err.Error(), "synthetic-password") {
 			t.Fatal("unsafe URL accepted or echoed")

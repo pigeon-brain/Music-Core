@@ -57,12 +57,20 @@ internal object SubsonicTransport {
         client(row).newCall(request(row,secret,endpoint,params).build()).execute().use { response ->
             if(!response.isSuccessful)throw CoreApi.Failure(response.code,"음악 서버 요청 실패 (${response.code}).")
             val body=response.body ?: error("빈 서버 응답")
-            val data=JSONObject(BoundedJsonResponse.text(body)).getJSONObject("subsonic-response")
-            if(data.optString("status")!="ok") {
-                val code=data.optJSONObject("error")?.optInt("code") ?: 0
-                throw CoreApi.Failure(if(code in setOf(40,44))401 else 502,"음악 서버 요청 실패 (Subsonic $code).")
-            }
-            return JSONObject().put("data",data).put("total",JSONObject.NULL)
+            return decode(BoundedJsonResponse.text(body))
         }
+    }
+    fun decode(text:String):JSONObject {
+        val data=JSONObject(text).getJSONObject("subsonic-response")
+        if(data.optString("status")!="ok") {
+            val code=data.optJSONObject("error")?.optInt("code") ?: 0
+            val status=when(code) {
+                50 -> 403
+                in 40..44 -> 401
+                else -> 502
+            }
+            throw CoreApi.Failure(status,"음악 서버 요청 실패 (Subsonic $code).")
+        }
+        return JSONObject().put("data",data).put("total",JSONObject.NULL)
     }
 }

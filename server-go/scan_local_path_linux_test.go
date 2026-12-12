@@ -224,6 +224,35 @@ func TestLocalScanRejectsDirectorySwap(t *testing.T) {
 	}
 }
 
+func TestLocalScopedScanRejectsReplacementBeforePublication(t *testing.T) {
+	root, outside := t.TempDir(), t.TempDir()
+	localScanTestWrite(t, root, "album/disc/song.mp3")
+	localScanTestWrite(t, root, "album/sibling.mp3")
+	localScanTestWrite(t, outside, "outside.mp3")
+	scan := localScanTestOpen(t, root)
+	ctx := context.Background()
+	if err := scan.selectScope(ctx, "album/disc"); err != nil {
+		t.Fatal(err)
+	}
+	var seen []string
+	if err := scan.walk(ctx, func(file scanLocalFile) error {
+		seen = append(seen, file.Relative)
+		return nil
+	}); err != nil || !reflect.DeepEqual(seen, []string{"album/disc/song.mp3"}) {
+		t.Fatal("walk did not stay inside the selected folder", seen, err)
+	}
+	target := filepath.Join(root, "album", "disc")
+	if err := os.Rename(target, target+"-old"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, target); err != nil {
+		t.Fatal(err)
+	}
+	if err := scan.validatePublication(); !errors.Is(err, errOriginalUnavailable) {
+		t.Fatalf("publication accepted a replacement folder: %v", err)
+	}
+}
+
 func TestLocalScanRejectsFileSwap(t *testing.T) {
 	for _, kind := range []string{"symlink", "regular", "fifo"} {
 		t.Run(kind, func(t *testing.T) {

@@ -1,6 +1,6 @@
 import {NativeEndpoint, nativeRequest} from './playback/NativeEndpoint';
 import type {SourceKind,SourceOptions} from './sourceCatalog';
-export type Connection = {id: string; name: string; url: string; kind: SourceKind | 'local' | 'files'; username?:string; source?:SourceOptions};
+export type Connection = {id: string; name: string; url: string; kind: SourceKind | 'local' | 'files'; username?:string; auth?:'password'|'apiKey'|'token'; source?:SourceOptions};
 export let playerConnection: Connection | null = null;
 export function isDirectConnection(){return !!playerConnection&&!['core','local'].includes(playerConnection.kind);}
 export type ConnectionsState = {items: Connection[]; activeId: string | null; localSupported: boolean; fileSupported?: boolean;
@@ -9,7 +9,16 @@ declare global {interface Window {MusicCoreHost?: {request: <T>(action: string, 
 export function packagedHost() {return !!window.MusicCoreHost || NativeEndpoint.present();}
 export function connectionRequest<T>(action: string, body?: unknown, signal?:AbortSignal): Promise<T> {
   if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));
-  if (window.MusicCoreHost) return window.MusicCoreHost.request<T>(action, body).then(value=>{if(signal?.aborted)throw new DOMException('Aborted','AbortError');return value;});
+  if (window.MusicCoreHost) {
+    if(action==='source-request'||action==='subsonic-request'){
+      return window.MusicCoreHost.request<{result:T}|{error:string;status?:number}>(action,body).then(value=>{
+        if(signal?.aborted)throw new DOMException('Aborted','AbortError');
+        if('error' in value)throw Object.assign(new Error(value.error),{status:value.status});
+        return value.result;
+      });
+    }
+    return window.MusicCoreHost.request<T>(action, body).then(value=>{if(signal?.aborted)throw new DOMException('Aborted','AbortError');return value;});
+  }
   if (NativeEndpoint.present()) return nativeRequest<T>('connections', {action, ...(body as object || {})}, signal, 60000);
   return Promise.reject(new Error('서버 연결 전환은 설치형 앱에서 지원합니다. 웹에서는 원하는 서버 주소를 직접 여세요.'));
 }

@@ -59,6 +59,18 @@ func TestArtworkOriginalActualPillow(t *testing.T) {
 				t.Error("magic MIME differs from actual Python image_type")
 			}
 			err = validateOriginalArtwork(data)
+			// The legacy Pillow oracle predates the opt-in larger baseline profile.
+			if test.Name == "jpeg_dimension_5000x4001" {
+				if _, supported := artworkJPEGProcessLimit(); supported == nil {
+					test.Status = 200
+				} else {
+					var failure *coreHTTPError
+					if !errors.As(err, &failure) || failure.Status != 415 && failure.Status != 503 {
+						t.Fatalf("unbounded or missing decoder must reject the larger profile: %v", err)
+					}
+					return
+				}
+			}
 			if test.PythonError != "" {
 				if err == nil {
 					t.Error("malformed original accepted despite actual Python exception")

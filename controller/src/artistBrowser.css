@@ -11,3 +11,9 @@
 .artist-table-cover .artwork{width:100%;height:100%;aspect-ratio:1}
 .artist-table-name{padding:4px 0;border:0;background:transparent;text-align:left;font-weight:500;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .artist-table-name:hover{color:var(--accent)}
+.artist-identity{display:block;min-width:0;margin-top:3px;font-size:10px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+
+.artist-review .browse-toolbar{flex-wrap:wrap}
+.artist-review .browse-toolbar input{flex:1;min-width:140px}
+.artist-review-items article{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.artist-review-items p{margin:6px 0}

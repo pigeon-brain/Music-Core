@@ -3,16 +3,16 @@ import {ExternalLink,RefreshCw,Users,Search,Link2,X} from 'lucide-react';
 import Artwork from './Artwork';
 import type {Api} from './playback/types';
 import type {ArtistRef} from './ArtistBrowser';
-import {duration} from './types';
+import {artistRoleNames as roles,duration,type ArtistRole} from './types';
 import './artistInfo.css';
 
 type Detail={id:string;name:string;aliases:string[];tracks:number;albums:number;duration:number;cover_id:string;genres:string[];years:number[];formats:string[];roles:Record<string,number>;musicbrainz_id?:string;
  collaborators:{artist_id:string;name:string;tracks?:number}[];info?:{musicbrainz_id?:string;biography?:string;image_url?:string;type?:string;country?:string;area?:string;disambiguation?:string;warning?:string;links?:{label:string;url:string}[]}|null};
 type Candidate={id:string;name:string;disambiguation?:string;type?:string;country?:string};
-const roles:Record<string,string>={primary:'곡 아티스트',featured:'피처링',album:'앨범 아티스트',composer:'작곡',lyricist:'작사',remixer:'리믹스',conductor:'지휘'};
+function isArtistRole(role:string):role is ArtistRole{return Object.prototype.hasOwnProperty.call(roles,role);}
 const safeLink=(url:string)=>{try{const value=new URL(url);return value.protocol==='https:'&&!value.username&&!value.password;}catch{return false;}};
 const message=(e:unknown)=>e instanceof Error?e.message:String(e);
-export default function ArtistInfo({api,artist,admin,open,reload}:{api:Api;artist:ArtistRef;admin:boolean;open:(value:ArtistRef)=>void;reload:number}){
+export default function ArtistInfo({api,artist,admin,open,reload,activeRole,selectRole,filterAlbums=false}:{api:Api;artist:ArtistRef;admin:boolean;open:(value:ArtistRef)=>void;reload:number;activeRole?:ArtistRole|null;selectRole?:(role:ArtistRole|null)=>void;filterAlbums?:boolean}){
  const [detail,setDetail]=useState<Detail|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[imageFailed,setImageFailed]=useState(false);
  const [editing,setEditing]=useState(false),[query,setQuery]=useState(''),[candidates,setCandidates]=useState<Candidate[]|null>(null),[selected,setSelected]=useState(''),[searching,setSearching]=useState(false),[searchError,setSearchError]=useState('');
  const scope=useRef(0),requests=useRef<{detail?:AbortController;search?:AbortController;save?:AbortController}>({}),queryInput=useRef<HTMLInputElement>(null);
@@ -53,7 +53,13 @@ export default function ArtistInfo({api,artist,admin,open,reload}:{api:Api;artis
     {!!detail.years.length&&<span>{detail.years[0]}{detail.years[0]!==detail.years[1]?`–${detail.years[1]}`:''}</span>}
     {[info?.type,info?.country,info?.area].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}
    </div>
-   <div className="artist-role-facts">{Object.entries(detail.roles).map(([role,count])=><span key={role}>{roles[role]||role} {count}곡</span>)}</div>
+   <div className="artist-role-facts" role={selectRole?'group':undefined} aria-label={selectRole?(filterAlbums?'참여 역할로 앨범 찾기':'참여 역할로 곡 찾기'):undefined}>
+    {selectRole&&<button type="button" aria-pressed={activeRole===null} onClick={()=>selectRole(null)}>{filterAlbums?'모든 참여 앨범':'모든 참여 곡'}</button>}
+    {Object.entries(detail.roles).map(([role,count])=>{
+     const label=`${isArtistRole(role)?roles[role]:role} ${count}곡`;
+     return selectRole&&isArtistRole(role)?<button key={role} type="button" aria-pressed={activeRole===role} onClick={()=>selectRole(role)}>{label}</button>:<span key={role}>{label}</span>;
+    })}
+   </div>
    {!!detail.genres.length&&<p className="small muted">{detail.genres.join(' · ')}{detail.formats.length?` · ${detail.formats.join(' / ')}`:''}</p>}
    {detail.aliases.length>1&&<p className="small muted">다른 표기: {detail.aliases.filter(n=>n!==detail.name).join(' · ')}</p>}
    {info?.disambiguation&&<p className="small muted">{info.disambiguation}</p>}

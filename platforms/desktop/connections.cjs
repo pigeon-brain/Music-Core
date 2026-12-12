@@ -1,4 +1,5 @@
-const crypto=require('node:crypto');const {ConnectionStore}=require('./connection-store.cjs');
+const crypto=require('node:crypto');const {isDeepStrictEqual}=require('node:util');
+const {ConnectionStore}=require('./connection-store.cjs');
 const subsonic=require('./subsonic-client.cjs');
 const sources=require('./source-client.cjs');
 function origin(value){
@@ -6,6 +7,25 @@ function origin(value){
  const loopback=['127.0.0.1','localhost','[::1]'].includes(url.hostname);
  if(!['https:','http:'].includes(url.protocol)||(url.protocol==='http:'&&!loopback)||url.username||url.password||url.search||url.hash||!['','/'].includes(url.pathname))throw Error('HTTPS 서버 주소를 입력하세요. 이 컴퓨터의 Core는 localhost HTTP도 사용할 수 있습니다.');
  return url.origin;
+}
+function sameScope(previous,item,oldTransport,transport,sameSecret){
+ if(previous.kind!==item.kind||previous.url!==item.url)return false;
+ if(item.kind==='core')return true;
+ if((previous.username||'')!==item.username||(previous.auth||'password')!==item.auth)return false;
+ const sourceFields=['libraryId','rootPath','region'];
+ if(sourceFields.some(key=>(previous.source?.[key]||'')!==(item.source?.[key]||'')))return false;
+ const headers=value=>new Map((value.headers||[]).map(row=>[row.name,row.value]));
+ const basicUser=value=>value.basic?.enabled?(value.basic.sameCredentials?item.username:value.basic.username):null;
+ if(!isDeepStrictEqual(headers(oldTransport),headers(transport))||basicUser(oldTransport)!==basicUser(transport)||
+    oldTransport.certificate?.pfx!==transport.certificate?.pfx)return false;
+ const owner=previous.source?.userId,verifiedOwner=item.source?.userId;
+ if(owner&&verifiedOwner){
+  if(String(owner)!==String(verifiedOwner))return false;
+  if(['jellyfin','emby','audiobookshelf'].includes(item.kind))return true;
+ }
+ // Password changes retain a named account. An opaque replacement token
+ // without a verified account ID must start with an empty device scope.
+ return (item.auth==='password'&&!!item.username)||sameSecret();
 }
 class Connections {
  constructor(directory,storage){this.settings=new ConnectionStore(directory);this.file=this.settings.file;this.storage=storage;this.tokens=new Map();this.transports=new Map();this.certificates=new Map();}
@@ -33,7 +53,7 @@ class Connections {
   if(previous&&(previous.url!==url||previous.username!==username||previous.kind!==kind)&&!token)throw Error('서버·계정을 변경할 때 로그인 정보를 입력하세요.');
   if(!token&&previous){token=this.credential(previous.id);if(sources.kinds.has(kind))auth=previous.auth||auth;}
   if(!name||name.length>100||token.length>4096||kind==='subsonic'&&(!token||!['password','apiKey'].includes(auth)||auth==='password'&&!username))throw Error('서버 이름과 로그인 정보를 확인하세요.');
-  const old=previous?this.transport(previous.id):{};
+  const old=previous?.url===url&&previous.kind===kind?this.transport(previous.id):{};
   const config=require('./connection-http.cjs').options(advanced===undefined?old:advanced);
   if(advanced!==undefined)for(const row of config.headers)if(!row.value){const saved=old.headers?.find(value=>value.name.toLowerCase()===row.name.toLowerCase());if(saved)row.value=saved.value;}
   if(config.legacy&&auth==='apiKey')throw Error('레거시 인증은 사용자 이름·비밀번호 방식에서 사용하세요.');
@@ -52,6 +72,9 @@ class Connections {
    const text=await response.text();if(text.length>65536)throw Error('Core 응답이 올바르지 않습니다.');let status;try{status=JSON.parse(text);}catch{throw Error('Music Core 서버 주소인지 확인하세요.');}
    if(typeof status.user_id!=='string'||typeof status.file_count!=='number')throw Error('Music Core 서버 주소인지 확인하세요.');
   }
+  if(previous&&!sameScope(previous,item,old,config,()=>{
+   try{return this.credential(previous.id)===token;}catch{return false;}
+  }))item.id=crypto.randomUUID();
   // Validate and encrypt first. A failed edit leaves both disk and session intact.
   const hasTransport=config.headers.length||config.basic.enabled||config.certificate||config.legacy;
   if(remember&&(token||hasTransport)&&(!this.storage.isEncryptionAvailable()||this.storage.getSelectedStorageBackend?.()==='basic_text'))throw Error('OS 보안 저장소를 사용할 수 없습니다. 로그인 정보 기억을 해제하세요.');

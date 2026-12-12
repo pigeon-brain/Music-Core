@@ -1,4 +1,4 @@
-export type SessionEvent={session_id?:string;version?:number;transport_revision?:number;queue_version?:number;output_id?:string;position?:number};
+export type SessionEvent={session_id?:string;version?:number;transport_revision?:number;queue_version?:number;output_id?:string;position?:number;outputs_changed?:boolean};
 /** fetch streaming supports bearer credentials and the packaged host protocol. */
 export async function sessionEvents(token:string,signal:AbortSignal,changed:(event:SessionEvent)=>void,ready:()=>void){
   const response=await fetch('/api/playback/events',{headers:token?{Authorization:`Bearer ${token}`}:{},signal,redirect:'error'});

@@ -44,13 +44,14 @@ def test_different_images_render_concurrently_and_duplicate_requests_share_one_j
     assert len(calls) == 2 and all(result == results[0] for result in results)
 
 
-def test_embedded_hits_do_not_scan_directories_and_stale_hint_can_use_changed_folder_art(tmp_path, monkeypatch):
+def test_embedded_hits_reuse_folder_listing_and_stale_hint_can_use_changed_folder_art(tmp_path, monkeypatch):
     audio=tmp_path/'a.wav';make_song(audio)
     monkeypatch.setattr(module,'embedded_art',lambda *args:picture('purple'))
-    monkeypatch.setattr(module,'folder_candidates',lambda *args:(_ for _ in ()).throw(AssertionError('Embedded artwork should not enumerate the folder.')))
-    cache=ThumbnailCache(tmp_path/'cache',jobs=1)
+    cache=ThumbnailCache(jobs=1)
     first=cache.get(audio,384,embedded=True)
+    hits=module.folder_candidates.cache_info().hits
     assert cache.get(audio,384,embedded=True)==first
+    assert module.folder_candidates.cache_info().hits == hits+1
     monkeypatch.undo()
     Image.new('RGB',(800,700),'red').save(tmp_path/'cover.png')
     fallback=ThumbnailCache(tmp_path/'other-cache',jobs=1)

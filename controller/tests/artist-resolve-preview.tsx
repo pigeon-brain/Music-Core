@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import ArtistResolve from '../src/ArtistResolve';
+import {runOverlayBackAction} from '../src/useBackAction';
 import type {Api} from '../src/playback/types';
 import '../src/style.css';
 const longName='タイキシャトル(CV.大坪由佳)、グラスワンダー（CV.前田玲奈）、スペシャルウィーク(CV.和氣あず未)'.repeat(4);
@@ -11,8 +12,8 @@ const roleResult=(id:string)=>({...result(id),proposals:[
   {asset_id:'cory-conductor',title:'Cory ensemble',expected_version:1,before:[{name:'Cory Henry',role:'primary'},{name:'Metropole Orkest',role:'primary'},{name:'Jules Buckley',role:'primary'}],credits:[{name:'Cory Henry',role:'primary'},{name:'Metropole Orkest',role:'primary'},{name:'Jules Buckley',role:'conductor'}],evidence:{source_urls:[`https://musicbrainz.org/recording/${recording}`],credit_scope:'recording'}}
 ]});
 type Call={path:string;method:string;body:unknown;signal?:AbortSignal};
-declare global{interface Window{artistResolveTest:{calls:Call[];mode:string;deferApply:boolean;resolveCheck?:()=>void;resolveApply?:()=>void;done:number;switchArtist:()=>void}}}
-window.artistResolveTest={calls:[],mode:'normal',deferApply:false,done:0,switchArtist:()=>{}};
+declare global{interface Window{artistResolveTest:{calls:Call[];mode:string;deferApply:boolean;resolveCheck?:()=>void;resolveApply?:()=>void;done:number;switchArtist:()=>void;back:()=>boolean}}}
+window.artistResolveTest={calls:[],mode:'normal',deferApply:false,done:0,switchArtist:()=>{},back:runOverlayBackAction};
 const api=(async(path,method='GET',body,options)=>{
   const state=window.artistResolveTest;state.calls.push({path,method,body,signal:options?.signal});
   if(path.endsWith('/apply')){

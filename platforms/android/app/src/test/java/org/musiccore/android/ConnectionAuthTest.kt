@@ -5,6 +5,16 @@ import org.json.JSONObject
 import org.json.JSONArray
 
 class ConnectionAuthTest {
+    @Test fun subsonicErrorsPreserveAuthenticationAndPermissionStatus() {
+        for ((code,status) in mapOf(41 to 401,44 to 401,50 to 403,70 to 502)) {
+            val response="""{"subsonic-response":{"status":"failed","error":{"code":$code}}}"""
+            val error=assertThrows(CoreApi.Failure::class.java) {
+                SubsonicTransport.decode(response)
+            }
+            assertEquals(status,error.status)
+        }
+    }
+
     @Test fun legacyAndProxyAuthRemainSeparateForEveryEndpoint() {
         val config=ConnectionTransport.options(JSONObject().put("legacy",true).put("headers",JSONArray().put(JSONObject().put("name","X-Gateway").put("value","gate"))).put("basic",JSONObject().put("enabled",true).put("sameCredentials",false).put("username","proxy").put("password","proxy-pass")))
         val row=JSONObject().put("url","https://example.test/music").put("username","listener").put("auth","password").put("transport",config)

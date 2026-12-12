@@ -4,8 +4,12 @@ import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioRouting
 import android.media.AudioTrack
 import android.net.ConnectivityManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.audio.AudioSink
@@ -13,25 +17,65 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import org.json.JSONObject
 import java.lang.ref.WeakReference
 
+internal fun playbackNetwork(context:Context):String=runCatching {
+    val manager=context.getSystemService(ConnectivityManager::class.java)
+    if(manager.activeNetwork==null) "unknown" else if(manager.isActiveNetworkMetered) "metered" else "unmetered"
+}.getOrDefault("unknown")
+
 /** Observe the AudioTrack used by Media3. Never infer the active route from paired devices. */
 @UnstableApi
 @Suppress("DEPRECATION") // Public Media3 1.10.1 hook; no Android hidden API/reflection.
 open class PlaybackRoute(private val context:Context) {
     @Volatile private var track=WeakReference<AudioTrack>(null)
     private var lastDevice:AudioDeviceInfo?=null
+    internal var gainOutput:GainOutput?=null;private set
+    internal var onGainOutputChanged:(()->Unit)?=null
+    private var gainTracking=false
+    private val routeHandler by lazy {Handler(Looper.getMainLooper())}
+    private val routeListener=AudioRouting.OnRoutingChangedListener {source->
+        if(source===track.get())refreshGainOutput()
+    }
     val renderers=object:DefaultRenderersFactory(context) {
         override fun buildAudioSink(context:Context,enableFloatOutput:Boolean,enableAudioOutputPlaybackParams:Boolean):AudioSink =
             DefaultAudioSink.Builder(context).setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                 .setAudioTrackProvider {config,attributes,sessionId,trackContext->
-                    DefaultAudioSink.AudioTrackProvider.DEFAULT.getAudioTrack(config,attributes,sessionId,trackContext).also {track=WeakReference(it)}
+                    DefaultAudioSink.AudioTrackProvider.DEFAULT.getAudioTrack(config,attributes,sessionId,trackContext).also(::bindTrack)
                 }.build()
     }.apply {setEnableAudioFloatOutput(true)}
+    private fun bindTrack(next:AudioTrack) {
+        val previous=track.get()
+        if(previous===next)return
+        previous?.let {runCatching {it.removeOnRoutingChangedListener(routeListener)}}
+        track=WeakReference(next)
+        runCatching {next.addOnRoutingChangedListener(routeListener,routeHandler)}
+    }
+    internal fun trackGainOutput(playing:Boolean){
+        gainTracking=playing
+        if(playing)refreshGainOutput()
+    }
+    private fun refreshGainOutput(){
+        if(!gainTracking)return
+        val active=track.get() ?: return
+        val device=runCatching {
+            if(Build.VERSION.SDK_INT>=36)active.routedDevices.singleOrNull() else active.routedDevice
+        }.getOrNull()
+        val next=device?.let {
+            val address=if(Build.VERSION.SDK_INT>=28)runCatching {it.address}.getOrNull().orEmpty() else ""
+            GainOutput.fromDevice(routeType(it.type),it.type,address,it.productName.toString())
+        }
+        updateGainOutput(next)
+    }
+    internal fun clearGainOutput(){
+        gainTracking=false
+        updateGainOutput(null)
+    }
+    private fun updateGainOutput(value:GainOutput?){
+        if(gainOutput==value)return
+        gainOutput=value;onGainOutputChanged?.invoke()
+    }
     open fun snapshot(profileId:String):JSONObject {
-        val network=runCatching {
-            val manager=context.getSystemService(ConnectivityManager::class.java)
-            if(manager.activeNetwork==null) "unknown" else if(manager.isActiveNetworkMetered) "metered" else "unmetered"
-        }.getOrDefault("unknown")
+        val network=playbackNetwork(context)
         val value=JSONObject().put("profile_id",profileId).put("network",network).put("route","unknown").put("route_verified",false).put("platform","android")
         val active=track.get() ?: return value
         return runCatching {
@@ -55,7 +99,12 @@ open class PlaybackRoute(private val context:Context) {
             value
         }.getOrDefault(value)
     }
-    fun clear() {track=WeakReference(null);lastDevice=null}
+    fun clear() {
+        val old=track.get()
+        track=WeakReference(null);lastDevice=null
+        old?.let {runCatching {it.removeOnRoutingChangedListener(routeListener)}}
+        clearGainOutput()
+    }
     companion object {
         fun routeType(type:Int)=when(type) {
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,AudioDeviceInfo.TYPE_BLUETOOTH_SCO,

@@ -11,7 +11,10 @@ import (
 
 // Only the small, unfiltered scalar artist list is retained. Search aliases and
 // detail metadata stay in SQL. Auth and the revision key are read on each request.
-const artistCacheBytes = 4 * 1024 * 1024
+const (
+	artistCacheBytes = 4 * 1024 * 1024
+	artistCacheRows  = 20000
+)
 
 type artistCacheEntry struct {
 	Scope    string
@@ -77,25 +80,24 @@ func (s *server) artistList(ctx context.Context, tx pgx.Tx, actor principal, q a
 		return nil, err
 	}
 	key, revision := scopeID(actor.Libraries), sha256.Sum256(state)
-	rows, ok := s.artists.get(key, revision)
-	if !ok {
-		result, err := queryArtists(ctx, tx, actor, artistQuery{Limit: 20001})
-		if err != nil {
+	if rows, ok := s.artists.get(key, revision); ok {
+		start := min(q.Offset, len(rows))
+		end := min(start+q.Limit, len(rows))
+		return map[string]any{"total": len(rows), "items": rows[start:end]}, nil
+	}
+	// Use the same grouped result for the requested page and the optional
+	// cache. Oversized libraries still receive their page in this query.
+	page, err := queryArtistPage(ctx, tx, actor, q, artistCacheRows)
+	if err != nil {
+		return nil, err
+	}
+	size := len(page.cache) + int(page.total)*96 + len(key) + len(state) + 256
+	if len(page.cache) > 0 && size <= artistCacheBytes {
+		var rows []json.RawMessage
+		if err = json.Unmarshal(page.cache, &rows); err != nil {
 			return nil, err
 		}
-		raw := result["items"].(json.RawMessage)
-		// A count cap and encoded-size check reject large scopes before retaining
-		// decoded rows. Add per-row overhead to the byte budget conservatively.
-		if result["total"].(int64) > 20000 || len(raw) > artistCacheBytes {
-			return queryArtists(ctx, tx, actor, q)
-		}
-		if err = json.Unmarshal(raw, &rows); err != nil {
-			return nil, err
-		}
-		size := len(raw) + len(rows)*96 + len(key) + len(state) + 256
 		s.artists.put(artistCacheEntry{key, revision, rows, size})
 	}
-	start := min(q.Offset, len(rows))
-	end := min(start+q.Limit, len(rows))
-	return map[string]any{"total": len(rows), "items": rows[start:end]}, nil
+	return map[string]any{"total": page.total, "items": page.items}, nil
 }

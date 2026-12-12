@@ -62,6 +62,7 @@ CREATE TABLE track_artists(asset_id varchar(36) NOT NULL REFERENCES file_assets(
 CREATE TABLE catalog_index(asset_id varchar(36) PRIMARY KEY REFERENCES file_assets(id),title text,artist text,album text,texts jsonb NOT NULL);
 CREATE TABLE playback_sessions(id text PRIMARY KEY,version integer NOT NULL,queue_version integer NOT NULL);
 CREATE TABLE scan_jobs(id text PRIMARY KEY,library_id text NOT NULL,status text NOT NULL,created_at text NOT NULL,finished_at text,progress json NOT NULL,error text);
+CREATE TABLE scan_job_requests(job_id text PRIMARY KEY REFERENCES scan_jobs(id),operation json NOT NULL,source_fingerprint varchar NOT NULL,initiator varchar,retry_of text UNIQUE REFERENCES scan_jobs(id));
 CREATE TABLE core_user_state(recording_id varchar(36) PRIMARY KEY REFERENCES recordings(id),rating integer NOT NULL);
 INSERT INTO libraries VALUES('remote','Synthetic remote','complete',NULL,'{}',1,'navidrome:remote','remote'),('other','Other library','complete',NULL,'{}',1,'synthetic:other','other');
 INSERT INTO playback_sessions VALUES('session',1,1);`)
@@ -254,8 +255,8 @@ INSERT INTO playback_sessions VALUES('session',1,1);`)
 		hook = func() { exec(`UPDATE remote_sources SET generation=generation+1`) }
 		mu.Unlock()
 		_, err := s.scanRemoteLibrary(ctx, "remote", "", nil)
-		if err == nil {
-			t.Fatal("changed source published")
+		if err == nil || scanFailureCodeOf(err) != scanSourceChanged {
+			t.Fatal("source generation update was not fenced and classified")
 		}
 		if snapshot() != before {
 			t.Fatal("source conflict changed catalog")
@@ -337,6 +338,19 @@ INSERT INTO playback_sessions VALUES('session',1,1);`)
 		finished := scanJobsWaitTerminal(t, ctx, s, job.ID)
 		if finished.Status != "complete" || finished.Error != nil || finished.Progress["unchanged"] != float64(3) {
 			t.Fatalf("real remote worker result: %+v", finished)
+		}
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback(ctx)
+		libraries, err := standaloneLibraries(ctx, tx, principal{Libraries: []string{"remote"}}, false)
+		if err != nil || len(libraries) != 1 || finished.FinishedAt == nil {
+			t.Fatalf("read remote scan completion: %+v, %v", libraries, err)
+		}
+		success, ok := libraries[0]["last_successful_scan"].(*string)
+		if !ok || success == nil || *success != *finished.FinishedAt {
+			t.Fatal("actual remote completion was not recognized as a successful full scan")
 		}
 	})
 	t.Run("disabled-source", func(t *testing.T) {

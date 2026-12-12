@@ -10,6 +10,10 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+func localScanVerifiedRootIdentity(root *scanLocalRoot) (string, error) {
+	return root.identity, nil
+}
+
 type windowsScanFileInfo struct {
 	os.FileInfo
 	identity string

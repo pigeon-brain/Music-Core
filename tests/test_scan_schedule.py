@@ -86,3 +86,81 @@ def test_unchanged_scan_never_loads_tag_payloads_or_audio(environment,monkeypatc
     finally: event.remove(app.state.engine,'before_cursor_execute',capture)
     assert report['unchanged']==1 and report['errors']==[]
     assert statements and all('file_assets.tags' not in sql and 'file_assets.raw_tags' not in sql and 'file_assets.search_text' not in sql for sql in statements)
+
+
+def test_automatic_budget_holds_across_restart_and_manual_full_resets(environment):
+    from core.models import ScanJobRequest
+
+    client, root, library, app = environment
+    make_song(root / 'recovery.wav')
+    base = datetime.now(timezone.utc) - timedelta(days=1)
+    jobs = ScanJobs(app.state.factory, 300, scan_on_startup=True)
+    with app.state.factory() as db:
+        db.get(Library, library).last_scan = (base - timedelta(hours=1)).isoformat()
+        db.commit()
+
+    def state():
+        with app.state.factory() as db:
+            return jobs.auto_scan_state(db, library, base + timedelta(days=2))
+
+    def fail(job, stamp, code):
+        with app.state.factory() as db:
+            current = db.get(ScanJob, job['id'])
+            current.status = 'failed'
+            current.finished_at = stamp.isoformat()
+            current.progress = {'__musiccore_scan_failure_v1': {'code': code}}
+            db.commit()
+
+    for attempt in range(3):
+        stamp = base + timedelta(minutes=5*attempt)
+        due = jobs.enqueue_due(stamp)
+        assert len(due) == 1
+        fail(due[0], stamp, 'timeout')
+        assert jobs._enqueue_automatic(stamp + timedelta(seconds=1), 'startup') == []
+        assert jobs.enqueue_due(stamp + timedelta(minutes=4)) == []
+    assert state() == {'status': 'paused', 'reason': 'failure_limit', 'consecutive_failures': 3, 'failure_limit': 3}
+
+    jobs = ScanJobs(app.state.factory, 300, scan_on_startup=True)
+    assert jobs.enqueue_due(base + timedelta(days=1)) == []
+    assert jobs._enqueue_automatic(base + timedelta(days=1), 'startup') == []
+    with app.state.factory() as db:
+        latest = db.scalar(select(ScanJobRequest).where(ScanJobRequest.initiator == 'scheduled').limit(1))
+        scoped = ScanJob(library_id=library, status='failed', finished_at=(base + timedelta(hours=1)).isoformat())
+        db.add(scoped)
+        db.flush()
+        db.add(ScanJobRequest(job_id=scoped.id, operation={'folder_path': 'Target'},
+                              source_fingerprint=latest.source_fingerprint, initiator='manual'))
+        db.commit()
+    assert state()['consecutive_failures'] == 3
+
+    # The existing synchronous endpoint remains available while auto scan is paused.
+    success = client.post(f'/api/libraries/{library}/scan')
+    assert success.status_code == 200 and success.json()['status'] == 'complete'
+    assert state() == {'status': 'ready', 'consecutive_failures': 0, 'failure_limit': 3}
+
+    job = jobs.enqueue_due(base + timedelta(days=1, hours=1))[0]
+    fail(job, base + timedelta(days=1, hours=1), 'permission')
+    assert state()['reason'] == 'permission' and state()['consecutive_failures'] == 1
+    assert jobs.enqueue_due(base + timedelta(days=2)) == []
+    assert jobs.submit(library)['status'] == 'queued'
+
+
+def test_startup_only_cooldown_and_admin_library_metadata(environment):
+    client, _, library, app = environment
+    jobs = app.state.scans
+    jobs.scan_on_startup = True
+    stamp = datetime.now(timezone.utc)
+    failed = ScanJobs(app.state.factory).submit(library)
+    with app.state.factory() as db:
+        job = db.get(ScanJob, failed['id'])
+        job.status, job.finished_at = 'interrupted', stamp.isoformat()
+        db.commit()
+    expected = client.get('/api/libraries').json()[0]['auto_scan']
+    assert expected['status'] == 'waiting'
+    assert expected['reason'] == 'startup_cooldown'
+    assert datetime.fromisoformat(expected['next_at']) == stamp + timedelta(minutes=5)
+    reader = client.post('/api/tokens', json={'user_id':'reader', 'library_ids':[library]}).json()['token']
+    assert 'auto_scan' not in client.get('/api/libraries', headers={'Authorization':'Bearer '+reader}).json()[0]
+    separate = ScanJobs(app.state.factory, scan_on_startup=True)
+    assert separate._enqueue_automatic(stamp + timedelta(seconds=299), 'startup') == []
+    assert len(separate._enqueue_automatic(stamp + timedelta(seconds=300), 'startup')) == 1

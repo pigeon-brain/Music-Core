@@ -88,6 +88,7 @@ func playbackOutputFields(kind string, fields map[string]any) (map[string]any, e
 	case "claim":
 		required = []string{"command_id", "expected_version", "client_id", "label"}
 		result["takeover"] = false
+		result["paused_only"], result["selection_id"] = nil, nil
 	case "lease":
 		required = []string{"generation", "lease_token"}
 	case "report":
@@ -121,6 +122,9 @@ func playbackOutputFields(kind string, fields map[string]any) (map[string]any, e
 	}
 	for key, value := range fields {
 		initial, known := result[key]
+		if value != nil && ((kind == "prepare" && key == "track_level_only") || (kind == "claim" && key == "reconnect")) {
+			known = true
+		}
 		if !known {
 			return nil, errors.New("unknown playback output field")
 		}
@@ -132,7 +136,7 @@ func playbackOutputFields(kind string, fields map[string]any) (map[string]any, e
 		}
 		var err error
 		switch key {
-		case "command_id", "client_id", "profile_id", "entry_id":
+		case "command_id", "client_id", "profile_id", "entry_id", "selection_id":
 			value, err = playbackUUID(value)
 		case "generation", "expected_version", "sequence", "transport_revision":
 			value, err = playbackOutputInteger(value, 1, 0)
@@ -142,8 +146,19 @@ func playbackOutputFields(kind string, fields map[string]any) (map[string]any, e
 			value, err = playbackOutputText(value, 32, 128, false)
 		case "prepared_token":
 			value, err = playbackOutputText(value, 64, 2048, false)
-		case "takeover", "route_verified":
+		case "takeover", "route_verified", "paused_only", "track_level_only":
 			value, err = tracksBool(value)
+		case "reconnect":
+			nested, ok := value.(map[string]any)
+			if !ok || len(nested) != 2 {
+				return nil, errors.New("invalid playback reconnect checkpoint")
+			}
+			position, positionErr := playbackFloat(nested["position"])
+			paused, pausedErr := tracksBool(nested["paused"])
+			if positionErr != nil || pausedErr != nil || nested["paused"] == nil {
+				return nil, errors.New("invalid playback reconnect checkpoint")
+			}
+			value = map[string]any{"position": position, "paused": paused}
 		case "context":
 			if nested, ok := value.(map[string]any); ok {
 				value, err = playbackOutputFields("context", nested)
@@ -165,7 +180,7 @@ func playbackOutputFields(kind string, fields map[string]any) (map[string]any, e
 				err = errors.New("invalid playback reported state")
 			}
 		case "error":
-			if !playbackOutputChoice(value, "autoplay", "media_unsupported", "network", "file_unavailable", "decode", "unknown") {
+			if !playbackOutputChoice(value, "autoplay", "media_unsupported", "network", "file_unavailable", "decode", "unknown", "track_level_pending", "track_level_failed") {
 				err = errors.New("invalid playback reported error")
 			}
 		case "network":
@@ -217,6 +232,14 @@ func playbackOutputFields(kind string, fields map[string]any) (map[string]any, e
 	for _, key := range required {
 		if _, exists := fields[key]; !exists {
 			return nil, errors.New("missing playback output field")
+		}
+	}
+	if kind == "claim" {
+		if result["paused_only"] != true {
+			delete(result, "paused_only")
+		}
+		if result["selection_id"] == nil {
+			delete(result, "selection_id")
 		}
 	}
 	return result, nil

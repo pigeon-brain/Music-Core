@@ -10,7 +10,9 @@ import androidx.media3.datasource.*
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import org.json.JSONArray
 import org.json.JSONObject
@@ -49,6 +51,8 @@ class CoreStreamRecoveryTest {
         var networkDown=false
         var denial=0
         var claims=0
+        var ticketFailure=0
+        var releases=0
         lateinit var fixtureBytes:ByteArray
         val offlineResource get()=JSONObject().put("asset_id",asset).put("sha256",OfflineStore.sha256(fixtureBytes)).put("bytes",fixtureBytes.size)
         val reports=mutableListOf<JSONObject>()
@@ -79,10 +83,15 @@ class CoreStreamRecoveryTest {
                     if(action=="seek")state.put("desired_position",body.getDouble("position")).put("seek_revision",state.getInt("seek_revision")+1)
                     if(action in listOf("next","previous"))state.put("playback_id",UUID.randomUUID().toString())
                         .put("seek_revision",state.getInt("seek_revision")+1).put("desired_position",0)
+                    if(action=="release_output") {
+                        releases++
+                        state.put("desired_state","paused").getJSONObject("output").put("connected",false)
+                    }
                     JSONObject().put("session",JSONObject(state.toString()))
                 }
                 path.substringBefore("?").endsWith("/output/ticket")-> {
                     tickets++;if(tickets>1) onRefresh()
+                    if(ticketFailure!=0)throw Failure(ticketFailure,"fixture missing ticket")
                     JSONObject().put("playback_id",state.getString("playback_id")).put("entry_id",state.getString("current_entry_id")).put("url","/api/media/$asset?ticket=$tickets")
                         .put("offline_current",offlineResource)
                         .put("stream",JSONObject().put("profile",profile ?: JSONObject.NULL).put("start",body?.optDouble("start",0.0) ?: 0.0))
@@ -164,6 +173,34 @@ class CoreStreamRecoveryTest {
         pump {server.claims==1 && player.currentMediaItem?.localConfiguration?.uri?.scheme=="https" && player.playbackState==Player.STATE_READY}
         assertFalse(player.playWhenReady);assertTrue(player.currentPosition>=9000)
         assertFalse(JSONObject(CorePlaybackService.offlineState).optBoolean("active"))
+    }
+    @Test fun missingTicketAfterReconnectReleasesCoreOutputAndKeepsSavedAudio()=withOutput(0) {server,player,service->
+        saveCurrent(server);pump {player.playbackState==Player.STATE_READY};player.seekTo(9000);disconnect(server,service)
+        pump {JSONObject(CorePlaybackService.offlineState).optBoolean("active")&&player.playbackState==Player.STATE_READY}
+        server.ticketFailure=404;server.state.getJSONObject("output").put("connected",false);server.networkDown=false
+        pump {server.releases==1}
+        assertEquals("file",player.currentMediaItem!!.localConfiguration!!.uri.scheme)
+        assertTrue(player.playWhenReady);assertTrue(player.currentPosition>=9000)
+        assertTrue(JSONObject(CorePlaybackService.offlineState).optBoolean("active"))
+        assertFalse(server.state.getJSONObject("output").getBoolean("connected"))
+        assertEquals(1,server.claims)
+    }
+    @Test fun viewingCoreWhileDisconnectedKeepsSavedAudioUntilTheSessionIsRead()=withOutput(0) {server,player,service->
+        saveCurrent(server);pump {player.playbackState==Player.STATE_READY};disconnect(server,service)
+        pump {JSONObject(CorePlaybackService.offlineState).optBoolean("active")&&player.playbackState==Player.STATE_READY}
+        fun openCore():Result<JSONObject> {
+            var result:Result<JSONObject>?=null
+            ReflectionHelpers.getField<CoroutineScope>(service,"scope").launch {result=runCatching {CorePlaybackService.exitContinuity()}}
+            pump {result!=null}
+            return checkNotNull(result)
+        }
+        assertEquals(503,(openCore().exceptionOrNull() as CoreApi.Failure).status)
+        assertEquals("file",player.currentMediaItem!!.localConfiguration!!.uri.scheme);assertTrue(player.playWhenReady)
+        server.state.getJSONObject("output").put("id","other-player").put("generation",3).put("connected",true)
+        server.networkDown=false
+        val session=openCore().getOrThrow().getJSONObject("session")
+        assertEquals("other-player",session.getJSONObject("output").getString("id"))
+        assertEquals(0,server.claims);assertEquals(0,server.commands);assertEquals(0,player.mediaItemCount)
     }
     @Test fun anotherOutputAfterDisconnectionDoesNotGetClaimedOrChanged()=withOutput(0) {server,player,service->
         saveCurrent(server);pump {player.playbackState==Player.STATE_READY};disconnect(server,service)

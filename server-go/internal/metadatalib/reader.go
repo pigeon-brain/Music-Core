@@ -66,7 +66,10 @@ func (s *stream) check() bool {
 }
 
 func New(ctx context.Context) (*Engine, error) {
-	e := &Engine{runtime: wazero.NewRuntimeWithConfig(ctx, wazero.NewRuntimeConfig().WithMemoryLimitPages(MemoryPages).WithCloseOnContextDone(true))}
+	// Workers retire after a small batch. Interpreting the module avoids
+	// recompiling it to native code every time a worker is replaced.
+	config := wazero.NewRuntimeConfigInterpreter().WithMemoryLimitPages(MemoryPages).WithCloseOnContextDone(true)
+	e := &Engine{runtime: wazero.NewRuntimeWithConfig(ctx, config)}
 	ok := false
 	defer func() {
 		if !ok {

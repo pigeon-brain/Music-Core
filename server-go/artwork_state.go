@@ -86,6 +86,21 @@ func (s *server) readArtworkState(parent context.Context, authorization, id stri
 	return state, nil
 }
 
+// Use the release's existing embedded candidate only after the requested
+// track (including disc and album folders) has no usable image for this user.
+func (s *server) artworkAlbumFallback(ctx context.Context, state artworkState) (string, error) {
+	var id string
+	err := s.pool.QueryRow(ctx, `SELECT f.id FROM release_tracks rt JOIN file_assets f ON f.release_track_id=rt.id
+ WHERE rt.release_id=$1 AND f.library_id=$2 AND f.id<>$3 AND f.status='available'
+   AND NOT f.catalog_duplicate AND f.tags::jsonb->'has_embedded_art'='true'::jsonb
+   AND NOT EXISTS (SELECT 1 FROM remote_assets r WHERE r.asset_id=f.id)
+ ORDER BY f.id LIMIT 1`, state.release, state.asset.Library, state.asset.ID).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return id, err
+}
+
 func (s *server) artworkCustom(ctx context.Context, state artworkState) ([]byte, error) {
 	if state.customSize > 32<<20 {
 		return nil, &coreHTTPError{413, "원본 사진은 32MiB까지 지원합니다."}

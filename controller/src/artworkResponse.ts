@@ -1,10 +1,11 @@
 const MAX_ARTWORK_BYTES = 8 * 1024 * 1024;
+export const MAX_ORIGINAL_ARTWORK_BYTES = 32 * 1024 * 1024;
 const PART_BYTES = 64 * 1024;
 
 export async function readArtworkBlob(response: Response, options: {signal?: AbortSignal; maxBytes?: number} = {}) {
   const signal = options.signal;
   const maxBytes = options.maxBytes ?? MAX_ARTWORK_BYTES;
-  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0 || maxBytes > 32 * 1024 * 1024) throw new Error('Invalid artwork limit');
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0 || maxBytes > MAX_ORIGINAL_ARTWORK_BYTES) throw new Error('Invalid artwork limit');
   const type = (response.headers.get('content-type') || '').trim().toLowerCase();
   const length = response.headers.get('content-length');
   if (signal?.aborted || !response.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type) ||

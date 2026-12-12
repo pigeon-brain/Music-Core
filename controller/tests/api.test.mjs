@@ -60,3 +60,27 @@ test('deadline includes a stalled response body and is distinct from caller canc
   await assert.rejects(api('/status'),error=>error.name!=='AbortError'&&error.message.includes('응답 시간이 초과'));
   assert.equal(forwarded.aborted,true);
 });
+
+test('Core Controller opts into display metadata only for playback snapshots and keeps queue version hints',async()=>{
+  const requests=[];
+  const transport=async path=>{requests.push(path);return Response.json({});};
+  const api=createCoreApi({displayQueueMetadata:true,transport});
+  await api('/playback/current','PUT');
+  await api('/playback/sessions','POST',{name:'session'});
+  await api('/playback/sessions/id?known_queue_version=7');
+  await api('/playback/sessions/id/commands','POST',{action:'pause'});
+  await api('/playback/sessions/id/output/report?known_version=3','POST',{});
+  await api('/playback/sessions');
+  await api('/playback/sessions/id/output/ticket','POST',{});
+  await createCoreApi({transport})('/playback/sessions/id');
+  assert.deepEqual(requests,[
+    '/api/playback/current?queue_metadata=display',
+    '/api/playback/sessions?queue_metadata=display',
+    '/api/playback/sessions/id?known_queue_version=7&queue_metadata=display',
+    '/api/playback/sessions/id/commands?queue_metadata=display',
+    '/api/playback/sessions/id/output/report?known_version=3&queue_metadata=display',
+    '/api/playback/sessions',
+    '/api/playback/sessions/id/output/ticket',
+    '/api/playback/sessions/id',
+  ]);
+});

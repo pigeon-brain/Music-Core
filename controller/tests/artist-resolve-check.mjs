@@ -15,6 +15,8 @@ try{
   assert.equal(await launch.evaluate(element=>document.activeElement===element),true);assert.equal(await page.evaluate(()=>window.artistResolveTest.calls[0].signal.aborted),true);
   await page.evaluate(()=>window.artistResolveTest.resolveCheck());assert.equal(await page.getByRole('dialog').count(),0);
   await page.evaluate(()=>window.artistResolveTest.mode='normal');await launch.click();await apply.waitFor();assert.equal(await apply.isEnabled(),true);
+  assert.equal(await launch.evaluate(element=>{element.focus();return document.activeElement===element;}),false,'the open dialog makes its opener inert');
+  assert.equal(await page.evaluate(()=>document.body.style.position),'fixed');
   assert.equal(await page.getByRole('status').innerText(),'3곡 중 변경 제안 1곡 · 확인하지 못한 곡 1곡');
   assert.equal(await page.locator('.artist-resolve-comparison').innerText().then(text=>text.includes('元のアルバム名')),true);
   assert.equal(await page.locator('.artist-resolve-sources a').count(),1);assert.match(await page.locator('.artist-resolve-sources a').getAttribute('href'),/^https:\/\/musicbrainz\.org\/recording\//);
@@ -41,13 +43,31 @@ try{
   await page.evaluate(()=>window.artistResolveTest.switchArtist());await page.getByRole('dialog').waitFor({state:'detached'});await page.evaluate(()=>window.artistResolveTest.resolveCheck());
   assert.equal(await page.getByRole('dialog').count(),0);assert.equal(await page.evaluate(()=>window.artistResolveTest.calls.at(-1).signal.aborted),true);
   await page.evaluate(()=>{window.artistResolveTest.mode='normal';window.artistResolveTest.deferApply=true;});await launch.click();await apply.click();await page.getByRole('status').filter({hasText:'적용하는 중'}).waitFor();
+  assert.equal(await page.getByRole('status').filter({hasText:'적용하는 중'}).evaluate(element=>document.activeElement===element),true,'saving moves focus to its status');
+  await page.keyboard.press('Tab');assert.equal(await page.getByRole('dialog').evaluate(element=>element.contains(document.activeElement)),true);
   assert.equal(await page.getByRole('button',{name:'닫기',exact:true}).isDisabled(),true);await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),1);
+  assert.equal(await page.evaluate(()=>window.artistResolveTest.back()),true);assert.equal(await page.getByRole('dialog').count(),1);
   await page.evaluate(()=>window.artistResolveTest.switchArtist());await page.getByRole('dialog').waitFor({state:'detached'});await page.evaluate(()=>window.artistResolveTest.resolveApply());
   assert.equal(await page.evaluate(()=>window.artistResolveTest.done),1);assert.equal(await page.evaluate(()=>window.artistResolveTest.calls.at(-1).signal.aborted),true);
   await page.setViewportSize({width:360,height:640});await launch.click();await apply.waitFor();
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  assert.equal(await page.getByRole('dialog').evaluate(element=>{const bounds=element.getBoundingClientRect();return bounds.left>=0&&bounds.right<=innerWidth&&bounds.top>=0&&bounds.bottom<=innerHeight&&element.scrollHeight>element.clientHeight;}),true);
+  for(const viewport of [{width:360,height:640},{width:640,height:360}]){
+    await page.setViewportSize(viewport);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.equal(await page.getByRole('dialog').evaluate(element=>{const bounds=element.getBoundingClientRect();return bounds.left>=0&&bounds.right<=innerWidth&&bounds.top>=0&&bounds.bottom<=innerHeight&&element.scrollHeight>element.clientHeight;}),true);
+  }
   await page.getByRole('button',{name:'닫기',exact:true}).focus();await page.keyboard.press('Shift+Tab');assert.equal(await apply.evaluate(element=>document.activeElement===element),true);
+  assert.equal(await page.evaluate(()=>window.artistResolveTest.back()),true);
+  await page.getByRole('dialog').waitFor({state:'detached'});
+  assert.equal(await launch.evaluate(element=>document.activeElement===element),true);
+  assert.equal(await page.evaluate(()=>document.body.style.position),'');
+  const scroll=await launch.evaluate(element=>{
+    document.body.style.minHeight='1600px';window.scrollTo(0,220);
+    const position=window.scrollY;element.click();return position;
+  });
+  assert.ok(scroll>0);
+  await apply.waitFor();await page.mouse.click(2,2);
+  await page.getByRole('dialog').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>window.scrollY),scroll);
   assert.deepEqual(errors,[]);
   console.log('PASS explicit preview/apply contract; busy cancellation and focus; role separation and retention; strict MusicBrainz source links and manual release UUID/URL; mismatched external titles and warning; empty/error retry; stale check/save ignored; mobile containment and modal scroll');
 }finally{await browser?.close();await server.close();}

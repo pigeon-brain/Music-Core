@@ -1,7 +1,7 @@
 WITH assets AS MATERIALIZED (
  SELECT f.id,f.tags,rt.release_id FROM file_assets f
  JOIN release_tracks rt ON rt.id=f.release_track_id JOIN libraries l ON l.id=f.library_id
- WHERE f.library_id=ANY($1::varchar[]) AND f.status='available'
+ WHERE f.library_id=ANY($1::varchar[]) AND f.status='available' AND NOT f.catalog_duplicate
  AND l.status NOT IN ('unavailable','not_scanned') AND f.id IN (
  SELECT asset_id FROM track_artists WHERE artist_id=$2
  AND role IN ('primary','featured','album','composer','lyricist','remixer','conductor'))

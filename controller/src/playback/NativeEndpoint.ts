@@ -31,7 +31,14 @@ export function nativeRequest<T>(action: string, body?: unknown, signal?: AbortS
       if (action === 'document-open' || action === 'document-save' || action === 'document-import' || action === 'document-settings-open') {
         try { bridge.postMessage(JSON.stringify({id:`${id}-cancel`,action:'cancel-document',body:{request_id:id}})); } catch { /* Detached view. */ }
       }
-      if (action === 'api' && (['GET','HEAD'].includes(method) || method === 'POST' && (['/catalog/query','/discovery/preview','/playlist-files/preview','/imports/musicbee/preview','/imports/navidrome/preview'].includes(request?.path || '') || /^\/playlists\/[\w-]+\/export-m3u$/.test(request?.path || '')))) {
+      const path = request?.path || '';
+      const readOnlyPost = method === 'POST' && (
+        ['/catalog/query', '/discovery/preview', '/playlist-files/preview', '/imports/musicbee/preview', '/imports/navidrome/preview'].includes(path) ||
+        /^\/playlists\/[\w-]+\/export-m3u$/.test(path) ||
+        /^\/browse\/artists\/[\w-]+\/split-preview(?:\?.*)?$/.test(path) ||
+        /^\/libraries\/[\w-]+\/artist-rules\/preview(?:\?.*)?$/.test(path)
+      );
+      if (action === 'api' && (method === 'GET' || method === 'HEAD' || readOnlyPost)) {
         try { bridge.postMessage(JSON.stringify({id: `${id}-cancel`, action:'cancel-api', body:{request_id:id}})); } catch { /* The detached view may already be closed. */ }
       }
     };
@@ -80,10 +87,10 @@ export class NativeEndpoint {
     }catch{this.revision='';this.sentQueue=undefined;}
     finally{this.sending=false;}
   }
-  async acceptClaim(result: ClaimResult, requestStarted: number) {
+  async acceptClaim(result: ClaimResult, requestStarted: number, awaitingPlay=false) {
     if(isDirectConnection()) {this.revision='';this.sentQueue=undefined;this.update(result.session);return;}
     // A large queue must not cross Android's Binder transaction limit. The service fetches it from Core.
-    await nativeRequest('claim', { result: { ...result, session: { id: result.session.id, output: result.session.output } }, elapsedMs: Math.max(0, Math.round(performance.now() - requestStarted)) });
+    await nativeRequest('claim', { result: { ...result, session: { id: result.session.id, output: result.session.output } }, elapsedMs: Math.max(0, Math.round(performance.now() - requestStarted)), awaitingPlay });
     this.state = result.session;
   }
   async allowAudio() { /* The native service owns audio focus and playback. */ }

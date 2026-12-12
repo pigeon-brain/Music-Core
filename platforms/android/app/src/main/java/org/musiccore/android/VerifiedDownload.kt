@@ -11,7 +11,8 @@ import java.security.MessageDigest
 
 /** Resume only an identical Core revision; partial or corrupt bytes are never playable. */
 object VerifiedDownload {
-    suspend fun fetch(store:OfflineStore,track:JSONObject,checkAllowed:()->Unit={}) {
+    suspend fun fetch(store:OfflineStore,track:JSONObject,checkAllowed:()->Unit={},credential:String=CoreApi.token,
+                      open:(URI)->HttpURLConnection={it.toURL().openConnection() as HttpURLConnection}) {
         checkAllowed()
         val hash=track.getString("sha256"); val size=track.getLong("bytes")
         require(size>0 && size<=store.maxBytes) {"파일이 기기 저장 한도보다 큽니다."}
@@ -26,10 +27,10 @@ object VerifiedDownload {
         val path=track.getString("content_url")
         require(Regex("^/api/offline/assets/[a-f0-9-]{36}/content\\?revision=[0-9a-f]{64}$").matches(path))
         if(offset<size) {
-            val connection=URI(store.origin+path).toURL().openConnection() as HttpURLConnection
+            val connection=open(URI(store.origin+path))
             try {
                 connection.instanceFollowRedirects=false;connection.connectTimeout=10000;connection.readTimeout=10000
-                if(CoreApi.token.isNotBlank()) connection.setRequestProperty("Authorization","Bearer ${CoreApi.token}")
+                if(credential.isNotBlank()) connection.setRequestProperty("Authorization","Bearer $credential")
                 if(offset>0) connection.setRequestProperty("Range","bytes=$offset-")
                 val status=connection.responseCode
                 if(status !in listOf(200,206)) throw CoreApi.Failure(status,"원본 다운로드 실패 ($status)")

@@ -21,6 +21,7 @@ type coreCollection struct {
 	Unavailable int          `json:"unavailable_count"`
 	Items       []tracksItem `json:"items"`
 	Offset      any          `json:"offset"`
+	DiscNumber  int64        `json:"disc_number,omitempty"`
 }
 
 func collectionQueryInteger(raw string) (*big.Int, error) {
@@ -59,6 +60,13 @@ func (s *server) serveCollections(w http.ResponseWriter, r *http.Request) bool {
 	if err != nil || !limit.IsInt64() || limit.Int64() < 1 || limit.Int64() > 100 {
 		return s.rejectCoreValidation(w, r, nil, false)
 	}
+	var disc *big.Int
+	if raw, present := values["disc_number"]; present {
+		disc, err = collectionQueryInteger(raw[len(raw)-1])
+		if err != nil || !disc.IsInt64() || disc.Sign() <= 0 || parts[3] != "album" {
+			return s.rejectCoreValidation(w, r, nil, false)
+		}
+	}
 	expected := ""
 	if raw, present := values["expected_revision"]; present {
 		expected = raw[len(raw)-1]
@@ -88,6 +96,16 @@ func (s *server) serveCollections(w http.ResponseWriter, r *http.Request) bool {
 	if err != nil {
 		writeCoreFailure(w, r, err, "목록을 불러올 수 없습니다.")
 		return true
+	}
+	if disc != nil {
+		collection.DiscNumber = disc.Int64()
+		items := collection.Items[:0]
+		for _, item := range collection.Items {
+			if playbackCollectionDisc(item.Metadata["disc_number"]).Cmp(disc) == 0 {
+				items = append(items, item)
+			}
+		}
+		collection.Items, collection.Total = items, len(items)
 	}
 	collection.Offset = offset
 	start := len(collection.Items)

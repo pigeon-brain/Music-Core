@@ -70,25 +70,3 @@ Windows의 첫 native 실행에서는 sqlite3 Connection 컨텍스트가 transac
 입력 제한은 전체 transfer 64GiB, 한 NDJSON 행 64MiB다. 유효하지 않은 Unicode,
 비유한 float 또는 JSON 숫자 길이/지수 제한을 넘는 값도 가져오기를 거부한다.
 대형 artwork 등으로 제한에 걸리면 원본은 그대로 남으며 별도 이전 검토가 필요하다.
-
-
-## 최종 Windows native 결과
-
-소스 `6d554a921ec9ee2c78406ce4f1aae95cf64a25ef`, tree
-`9383acbc75d598589243e7edcfd08c344d65158e`의
-[Windows CI 37694080763](https://github.com/kimwoo666/Music-Core/actions/runs/37694080763)가
-성공했다. 실제 Windows 빌드/vet, stdlib exporter 두 시험, Go PASS 기록 105개
-(skip/fail 0, canonical 시험은 두 단계에서 실행), 추출 ZIP CLI 여섯 흐름과
-기존 desktop child 네 흐름, 새 SQLite 이전 child 네 흐름을 확인했다.
-Windows PostgreSQL 17에서도 늦은 SHA 실패의 전부 rollback, owner/기존 데이터
-거부, 41개 테이블의 typed readback과 Unicode/큰 숫자/BLOB/sealed bytes 보존을
-통과했다. 이전한 DB로 실제 Go child를 시작해 WAV 전체 바이트를 재생하고
-정상 종료/재시작 후 key/SQLite/좋아요를 확인했다. 새 source WAL/base 변경은
-Go 시작을 거부했다. 시험 cluster와 임시 파일도 종료/정리했다.
-
-별도 Linux cross-build Windows 후보 ZIP은 86개 manifest와 SHA를 검증했다.
-runtime SHA256 `9d0f04d2ad06eface89395570cd1a12f73df232e526ad1e9759c832d8978ee0d`,
-대응 source archive SHA256 `ac09034eadcb294062e677299de299e715cfce3e1c3e7c43b307f7387ef00a74`다.
-이 ZIP 자체를 사용자 Windows에서 설치/실행한 결과와 CI가 같은 소스로 직접
-만든 ZIP의 실행 결과를 구분한다. 사용자 앱/실제 DB 전환, PostgreSQL 제공,
-전체 Go 완료와 0.4.0 출시가 완료된 것은 아니다.

@@ -20,3 +20,28 @@ test('indexed folder pages isolate roots, preserve Unicode and hydrate only dire
  const explain=adapter.db.prepare('EXPLAIN QUERY PLAN SELECT path FROM songs WHERE scope=? AND path>=? AND path<?').all('scope',music+path.sep,music+path.sep+'z');
  assert.ok(explain.some(r=>r.detail.includes('by_path')),JSON.stringify(explain));
 });
+
+test('scoped local revisions reject missing, same-size replacement and out-of-root originals',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'music-folder-retry-')),music=path.join(root,'music');
+ await fs.mkdir(music);
+ const adapter=new LocalFiles(root),item={id:'scope',url:music},file=path.join(music,'song.flac');
+ t.after(async()=>{adapter.close();await fs.rm(root,{recursive:true,force:true});});
+ await fs.writeFile(file,'four');
+ const initial=await fs.stat(file);
+ const put=adapter.db.prepare('INSERT INTO songs VALUES(?,?,?,?,?,?,?,?,?,?)');
+ put.run(item.id,'song',file,initial.mtimeMs,4,'seen','album','artist','song','{}');
+ const verify=()=>adapter.request(item,'verifyOfflineFiles',{ids:['song','song']});
+ assert.deepEqual((await verify()).data.revisions,[{id:'song',size:4,mtime:initial.mtimeMs}]);
+ await assert.rejects(adapter.request({...item,id:'another'},'verifyOfflineFiles',{ids:['song']}),/곡을 찾을/);
+ await fs.writeFile(file,'new!');
+ await fs.utimes(file,initial.atime,new Date(initial.mtimeMs+5000));
+ await assert.rejects(verify(),/원본 파일이 변경/);
+ await fs.truncate(file,1);
+ await assert.rejects(verify(),/원본 파일이 변경/);
+ const outside=path.join(root,'outside.flac');
+ await fs.writeFile(outside,'four');
+ await fs.unlink(file);
+ await assert.rejects(verify(),{code:'ENOENT'});
+ await fs.symlink(outside,file);
+ await assert.rejects(verify(),/음악 폴더 밖/);
+});

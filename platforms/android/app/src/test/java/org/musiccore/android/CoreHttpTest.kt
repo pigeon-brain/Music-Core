@@ -13,6 +13,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.net.ServerSocket
+import java.security.KeyPairGenerator
+import java.security.Signature
+import java.util.Base64
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -94,6 +97,55 @@ class CoreHttpTest {
         } finally {CoreApi.token=""}
     }
 
+    @Test fun updateFeedVerifiesExactBytesAndRejectsMissingOrConflictingSignatures() = runBlocking {
+        val key = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
+        val encoder = Base64.getEncoder()
+        val verify = PlayerUpdateSignature.verifier(encoder.encodeToString(key.public.encoded))
+        val raw = "{\"notes\":[\"업데이트\"]}\n"
+        val signed = encoder.encodeToString(Signature.getInstance("Ed25519").run {
+            initSign(key.private)
+            update(raw.toByteArray(Charsets.UTF_8))
+            sign()
+        })
+        val header = "X-Music-Core-Update-Signature"
+        var requestCount = 0
+        var content = raw
+        var signatures = listOf(signed)
+        val client = CoreHttp.defaultClient().newBuilder().addInterceptor { chain ->
+            val request = chain.request()
+            requestCount++
+            assertEquals("/api/player-updates/player-update.json", request.url.encodedPath)
+            assertEquals("Bearer fixture-token", request.header("Authorization"))
+            reply(request, body=content).newBuilder().apply { signatures.forEach { addHeader(header, it) } }.build()
+        }.build()
+        val http = CoreHttp(client)
+        assertTrue(http.playerUpdateFeed("https://fixture.invalid", "fixture-token", verify).getBoolean("installable"))
+        for ((body, headers) in listOf(
+            raw.trimEnd() to listOf(signed), raw to emptyList(), raw to listOf(signed, signed),
+            (raw+" ".repeat(16384)) to listOf(signed),
+        )) {
+            content = body
+            signatures = headers
+            assertTrue(runCatching { http.playerUpdateFeed("https://fixture.invalid", "fixture-token", verify) }.isFailure)
+        }
+        assertEquals(5, requestCount)
+    }
+
+    @Test fun unsignedLegacyUpdateFeedCanOnlyBeDisplayedAfterMissingPrivateFeed() = runBlocking {
+        val paths = mutableListOf<String>()
+        val client = CoreHttp.defaultClient().newBuilder().addInterceptor { chain ->
+            val request = chain.request()
+            paths.add(request.url.encodedPath)
+            if (paths.size == 1) reply(request, 404) else reply(request, body="{\"installable\":true,\"version\":\"0.5.1\"}")
+        }.build()
+        val result = CoreHttp(client).playerUpdateFeed("https://fixture.invalid", "") { _, _ ->
+            fail("Legacy feed must not be treated as an installer source")
+        }
+        assertEquals("0.5.1", result.getString("version"))
+        assertFalse(result.getBoolean("installable"))
+        assertEquals(listOf("/api/player-updates/player-update.json", "/assets/player-update.json"), paths)
+    }
+
     @Test fun staleAccountStatusCannotRewriteTheStoredUser()=runBlocking {
         val context=RuntimeEnvironment.getApplication();CoreApi.token="old-token"
         val client=CoreHttp.defaultClient().newBuilder().addInterceptor {chain->CoreApi.token="new-token";reply(chain.request(),body="{\"user_id\":\"old_user\"}")}.build()
@@ -106,10 +158,10 @@ class CoreHttpTest {
     @Test fun controllerCancellationOnlyTargetsTheMatchingReadAndCleansItsRegistry()=runBlocking {
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined);val calls=ControllerCalls(scope)
         val gate=CompletableDeferred<Unit>();val finished=mutableListOf<String>()
-        for((id,path,method) in listOf(Triple("read","/catalog/query","POST"),Triple("write","/playlists/p","PUT"),Triple("other","/status","GET"))) {
+        for((id,path,method) in listOf(Triple("read","/catalog/query","POST"),Triple("preview","/browse/artists/a/split-preview?offset=20","POST"),Triple("rules","/libraries/a/artist-rules/preview?offset=20","POST"),Triple("write","/browse/artists/a/split","POST"),Triple("other","/status","GET"))) {
             calls.start(id,path,method) {gate.await();finished.add(id)}
         }
-        assertEquals(3,calls.size);calls.cancel("read");calls.cancel("write");calls.cancel("missing")
+        assertEquals(5,calls.size);calls.cancel("read");calls.cancel("preview");calls.cancel("rules");calls.cancel("write");calls.cancel("missing")
         assertEquals(2,calls.size);gate.complete(Unit)
         assertEquals(listOf("write","other"),finished);assertEquals(0,calls.size)
         calls.start("closing","/status","GET") {awaitCancellation()};scope.cancel();assertEquals(0,calls.size)

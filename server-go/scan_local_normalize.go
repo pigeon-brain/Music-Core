@@ -11,6 +11,7 @@ import (
 	"path"
 	"reflect"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"unicode"
@@ -19,6 +20,20 @@ import (
 
 var scanLocalIntegerText = regexp.MustCompile(`^[+-]?[0-9](?:_?[0-9])*$`)
 var scanLocalFloatText = regexp.MustCompile(`^[+-]?(?:[0-9](?:_?[0-9])*(?:\.(?:[0-9](?:_?[0-9])*)?)?|\.[0-9](?:_?[0-9])*)(?:[eE][+-]?[0-9](?:_?[0-9])*)?$`)
+var scanLocalR128Text = regexp.MustCompile(`^[+-]?[0-9]+$`)
+var scanLocalR128Keys = []string{"r128_track_gain", "r128_album_gain"}
+var scanLocalMusicBrainzReleaseKeys = map[string]bool{
+	"musicbrainz_albumid": true, "musicbrainz album id": true, "txxx:musicbrainz album id": true,
+	"----:com.apple.itunes:musicbrainz album id": true, "----:com.apple.itunes:musicbrainz_albumid": true,
+}
+
+func scanLocalR128Gain(values []string) (int64, bool) {
+	if len(values) != 1 || len(values[0]) > 6 || !scanLocalR128Text.MatchString(values[0]) {
+		return 0, false
+	}
+	gain, err := strconv.ParseInt(values[0], 10, 16)
+	return gain, err == nil
+}
 
 func scanLocalTagNumber(value string, integer bool) any {
 	if integer {
@@ -64,8 +79,15 @@ func scanLocalNormalize(relative, rootName string, raw *scanLocalRawTags, techni
 		}
 	}
 	lookup := make(map[string][]string, len(raw.values))
+	releaseIDs := []string{}
 	for key, values := range raw.values {
 		folded := normalized(key)
+		// Conflicting aliases are evidence of ambiguity, not a reason to
+		// discard the track or silently prefer a single MusicBrainz ID.
+		if scanLocalMusicBrainzReleaseKeys[folded] {
+			releaseIDs = append(releaseIDs, values...)
+			continue
+		}
 		// Raw parsers return maps without insertion order. Python's dict last wins
 		// cannot be recovered for differing normalized aliases: fail explicitly.
 		if previous, exists := lookup[folded]; exists && !reflect.DeepEqual(previous, values) {
@@ -73,6 +95,7 @@ func scanLocalNormalize(relative, rootName string, raw *scanLocalRawTags, techni
 		}
 		lookup[folded] = values
 	}
+	sort.Strings(releaseIDs)
 	get := func(keys ...string) []string {
 		for _, key := range keys {
 			if values, exists := lookup[normalized(key)]; exists {
@@ -131,7 +154,7 @@ func scanLocalNormalize(relative, rootName string, raw *scanLocalRawTags, techni
 		"bit_depth": technical["bit_depth"], "channels": technical["channels"],
 		"bitrate": technical["bitrate"], "codec": technical["codec"],
 		"musicbrainz_recording_id": get("musicbrainz_trackid", "TXXX:MusicBrainz Track Id", "----:com.apple.iTunes:MusicBrainz Track Id", "----:com.apple.iTunes:MUSICBRAINZ_TRACKID"),
-		"musicbrainz_release_id":   get("musicbrainz_albumid", "TXXX:MusicBrainz Album Id", "----:com.apple.iTunes:MusicBrainz Album Id", "----:com.apple.iTunes:MUSICBRAINZ_ALBUMID"),
+		"musicbrainz_release_id":   releaseIDs,
 		"isrc":                     get("isrc", "TSRC", "----:com.apple.iTunes:ISRC"),
 		"replaygain_track_gain":    first("replaygain_track_gain", "TXXX:replaygain_track_gain", "----:com.apple.iTunes:replaygain_track_gain"),
 		"replaygain_album_gain":    first("replaygain_album_gain", "TXXX:replaygain_album_gain", "----:com.apple.iTunes:replaygain_album_gain"),
@@ -141,6 +164,11 @@ func scanLocalNormalize(relative, rootName string, raw *scanLocalRawTags, techni
 		key := "replaygain_" + kind + "_peak"
 		if value := first(key, "TXXX:"+key, "----:com.apple.iTunes:"+key); value != nil {
 			result[key] = value
+		}
+	}
+	for _, key := range scanLocalR128Keys {
+		if gain, ok := scanLocalR128Gain(lookup[key]); ok {
+			result[key] = gain
 		}
 	}
 	return result, nil

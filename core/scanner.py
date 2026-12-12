@@ -1,6 +1,7 @@
 """Read-only indexing, conservative move detection and incomplete-scan protection."""
 import hashlib
 import os
+import re
 import threading
 import time
 import stat
@@ -11,10 +12,17 @@ from pathlib import Path
 import mutagen
 from sqlalchemy import select
 
+from .album_groups import (EDITION_GROUP_PREFIX, lock_album_library, manual_album_edition_anchor,
+                           musicbrainz_release_id, protect_existing_album)
 from .models import FileAsset, Library, Recording, Release, ReleaseTrack, now
 from .rules import normalize
+from .scan_failures import ScanFailure, ScanFailureCode, scan_failure_code
 
 EXTENSIONS = {".flac", ".mp3", ".m4a", ".mp4", ".ogg", ".opus", ".wav", ".aif", ".aiff", ".ape", ".wv"}
+RELEASE_ID_KEYS = {
+    "musicbrainz_albumid", "musicbrainz album id", "txxx:musicbrainz album id",
+    "----:com.apple.itunes:musicbrainz album id", "----:com.apple.itunes:musicbrainz_albumid",
+}
 _locks: dict[str, threading.Lock] = {}
 _lock_guard = threading.Lock()
 
@@ -116,12 +124,19 @@ def extract(path: Path):
         "bitrate": getattr(info, "bitrate", None),
         "codec": path.suffix[1:].upper(),
         "musicbrainz_recording_id": get("musicbrainz_trackid", "TXXX:MusicBrainz Track Id"),
-        "musicbrainz_release_id": get("musicbrainz_albumid", "TXXX:MusicBrainz Album Id"),
+        "musicbrainz_release_id": sorted(v for key, values in raw.items()
+                                        if normalize(key) in RELEASE_ID_KEYS for v in values),
         "isrc": get("isrc", "TSRC"),
         "replaygain_track_gain": first("replaygain_track_gain", "TXXX:replaygain_track_gain"),
         "replaygain_album_gain": first("replaygain_album_gain", "TXXX:replaygain_album_gain"),
         "has_embedded_art": bool(getattr(audio, "pictures", []) or any(str(k).upper().startswith("APIC") or k == "covr" for k in (audio.tags or {}))),
     }
+    for key in ("r128_track_gain", "r128_album_gain"):
+        values = get(key)
+        if len(values) == 1 and len(values[0]) <= 6 and re.fullmatch(r"[+-]?[0-9]+", values[0]):
+            gain = int(values[0])
+            if -32768 <= gain <= 32767:
+                tags[key] = gain
     return tags, raw
 
 
@@ -130,35 +145,47 @@ def hash_file(path: Path):
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-def scan(factory, library_id: str, progress=None):
+def scan(factory, library_id: str, progress=None, retry_fence=None):
     with _lock_guard:
         lock = _locks.setdefault(library_id, threading.Lock())
     if not lock.acquire(blocking=False):
         raise ValueError("이 라이브러리는 이미 스캔 중입니다.")
     try:
-        return _scan(factory, library_id, progress)
+        return _scan(factory, library_id, progress, retry_fence)
     finally:
         lock.release()
 
 
 def album_group_key(relative, tags):
     """Use the named album folder for nested discs/weeks; keep other copies scoped."""
+    scope = album_scope_key(relative, tags['album'])
+    edition = musicbrainz_release_id(tags.get('musicbrainz_release_id'))
+    if edition is None:
+        return scope
+    prefix = EDITION_GROUP_PREFIX + edition.replace('-', '') + ':'
+    return prefix + scope[:64-len(prefix)]
+
+
+def album_scope_key(relative, title):
     parent = Path(relative).parent
-    album = normalize(tags.get('album') or '')
+    album = normalize(title)
     for folder in (parent, *parent.parents):
         if folder.name and album and normalize(folder.name) == album:
             parent = folder
             break
-    return hashlib.sha256(f"{parent.as_posix()}\n{tags['album']}".encode()).hexdigest()
+    return hashlib.sha256(f"{parent.as_posix()}\n{title}".encode()).hexdigest()
 
 
-def _scan(factory, library_id, progress=None):
+def _scan(factory, library_id, progress=None, retry_fence=None):
     from .scan_staging import ScanStaging
     with factory() as db, ScanStaging() as parsed:
         library = db.get(Library, library_id)
         if library is None:
             raise ValueError("라이브러리를 찾을 수 없습니다.")
+        if retry_fence is not None:
+            retry_fence(db)
         previous_status = library.status
+        library_snapshot = (library.root, library.root_identity, library.catalog_revision)
         root = Path(library.root)
         report = {"started_at": now(), "added": 0, "updated": 0, "moved": 0, "missing": 0, "unchanged": 0, "errors": []}
         # An unchanged-file pass needs file identity, not all embedded tag payloads.
@@ -178,7 +205,7 @@ def _scan(factory, library_id, progress=None):
         notify("reading", True)
         try:
             if root_identity(root) != library.root_identity:
-                raise OSError("라이브러리 루트의 장치 식별 정보가 바뀌었습니다. 마운트를 확인하세요.")
+                raise ScanFailure(ScanFailureCode.SOURCE_CHANGED, "라이브러리 루트의 장치 식별 정보가 바뀌었습니다. 마운트를 확인하세요.")
             def walk_error(error):
                 raise error
             for directory, dirs, files in os.walk(root, followlinks=False, onerror=walk_error):
@@ -208,13 +235,21 @@ def _scan(factory, library_id, progress=None):
                     except Exception as error:
                         report["errors"].append({"path": relative, "message": type(error).__name__})
             if root_identity(root) != library.root_identity:
-                raise OSError("스캔 도중 라이브러리 루트가 바뀌었습니다.")
+                raise ScanFailure(ScanFailureCode.SOURCE_CHANGED, "스캔 도중 라이브러리 루트가 바뀌었습니다.")
             if existing and not seen:
                 raise OSError("기존 라이브러리가 비어 있습니다. NAS 연결을 확인하세요. 누락 판정은 보류했습니다.")
         except (OSError, ValueError) as error:
+            if retry_fence is not None:
+                if not lock_album_library(db, library_id):
+                    raise ScanFailure(ScanFailureCode.SOURCE_CHANGED, "라이브러리를 찾을 수 없습니다.")
+                retry_fence(db)
             library.status = "unavailable"
             report["status"] = "unavailable"
-            report["message"] = str(error)
+            code = scan_failure_code(error)
+            if code == ScanFailureCode.INTERNAL:
+                code = ScanFailureCode.STORAGE_UNAVAILABLE
+            report["message"] = "음악 폴더의 연결 또는 접근 권한을 확인하세요. 누락 판정은 보류했습니다."
+            report["failure"] = {"code": code}
             library.scan_report = report
             if previous_status != library.status:
                 from .queue_revision import catalog_changed
@@ -223,12 +258,20 @@ def _scan(factory, library_id, progress=None):
             return report
 
         notify("indexing", True)
+        if not lock_album_library(db, library_id):
+            raise ValueError("라이브러리를 찾을 수 없습니다.")
+        if retry_fence is not None:
+            retry_fence(db)
+        db.refresh(library)
+        if library_snapshot != (library.root, library.root_identity, library.catalog_revision):
+            raise ScanFailure(ScanFailureCode.SOURCE_CHANGED, "라이브러리 설정 또는 카탈로그가 변경됐습니다. 스캔을 다시 실행하세요.")
         missing_by_hash = defaultdict(list)
         for relative, asset in existing.items():
             if relative not in seen:
                 missing_by_hash[asset.content_hash].append(asset)
         new_hash_counts = Counter(data[3] for relative, data in parsed.items() if relative not in existing)
         moved_ids = set()
+        protected_albums = {}
         for relative, (stat, tags, raw, digest) in parsed.items():
             asset = existing.get(relative)
             moved = False
@@ -236,12 +279,32 @@ def _scan(factory, library_id, progress=None):
                 asset = missing_by_hash[digest][0]
                 moved_ids.add(asset.id)
                 moved = True
-            key = album_group_key(relative, tags)
-            release = db.scalar(select(Release).where(Release.library_id == library_id, Release.grouping_key == key))
-            if release is None:
-                release = Release(library_id=library_id, grouping_key=key, title=tags["album"])
-                db.add(release)
-                db.flush()
+            track = None
+            if asset is not None:
+                old_title = (asset.tags or {}).get('album')
+                if (old_title and album_scope_key(asset.relative_path, old_title)
+                        != album_scope_key(relative, tags['album'])):
+                    track = db.get(ReleaseTrack, asset.release_track_id)
+                    if track.release_id not in protected_albums:
+                        protected_albums[track.release_id] = protect_existing_album(db, track.release_id)
+                    if protected_albums[track.release_id]:
+                        track = None
+            release = None
+            if asset is None and (edition := musicbrainz_release_id(tags.get('musicbrainz_release_id'))):
+                anchor = manual_album_edition_anchor(album_scope_key(relative, tags['album']), edition)
+                candidates = list(db.scalars(select(Release).where(
+                    Release.library_id == library_id,
+                    Release.grouping_key.between(anchor + '0'*13, anchor + 'f'*13),
+                    Release.grouping_key.startswith(anchor, autoescape=True)).limit(2)))
+                if len(candidates) == 1:
+                    release = candidates[0]
+            if release is None and (asset is None or track is not None):
+                key = album_group_key(relative, tags)
+                release = db.scalar(select(Release).where(Release.library_id == library_id, Release.grouping_key == key))
+                if release is None:
+                    release = Release(library_id=library_id, grouping_key=key, title=tags["album"])
+                    db.add(release)
+                    db.flush()
             if asset is None:
                 recording = Recording()
                 db.add(recording)
@@ -254,7 +317,8 @@ def _scan(factory, library_id, progress=None):
                 report["added"] += 1
             else:
                 report["moved" if moved else "updated"] += 1
-                db.get(ReleaseTrack, asset.release_track_id).release_id = release.id
+                if track is not None:
+                    track.release_id = release.id
             asset.relative_path = relative
             asset.size, asset.mtime_ns = str(stat.st_size), str(stat.st_mtime_ns)
             asset.content_hash, asset.tags, asset.raw_tags = digest, tags, raw

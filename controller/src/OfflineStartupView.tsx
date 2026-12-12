@@ -2,8 +2,8 @@ import type {ReactNode} from 'react';
 import {Disc3, Download, RefreshCw, Settings} from 'lucide-react';
 import './offlineStartup.css';
 
-export default function OfflineStartupView({settings, busy, error, message, openOffline, openSettings, reconnect, children}: {
-  settings: boolean; busy: boolean; error: string; message: string;
+export default function OfflineStartupView({settings, busy, error, message, direct, openOffline, openSettings, reconnect, children}: {
+  settings: boolean; busy: boolean; error: string; message: string; direct?: boolean;
   openOffline: () => void; openSettings: () => void; reconnect: () => void; children: ReactNode;
 }) {
   return <>
@@ -15,7 +15,7 @@ export default function OfflineStartupView({settings, busy, error, message, open
       </nav>
     </header>
     <div className="offline-startup-connection">
-      <p role="status">Core에 연결되지 않았습니다. 이 기기에 저장한 음악을 재생할 수 있습니다.</p>
+      <p role="status">{direct?'음악 소스':'Core'}에 연결되지 않았습니다. 이 기기에 저장한 음악을 재생할 수 있습니다.</p>
       <button disabled={busy} onClick={reconnect}><RefreshCw size={16} className={busy?'spin':undefined}/>{busy?'연결 중…':'다시 연결'}</button>
     </div>
     {error&&<p className="error" role="alert">{error}</p>}

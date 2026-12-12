@@ -128,6 +128,33 @@ func TestTracksPostgresFiltersAndPagination(t *testing.T) {
 	}
 }
 
+func TestTracksPostgresArtistRoleMatchesQueueScope(t *testing.T) {
+	ctx, tx := tracksTestTransaction(t)
+	if _, err := tx.Exec(ctx, `INSERT INTO track_artists VALUES
+ ('a','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','structured artist','composer'),
+ ('b','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','structured artist','remixer'),
+ ('b','cccccccc-cccc-cccc-cccc-cccccccccccc','another artist','composer'),
+ ('m','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','structured artist','composer'),
+ ('p','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','structured artist','composer')`); err != nil {
+		t.Fatal(err)
+	}
+	actor := principal{User: "owner", Libraries: []string{"public"}}
+	id := "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" // Redirects to the credited artist.
+	total, page := tracksTestPage(t, ctx, tx, actor, `{"artist_id":"`+id+`","artist_role":"composer","include_unavailable":false}`)
+	if total != 1 || len(page) != 1 || page[0].ID != "a" {
+		t.Fatalf("composer list: total=%d page=%+v", total, page)
+	}
+	source := map[string]any{"catalog_query": map[string]any{"artist_id": id, "artist_role": "composer"}}
+	ids, _, err := resolvePlaybackQueueSource(ctx, tx, actor, false, source, time.Now())
+	if err != nil || !reflect.DeepEqual(ids, []string{"a"}) {
+		t.Fatalf("composer queue: IDs=%v error=%v", ids, err)
+	}
+	total, page = tracksTestPage(t, ctx, tx, actor, `{"artist_id":"`+id+`","artist_role":"remixer","include_unavailable":false}`)
+	if total != 1 || len(page) != 1 || page[0].ID != "b" {
+		t.Fatalf("remixer list: total=%d page=%+v", total, page)
+	}
+}
+
 func TestTracksPostgresMetadataOverlays(t *testing.T) {
 	ctx, tx := tracksTestTransaction(t)
 	actor := principal{User: "owner", Libraries: []string{"public", "offline", "new", "remote"}}
@@ -210,5 +237,44 @@ func TestTracksPostgresEscapedUnicodeMetadata(t *testing.T) {
 	total, items := tracksTestPage(t, ctx, tx, principal{User: "owner", Libraries: []string{"public"}}, `{"asset_ids":["a"],"rule":{"kind":"condition","field":"favorite","op":"eq","value":true}}`)
 	if total != 1 || len(items) != 1 || items[0].Metadata["title"] != "한글 / 日本 / 🎵" {
 		t.Fatalf("Unicode page failed: %d %#v", total, items)
+	}
+}
+
+func TestTracksPostgresSelectionStorage(t *testing.T) {
+	ctx, tx := tracksTestTransaction(t)
+	if _, err := tx.Exec(ctx, `ALTER TABLE file_assets ADD COLUMN size varchar(30) NOT NULL DEFAULT '0';
+        UPDATE file_assets SET size=CASE id WHEN 'a' THEN '9007199254740993' WHEN 'b' THEN '2'
+        WHEN 'r' THEN 'not a size' ELSE '999' END`); err != nil {
+		t.Fatal(err)
+	}
+	actor := principal{User: "owner", Libraries: []string{"public", "remote", "offline", "new"}}
+	q, err := parseTracksQuery([]byte(`{"include_unavailable":false,"offset":2,"limit":1,"selection_limit":3}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := queryTracks(ctx, tx, actor, q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result struct {
+		Total   int64                   `json:"total"`
+		Items   []tracksItem            `json:"items"`
+		Storage catalogSelectionStorage `json:"selection_storage"`
+	}
+	if err := tracksDecode(raw, &result); err != nil {
+		t.Fatal(err)
+	}
+	if result.Total != 4 || len(result.Items) != 1 || result.Items[0].ID != "r" ||
+		result.Storage != (catalogSelectionStorage{SelectedCount: 3, KnownBytes: "9007199254740995", UnknownCount: 1}) {
+		t.Fatalf("unexpected page or summary: %+v", result)
+	}
+	q.LibraryIDs = []string{"private"}
+	if _, err := queryTracks(ctx, tx, actor, q); !errors.Is(err, errTracksForbidden) {
+		t.Fatalf("private selection scope: %v", err)
+	}
+	for _, cap := range []string{"0", "5001", "true", "1.5", `"1"`} {
+		if _, err := parseTracksQuery([]byte(`{"selection_limit":` + cap + "}")); err == nil {
+			t.Errorf("invalid cap accepted: %s", cap)
+		}
 	}
 }

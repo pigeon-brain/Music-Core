@@ -1,6 +1,6 @@
 const crypto=require('node:crypto');
 const {readBoundedText,discardResponse}=require('./bounded-response.cjs');
-const endpoints=new Set(['ping','getMusicFolders','getIndexes','getMusicDirectory','getArtists','getArtist','getAlbumList2','getAlbum','getSong','search3','getGenres','getPlaylists','getPlaylist','createPlaylist','updatePlaylist','deletePlaylist','getRandomSongs','getStarred2','star','unstar','setRating','scrobble','getLyricsBySongId','getOpenSubsonicExtensions','getScanStatus','stream','download','getCoverArt']);
+const endpoints=new Set(['ping','getMusicFolders','getIndexes','getMusicDirectory','getArtists','getArtist','getAlbumList2','getAlbum','getSong','search3','getGenres','getSongsByGenre','getPlaylists','getPlaylist','createPlaylist','updatePlaylist','deletePlaylist','getRandomSongs','getStarred2','star','unstar','setRating','scrobble','getLyricsBySongId','getOpenSubsonicExtensions','getScanStatus','stream','download','getCoverArt']);
 function serverURL(value){
  let url;try{url=new URL(String(value).trim());}catch{throw Error('서버 주소를 확인하세요.');}
  if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.search||url.hash)throw Error('HTTP 또는 HTTPS 서버 주소를 입력하세요.');
@@ -21,10 +21,14 @@ function requestURL(item,secret,endpoint,params={}){
 }
 async function jsonRequest(item,secret,endpoint,params,timeout=15000){
  const response=await require('./connection-http.cjs').request(item,secret,requestURL(item,secret,endpoint,params),{redirect:'error',signal:AbortSignal.timeout(timeout)});
- if(!response.ok){await discardResponse(response);throw Error('음악 서버 요청 실패 ('+response.status+').');}
+ if(!response.ok){await discardResponse(response);throw Object.assign(Error('음악 서버 요청 실패 ('+response.status+').'),{status:response.status});}
  const text=await readBoundedText(response);
  let data;try{data=JSON.parse(text)['subsonic-response'];}catch{throw Error('OpenSubsonic 서버 응답이 올바르지 않습니다.');}
- if(data?.status!=='ok')throw Object.assign(Error(String(data?.error?.message||'음악 서버 인증·요청 실패').slice(0,500)),{status:[40,44].includes(data?.error?.code)?401:400});
+ if(data?.status!=='ok'){
+  const code=data?.error?.code;
+  const status=code===50?403:[40,41,42,43,44].includes(code)?401:400;
+  throw Object.assign(Error(String(data?.error?.message||'음악 서버 인증·요청 실패').slice(0,500)),{status});
+ }
  return {data,total:response.headers.get('x-total-count')?Number(response.headers.get('x-total-count')):null};
 }
 module.exports={serverURL,requestURL,jsonRequest};

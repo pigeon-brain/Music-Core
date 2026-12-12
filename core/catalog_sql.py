@@ -152,10 +152,7 @@ class CatalogSQL:
             'gt': lambda: value > expected, 'gte': lambda: value >= expected,
             'lt': lambda: value < expected, 'lte': lambda: value <= expected}[op]()
 
-    def page(self, query, all_items=False, max_items=None):
-        count = self.db.scalar(select(func.count()).select_from(self.statement.subquery()))
-        if not count:
-            return 0, []
+    def ordered(self, query):
         if query.sort_by in ('title', 'artist', 'album'):
             self.join('index')
             value = getattr(CatalogIndex, query.sort_by)
@@ -163,7 +160,25 @@ class CatalogSQL:
             value = self.value(query.sort_by)
         # Preserve Python's (missing, value, id) ordering, including reverse ties.
         order = lambda x: x.desc() if query.descending else x.asc()
-        statement = self.statement.order_by(order(case((value.is_(None), 1), else_=0)), order(value), order(FileAsset.id))
+        return self.statement.order_by(order(case((value.is_(None), 1), else_=0)), order(value), order(FileAsset.id))
+
+    def selection_storage(self, query):
+        sizes = self.ordered(query).with_only_columns(FileAsset.size, maintain_column_froms=True).limit(query.selection_limit)
+        known_bytes = selected = unknown = 0
+        for size in self.db.scalars(sizes):
+            selected += 1
+            value = int(size) if size and size.isascii() and size.isdecimal() else 0
+            if value > 0:
+                known_bytes += value
+            else:
+                unknown += 1
+        return {'selected_count': selected, 'known_bytes': str(known_bytes), 'unknown_count': unknown}
+
+    def page(self, query, all_items=False, max_items=None):
+        count = self.db.scalar(select(func.count()).select_from(self.statement.subquery()))
+        if not count:
+            return 0, []
+        statement = self.ordered(query)
         if not all_items:
             statement = statement.offset(query.offset).limit(query.limit)
         elif max_items is not None:

@@ -48,5 +48,23 @@ try{
  assert.ok(result.requests.every(request=>request.url.endsWith('/artwork?size=0')&&request.cache==='no-store'&&request.aborted));
  assert.equal(await page.evaluate(async()=>{const cache=await import('/src/artworkCache.ts');return cache.artworkCacheStats().entries;}),0);
  assert.deepEqual(failures,[]);
+ // Exercise the actual large-original canvas path at mobile and desktop sizes.
+ for(const viewport of [{width:390,height:844},{width:1180,height:900}]){
+  await page.setViewportSize(viewport);
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/original-cover-preview.html?large`);
+  await open();
+  await page.waitForFunction(()=>document.querySelector('.cover-lightbox canvas')?.width>0&&document.querySelector('.cover-lightbox .artwork')?.getAttribute('aria-busy')==='false');
+  assert.equal(await page.locator('.cover-lightbox img').count(),0,'large original uses bounded decoder');
+  const bounds=await page.locator('.cover-lightbox canvas').evaluate(canvas=>{
+   const a=canvas.getBoundingClientRect(),b=canvas.parentElement.getBoundingClientRect();
+   return {width:canvas.width,height:canvas.height,cx:Math.abs((a.left+a.right)-(b.left+b.right)),cy:Math.abs((a.top+a.bottom)-(b.top+b.bottom))};
+  });
+  assert.ok(bounds.width>0&&bounds.height>0&&bounds.cx<2&&bounds.cy<2,'original stays centered');
+  await page.screenshot({path:`/tmp/musiccore-original-canvas-${viewport.width}.png`});
+  await page.keyboard.press('Escape');
+  const final=await state();assert.equal(final.requests.length,1);assert.ok(final.requests[0].url.endsWith('size=0'));
+  assert.deepEqual(final.created,final.revoked);
+ }
+ assert.deepEqual(failures,[]);
  console.log('PASS: original dimensions, demand-only requests, repeat open, close/abort, late response, asset/account switch, retry, menu/Escape/focus, no thumbnail cache');
 }finally{await browser?.close();await server.close();}

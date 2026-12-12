@@ -12,11 +12,14 @@ class CoreOfflineSelectionTest {
     @Test fun duplicateOccurrencesAndAbsolutePositionArePreserved() {
         val asset=UUID.randomUUID().toString();val a=UUID.randomUUID().toString();val b=UUID.randomUUID().toString()
         val state=JSONObject().put("current_entry_id",b).put("repeat_mode","all").put("shuffled",true)
-            .put("queue",JSONArray().put(JSONObject().put("id",a).put("asset_id",asset)).put(JSONObject().put("id",b).put("asset_id",asset)))
+            .put("queue",JSONArray().put(JSONObject().put("id",a).put("asset_id",asset).put("origin",JSONObject().put("kind","album")))
+                .put(JSONObject().put("id",b).put("asset_id",asset).put("origin",JSONObject().put("kind","playlist"))))
         val resource=JSONObject().put("asset_id",asset).put("sha256","a".repeat(64)).put("bytes",400)
         val selected=CoreOfflineSelection.create(state,37250,resource){track(it)}!!
         assertEquals(37250L,selected.positionMs);assertEquals(1,selected.index);assertEquals(2,selected.repeat);assertTrue(selected.shuffled)
         assertEquals(listOf(a,b),selected.tracks.map {it.getString("core_entry_id")});assertEquals(listOf(0,1),selected.order)
+        assertEquals("album",selected.tracks[0].getJSONObject("origin").getString("kind"))
+        assertFalse(selected.tracks[1].has("origin"))
         assertNull(CoreOfflineSelection.create(state,37250,resource){track(it,"b".repeat(64))})
     }
     @Test fun missingNextIsNotSkippedAndPartialQueueDoesNotWrapAcrossTheMissingSong() {

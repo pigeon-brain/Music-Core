@@ -1,10 +1,10 @@
 import {isDirectConnection} from '../connectionBridge';
 import {continuityFor} from './coreContinuity';
 import { useEffect, useMemo,useRef, useState } from 'react';
-import {searchQueue} from './queueSearch';
-import { Undo2, ListMusic, Pause, Play, SkipBack, SkipForward, X, MonitorSpeaker, Settings, ChevronRight, Repeat, Repeat1, Shuffle, Volume2, VolumeX } from 'lucide-react';
+import {createQueueSearch} from './queueSearch';
+import { Undo2, ListMusic, Pause, Play, SkipBack, SkipForward, X, MonitorSpeaker, Settings, ChevronRight, Repeat, Repeat1, Shuffle, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 import { display, duration } from '../types';
-import { stateLabel } from './types';
+import { playbackStatus } from './types';
 import type { PlaybackClient } from './usePlayback';
 import Artwork from '../Artwork';
 import QueueList from './QueueList';
@@ -26,9 +26,9 @@ export function OutputControls({ client, run }: Props) {
   const state = client.state;
   if (!state) return <p>출력을 불러오는 중입니다…</p>;
   return <div className="output-controls">
-    {state.device_offline&&<p role="status">저장 음악을 이 기기에서 듣고 있습니다. <button onClick={()=>run(client.returnToCore)} disabled={client.busy}>Core 상태 보기</button></p>}
+    {state.device_offline&&<p role="status">저장 음악을 이 기기에서 듣고 있습니다. <button onClick={()=>run(client.returnToCore)} disabled={client.busy} title="Core 상태가 확인되면 저장 음악을 종료합니다.">Core 상태 보기</button></p>}
     <div className="output-heading"><MonitorSpeaker size={24} /><div><strong>{state.output.label || '출력 기기 없음'}</strong>
-      <span role="status">{client.connected ? stateLabel[state.observed_state] : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가'}</span></div></div>
+      <span role="status">{client.connected ? playbackStatus(state) : isDirectConnection()?'음악 소스 연결 끊김 · 재생 상태 확인 불가':'Core 연결 끊김 · 재생 상태 확인 불가'}</span></div></div>
     <div className="output-actions">
       <button className="primary" disabled={client.busy || !state.queue_count||state.device_offline} onClick={() => run(client.claimHere)}>
         {state.output.connected && state.output.id !== client.clientId ? '이 기기로 출력 전환' : '여기서 재생'}</button>
@@ -44,7 +44,8 @@ export function PlaybackQueue({ client, run }: Props) {
   const [name, setName] = useState('');
   const [query,setQuery]=useState('');
   const state = client.state, entries = state?.queue || [];
-  const matches=useMemo(()=>query.trim()?searchQueue(entries,query):undefined,[entries,query]);
+  const search=useMemo(()=>createQueueSearch(entries),[entries]);
+  const matches=useMemo(()=>query.trim()?search(query):undefined,[search,query]);
   const total=matches?.length??entries.length;
   const [page, setPage] = useState<{session: string; offset: number} | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -87,8 +88,8 @@ export function OutputPicker({client,run,openSettings,onOpen,closeWhen=false}:Pr
   const format=[typeof metadata?.codec==='string'?metadata.codec.toUpperCase():'',
     Number(metadata?.sample_rate)>0?`${Number(metadata?.sample_rate)/1000} kHz`:'',
     Number(metadata?.bit_depth)>0?`${metadata?.bit_depth} bit`:''].filter(Boolean).join(' · ');
-  const status = state ? client.connected ? stateLabel[state.observed_state] : isDirectConnection() ? '음악 소스 연결 끊김 · 재생 상태 확인 불가' : 'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중';
-  const attention = !!state && (!client.connected || state.device_offline || state.observed_state === 'blocked');
+  const status = state ? client.connected ? playbackStatus(state) : isDirectConnection() ? '음악 소스 연결 끊김 · 재생 상태 확인 불가' : 'Core 연결 끊김 · 재생 상태 확인 불가' : '연결 중';
+  const attention = !!state && (!client.connected || state.device_offline || state.observed_state === 'blocked' || state.observed_state === 'error' || state.observed_state === 'loading');
   const statusText = `${state?.device_offline ? '저장 음악 · ' : ''}${status}`;
   const picker = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -142,15 +143,19 @@ export function QueueToggle({open, toggle}: {open: boolean; toggle: () => void})
 
 export function PlaybackTransport({client, run}: Props) {
   const state = client.state;
-  const playing = state?.desired_state === 'playing' && state.output.connected;
-  return <div className="player-center"><PlaybackSeek client={client} run={run}/><div className="transport-buttons" role="group" aria-label="재생 조작">
-      <button className={`icon-button ${state?.shuffled ? 'selected-control' : ''}`} aria-label="셔플" aria-pressed={state?.shuffled ?? false} disabled={!state || client.busy}
+  const failed = state?.observed_state === 'error';
+  const playing = !failed && state?.desired_state === 'playing' && state.output.connected;
+  const label = failed ? '다시 시도' : playing ? '일시 정지' : '재생';
+  return <div className="player-center">{failed
+    ? <div className="session-position playback-failure" role="status">{playbackStatus(state)}</div>
+    : <PlaybackSeek client={client} run={run}/>}<div className="transport-buttons" role="group" aria-label="재생 조작">
+      <button className={`icon-button transport-secondary ${state?.shuffled ? 'selected-control' : ''}`} aria-label="셔플" aria-pressed={state?.shuffled ?? false} disabled={!state || client.busy}
         onClick={() => run(() => client.act('shuffle', { shuffled: !state?.shuffled }))}><Shuffle size={17} /></button>
-      <button className="icon-button" aria-label="이전 곡" disabled={client.busy || !state?.queue_count} onClick={() => run(() => client.act('previous'))}><SkipBack size={18} /></button>
-      <button className="transport-play" aria-label={playing ? '일시 정지' : '재생'} disabled={client.busy || !state?.queue_count}
-        onClick={() => run(() => client.act(playing ? 'pause' : 'play'))}>{playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
+      <button className="icon-button" aria-label="이전 곡" disabled={!client.previousEnabled || !state?.queue_count} onClick={() => run(() => client.act('previous'))}><SkipBack size={18} /></button>
+      <button className="transport-play" aria-label={label} title={label} disabled={client.busy || !state?.queue_count}
+        onClick={() => run(() => client.act(playing ? 'pause' : 'play'))}>{failed ? <RotateCcw size={20} /> : playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
       <button className="icon-button" aria-label="다음 곡" disabled={client.busy || !state?.queue_count} onClick={() => run(() => client.act('next'))}><SkipForward size={18} /></button>
-      <button className={`icon-button ${state?.repeat_mode && state.repeat_mode !== 'off' ? 'selected-control' : ''}`} aria-label={`반복: ${state?.repeat_mode === 'one' ? '한 곡' : state?.repeat_mode === 'all' ? '전체' : '끔'}`}
+      <button className={`icon-button transport-secondary ${state?.repeat_mode && state.repeat_mode !== 'off' ? 'selected-control' : ''}`} aria-label={`반복: ${state?.repeat_mode === 'one' ? '한 곡' : state?.repeat_mode === 'all' ? '전체' : '끔'}`}
         title="반복 끔 → 전체 → 한 곡" disabled={!state || client.busy} onClick={() => run(() => client.act('repeat', { repeat_mode: state?.repeat_mode === 'off' ? 'all' : state?.repeat_mode === 'all' ? 'one' : 'off' }))}>
         {state?.repeat_mode === 'one' ? <Repeat1 size={17} /> : <Repeat size={17} />}</button>
     </div></div>;

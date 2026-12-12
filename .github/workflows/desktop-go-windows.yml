@@ -9,8 +9,15 @@ on:
       - 'platforms/musicbee/**'
       - 'controller/**'
       - 'server-go/**'
+      - 'scripts/check-publication.py'
+      - 'scripts/finalize_github_release.py'
+      - 'scripts/test_finalize_github_release.py'
+      - 'scripts/prepare_release_candidates.py'
+      - 'scripts/test_prepare_release_candidates.py'
       - 'scripts/package_go_linux.py'
       - 'scripts/package_desktop_go_candidate.py'
+      - 'scripts/add_installer_checksums.py'
+      - '.github/workflows/player-release-build.yml'
       - '.github/workflows/desktop-go-windows.yml'
   workflow_dispatch:
 
@@ -32,6 +39,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Check release snapshot for private data
+        run: python scripts/check-publication.py --ref $env:GITHUB_SHA
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: server-go/go.mod
@@ -39,6 +52,8 @@ jobs:
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: platforms/desktop/global.json
+      - name: Check cross-platform Controller module paths
+        run: node controller/tools/check-module-paths.mjs
       - name: Install locked UI/application dependencies and test-only memory probe
         shell: pwsh
         run: |
@@ -51,7 +66,7 @@ jobs:
       - name: Verify package admission and profile preservation
         shell: pwsh
         run: |
-          node --test platforms/desktop/tests/desktop-go-package.test.cjs platforms/desktop/tests/profile.test.cjs platforms/desktop/tests/player-updater.test.cjs platforms/desktop/tests/core-media.test.cjs platforms/desktop/tests/core-startup.test.cjs platforms/desktop/tests/connection-recovery.test.cjs
+          node --test platforms/desktop/tests/desktop-go-package.test.cjs platforms/desktop/tests/profile.test.cjs platforms/desktop/tests/player-updater.test.cjs platforms/desktop/tests/core-media.test.cjs platforms/desktop/tests/core-startup.test.cjs platforms/desktop/tests/connections.test.cjs platforms/desktop/tests/source-client.test.cjs platforms/desktop/tests/connection-recovery.test.cjs platforms/desktop/tests/local-files.test.cjs platforms/desktop/tests/local-album-pages.test.cjs platforms/desktop/tests/outputs.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build native Windows adapters
         shell: pwsh

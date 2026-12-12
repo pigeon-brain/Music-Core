@@ -27,8 +27,10 @@ internal class DirectDataSource(context:Context,private val profiles:ConnectionP
         transferInitializing(dataSpec)
         require(dataSpec.uri.host==profiles.current()&&profiles.direct()) {"음악 소스가 변경됐습니다."}
         val id=dataSpec.uri.getQueryParameter("asset") ?: error("곡 ID 없음")
-        val cached=DirectMediaFiles(contextRef,profiles).file(id)
-        if(cached.isFile){delegated=true;return local.open(dataSpec.withUri(Uri.fromFile(cached)))}
+        val cacheKey=dataSpec.uri.getQueryParameter("cache") ?: id
+        val cached=cacheKey.takeIf(String::isNotEmpty)?.let {DirectMediaFiles(contextRef,profiles).file(it)}
+        if(cached?.isFile==true){delegated=true;return local.open(dataSpec.withUri(Uri.fromFile(cached)))}
+        if(dataSpec.uri.getQueryParameter("saved")=="1")throw IOException("저장 파일이 없습니다. 보관 목록을 다시 갱신하세요.")
         try {
             val end=if(dataSpec.length!=C.LENGTH_UNSET.toLong())(dataSpec.position+dataSpec.length-1).toString() else ""
             val range=if(dataSpec.position>0||dataSpec.length!=C.LENGTH_UNSET.toLong())"bytes=${dataSpec.position}-$end" else null

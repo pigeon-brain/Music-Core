@@ -86,7 +86,7 @@ func scanReadLocalRaw(ctx context.Context, file scanLocalFile) (*scanLocalRawTag
 }
 
 func scanLocalRawDescriptor(ctx context.Context, file *os.File, size int64) (*scanLocalRawTags, error) {
-	r := &lyricsEmbeddedReader{ctx: ctx, r: file, size: size}
+	r := &lyricsEmbeddedReader{ctx: ctx, r: scanLocalReaderAt{ctx, file}, size: size}
 	tags := &scanLocalRawTags{values: map[string][]string{}}
 	if size < 4 {
 		return nil, errLyricsEmbeddedMalformed

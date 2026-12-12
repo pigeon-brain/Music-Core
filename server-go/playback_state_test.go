@@ -163,3 +163,37 @@ func TestPlaybackPythonCommandStates(t *testing.T) {
 		})
 	}
 }
+
+func TestPlayRetriesCurrentFailureAtReportedPosition(t *testing.T) {
+	for _, tc := range []struct {
+		name             string
+		reportedRevision int64
+		reportedEntry    string
+		seek             int64
+		position         float64
+	}{
+		{"current failure", 4, "first", 8, 31},
+		{"stale revision", 3, "first", 7, 6},
+		{"other entry", 4, "second", 7, 6},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			queue := []map[string]any{{"id": "first", "asset_id": "a"}, {"id": "second", "asset_id": "b"}}
+			row := map[string]any{
+				"id": "session", "version": int64(1), "queue": queue, "ordered_ids": []string{}, "current_entry_id": "first", "playback_id": "same-listen",
+				"transport_revision": int64(4), "seek_revision": int64(7), "listened_seconds": float64(25),
+				"desired_state": "playing", "desired_position": float64(6), "reported_state": "error",
+				"reported_entry_id": tc.reportedEntry, "reported_revision": tc.reportedRevision, "reported_position": float64(31),
+			}
+			state, err := applyPlaybackCommand(row, map[string]any{"action": "play", "expected_version": int64(1)}, nil, time.Now(),
+				func() string { t.Fatal("retry changed the listening occurrence"); return "" }, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if playbackInteger(state["transport_revision"]) != 5 || playbackInteger(state["seek_revision"]) != tc.seek ||
+				state["desired_position"] != tc.position || state["current_entry_id"] != "first" || state["playback_id"] != "same-listen" ||
+				state["listened_seconds"] != float64(25) {
+				t.Fatalf("unexpected retry state %#v", state)
+			}
+		})
+	}
+}

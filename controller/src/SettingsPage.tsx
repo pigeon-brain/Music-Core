@@ -33,7 +33,7 @@ export default function SettingsPage({api,playback,profileId,userId,output,onlin
       e.preventDefault();select(available[next].id);document.getElementById(`settings-tab-${available[next].id}`)?.focus();
     }}><item.icon size={18}/>{item.label}</button>)}</div>
     <div role="tabpanel" id="settings-panel-import" aria-labelledby="settings-tab-import" hidden={tab!=='import'}>{tab==='import'&&!direct&&(online?<StateImport key={userId} api={api}/>:<p>Core에 연결한 뒤 기록을 가져올 수 있습니다.</p>)}</div>
-    <div role="tabpanel" id="settings-panel-storage" aria-labelledby="settings-tab-storage" hidden={tab!=='storage'}>{tab==='storage'&&<><Connections libraryContent={online&&!direct?libraryContent:undefined}/>{online&&!direct&&admin&&<RemoteSources api={api}/>} {online&&!direct&&<SourcePlaylists key={`playlists:${userId}`} api={api} admin={admin}/>}
+    <div role="tabpanel" id="settings-panel-storage" aria-labelledby="settings-tab-storage" hidden={tab!=='storage'}>{tab==='storage'&&<><Connections libraryContent={online&&!direct?libraryContent:undefined} scopeApi={direct?api:undefined}/>{online&&!direct&&admin&&<RemoteSources api={api}/>} {online&&!direct&&<SourcePlaylists key={`playlists:${userId}`} api={api} admin={admin}/>}
     </>}</div>
     <div role="tabpanel" id="settings-panel-quality" aria-labelledby="settings-tab-quality" hidden={tab!=='quality'}>
       {tab==='quality'&&(online||direct?<StreamSettings key={`${userId}:${profileId}`} api={api} profileId={profileId} userId={userId}/>:<p className="settings-notice">전송 품질 설정은 Core에 연결한 뒤 사용할 수 있습니다.</p>)}

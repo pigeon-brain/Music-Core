@@ -20,4 +20,8 @@ func (r *scanLocalRoot) walk(ctx context.Context, visit func(scanLocalFile) erro
 
 func (r *scanLocalRoot) validate() error { return errOriginalUnsupported }
 
+func (r *scanLocalRoot) selectScope(context.Context, string) error { return errOriginalUnsupported }
+
+func (r *scanLocalRoot) validatePublication() error { return errOriginalUnsupported }
+
 func (r *scanLocalRoot) close() {}

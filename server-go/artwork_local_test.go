@@ -17,6 +17,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"golang.org/x/image/webp"
 )
 
 // These tests exercise the actual Linux descriptor-based local loader. They do
@@ -224,7 +226,7 @@ func TestArtworkLocalCaseAndInvalidMagicLinux(t *testing.T) {
 	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 384), expected)
 }
 
-func TestArtworkLocalEmbeddedBeforeFolderLinux(t *testing.T) {
+func TestArtworkLocalPrefersHigherResolutionFolderLinux(t *testing.T) {
 	if !transcodeSupported {
 		t.Skip("local artwork descriptors require Linux")
 	}
@@ -238,6 +240,31 @@ func TestArtworkLocalEmbeddedBeforeFolderLinux(t *testing.T) {
 	asset, folder := artworkLocalFixture(t, false, audio)
 	artworkLocalWrite(t, filepath.Join(folder, "front.jpg"), folderArt)
 	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 0), embedded)
+	var original bytes.Buffer
+	if err := png.Encode(&original, image.NewRGBA(image.Rect(0, 0, 3000, 3000))); err != nil {
+		t.Fatal(err)
+	}
+	artworkLocalWrite(t, filepath.Join(folder, "back.png"), original.Bytes())
+	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 0), embedded)
+	artworkLocalWrite(t, filepath.Join(folder, "cover.png"), original.Bytes())
+	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 0), original.Bytes())
+	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 384), original.Bytes())
+	t.Run("render selected folder image as 384px WebP", func(t *testing.T) {
+		if _, err := exec.LookPath("ffmpeg"); err != nil {
+			t.Skip("requires FFmpeg")
+		}
+		ctx := context.Background()
+		local := artworkLocalOpen(t, asset, false, 384)
+		runtime := newArtworkRuntime("", 0, artworkResize)
+		thumbnail, err := runtime.get(ctx, local.key, 384, 0, local.load)
+		if err != nil || thumbnail.mime != "image/webp" {
+			t.Fatalf("folder thumbnail render failed: %v", err)
+		}
+		config, err := webp.DecodeConfig(bytes.NewReader(thumbnail.data))
+		if err != nil || config.Width != 384 || config.Height != 384 {
+			t.Fatalf("expected 384px square thumbnail, got %dx%d: %v", config.Width, config.Height, err)
+		}
+	})
 	after, err := os.ReadFile(filepath.Join(asset.Root, asset.Relative))
 	if err != nil {
 		t.Fatal(err)
@@ -474,4 +501,37 @@ func TestArtworkLocalCancellationAndDescriptorCloseLinux(t *testing.T) {
 	if count() != before {
 		t.Fatal("cancelled source opening leaked descriptors")
 	}
+}
+
+func TestDiscArtworkUsesAlbumFolderOriginalWithoutUsingLibraryRoot(t *testing.T) {
+	asset, parent := artworkLocalFixture(t, true, []byte("WXYZ"))
+	disc := filepath.Join(parent, "Disc 02")
+	if err := os.Mkdir(disc, 0700); err != nil {
+		t.Fatal(err)
+	}
+	filename := filepath.Base(asset.Relative)
+	if err := os.Rename(filepath.Join(parent, filename), filepath.Join(disc, filename)); err != nil {
+		t.Fatal(err)
+	}
+	asset.Relative = "album/Disc 02/" + filename
+	artworkLocalWrite(t, filepath.Join(asset.Root, "cover.png"), artworkLocalPNG(t, 25))
+	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 0), nil)
+
+	var original bytes.Buffer
+	if err := png.Encode(&original, image.NewGray(image.Rect(0, 0, 3000, 3000))); err != nil {
+		t.Fatal(err)
+	}
+	artworkLocalWrite(t, filepath.Join(parent, "cover.png"), original.Bytes())
+	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 0), original.Bytes())
+	thumb, _, err := artworkResize(context.Background(), original.Bytes(), 384)
+	if err != nil {
+		t.Fatal(err)
+	}
+	conf, err := webp.DecodeConfig(bytes.NewReader(thumb))
+	if err != nil || conf.Width != 384 || conf.Height != 384 {
+		t.Fatalf("wrong thumbnail size %dx%d: %v", conf.Width, conf.Height, err)
+	}
+	discCover := artworkLocalPNG(t, 75)
+	artworkLocalWrite(t, filepath.Join(disc, "front.png"), discCover)
+	artworkLocalExpect(t, artworkLocalOpen(t, asset, false, 0), discCover)
 }

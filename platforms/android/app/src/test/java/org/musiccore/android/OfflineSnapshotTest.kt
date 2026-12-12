@@ -34,6 +34,36 @@ class OfflineSnapshotTest {
     private fun hashes(store:OfflineStore,plan:String)=rows(store.planTracks(plan)).map {it.getString("sha256")}
     private fun state(store:OfflineStore,plan:String)=rows(store.snapshot().getJSONArray("plans")).first {it.getString("id")==plan}
 
+    @Test fun artistRolePlansKeepTheirSourceAndCompletedSnapshotAcrossReopen() {
+        val api=api();val artist=UUID.randomUUID().toString()
+        val source=JSONObject().put("artist_id",artist).put("artist_role","composer")
+        fun request(value:JSONObject)=JSONObject().put("name","Artist · composer").put("source",value).put("automatic",true)
+        fun artistManifest(item:JSONObject)=JSONObject().put("source",JSONObject(source.toString()).put("kind","ARTIST"))
+            .put("items",JSONArray().put(item)).put("order",JSONArray().put(item.getString("id"))).put("unavailable",JSONArray())
+        val original=track("old artist recording");val replacement=track("new artist recording")
+        lateinit var id:String
+        OfflineStore(context,api).use {store->
+            id=store.savePlan(request(source))
+            val reversed=JSONObject().put("artist_role","composer").put("artist_id",artist.uppercase())
+            assertEquals(id,store.savePlan(request(reversed)))
+            assertNotEquals(id,store.savePlan(request(JSONObject().put("artist_id",artist))))
+            assertThrows(IllegalArgumentException::class.java){store.savePlan(request(JSONObject(source.toString()).put("artist_role","invalid")))}
+            assertThrows(IllegalArgumentException::class.java){store.savePlan(request(JSONObject(source.toString()).put("playlist_id",artist)))}
+            download(store,original);assertTrue(store.complete(id,artistManifest(original)))
+            assertFalse(state(store,id).optBoolean("editable"))
+            store.reserve(id,artistManifest(replacement))
+            assertEquals(listOf(original.getString("sha256")),hashes(store,id))
+        }
+        OfflineStore(context,api).use {store->
+            val plan=store.plans().first {it.getString("id")==id}
+            assertEquals(source.toString(),plan.getJSONObject("source").toString())
+            assertTrue(plan.getBoolean("automatic"))
+            assertEquals(listOf(original.getString("sha256")),hashes(store,id))
+            download(store,replacement);assertTrue(store.complete(id,artistManifest(replacement)))
+            assertEquals(listOf(replacement.getString("sha256")),hashes(store,id))
+        }
+    }
+
     @Test fun staticRefreshKeepsCompleteOrderAndRevisionsAcrossReopenUntilEveryFileIsPresent() {
         val api=api();lateinit var id:String;lateinit var next:JSONObject;lateinit var a:JSONObject;lateinit var b:JSONObject;lateinit var replacement:JSONObject;lateinit var c:JSONObject;lateinit var reference:OfflineMediaId
         OfflineStore(context,api).use {store->
@@ -55,6 +85,40 @@ class OfflineSnapshotTest {
             assertEquals(listOf(c,replacement,b).map {it.getString("sha256")},hashes(store,id))
             assertThrows(IllegalArgumentException::class.java) {reference.validate(store,rows(store.planTracks(id)))}
             store.trim();assertFalse(store.file(a.getString("sha256")).exists());assertEquals(3,state(store,id).getInt("downloaded"))
+        }
+    }
+
+    @Test fun genrePlanKeepsTheFullSelectionAndLastCompleteSnapshot() {
+        val api=api()
+        val genre="Café Synth 🎵"
+        fun request(source:JSONObject)=JSONObject().put("name","장르 · Café Synth").put("source",source).put("automatic",true)
+        fun selection(value:Any)=JSONObject().put("genre",value)
+        fun genreManifest(item:JSONObject)=JSONObject().put("source",selection(genre).put("kind","GENRE"))
+            .put("items",JSONArray().put(item)).put("order",JSONArray().put(item.getString("id"))).put("unavailable",JSONArray())
+        val original=track("old genre recording")
+        val replacement=track("new genre recording")
+        lateinit var id:String
+        OfflineStore(context,api).use {store->
+            id=store.savePlan(request(selection(genre)))
+            assertEquals(id,store.savePlan(request(selection(genre))))
+            assertNotEquals(id,store.savePlan(request(selection("Electronic"))))
+            assertThrows(IllegalArgumentException::class.java){store.savePlan(request(selection(genre).put("asset_ids",JSONArray())))}
+            assertThrows(IllegalArgumentException::class.java){store.savePlan(request(selection(20)))}
+            assertThrows(IllegalArgumentException::class.java){store.savePlan(request(selection(" ")))}
+            assertThrows(IllegalArgumentException::class.java){store.savePlan(request(selection("🎵".repeat(501))))}
+            download(store,original)
+            assertTrue(store.complete(id,genreManifest(original)))
+            store.reserve(id,genreManifest(replacement))
+            assertFalse(state(store,id).optBoolean("editable"))
+        }
+        OfflineStore(context,api).use {store->
+            val saved=store.plans().first {it.getString("id")==id}
+            assertEquals(selection(genre).toString(),saved.getJSONObject("source").toString())
+            assertTrue(saved.getBoolean("automatic"))
+            assertEquals(listOf(original.getString("sha256")),hashes(store,id))
+            download(store,replacement)
+            assertTrue(store.complete(id,genreManifest(replacement)))
+            assertEquals(listOf(replacement.getString("sha256")),hashes(store,id))
         }
     }
     @Test fun smartRefreshAndTwoPlansKeepIndependentRevisionsAndConfirmedPreferences() {

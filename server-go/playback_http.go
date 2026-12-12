@@ -74,7 +74,7 @@ func (s *server) playbackActor(ctx context.Context, authorization string) (princ
 	return s.authenticate(ctx, tx, authorization)
 }
 
-func (s *server) playbackPublicView(ctx context.Context, authorization, sessionID string, knownVersion, knownQueueVersion *int64, explicit map[string]any) (map[string]any, error) {
+func (s *server) playbackPublicView(ctx context.Context, authorization, sessionID string, knownVersion, knownQueueVersion *int64, explicit map[string]any, displayQueue bool) (map[string]any, error) {
 	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 	if err != nil {
 		return nil, err
@@ -85,9 +85,18 @@ func (s *server) playbackPublicView(ctx context.Context, authorization, sessionI
 		return nil, err
 	}
 	admin := actor.Digest == hex.EncodeToString(s.adminDigest[:])
-	row, err := playbackOwned(ctx, tx, actor, admin, sessionID, false)
+	row, err := playbackReadOwned(ctx, tx, actor, sessionID, false)
 	if err != nil {
 		return nil, err
+	}
+	// A fresh snapshot loads and authorizes every asset in viewPlaybackSession.
+	// A version match checks the whole queue before loading only the current asset.
+	// Device reports also check the whole queue before updating quality state.
+	if explicit != nil || playbackViewUnchanged(row, knownVersion, knownQueueVersion) {
+		queue, _ := playbackQueue(row["queue"])
+		if err = playbackAuthorize(ctx, tx, actor, admin, queue); err != nil {
+			return nil, err
+		}
 	}
 	now := time.Now()
 	playbackID, _ := row["playback_id"].(string)
@@ -99,7 +108,7 @@ func (s *server) playbackPublicView(ctx context.Context, authorization, sessionI
 	if err != nil {
 		return nil, err
 	}
-	view, err := viewPlaybackSession(ctx, tx, actor, admin, row, knownVersion, knownQueueVersion, quality, now)
+	view, err := viewPlaybackSession(ctx, tx, actor, admin, row, knownVersion, knownQueueVersion, quality, now, displayQueue)
 	if err != nil {
 		return nil, err
 	}
@@ -147,6 +156,7 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("X-Music-Core-Playback", "go-postgresql")
 	authorization := r.Header.Get("Authorization")
+	displayQueue := r.URL.Query().Get("queue_metadata") == "display"
 	if r.URL.Path == "/api/playback/events" && r.Method == http.MethodGet {
 		servePlaybackEvents(&s.playback.events, w, r, func(ctx context.Context) (principal, error) {
 			ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
@@ -157,7 +167,7 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 50*time.Second)
 	defer cancel()
-	_, err := s.playbackActor(ctx, authorization)
+	actor, err := s.playbackActor(ctx, authorization)
 	if err != nil {
 		writeCoreFailure(w, r, err, "재생 인증을 확인할 수 없습니다.")
 		return true
@@ -228,7 +238,7 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 			fail(err)
 			return true
 		}
-		view, err := s.playbackPublicView(ctx, authorization, row["id"].(string), nil, nil, nil)
+		view, err := s.playbackPublicView(ctx, authorization, row["id"].(string), nil, nil, nil, displayQueue)
 		if err != nil {
 			fail(err)
 		} else {
@@ -261,7 +271,7 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 			fail(err)
 			return true
 		}
-		view, err := s.playbackPublicView(ctx, authorization, row["id"].(string), nil, nil, nil)
+		view, err := s.playbackPublicView(ctx, authorization, row["id"].(string), nil, nil, nil, displayQueue)
 		if err != nil {
 			fail(err)
 		} else {
@@ -275,6 +285,10 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	id := path[1] // Python session_id is a string, not a UUID path parameter.
+	if len(path) >= 3 && path[2] == "outputs" {
+		s.servePlaybackOutputRegistry(w, r, ctx, actor, id, path)
+		return true
+	}
 	var knownVersion, knownQueueVersion *int64
 	for _, key := range []string{"known_version", "known_queue_version"} {
 		// Query parameters only belong to the endpoints that declare them.
@@ -296,11 +310,30 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 		}
 	}
 	if len(path) == 2 && r.Method == http.MethodGet {
-		view, err := s.playbackPublicView(ctx, authorization, id, knownVersion, knownQueueVersion, nil)
+		view, err := s.playbackPublicView(ctx, authorization, id, knownVersion, knownQueueVersion, nil, displayQueue)
 		if err != nil {
 			fail(err)
 		} else {
 			reply(200, view)
+		}
+		return true
+	}
+	if len(path) == 4 && path[2] == "autodj" && path[3] == "history" {
+		if r.Method != http.MethodGet {
+			w.Header().Set("Allow", http.MethodGet)
+			detail(w, http.StatusMethodNotAllowed, "Method Not Allowed")
+			return true
+		}
+		parsed, err := playbackUUID(id)
+		if err != nil {
+			reply(422, playbackHTTPPathValidation("session_id", id))
+			return true
+		}
+		history, err := s.playbackAutoDJHistory(ctx, authorization, parsed)
+		if err != nil {
+			fail(err)
+		} else {
+			reply(200, history)
 		}
 		return true
 	}
@@ -329,7 +362,7 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 			fail(err)
 			return true
 		}
-		view, err := s.playbackPublicView(ctx, authorization, id, nil, nil, nil)
+		view, err := s.playbackPublicView(ctx, authorization, id, nil, nil, nil, displayQueue)
 		if err != nil {
 			fail(err)
 			return true
@@ -421,7 +454,7 @@ func (s *server) servePlayback(w http.ResponseWriter, r *http.Request) bool {
 		fail(err)
 		return true
 	}
-	view, err := s.playbackPublicView(ctx, authorization, id, knownVersion, knownQueueVersion, explicit)
+	view, err := s.playbackPublicView(ctx, authorization, id, knownVersion, knownQueueVersion, explicit, displayQueue)
 	if err != nil {
 		fail(err)
 		return true

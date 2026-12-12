@@ -27,6 +27,7 @@ type playbackEvent struct{ data string }
 type playbackSubscription struct {
 	owner   string
 	pending chan *playbackEvent
+	outputs chan *playbackEvent
 	ctx     context.Context
 	cancel  context.CancelFunc
 }
@@ -51,7 +52,7 @@ func (events *playbackEvents) subscribe(owner string) (*playbackSubscription, er
 		events.subscribers = make(map[*playbackSubscription]struct{})
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	subscription := &playbackSubscription{owner: owner, pending: make(chan *playbackEvent, 1), ctx: ctx, cancel: cancel}
+	subscription := &playbackSubscription{owner: owner, pending: make(chan *playbackEvent, 1), outputs: make(chan *playbackEvent, 1), ctx: ctx, cancel: cancel}
 	events.subscribers[subscription] = struct{}{}
 	return subscription, nil
 }
@@ -209,6 +210,28 @@ func playbackEventData(view map[string]any) (string, [9]string, *playbackEvent, 
 	return session, fingerprint, &playbackEvent{data: "{" + strings.Join(parts, ",") + "}"}, nil
 }
 
+func (events *playbackEvents) notifyOutputs(owner, session string) {
+	raw, err := json.Marshal(map[string]any{"session_id": session, "outputs_changed": true})
+	if err != nil {
+		return
+	}
+	message := &playbackEvent{data: string(raw)}
+	events.mu.Lock()
+	defer events.mu.Unlock()
+	if events.closed {
+		return
+	}
+	for subscription := range events.subscribers {
+		if subscription.owner == owner {
+			select {
+			case <-subscription.outputs:
+			default:
+			}
+			subscription.outputs <- message
+		}
+	}
+}
+
 func (events *playbackEvents) publish(owner string, view map[string]any) {
 	session, fingerprint, message, err := playbackEventData(view)
 	if err != nil {
@@ -323,6 +346,8 @@ func servePlaybackEvents(events *playbackEvents, w http.ResponseWriter, r *http.
 			return
 		case <-subscription.ctx.Done():
 			return
+		case message = <-subscription.outputs:
+			received = true
 		case message = <-subscription.pending:
 			if message == nil {
 				return

@@ -2,40 +2,19 @@ import {useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from 'reac
 import {ArrowUpRight, Disc3, AudioLines, Users} from 'lucide-react';
 import Artwork from '../Artwork';
 import type {ArtistRef} from '../ArtistBrowser';
-import {duration} from '../types';
+import {artistRoleNames, duration, type ArtistRole} from '../types';
+import {artistBadge, artistRefKey, type TrackCredit} from '../trackArtistCredits';
 import type {Api, QueueEntry} from './types';
 import './nowPlayingDetails.css';
 
-type Credit = ArtistRef & {role: string};
 type ArtistDetail = {
   id: string; name: string; tracks?: number; albums?: number; cover_id?: string;
   genres?: string[]; years?: number[];
   info?: {biography?: string; country?: string; area?: string} | null;
 };
-const roleNames: Record<string, string> = {primary: '메인 아티스트', featured: '피처링', album: '앨범 아티스트', composer: '작곡가'};
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const names = (value: unknown) => (Array.isArray(value) ? value : [value]).map(text).filter(Boolean).slice(0, 24);
 const positive = (value: unknown) => {const number = Number(value); return Number.isFinite(number) && number > 0 ? number : null;};
-
-function creditsFrom(metadata: Record<string, unknown>): Credit[] {
-  const credits: Credit[] = [];
-  if (Array.isArray(metadata.artist_credits)) {
-    for (const item of metadata.artist_credits.slice(0, 100)) {
-      if (!item || typeof item !== 'object') continue;
-      const value = item as Record<string, unknown>, name = text(value.name), role = text(value.role);
-      if (name && roleNames[role]) credits.push({name, role, id: text(value.id) || undefined});
-    }
-  }
-  if (!credits.length) {
-    for (const [field, role] of [['artist', 'primary'], ['album_artist', 'album'], ['composer', 'composer']]) {
-      const values = Array.isArray(metadata[field]) ? metadata[field] as unknown[] : [metadata[field]];
-      const ids = Array.isArray(metadata[`${field}_ids`]) ? metadata[`${field}_ids`] as unknown[] : [];
-      values.slice(0, 24).forEach((value, index) => {if (text(value)) credits.push({name: text(value), role, id: text(ids[index]) || undefined});});
-    }
-  }
-  const seen = new Set<string>();
-  return credits.filter(credit => {const key = `${credit.role}:${credit.id || credit.name}`; if (seen.has(key)) return false; seen.add(key); return true;}).slice(0, 24);
-}
 
 function ArtistBiography({biography}: {biography: string}) {
   const paragraph = useRef<HTMLParagraphElement>(null), id = useId();
@@ -56,17 +35,17 @@ function ArtistBiography({biography}: {biography: string}) {
 }
 
 /** Facts use the current track; a visible card reads one cached artist profile. */
-export default function NowPlayingDetails({api, track, openArtist, openAlbum, online=true}: {
-  api: Api; track: QueueEntry['track']; openArtist: (artist: ArtistRef) => void; openAlbum?: () => void; online?: boolean;
+export default function NowPlayingDetails({api, track, credits, openArtist, openAlbum, online=true, artistRoleEnabled}: {
+  api: Api; track: QueueEntry['track']; credits: TrackCredit[]; openArtist: (artist: ArtistRef,role?:ArtistRole) => void;
+  openAlbum?: () => void; online?: boolean; artistRoleEnabled:boolean;
 }) {
   const section = useRef<HTMLDivElement>(null);
-  const credits = useMemo(() => creditsFrom(track.metadata), [track.metadata]);
   const participants = useMemo(() => {
-    const people = new Map<string, Credit & {roles: string[]}>();
+    const people = new Map<string, ArtistRef & {roles: Set<ArtistRole>}>();
     for (const credit of credits) {
-      const key = credit.id || credit.name, person = people.get(key);
-      if (person) person.roles.push(roleNames[credit.role]);
-      else people.set(key, {...credit, roles: [roleNames[credit.role]]});
+      const key = artistRefKey(credit), person = people.get(key);
+      if (person) person.roles.add(credit.role);
+      else people.set(key, {...credit, roles: new Set([credit.role])});
     }
     return Array.from(people.values());
   }, [credits]);
@@ -130,7 +109,16 @@ export default function NowPlayingDetails({api, track, openArtist, openAlbum, on
     </section>}
     <section className="now-playing-detail-card" aria-label="크레딧">
       <div className="now-playing-detail-heading"><h3>참여자와 역할</h3><Users size={18} aria-hidden="true"/></div>
-      {participants.length ? <ul className="now-playing-credits">{participants.map(credit => <li key={credit.id || credit.name}><button className="now-playing-detail-name" disabled={!online} title={credit.name} onClick={() => openArtist(credit)}>{credit.name}</button><span className="now-playing-detail-muted">{credit.roles.join(' · ')}</span></li>)}</ul> : <p className="now-playing-detail-muted">등록된 참여자 정보 없음</p>}
+      {participants.length ? <ul className="now-playing-credits">{participants.map(credit => {
+        const badge=artistBadge(credit,participants),label=badge?`${credit.name} · ${badge}`:credit.name;
+        return <li key={artistRefKey(credit)}><div><button className="now-playing-detail-name" disabled={!online} aria-label={label} title={label} onClick={() => openArtist(credit)}>{credit.name}</button>
+          {badge&&<small className="artist-identity">{badge}</small>}</div>
+          {online&&artistRoleEnabled&&credit.id
+            ? <div className="now-playing-credit-roles">{[...credit.roles].map(role =>
+              <button type="button" key={role} aria-label={`${label} · ${artistRoleNames[role]}`} onClick={() => openArtist(credit,role)}>{artistRoleNames[role]}</button>)}</div>
+            : <span className="now-playing-detail-muted">{[...credit.roles].map(role=>artistRoleNames[role]).join(' · ')}</span>}
+        </li>;
+      })}</ul> : <p className="now-playing-detail-muted">등록된 참여자 정보 없음</p>}
     </section>
     <section className="now-playing-detail-card" aria-label="앨범 정보">
       <div className="now-playing-detail-heading"><h3>앨범 정보</h3><Disc3 size={18} aria-hidden="true"/></div>

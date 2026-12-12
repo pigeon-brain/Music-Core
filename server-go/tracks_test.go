@@ -15,6 +15,9 @@ func TestTracksQueryValidation(t *testing.T) {
 	}
 	for _, raw := range []string{`null`, `[]`, `{} {}`, `{"limit":0}`, `{"offset":-1}`, `{"limit":1.5}`, `{"cursor":"x"}`, `{"sort_by":"rating"}`,
 		`{"library_ids":null}`, `{"asset_ids":[1]}`, `{"artist_id":"invalid"}`, `{"query":null}`, `{"include_unavailable":null}`,
+		`{"artist_role":"composer"}`, `{"artist_name":"Same name","artist_role":"composer"}`,
+		`{"artist_id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","artist_role":"producer"}`,
+		`{"artist_id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","artist_role":null}`,
 		`{"rule":{"kind":"condition","field":"year","op":"gt","value":true}}`,
 		`{"rule":{"kind":"not","children":[]}}`, `{"rule":{"kind":"condition","field":"user.x';SELECT","op":"exists"}}`,
 		`{"rule":{"kind":"condition","field":"added_at","op":"newer_than_days","value":-1}}`} {

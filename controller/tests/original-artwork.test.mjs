@@ -6,7 +6,7 @@ async function compiled(path){
  const result=await build({entryPoints:[fileURLToPath(new URL(path,import.meta.url))],bundle:true,write:false,platform:'node',format:'esm'});
  return import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].contents).toString('base64')}`);
 }
-const {loadOriginalArtwork}=await compiled('../src/playback/originalArtwork.ts');
+const {fetchOriginalArtwork,loadOriginalArtwork}=await compiled('../src/playback/originalArtwork.ts');
 const {originalArtworkDimensions}=await compiled('../src/playback/originalArtworkDimensions.ts');
 const png=(width=2000,height=2000)=>{
  const bytes=new Uint8Array(33),view=new DataView(bytes.buffer);
@@ -29,7 +29,9 @@ test('viewer fetch is original, authenticated and no-store; reopening never reus
  try{
   for(let i=0;i<3;i++){
    const request=loadOriginalArtwork('id/escaped','secret','user');assert.equal(await request.loaded,`blob:original-${i}`);
-   request.release();request.release();
+   assert.equal(request.original.width,2000);assert.equal(request.original.height,2000);
+   assert.equal(request.original.blob.size,png().size);
+   request.release();request.release();assert.equal(request.original,null);
   }
   assert.equal(calls.length,3);assert.equal(created.length,3);assert.deepEqual(revoked,created.map(([url])=>url));
   for(const [url,options] of calls){assert.equal(url,'/api/assets/id%2Fescaped/artwork?size=0');assert.equal(options.cache,'no-store');assert.equal(options.redirect,'error');assert.equal(options.headers.Authorization,'Bearer secret');assert.equal(options.headers['X-Music-User'],'user');assert.equal(options.signal.aborted,true);}
@@ -60,6 +62,9 @@ test('original accepts more than thumbnail byte budget and bounds unknown stream
  const body=new Blob([png(2000,2000),new Uint8Array(9*1024*1024)],{type:'image/png'});
  globalThis.fetch=async()=>new Response(body);
  const accepted=loadOriginalArtwork('large-original','','');assert.ok((await accepted.loaded).startsWith('blob:'));accepted.release();
+ const downloaded=await fetchOriginalArtwork('large-original','','',new AbortController().signal);
+ assert.equal(downloaded.type,body.type);
+ assert.deepEqual(new Uint8Array(await downloaded.arrayBuffer()),new Uint8Array(await body.arrayBuffer()));
  let sent=0,cancelled=false;const chunk=new Uint8Array(64*1024);
  globalThis.fetch=async()=>new Response(new ReadableStream({pull(controller){sent+=chunk.length;controller.enqueue(chunk);},cancel(){cancelled=true;}},{highWaterMark:0}),{headers:{'Content-Type':'image/png','Content-Length':'1'}});
  const rejected=loadOriginalArtwork('oversized-stream','','');await assert.rejects(rejected.loaded,/Invalid artwork/);rejected.release();
@@ -80,4 +85,22 @@ test('headers cap decoded images at 20MP before URL creation, with original dime
 test('bad encoded headers and cancellation never reach decoder',async()=>{
  for(const type of ['image/png','image/jpeg','image/webp'])await assert.rejects(originalArtworkDimensions(new Blob(['wrong'],{type})),/dimensions/);
  const abort=new AbortController();abort.abort();await assert.rejects(originalArtworkDimensions(png(),abort.signal),{name:'AbortError'});
+});
+
+test('larger originals admit only bounded complete baseline JPEG structure',async()=>{
+ const jpeg=(side=6000,frame=192,tail=[255,217])=>new Blob([Uint8Array.from([
+  255,216,255,frame,0,11,8,side>>8,side&255,side>>8,side&255,1,1,17,0,
+  255,218,0,8,1,1,0,0,63,0,27,255,0,55,...tail
+ ])],{type:'image/jpeg'});
+ const blob=jpeg();
+ assert.deepEqual(await originalArtworkDimensions(jpeg(10954)),{width:10954,height:10954});
+ assert.deepEqual(await originalArtworkDimensions(blob),{width:6000,height:6000});
+ for(const wrong of [jpeg(11000),jpeg(13001),jpeg(6000,194),jpeg(6000,192,[]),jpeg(6000,192,[255,217,0])])
+  await assert.rejects(originalArtworkDimensions(wrong),/dimensions/);
+ const original=URL.createObjectURL;
+ URL.createObjectURL=input=>{assert.equal(input.size,blob.size);return 'blob:exact-original';};
+ try{
+  globalThis.fetch=async()=>new Response(blob);
+  const request=loadOriginalArtwork('large-jpeg','','');assert.equal(await request.loaded,'blob:exact-original');request.release();
+ }finally{URL.createObjectURL=original;}
 });

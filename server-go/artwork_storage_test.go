@@ -1,11 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"image"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -22,6 +25,7 @@ import (
 	"github.com/fernet/fernet-go"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/image/webp"
 )
 
 const artworkStorageFixtureSQL = `
@@ -470,6 +474,46 @@ func TestArtworkStoragePostgres(t *testing.T) {
 			t.Fatal("release change retained another release's cover state")
 		}
 		exec(t, `UPDATE release_tracks SET release_id=$1 WHERE id='synthetic-track'`, release)
+	})
+	t.Run("missing_track_art_uses_only_the_same_release", func(t *testing.T) {
+		exec(t, `ALTER TABLE file_assets ADD COLUMN catalog_duplicate boolean NOT NULL DEFAULT false`)
+		exec(t, `DELETE FROM artwork_states`)
+		exec(t, `DELETE FROM artwork_overrides`)
+		var cover bytes.Buffer
+		if err := png.Encode(&cover, image.NewGray(image.Rect(0, 0, 3000, 3000))); err != nil {
+			t.Fatal(err)
+		}
+		frame := lyricsEmbeddedTestFrame("APIC", append([]byte("\x03image/png\x00\x03synthetic\x00"), cover.Bytes()...))
+		audio := lyricsEmbeddedTestID3(frame)
+		mpeg := append([]byte{255, 251, 144, 100}, make([]byte, 413)...)
+		audio = append(audio, bytes.Repeat(mpeg, 16)...)
+		artworkLocalWrite(t, filepath.Join(root, "embedded.mp3"), audio)
+		exec(t, `UPDATE file_assets SET relative_path='embedded.mp3', tags='{"has_embedded_art":true}' WHERE id=$1`, duplicate)
+		exec(t, `UPDATE file_assets SET tags='{"has_embedded_art":false}' WHERE id=$1`, local)
+		s.artwork = newArtworkRuntime("", 0, artworkResize)
+		defer s.artwork.close()
+		request := func(query string) *httptest.ResponseRecorder {
+			r := httptest.NewRequest("GET", "/api/assets/"+local+"/artwork"+query, nil)
+			r.Header.Set("Authorization", "Bearer "+adminToken)
+			w := httptest.NewRecorder()
+			if !s.serveArtwork(w, r) {
+				t.Fatal("artwork route fell through")
+			}
+			return w
+		}
+		original := request("")
+		if original.Code != 200 || !bytes.Equal(original.Body.Bytes(), cover.Bytes()) {
+			t.Fatalf("original bytes missing from same-release track (HTTP %d)", original.Code)
+		}
+		thumbnail := request("?size=384")
+		info, err := webp.DecodeConfig(thumbnail.Body)
+		if thumbnail.Code != 200 || err != nil || info.Width != 384 || info.Height != 384 {
+			t.Fatalf("same-release thumbnail failed (HTTP %d): %v", thumbnail.Code, err)
+		}
+		exec(t, `UPDATE file_assets SET release_track_id='synthetic-private-track' WHERE id=$1`, duplicate)
+		if w := request(""); w.Code != 204 {
+			t.Fatalf("other edition's image used after release changed (HTTP %d)", w.Code)
+		}
 	})
 	if networkCalls.Load() != 0 {
 		t.Fatal("artwork state/query helper performed provider I/O")

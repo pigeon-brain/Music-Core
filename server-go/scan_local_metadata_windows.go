@@ -11,7 +11,7 @@ import (
 	"os/exec"
 	"unsafe"
 
-	"github.com/kimwoo666/Music-Core/server-go/internal/metadatalib"
+	"github.com/kimwoo666/Music-Core-Next/server-go/internal/metadatalib"
 	"golang.org/x/sys/windows"
 )
 

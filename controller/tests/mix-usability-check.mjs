@@ -28,6 +28,14 @@ try {
       assert.equal(await page.getByRole('button', {name: 'instrument 제외 취소', exact: true}).count(), 1);
     };
     const closed = async selector => assert.equal(await page.locator(`${selector}[open]`).count(), 0);
+    const replaceZero = async input => {
+      await input.fill('0');
+      await input.press('End');
+      await input.press('Backspace');
+      assert.equal(await input.inputValue(), '');
+      await input.pressSequentially('50');
+      assert.equal(await input.inputValue(), '50');
+    };
     try {
       await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/mix-preview.html`);
       await page.locator('.album-card').first().waitFor();
@@ -59,6 +67,11 @@ try {
       assert.deepEqual(await read(page,'queue'),[...albumIds,...albumIds]);
       await capture('random-filtered-albums');
       await page.getByLabel('랜덤 믹스 단위').selectOption('track');
+      const randomCount = page.getByLabel('랜덤 곡 수', {exact:true});
+      if (!(await randomCount.isVisible())) await page.locator('.random-mix-settings > summary').click();
+      await replaceZero(randomCount);
+      await page.waitForFunction(() => JSON.parse(document.querySelector('[data-testid="api-calls"]').textContent)
+        .some(call => call.body?.recipe?.count === 50 || call.body?.count === 50));
       await page.locator('.random-mix-results li').first().waitFor();
       assert.equal(await page.locator('.random-mix-results li').count(), 5);
       assert.doesNotMatch(await page.locator('.random-mix-results').textContent(), /off vocal|instrument/i);
@@ -105,6 +118,11 @@ try {
       await page.getByRole('button', {name: '발견 검사', exact: true}).click();
       await page.getByRole('button', {name: '곡 미리 고르기', exact: true}).waitFor();
       await closed('.mix-advanced'); await closed('.mix-autodj');
+      const discoveryCount = page.getByLabel('고를 곡 수', {exact:true});
+      await replaceZero(discoveryCount);
+      await discoveryCount.fill('');
+      assert.equal(await page.getByRole('button', {name:'곡 미리 고르기',exact:true}).isDisabled(), true);
+      await discoveryCount.pressSequentially('50');
       await page.getByLabel('믹스 이름', {exact: true}).fill('복수 제외 검사');
       await page.getByLabel('제외할 제목 단어', {exact: true}).fill('off vocal, instrument');
       await page.getByRole('button', {name: '추가', exact: true}).click();
@@ -121,6 +139,7 @@ try {
       await page.getByText('믹스를 저장했습니다.', {exact: true}).waitFor();
       const saved = Object.values(await read(page, 'recipes'))[0];
       assert.equal(saved.name, '복수 제외 검사');
+      assert.equal(saved.recipe.count, 50);
       assert.deepEqual(saved.recipe.rule.children[0].children.map(value => value.value), ['off vocal', 'instrument']);
 
       await page.getByRole('button', {name: /곡 기반 라디오/}).click();

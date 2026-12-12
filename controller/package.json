@@ -8,7 +8,7 @@
     "lint:check": "node tools/oxlint/check.mjs",
     "test": "node --test tests/*.test.mjs",
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "node tools/check-module-paths.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {

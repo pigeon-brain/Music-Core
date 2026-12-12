@@ -50,36 +50,4 @@ endpoint나 QA handler를 넣지 않는다. 명시 QA profile은 절대 경로�
 psutil 7.2.2로 이 앱이 소유한 프로세스들의 RSS/USS/CPU를 읽는다. player와 Go Core를
 구분하며 다른 프로그램이나 environment/credential을 읽지 않는다. RSS는 shared
 page가 겹칠 수 있는 working set 합계이며 USS는 private resident page다.
-합성 1곡·재생 뒤 idle snapshot이므로 사용자 8,858곡 환경의 RSS600MiB/USS150MiB
-목표나 전후 성능 향상 달성으로 취급하지 않는다. 실기기/실제 앱 업데이트는 별도다.
-
-## 검증·게시 결과 (2026-10-08 KST)
-
-소스 `472533c7a7079721df6f02f787dd5138ed41bbe6`, source tree
-`a86fa8bb722b6994fdd9bdc87298a6b025ffe9fb`의
-[Windows native 실행](https://github.com/kimwoo666/Music-Core/actions/runs/37701014040)이 성공했다.
-패키지·프로필 시험 5개(실패/skip 0), 실제 앱 통합 6개를 확인했다. 실제 앱의
-configuration IPC에서 저장된 합성 remote token의 복호화 가능성을 조회했고,
-정상 종료/재시작 뒤에도 유지됐다. 별도 helper의 DPAPI 재독해도 통과했다.
-공유 PG helper 변경의 [Windows Go 회귀](https://github.com/kimwoo666/Music-Core/actions/runs/37701014039)는
-105개 PASS record, 실패/skip 0이다. 선별 Controller lint도 통과했다.
-
-위 native run의 `musiccore-desktop-go-candidate` artifact ID는 `11517722501`이며
-보존 기한은 2026-10-14 UTC다. 앱 583개 파일의 전체 manifest와 ZIP 내용을
-CI에서 대조한 뒤 게시했다. 대응 소스에는 Desktop/MusicBee와 빌드 recipe도 있다.
-
-| 파일 | 바이트 | SHA-256 |
-|---|---:|---|
-| `music-core-desktop-go-a86fa8bb722b-windows-x64.zip` | 202,764,078 | `41c7b0f13155b98d49d3f1e06c95f39a2df37a6a05434c5056e2ae9600bee3b2` |
-| `music-core-go-a86fa8bb722b-source.tar.gz` | 44,740,123 | `94da3e90926fc217d6470e9a989de7fcb6232cbd2ace7923803ecf998aa693e7` |
-
-설치 파일 합계는 483,603,532바이트다. 압축 크기·설치 크기·RSS/USS를 혼동하지
-않는다. artifact의 native-verification.json은 fixture 1곡의 분리된 player/Core
-메모리 표본을 보관하며 운영 규모 목표 달성으로 취급하지 않는다.
-
-게시된 wrapper ZIP은 247,508,191바이트,
-SHA-256 `873f1047c9cee8e47d1ee5874aedc122c5540404148d8b620868e04f10136464`다.
-GitHub 게시와 CI 내부 SHA 검증은 성공했다. VM으로 반환 파일을 받는 경로는
-HTTP 403으로 실패하여 VM 수신 뒤의 별도 checksum 검증은 미완료다.
-사용자 Windows 설치본/실제 SQLite 이전, 물리 오디오 경로와 운영 DB 변경은
-적용하지 않았다. 전체 목표와0.4.0 출시는 완료 처리하지 않는다.
+합성 1곡·재생 뒤 idle snapshot이므로 대형 라이브러리의 메모리 기준 충족은 별도로 검증한다. 실기기/실제 앱 업데이트는 별도다.

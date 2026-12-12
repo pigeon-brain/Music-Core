@@ -3,6 +3,7 @@
 
 .connection-form label{margin-bottom:0}.connection-form .connection-remember{flex-direction:row;justify-content:flex-start}
 .connection-actions{border:0;padding:0;min-width:0}.connection-startup{border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-wrap:anywhere}.connection-startup p{margin:4px 0}
+.connection-access{padding:12px 18px;overflow-wrap:anywhere}.connection-access p,.connection-access ul{margin:8px 0}.connection-access li+li{margin-top:4px}
 
 .connection-advanced{border-top:1px solid var(--line);padding-top:16px}.connection-advanced summary{cursor:pointer;font-weight:600}.connection-advanced-body{display:grid;gap:16px;margin-top:18px}.connection-advanced-fields{display:grid;gap:12px;padding-left:24px}.connection-header-title,.connection-certificate{display:flex;justify-content:space-between;align-items:center;gap:12px}.connection-header-title strong{font-size:13px}.connection-header-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px}.connection-advanced .connection-remember{flex-wrap:wrap}.connection-advanced .connection-remember small{flex-basis:100%;margin-left:24px}.connection-certificate span{overflow-wrap:anywhere}.connection-advanced-body .settings-note{margin:0}
 

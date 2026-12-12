@@ -17,3 +17,7 @@ func (r *scanLocalMetadataRuntime) properties(ctx context.Context, file scanLoca
 	return scanLocalProperties{}, errOriginalUnsupported
 }
 func runScanMetadataWorker() int { return 2 }
+
+func (r *scanLocalMetadataRuntime) fork(ctx context.Context) *scanLocalMetadataRuntime {
+	return r
+}

@@ -4,6 +4,7 @@ Native decoder allocations die with the worker; they cannot inflate the long
 running HTTP process. Disk/RAM cache hits never launch a worker.
 """
 import atexit
+import os
 from pathlib import Path
 from queue import Queue, Empty
 import struct
@@ -15,7 +16,8 @@ from .artwork_worker import MAX_IMAGE, read_exact
 
 
 class Worker:
-    def __init__(self):
+    def __init__(self, ffmpeg=None):
+        self.ffmpeg = ffmpeg
         self.lock = Lock()
         self.process = None
         self.timer = None
@@ -46,8 +48,9 @@ class Worker:
             if self.process is None or self.process.poll() is not None:
                 self._stop()
                 command = [sys.executable, '--artwork-worker'] if getattr(sys, 'frozen', False) else [sys.executable, '-m', 'core.artwork_worker']
+                env = {**os.environ, 'MUSIC_FFMPEG': self.ffmpeg} if self.ffmpeg else None
                 self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL, cwd=str(Path(__file__).resolve().parents[1]),
+                    stderr=subprocess.DEVNULL, cwd=str(Path(__file__).resolve().parents[1]), env=env,
                     creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
                 self.count = 0
             process = self.process
@@ -86,8 +89,8 @@ class Worker:
 
 
 class ArtworkRenderer:
-    def __init__(self, jobs=2):
-        self.workers = [Worker() for _ in range(min(2, max(1, jobs)))]
+    def __init__(self, jobs=2, ffmpeg=None):
+        self.workers = [Worker(ffmpeg) for _ in range(min(2, max(1, jobs)))]
         self.available = Queue()
         for worker in self.workers:
             self.available.put(worker)

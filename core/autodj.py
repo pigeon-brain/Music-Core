@@ -105,6 +105,9 @@ class AutoDJ:
                 'sonic_seed_mode':body.sonic_seed_mode,'last_seed':None,
                 'distribution':{'version':1,'counts':[0]*len(saved_recipe.sources),'since':self.playback.stamp()},
                 'message':'남은 곡 수를 확인합니다.','added':0,'last_fill':None}
+            for key in ('addition_history', 'recent_addition_recordings'):
+                if key in (row.auto_dj or {}):
+                    state['auto_dj'][key] = row.auto_dj[key]
         else:
             state['auto_dj']={**(row.auto_dj or {}),'enabled':False,'message':'꺼짐'}
             state['auto_dj'].pop('continuation',None)

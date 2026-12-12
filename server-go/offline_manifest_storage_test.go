@@ -10,7 +10,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -168,8 +167,7 @@ func TestOfflineManifestStoragePostgres(t *testing.T) {
 		http.Error(w, "synthetic provider must not be contacted by manifest", 500)
 	}))
 	defer provider.Close()
-	backend, _ := url.Parse("http://127.0.0.1:1")
-	s := newServer(pool, "synthetic-manifest-admin", backend)
+	s := newServer(pool, "synthetic-manifest-admin", nil)
 	s.remote = newRemoteSourcesRuntime()
 	s.offline, err = newOfflineCache(filepath.Join(t.TempDir(), "offline"), 1<<20)
 	if err != nil {
@@ -299,6 +297,73 @@ func TestOfflineManifestStoragePostgres(t *testing.T) {
 			t.Fatal("duplicate bytes were counted more than once")
 		}
 	})
+	t.Run("artist_roles_only_include_authorized_complete_originals", func(t *testing.T) {
+		artist := offlineManifestSyntheticID(6301)
+		exec(t, `INSERT INTO track_artists VALUES ($1,$5,'synthetic','primary'),($2,$5,'synthetic','primary'),
+($3,$5,'synthetic','composer'),($4,$5,'synthetic','composer')`, ids[0], ids[1], ids[3], ids[7], artist)
+		defer exec(t, `DELETE FROM track_artists WHERE artist_id=$1`, artist)
+		body := func(role string) map[string]string {
+			selection := map[string]string{"artist_id": artist}
+			if role != "" {
+				selection["artist_role"] = role
+			}
+			return selection
+		}
+		assertIDs(t, request(t, token, body(""), 200), "order", []string{ids[0], ids[3]})
+		result := request(t, token, body("composer"), 200)
+		assertIDs(t, result, "order", []string{ids[3]})
+		if source := result["source"].(map[string]any); source["kind"] != "ARTIST" || source["artist_id"] != artist || source["artist_role"] != "composer" {
+			t.Fatal("artist selection identity was lost")
+		}
+		request(t, token, body("lyricist"), 404)
+		request(t, token, body("invalid"), 422)
+		request(t, token, json.RawMessage(`{"artist_id":"`+artist+`","asset_ids":[]}`), 422)
+		request(t, token, json.RawMessage(`{"artist_id":"`+artist+`","playlist_id":null}`), 422)
+		request(t, token, json.RawMessage(`{"artist_role":"primary","playlist_id":"`+static+`"}`), 422)
+
+		exec(t, `UPDATE libraries SET status='unavailable' WHERE id=$1`, remote)
+		defer exec(t, `UPDATE libraries SET status='ready' WHERE id=$1`, remote)
+		request(t, token, body(""), 503)
+		request(t, token, body("composer"), 503)
+		assertIDs(t, request(t, token, body("primary"), 200), "order", []string{ids[0]})
+	})
+	t.Run("genre_uses_the_exact_normalized_catalog_membership_and_permissions", func(t *testing.T) {
+		exec(t, `UPDATE catalog_index SET texts=jsonb_set(texts::jsonb,'{genre}',to_jsonb($2::text[]))::json WHERE asset_id=ANY($1::varchar[])`,
+			[]string{ids[0], ids[1], ids[3]}, []string{"café synth", "electronic"})
+		exec(t, `UPDATE catalog_index SET texts=jsonb_set(texts::jsonb,'{genre}',to_jsonb($2::text[]))::json WHERE asset_id=ANY($1::varchar[])`,
+			[]string{ids[4]}, []string{"café synth pop"})
+		exec(t, `UPDATE catalog_index SET texts=jsonb_set(texts::jsonb,'{genre}',to_jsonb($2::text[]))::json WHERE asset_id=ANY($1::varchar[])`,
+			[]string{ids[7]}, []string{"café synth", "private fixture genre"})
+		defer exec(t, `UPDATE catalog_index SET texts=(texts::jsonb-'genre')::json WHERE asset_id=ANY($1::varchar[])`, ids)
+		body := map[string]string{"genre": "ＣＡＦÉ Synth"}
+		result := request(t, token, body, 200)
+		assertIDs(t, result, "order", []string{ids[0], ids[3]})
+		if source := result["source"].(map[string]any); source["kind"] != "GENRE" || source["genre"] != body["genre"] {
+			t.Fatal("genre selection identity was lost")
+		}
+		request(t, token, map[string]string{"genre": "private fixture genre"}, 404)
+		request(t, token, map[string]string{"genre": "Café"}, 404)
+		request(t, token, map[string]string{"genre": strings.Repeat("장", 501)}, 422)
+		request(t, token, json.RawMessage(`{"genre":null}`), 422)
+		request(t, token, json.RawMessage(`{"genre":" ","asset_ids":[]}`), 422)
+		request(t, token, json.RawMessage(`{"genre":"café synth","playlist_id":null}`), 422)
+		request(t, token, json.RawMessage(`{"genre":"café synth","artist_role":"primary"}`), 422)
+		t.Run("missing_local_original_rejects_the_entire_manifest", func(t *testing.T) {
+			unavailable := path + ".unavailable"
+			if err := os.Rename(path, unavailable); err != nil {
+				t.Fatal(err)
+			}
+			defer func() {
+				if err := os.Rename(unavailable, path); err != nil {
+					t.Fatal(err)
+				}
+			}()
+			request(t, token, body, 503)
+		})
+		exec(t, `UPDATE libraries SET status='unavailable' WHERE id=$1`, remote)
+		defer exec(t, `UPDATE libraries SET status='ready' WHERE id=$1`, remote)
+		request(t, token, body, 503)
+	})
 	t.Run("explicit_unique_5000_batch_exceeds_default_100_page", func(t *testing.T) {
 		batch, releaseTracks, recordings := []string{}, []string{}, []string{}
 		for i := 0; i < 5000; i++ {
@@ -322,6 +387,15 @@ func TestOfflineManifestStoragePostgres(t *testing.T) {
 		if result["total_bytes"] != json.Number("5000") {
 			t.Fatal("batch pending-byte estimate was truncated")
 		}
+		artist := offlineManifestSyntheticID(6302)
+		exec(t, `INSERT INTO track_artists SELECT id,$2,'synthetic','primary' FROM unnest($1::varchar[]) AS source(id)`, append(append([]string{}, batch...), ids[0]), artist)
+		defer exec(t, `DELETE FROM track_artists WHERE artist_id=$1`, artist)
+		request(t, token, map[string]string{"artist_id": artist}, 422)
+		exec(t, `INSERT INTO catalog_index SELECT id,'bulk','artist','album','{"genre":["bulk fixture"]}'::json FROM unnest($1::varchar[]) AS source(id)`, batch)
+		defer exec(t, `DELETE FROM catalog_index WHERE asset_id=ANY($1::varchar[])`, batch)
+		exec(t, `UPDATE catalog_index SET texts=jsonb_set(texts::jsonb,'{genre}','["bulk fixture"]'::jsonb)::json WHERE asset_id=$1`, ids[0])
+		defer exec(t, `UPDATE catalog_index SET texts=(texts::jsonb-'genre')::json WHERE asset_id=$1`, ids[0])
+		request(t, token, map[string]string{"genre": "bulk fixture"}, 422)
 	})
 	t.Run("private_or_missing_explicit_reference_is_404", func(t *testing.T) {
 		request(t, token, assetsBody(ids[0], ids[7]), 404)

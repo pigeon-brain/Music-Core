@@ -17,6 +17,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.sample
+import kotlinx.coroutines.channels.Channel
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -27,8 +28,11 @@ import java.lang.ref.WeakReference
 @OptIn(FlowPreview::class)
 class CorePlaybackService: MediaLibraryService() {
     companion object {
+        private val queueMetadataKeys = listOf("title", "artist", "album", "duration") + PlaybackGain.tagKeys
         fun playbackOptions(body:JSONObject?):JSONObject {val service=active.get() ?: error("이 기기에서 먼저 재생하세요.");return if(body==null)service.tools.snapshot() else service.tools.update(body)}
+        fun refreshAutoVolume(){active.get()?.onTrackLevelSettingChanged()}
         fun refreshGain(){active.get()?.tools?.refreshGain()}
+        fun gainOutput()=active.get()?.route?.gainOutput?.json()
         @Volatile var offlineState:String="{\"active\":false}"; private set
         private var active=WeakReference<CorePlaybackService>(null)
         internal fun disconnectForServerChange() {
@@ -42,17 +46,27 @@ class CorePlaybackService: MediaLibraryService() {
         }
         internal suspend fun exitContinuity():JSONObject {
             val service=active.get() ?: return JSONObject()
-            ++service.operationEpoch;service.decoder.pause()
             return service.gate.withLock {
-                val id=service.continuityBase?.optString("id") ?: service.api.sessionId
-                service.stopOutput();JSONObject().put("session_id",id)
+                val base=service.continuityBase ?: return@withLock JSONObject()
+                val epoch=service.operationEpoch
+                if(!service.continuityAccount())throw CoreApi.Failure(401,"Core 연결 계정이 변경됐습니다.")
+                val id=base.getString("id")
+                val fresh=service.api.request("/playback/sessions/$id",expectedOrigin=service.continuityOrigin)
+                if(!service.continuityAccount()||service.operationEpoch!=epoch||fresh.optString("id")!=id)
+                    throw CoreApi.Failure(409,"Core 재생 상태가 변경됐습니다. 다시 확인하세요.")
+                service.stopOutput()
+                JSONObject().put("session_id",id).put("session",fresh)
             }
         }
         /** Called on the WebView/main looper before its HTTP request is launched. */
         internal fun controllerCommand(path:String,method:String,body:JSONObject?):((JSONObject?)->Unit)? {
             val service=active.get() ?: return null
             if(service.offline!=null&&method=="POST"&&path.substringBefore("?").endsWith("/commands")&&body!=null)service.beginImmediate(body.optString("action"))
-            val held=service.lease ?: return null
+            val held=service.lease ?: run {
+                if(method=="POST" && path.substringBefore("?")==service.interrupted?.let {"/playback/sessions/${it.lease.session}/commands"})
+                    service.interrupted=null
+                return null
+            }
             if(method!="POST" || path.substringBefore("?")!="/playback/sessions/${held.session}/commands" || body==null || !service.validLease(held))return null
             val marker=service.beginImmediate(body.optString("action"),body.optString("command_id"))
             return {incoming->service.scope.launch {service.gate.withLock {
@@ -88,13 +102,24 @@ class CorePlaybackService: MediaLibraryService() {
     private var profileKey="original"
     private data class LocalIntent(val id:String,val wasPlaying:Boolean)
     private var localIntent:LocalIntent?=null
+    private var routePause:String?=null
     private val recovery=StreamRecovery()
+    private data class TicketFailure(val revision:Int,val position:Long,val attempts:Int,val reason:String,val retryAt:Long?)
+    private var ticketFailure:TicketFailure?=null
     private var mediaSession: MediaLibrarySession? = null
     private var state: JSONObject? = null
     private var queue = JSONArray()
     private var playlist = emptyList<SimpleBasePlayer.MediaItemData>()
     private var playlistVersion = ""
     private var loadedKey = ""
+    private val trackLevelGate = TrackLevelGate()
+    private var trackLevelJob:Job?=null
+    private var trackLevelAttempts=0
+    private var trackLevelRetryAt=0L
+    private var awaitingPlay = false
+    private var outputEvents:Job? = null
+    private var volumeRevision:String? = null
+    private var registryAvailable = true
     private var appliedRevision = -1
     private var appliedSeek = -1
     private var prepared:PreparedPlayback?=null
@@ -112,6 +137,8 @@ class CorePlaybackService: MediaLibraryService() {
     private var mediaButtonStart=false
     private var resumeFailurePending=false
     private var networkLost=false
+    private data class InterruptedOutput(val lease:Lease,val state:JSONObject,val position:Double,val paused:Boolean)
+    private var interrupted:InterruptedOutput?=null
     private var operationEpoch=0L
     private val offlineResources=linkedMapOf<String,JSONObject>()
     private var continuityBase:JSONObject?=null
@@ -145,7 +172,7 @@ class CorePlaybackService: MediaLibraryService() {
             setWakeMode(C.WAKE_MODE_NETWORK)
         }
         controls = CorePlayer()
-        tools=PlaybackTools(this,decoder){
+        tools=PlaybackTools(this,decoder,route){
             sleepRevision=state?.optInt("transport_revision")
             scope.launch {gate.withLock {runCatching {command("pause")};controls.refresh()}}
         }
@@ -178,8 +205,10 @@ class CorePlaybackService: MediaLibraryService() {
                             val current = state ?: return@withLock
                             val held=lease ?: return@withLock
                             if(!validLease(held)) {expireOutput(held);return@withLock}
+                            syncRoutePause()
                             apply(api.request("/playback/sessions/${current.getString("id")}?known_version=${current.getInt("version")}&${QueueSync.hint(current)}",expectedOrigin=held.origin))
                             report()
+                            if(validLease(held))syncOutputVolume(held)
                         } catch (failure: CoreApi.Failure) {
                             if (failure.status in listOf(401, 403, 404)) stopOutput()
                             else if(failure.status>=500 || failure.status in listOf(408,429))networkLost=true
@@ -187,6 +216,7 @@ class CorePlaybackService: MediaLibraryService() {
                         } catch (_: Exception) {networkLost=true}
                     }
                     else if(offline!=null && continuityBase!=null) returnOnline()
+                    else if(interrupted!=null) reconnectOutput()
                 }
                 delay(2000)
             }
@@ -224,8 +254,15 @@ class CorePlaybackService: MediaLibraryService() {
                 if (playbackState == Player.STATE_ENDED && offline==null && !tools.blocked) scope.launch { gate.withLock { runCatching { report() } } }
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (!playWhenReady && reason in listOf(Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS, Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY))
-                    scope.launch { gate.withLock { runCatching { command("pause") } } }
+                if (!playWhenReady && (reason==Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS ||
+                        reason==Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)) {
+                    val marker=beginImmediate("pause")
+                    if(marker!=null)routePause=marker
+                    scope.launch {gate.withLock {
+                        if(marker==null && offline!=null)command("pause")
+                        else if(routePause==marker)runCatching {syncRoutePause()}
+                    }}
+                }
             }
         })
     }
@@ -237,7 +274,7 @@ class CorePlaybackService: MediaLibraryService() {
             "claim" -> {
                 val payload = internal.second
                 if (payload != null) scope.launch { gate.withLock {
-                    try { acceptClaim(payload.getJSONObject("result"), SystemClock.elapsedRealtime() - payload.optLong("elapsedMs")) }
+                    try { acceptClaim(payload.getJSONObject("result"), SystemClock.elapsedRealtime() - payload.optLong("elapsedMs"),awaitingPlay=payload.optBoolean("awaitingPlay")) }
                     catch (_: Exception) { stopOutput() }
                 } }
             }
@@ -250,7 +287,13 @@ class CorePlaybackService: MediaLibraryService() {
                 } catch(failure:Exception) {offlineState=JSONObject(offlineState).put("error",failure.message ?: "저장곡 재생 실패").toString()}
             }}
             "offline-command" -> {beginImmediate(internal.second?.optString("action") ?: "");scope.launch {gate.withLock {
-                try {val body=checkNotNull(internal.second);require(offline!=null);if(body.optString("action") in setOf("play","next","previous","select"))tools.resume();command(body.getString("action"),body);offline?.let {offlineState=it.snapshotJson()};controls.refresh()}
+                try {
+                    val body=checkNotNull(internal.second);require(offline!=null)
+                    val action=body.getString("action")
+                    if(action in setOf("play","next","previous","select"))tools.resume()
+                    if(action=="previous")previousButton() else command(action,body)
+                    offline?.let {offlineState=it.snapshotJson()};controls.refresh()
+                }
                 catch(failure:Exception) {offlineState=JSONObject(offlineState).put("error",failure.message ?: "재생 명령 실패").toString()}
             }}}
         }
@@ -267,7 +310,7 @@ class CorePlaybackService: MediaLibraryService() {
         if(lease!=null) runCatching {command("release_output")}
         stopOutput()
         try {
-            val adapter=OfflinePlayback(this,api,decoder,::metadata);offline=adapter
+            val adapter=OfflinePlayback(this,api,decoder){metadata(it)};offline=adapter
             adapter.start(planId,index,reference,playWhenReady,resumeId)
             resumeFailurePending=false
             if(playWhenReady) mediaButtonStart=false
@@ -277,20 +320,27 @@ class CorePlaybackService: MediaLibraryService() {
 
     private fun stopOutput(preserveTools:Boolean=false) {
         ++operationEpoch
+        outputEvents?.cancel(); outputEvents=null
+        awaitingPlay=false; volumeRevision=null; registryAvailable=true
         if(!preserveTools){tools.cancel();tools.resume();sleepRevision=null}
-        localIntent=null
+        localIntent=null;routePause=null
         streamOffsetMs=0;converted=false;qualityVersion=-1;routeKey="";policyContext=null;profileKey="original"
         prepared=null;prepareKey="";prepareRetryAt=0;reloadPosition=null
         prefetch.cancel()
-        recovery.reset()
+        recovery.reset();ticketFailure=null
         lease = null
-        networkLost=false;offlineResources.clear();continuityBase=null;continuityId="";continuityBlocked=false;continuityAlias="";continuityReceipts.clear()
+        networkLost=false;interrupted=null;offlineResources.clear();continuityBase=null;continuityId="";continuityBlocked=false;continuityAlias="";continuityReceipts.clear()
         continuityBodies.clear();continuityEntries=JSONArray();continuityTemplate=JSONObject();returnTicket=null
         continuityRepeatChanged=false
         continuityOrigin="";continuityUser="";continuityCredential=""
         offline?.close();offline=null;offlineState="{\"active\":false}"
         loadedKey = ""; appliedRevision = -1; appliedSeek = -1
+        cancelTrackLevelRequest()
+        trackLevelGate.reset()
         decoder.pause();decoder.stop(); decoder.clearMediaItems()
+        tools.trackLevel(null)
+        route.clearGainOutput()
+        tools.queueShuffled(false)
         decoder.repeatMode=Player.REPEAT_MODE_OFF;decoder.shuffleModeEnabled=false
         // The server owns the queue. With no output lease, the next command
         // reloads its authoritative snapshot instead of retaining a stopped one.
@@ -300,16 +350,74 @@ class CorePlaybackService: MediaLibraryService() {
 
     private fun expireOutput(held:Lease) {
         if(lease!==held)return
-        val base=state?.takeIf {networkLost && api.base==held.origin && api.userId==held.user && CoreApi.token==held.credential && localIntent==null && prepared?.pending!=true && appliedSeek==it.optInt("seek_revision")}
-        val resource=base?.optJSONObject("current")?.optString("asset_id")?.let(offlineResources::get)
-        val position=absolutePosition();val playing=base?.optString("desired_state")=="playing"&&!tools.blocked
+        val base=state?.takeIf {networkLost && api.base==held.origin && api.userId==held.user && CoreApi.token==held.credential &&
+            (localIntent==null || routePause!=null&&localIntent?.id==routePause) && prepared?.pending!=true &&
+            loadedKey=="${held.generation}:${it.optString("playback_id")}" && appliedSeek==it.optInt("seek_revision") &&
+            it.optString("desired_state")!="stopped" && decoder.playbackState!=Player.STATE_ENDED}
+        val resource=base?.takeIf {trackLevelGate.decision==TrackLevelDecision.Original}
+            ?.optJSONObject("current")?.optString("asset_id")?.let(offlineResources::get)
+        val duration=base?.optJSONObject("current")?.optJSONObject("track")?.optJSONObject("metadata")?.optDouble("duration",0.0) ?: 0.0
+        val rawPosition=absolutePosition()/1000.0
+        val position=if(duration>0)rawPosition.coerceIn(0.0,duration) else rawPosition.coerceAtLeast(0.0)
+        val playing=base?.optString("desired_state")=="playing"&&decoder.playWhenReady&&!tools.blocked&&routePause==null
         val credential=CoreApi.token
-        stopOutput(preserveTools=base!=null&&resource!=null)
+        val recoverable=base?.takeIf {it.optBoolean("output_reconnect")}
+        stopOutput(preserveTools=recoverable!=null||base!=null&&resource!=null)
+        if(recoverable!=null)interrupted=InterruptedOutput(held,recoverable,position,!playing)
         if(base!=null&&resource!=null) {
             val epoch=operationEpoch
             scope.launch {gate.withLock {
-                if(CoreApi.token==credential)startContinuation(base,held.origin,held.user,credential,resource,position,playing,epoch)
+                if(CoreApi.token==credential)startContinuation(base,held.origin,held.user,credential,resource,(position*1000).toLong(),playing,epoch)
             }}
+        }
+    }
+
+    private suspend fun reconnectOutput() {
+        val checkpoint=interrupted ?: return
+        val base=checkpoint.state
+        val held=checkpoint.lease
+        fun currentAccount()=api.base==held.origin && api.userId==held.user && CoreApi.token==held.credential
+        fun unchanged()=interrupted===checkpoint && currentAccount() && lease==null && offline==null
+        if(!unchanged()){interrupted=null;return}
+        val path="/playback/sessions/${held.session}"
+        var claimed:JSONObject?=null
+        try {
+            val fresh=api.request(path,expectedOrigin=held.origin)
+            if(!unchanged())return
+            val output=fresh.getJSONObject("output")
+            val sameTransport=listOf("version","queue_version","current_entry_id","playback_id","transport_revision")
+                .all {fresh.opt(it)==base.opt(it)}
+            if(!fresh.optBoolean("output_reconnect")||!sameTransport||output.optBoolean("connected")||
+                output.optString("id")!=api.clientId||output.optInt("generation")!=held.generation) {
+                interrupted=null;return
+            }
+            val started=SystemClock.elapsedRealtime()
+            val paused=checkpoint.paused||tools.blocked
+            val result=api.request("$path/output/claim","POST",JSONObject()
+                .put("command_id",UUID.randomUUID().toString()).put("expected_version",fresh.getLong("version"))
+                .put("client_id",api.clientId).put("label","Android 네이티브")
+                .put("reconnect",JSONObject().put("position",checkpoint.position).put("paused",paused)),held.origin)
+            claimed=result
+            if(unchanged()&&!paused&&tools.blocked) {
+                val session=result.getJSONObject("session")
+                val parked=api.request("$path/commands","POST",JSONObject()
+                    .put("command_id",UUID.randomUUID().toString()).put("expected_version",session.getLong("version"))
+                    .put("action","pause"),held.origin)
+                result.put("session",parked.getJSONObject("session"))
+            }
+            if(!unchanged())return
+            acceptClaim(result,started,preserveTools=true)
+            claimed=null
+        } catch(cancelled:CancellationException){throw cancelled}
+          catch(failure:Exception) {
+            val status=(failure as? CoreApi.Failure)?.status
+            if(unchanged()&&status!=null&&status<500&&status !in listOf(408,429))interrupted=null
+        } finally {
+            val unused=claimed
+            if(unused!=null&&currentAccount())runCatching {
+                api.request("$path/commands","POST",JSONObject().put("command_id",UUID.randomUUID().toString())
+                    .put("expected_version",unused.getJSONObject("session").getLong("version")).put("action","release_output"),held.origin)
+            }
         }
     }
 
@@ -327,12 +435,13 @@ class CorePlaybackService: MediaLibraryService() {
                 selected
             }} ?: return
             if(!unchanged())return
-            val adapter=OfflinePlayback(this,api,decoder,::metadata);offline=adapter
+            val adapter=OfflinePlayback(this,api,decoder){metadata(it)};offline=adapter
             adapter.start(null,playWhenReady=playing&&!tools.blocked,continuation=saved)
+            interrupted=null
             continuityBase=base;continuityId="offline:${UUID.randomUUID()}";continuityVersion=base.optInt("version")+1
             continuityTemplate=JSONObject().apply {base.keys().forEach {key->if(key!="queue"&&key!="current")put(key,base.get(key))}}
             continuityEntries=JSONArray(adapter.tracks().map {row->JSONObject().put("id",row.getString("core_entry_id")).put("asset_id",row.getString("id"))
-                .put("origin",JSONObject().put("kind","offline").put("evaluated_at",base.optString("updated_at")))
+                .put("origin",JSONObject().put("kind",if(PlaybackGain.isAlbum(row))"album" else "offline").put("evaluated_at",base.optString("updated_at")))
                 .put("track",JSONObject().put("id",row.getString("id")).put("library_id",row.optString("library_id"))
                     .put("available",true).put("metadata",row.getJSONObject("metadata")))})
             continuityOrigin=origin;continuityUser=user;continuityCredential=credential
@@ -412,8 +521,10 @@ class CorePlaybackService: MediaLibraryService() {
         // A locally reordered queue remains device-owned until explicitly returned.
         if(decoder.shuffleModeEnabled!=base.optBoolean("shuffled"))return
         val epoch=operationEpoch;val version=continuityVersion;val index=decoder.currentMediaItemIndex
-        fun unchanged()=continuityAccount() && operationEpoch==epoch && offline===adapter && continuityVersion==version && decoder.currentMediaItemIndex==index
+        fun sameContinuation()=continuityAccount() && operationEpoch==epoch && offline===adapter
+        fun unchanged()=sameContinuation() && continuityVersion==version && decoder.currentMediaItemIndex==index
         var claimed:JSONObject?=null;var last:JSONObject?=null
+        var requestingTicket=false
         try {
             val fresh=api.request("/playback/sessions/${base.getString("id")}")
             val output=fresh.getJSONObject("output")
@@ -422,7 +533,7 @@ class CorePlaybackService: MediaLibraryService() {
                 output.optString("id")==base.getJSONObject("output").optString("id") && fresh.optString("desired_state")=="paused" && fresh.optString("observed_state")=="offline"
             if(fresh.optString("playback_id")!=base.optString("playback_id") || fresh.optString("current_entry_id")!=base.optString("current_entry_id") || fresh.optInt("queue_version")!=base.optInt("queue_version") ||
                 output.optBoolean("connected") || !restarted&&(fresh.optInt("version")!=base.optInt("version") || fresh.optInt("transport_revision")!=base.optInt("transport_revision") ||
-                output.optInt("generation")!=base.getJSONObject("output").optInt("generation"))) {continuityBlocked=true;return}
+                output.optInt("generation")!=base.getJSONObject("output").optInt("generation"))) {if(sameContinuation())continuityBlocked=true;return}
             if(!unchanged())return
             val started=SystemClock.elapsedRealtime()
             claimed=api.request("/playback/sessions/${base.getString("id")}/output/claim","POST",JSONObject()
@@ -434,31 +545,44 @@ class CorePlaybackService: MediaLibraryService() {
                 val body=JSONObject(values.toString()).put("action",action).put("command_id",UUID.randomUUID().toString()).put("expected_version",last!!.getInt("version"))
                 last=api.request("/playback/sessions/${base.getString("id")}/commands","POST",body).getJSONObject("session")
             }
-            send("select",JSONObject().put("entry_id",adapter.tracks()[index].getString("core_entry_id")).put("play_when_ready",false))
+            val entry=adapter.tracks()[index].getString("core_entry_id")
+            if(last!!.optString("current_entry_id")!=entry)
+                send("select",JSONObject().put("entry_id",entry).put("play_when_ready",false))
+            else if(last!!.optString("desired_state")=="playing")send("pause")
             val repeat=when(decoder.repeatMode){Player.REPEAT_MODE_ONE->"one";Player.REPEAT_MODE_ALL->"all";else->"off"}
             if(continuityRepeatChanged&&repeat!=base.optString("repeat_mode"))send("repeat",JSONObject().put("repeat_mode",repeat))
-            send("seek",JSONObject().put("position",decoder.currentPosition.coerceAtLeast(0)/1000.0))
-            if(decoder.playbackState!=Player.STATE_ENDED&&decoder.playWhenReady&&!tools.blocked)send("play")
+            val cursor=decoder.currentPosition.coerceAtLeast(0)/1000.0
+            send("seek",JSONObject().put("position",cursor))
             check(unchanged())
             val incoming=checkNotNull(last)
+            requestingTicket=true
             val ticket=api.request("/playback/sessions/${base.getString("id")}/output/ticket","POST",JSONObject()
                 .put("generation",incoming.getJSONObject("output").getInt("generation")).put("lease_token",claimed.getString("lease_token"))
-                .put("context",route.snapshot(api.clientId)).put("start",decoder.currentPosition.coerceAtLeast(0)/1000.0))
+                .put("context",route.snapshot(api.clientId)).put("start",cursor))
             check(unchanged()&&ticket.getString("playback_id")==incoming.getString("playback_id")&&ticket.getString("entry_id")==incoming.getString("current_entry_id"))
-            check(SystemClock.elapsedRealtime()<started+(claimed.getDouble("lease_seconds")*1000).toLong())
+            val deadline=started+(claimed.getDouble("lease_seconds")*1000).toLong()
+            check(SystemClock.elapsedRealtime()<deadline)
+            fun shouldPlay()=decoder.playbackState!=Player.STATE_ENDED && decoder.playWhenReady && !tools.blocked
+            if(shouldPlay()) {
+                send("play")
+                if(!shouldPlay())send("pause")
+            }
+            check(unchanged()&&SystemClock.elapsedRealtime()<deadline)
             val alias=continuityId
             claimed.put("session",last);acceptClaim(claimed,started,preserveTools=true,ticket=ticket);continuityAlias=alias
         } catch(failure:Exception) {
-            if((failure as? CoreApi.Failure)?.status in listOf(401,403,404)) {stopOutput();return}
+            val status=(failure as? CoreApi.Failure)?.status
+            // A missing source ticket does not revoke the authenticated session.
+            if(sameContinuation()&&(status==401||status==403||(status==404&&!requestingTicket))) {stopOutput();return}
             if(claimed!=null) {
                 runCatching {api.request("/playback/sessions/${base.getString("id")}/commands","POST",JSONObject()
                     .put("command_id",UUID.randomUUID().toString()).put("expected_version",last!!.getInt("version")).put("action","release_output"))}
-                continuityBlocked=true
+                if(sameContinuation())continuityBlocked=true
             }
         }
     }
 
-    private suspend fun acceptClaim(result: JSONObject, started: Long,preserveTools:Boolean=false,ticket:JSONObject?=null) {
+    private suspend fun acceptClaim(result: JSONObject, started: Long,preserveTools:Boolean=false,ticket:JSONObject?=null,awaitingPlay:Boolean=false) {
         stopOutput(preserveTools)
         val incoming = result.getJSONObject("session")
         if(preserveTools&&tools.blocked)sleepRevision=incoming.optInt("transport_revision")
@@ -468,19 +592,122 @@ class CorePlaybackService: MediaLibraryService() {
         require(token.length >= 32)
         withContext(Dispatchers.IO) {api.resumeScope=""}
         resumeFailurePending=false
-        lease = Lease(token, output.getInt("generation"), incoming.getString("id"), api.base,api.userId,started + (result.getDouble("lease_seconds") * 1000).toLong(),CoreApi.token)
+        val held=Lease(token, output.getInt("generation"), incoming.getString("id"), api.base,api.userId,started + (result.getDouble("lease_seconds") * 1000).toLong(),CoreApi.token)
+        lease=held
+        this.awaitingPlay=awaitingPlay
         returnTicket=ticket
         api.sessionId = incoming.getString("id")
         playlistVersion = ""
         apply(if (incoming.has("queue")) incoming else api.request("/playback/sessions/${UUID.fromString(incoming.getString("id"))}"))
+        if(validLease(held))observeOutput(held)
     }
 
-    private fun metadata(item: JSONObject): MediaMetadata {
+    private fun observeOutput(held:Lease) {
+        outputEvents=scope.launch {
+            val changes=Channel<JSONObject>(Channel.CONFLATED)
+            launch {
+                for(event in changes) gate.withLock {
+                    val current=state ?: return@withLock
+                    if(!validLease(held))return@withLock
+                    if(event.optBoolean("outputs_changed"))syncOutputVolume(held)
+                    else if(event.optInt("version",-1)>current.optInt("version")) {
+                        runCatching {
+                            apply(api.request("/playback/sessions/${held.session}?known_version=${current.getInt("version")}&${QueueSync.hint(current)}",expectedOrigin=held.origin))
+                            report()
+                        }
+                    }
+                }
+            }
+            try {
+                while(isActive && validLease(held)) {
+                    runCatching {api.playbackEvents(held.origin,held.credential) {event->
+                        if(event.optString("session_id")==held.session)changes.trySend(event)
+                    }}
+                    delay(1500)
+                }
+            } finally {changes.close()}
+        }
+    }
+
+    private suspend fun syncOutputVolume(held:Lease) {
+        if(!registryAvailable || !validLease(held))return
+        try {
+            val body=JSONObject().put("deviceId",api.clientId).put("deviceName","Android 앱").put("deviceKind","android")
+                .put("volume",PlaybackGain.appVolume(this)/100.0).put("volumeRevision",volumeRevision)
+            val reply=api.request("/playback/sessions/${held.session}/outputs/poll","POST",body,held.origin)
+            if(!validLease(held))return
+            val requested=reply.optDouble("requestedVolume",Double.NaN)
+            val revision=reply.optString("volumeRevision")
+            if(requested.isFinite() && requested in 0.0..1.0 && revision.isNotBlank() && revision!=volumeRevision) {
+                PlaybackGain.setAppVolume(this,requested*100)
+                tools.refreshGain()
+                volumeRevision=revision
+            }
+        } catch(failure:CoreApi.Failure) {
+            if(failure.status in listOf(404,405))registryAvailable=false
+        } catch(cancelled:CancellationException) {throw cancelled}
+        catch(_:Exception) { /* The fallback loop can retry while the lease remains valid. */ }
+    }
+
+    private fun metadata(item: JSONObject, albumOrigin:Boolean=PlaybackGain.isAlbum(item)): MediaMetadata {
         val data = item.optJSONObject("metadata") ?: item
         fun values(key: String): String = data.optJSONArray(key)?.let { (0 until it.length()).joinToString(" · ") { i -> it.optString(i) } } ?: data.optString(key, "")
         return MediaMetadata.Builder().setTitle(data.optString("title")).setArtist(values("artist")).setAlbumTitle(data.optString("album"))
             .setIsBrowsable(false).setIsPlayable(true).setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
-            .setExtras(PlaybackGain.extras(data)).setArtworkUri(android.net.Uri.parse(api.base + "/api/assets/" + item.optString("id") + "/artwork?size=384")).build()
+            .setExtras(PlaybackGain.extras(data,albumOrigin)).setArtworkUri(android.net.Uri.parse(api.base + "/api/assets/" + item.optString("id") + "/artwork?size=384")).build()
+    }
+
+    private fun entryMetadata(entry:JSONObject)=metadata(entry.getJSONObject("track"),PlaybackGain.isAlbum(entry))
+
+    private fun cancelTrackLevelRequest() {
+        trackLevelJob?.cancel()
+        trackLevelJob=null
+        trackLevelAttempts=0
+        trackLevelRetryAt=0L
+    }
+
+    private fun onTrackLevelSettingChanged() {
+        if(PlaybackAutoVolume.enabled(this) && prepared?.pending==false && decoder.currentMediaItemIndex==0) {
+            discardPrepared()
+        }
+        scope.launch {
+            gate.withLock {
+                if(!PlaybackAutoVolume.enabled(this@CorePlaybackService) && trackLevelGate.isBlocked()) {
+                    cancelTrackLevelRequest()
+                    trackLevelGate.cancelPending()
+                    controls.refresh()
+                }
+            }
+        }
+    }
+
+    private fun selectTrackLevel(key:String,assetId:String,held:Lease,playing:Boolean):TrackLevelDecision {
+        if(trackLevelGate.occurrence!=key) cancelTrackLevelRequest()
+        val decision=trackLevelGate.select(key,PlaybackAutoVolume.enabled(this))
+        if(decision!=TrackLevelDecision.Pending || !playing || trackLevelJob!=null ||
+            SystemClock.elapsedRealtime()<trackLevelRetryAt)return decision
+        trackLevelAttempts++
+        trackLevelJob=scope.launch {
+            var retry=false
+            val multiplier=try {
+                api.request("/assets/"+android.net.Uri.encode(assetId)+"/track-level",expectedOrigin=held.origin).opt("multiplier")
+            } catch(cancelled:CancellationException){throw cancelled}
+              catch(failure:CoreApi.Failure){retry=failure.status in setOf(408,429,500,502,503,504);null}
+              catch(_:java.io.IOException){retry=true;null}
+              catch(_:Exception){null}
+            gate.withLock {
+                if(!validLease(held) || trackLevelGate.occurrence!=key ||
+                    "${held.generation}:${state?.optString("playback_id")}"!=key)return@withLock
+                trackLevelJob=null
+                if(retry && trackLevelAttempts<3){
+                    trackLevelRetryAt=SystemClock.elapsedRealtime()+3000L*trackLevelAttempts
+                    return@withLock
+                }
+                trackLevelGate.accept(key,multiplier)
+                controls.refresh()
+            }
+        }
+        return decision
     }
 
     private fun discardPrepared() {
@@ -495,28 +722,39 @@ class CorePlaybackService: MediaLibraryService() {
     }
 
     private suspend fun prepareNext(incoming:JSONObject,held:Lease) {
-        if(converted || prepared!=null || !incoming.optBoolean("prepared_transitions") || !StreamPrefetch.allowed(this) ||
+        val warmLevel=PlaybackAutoVolume.enabled(this)
+        val canPrepare=if(warmLevel) incoming.optBoolean("track_level_preparation") && trackLevelGate.decision is TrackLevelDecision.Fixed
+            else !converted && trackLevelGate.permitsPreparedNext(false)
+        if(!canPrepare || prepared!=null || !incoming.optBoolean("prepared_transitions") || !StreamPrefetch.allowed(this) ||
             incoming.optString("desired_state")!="playing" || !decoder.isPlaying || decoder.playerError!=null ||
             decoder.currentMediaItemIndex!=0) return
         val duration=incoming.optJSONObject("current")?.optJSONObject("track")?.optJSONObject("metadata")?.optDouble("duration",0.0) ?: 0.0
-        if(duration<=0 || duration-decoder.currentPosition/1000.0>60) return
+        if(duration<=0 || duration-absolutePosition()/1000.0>60) return
         val key="${held.generation}:${incoming.getString("playback_id")}:${incoming.getInt("version")}:${PlaybackCache.generation}"
         if(prepareKey==key && SystemClock.elapsedRealtime()<prepareRetryAt) return
         prepareKey=key;prepareRetryAt=SystemClock.elapsedRealtime()+10000
         val started=SystemClock.elapsedRealtime()
         prefetch.cancel()
         try {
-            val result=api.request("/playback/sessions/${held.session}/output/prepare-next","POST",
-                leaseBody(held).put("expected_version",incoming.getInt("version")),held.origin)
+            val body=leaseBody(held).put("expected_version",incoming.getInt("version"))
+            if(warmLevel) body.put("track_level_only",true)
+            val result=api.request("/playback/sessions/${held.session}/output/prepare-next","POST",body,held.origin)
             if(!validLease(held)) return
+            if(warmLevel) {
+                if(result.optBoolean("track_level_accepted")) prepareRetryAt=Long.MAX_VALUE
+                return
+            }
             val data=result.optJSONObject("next") ?: run {prepareRetryAt=Long.MAX_VALUE;return}
             val next=PreparedPlayback(data,held.generation,incoming.getInt("seek_revision"),started)
-            if(!next.matches(checkNotNull(state)) || !next.valid() || !StreamPrefetch.allowed(this) ||
+            if(!trackLevelGate.permitsPreparedNext(PlaybackAutoVolume.enabled(this)) || !next.matches(checkNotNull(state)) || !next.valid() || !StreamPrefetch.allowed(this) ||
                 decoder.currentMediaItemIndex!=0 || decoder.playbackState==Player.STATE_ENDED || !decoder.playWhenReady) return
             val url=data.getString("url")
             require(url.startsWith("/api/media/") && !url.startsWith("//"))
+            val nextIndex=(0 until queue.length()).firstOrNull {queue.getJSONObject(it).optString("id")==next.entryId}
+            val albumOrigin=nextIndex?.let {PlaybackGain.isAlbum(queue.getJSONObject(it))} ?: false
             val item=MediaItem.Builder().setMediaId(next.playbackId).setUri(held.origin+url)
-                .setCustomCacheKey(PlaybackCache.key(api,data.getString("sha256"))).setMediaMetadata(metadata(data.getJSONObject("track"))).build()
+                .setCustomCacheKey(PlaybackCache.key(api,data.getString("sha256")))
+                .setMediaMetadata(metadata(data.getJSONObject("track"),albumOrigin)).build()
             prefetch.cancel();prepared=next
             decoder.addMediaItem(item)
         } catch(failure:CoreApi.Failure) {
@@ -566,14 +804,16 @@ class CorePlaybackService: MediaLibraryService() {
                 for(i in 0 until received.length()) {
                     val entry=received.getJSONObject(i);val track=entry.getJSONObject("track");val data=track.getJSONObject("metadata")
                     val display=JSONObject()
-                    for(key in listOf("title","artist","album","duration","replaygain_track_gain","replaygain_album_gain","replaygain_track_peak","replaygain_album_peak")) if(data.has(key)) {
+                    for(key in queueMetadataKeys) if(data.has(key)) {
                         val value=data.get(key)
                         // Artist arrays are small but mutable. A later caller edit
                         // must not alter a retained queue when a wire hint reuses it.
                         display.put(key,if(value is JSONArray)JSONArray(value.toString()) else value)
                     }
                     put(JSONObject().put("id",entry.getString("id")).put("asset_id",entry.getString("asset_id"))
-                        .put("track",JSONObject().put("id",track.optString("id")).put("metadata",display)))
+                        .put("track",JSONObject().put("id",track.optString("id")).put("metadata",display)).apply {
+                            if(PlaybackGain.isAlbum(entry))put("origin",JSONObject().put("kind","album"))
+                        })
                 }
             }
             QueueSync.reusable(state,wire) -> queue
@@ -603,23 +843,32 @@ class CorePlaybackService: MediaLibraryService() {
         val receivedQueue = wire.optJSONArray("queue")
         val fullQueue = receivedQueue != null && receivedQueue !== queue
         val incoming=holdState(wire)
+        tools.queueShuffled(incoming.optBoolean("shuffled"))
         if(sleepRevision!=null && sleepRevision!=incoming.optInt("transport_revision")){sleepRevision=null;tools.resume()}
         if (fullQueue || playlistVersion != QueueSync.revision(incoming)) {
             playlistVersion = QueueSync.revision(incoming)
             playlist = (0 until queue.length()).map { i ->
                 val entry = queue.getJSONObject(i); val track = entry.getJSONObject("track")
                 SimpleBasePlayer.MediaItemData.Builder(entry.getString("id"))
-                    .setMediaItem(MediaItem.Builder().setMediaId(entry.getString("asset_id")).setMediaMetadata(metadata(track)).build())
+                    .setMediaItem(MediaItem.Builder().setMediaId(entry.getString("asset_id")).setMediaMetadata(entryMetadata(entry)).build())
                     .setDurationUs((track.getJSONObject("metadata").optDouble("duration", 0.0) * 1_000_000).toLong())
                     .setIsSeekable(true).build()
             }
         }
         controls.refresh()
         if(localIntent!=null || tools.blocked)return // Keep local silence across stale polls, timer expiry and in-flight commands.
+        if(awaitingPlay && incoming.optString("desired_state")!="playing") {
+            appliedRevision=incoming.getInt("transport_revision")
+            return
+        }
+        awaitingPlay=false
         prepared?.let {next->
             if(next.pending && next.adopted(incoming) && decoder.currentMediaItem?.mediaId==next.playbackId) {
                 // Media3 already changed periods. Acknowledgement must not prepare or seek it again.
                 prepared=null;loadedKey="${held.generation}:${next.playbackId}"
+                cancelTrackLevelRequest()
+                trackLevelGate.select(loadedKey,false)
+                tools.trackLevel(null)
                 appliedRevision=next.transport+1;appliedSeek=next.seekRevision+1;recovery.reset()
                 if(decoder.currentMediaItemIndex>0) decoder.removeMediaItems(0,decoder.currentMediaItemIndex)
             } else if(next.pending && next.matches(incoming)) {
@@ -629,14 +878,32 @@ class CorePlaybackService: MediaLibraryService() {
         val current=incoming.optJSONObject("current")?.optJSONObject("track")?.optJSONObject("metadata")
         val playbackId=incoming.optString("playback_id")
         val prefetchOrigin=api.base
-        val transportChanged=appliedRevision != incoming.getInt("transport_revision")
+        val revision=incoming.getInt("transport_revision")
+        val transportChanged=appliedRevision!=revision
+        val previousTicketFailure=ticketFailure?.takeIf {it.revision==revision}
+        ticketFailure=previousTicketFailure
         if (incoming.isNull("current")) {
             decoder.pause();decoder.stop(); decoder.clearMediaItems(); loadedKey = ""
+            cancelTrackLevelRequest();trackLevelGate.reset();tools.trackLevel(null)
             recovery.reset()
             appliedRevision = incoming.getInt("transport_revision")
             return
         }
         val key = "${held.generation}:${incoming.getString("playback_id")}";
+        val desiredPlaying=incoming.optString("desired_state")=="playing"
+        if (desiredPlaying && transportChanged && appliedSeek!=incoming.getInt("seek_revision") &&
+            trackLevelGate.decision==TrackLevelDecision.Unavailable) trackLevelGate.reset()
+        val level=selectTrackLevel(key,incoming.getJSONObject("current").getString("asset_id"),held,desiredPlaying)
+        if(trackLevelGate.isBlocked()) {
+            if(loadedKey.isNotEmpty()) {
+                discardPrepared();prefetch.cancel();recovery.reset()
+                decoder.pause();decoder.stop();decoder.clearMediaItems();loadedKey=""
+            }
+            appliedRevision=incoming.getInt("transport_revision")
+            appliedSeek=incoming.getInt("seek_revision")
+            controls.refresh()
+            return
+        }
         val context=route.snapshot(api.clientId)
         val nextQuality=output.optJSONObject("quality")?.optInt("version",0) ?: 0
         val nextRoute=PlaybackRoute.policyKey(context,policyContext)
@@ -654,16 +921,43 @@ class CorePlaybackService: MediaLibraryService() {
                 if(context.optBoolean("route_verified") || policyContext==null) policyContext=JSONObject(context.toString())
             }
         }
-        if (loadedKey != key || qualityChanged || converted && seekChanged) {
-            val position=if(loadedKey==key && !seekChanged) absolutePosition() else
+        if (loadedKey != key || qualityChanged || converted && seekChanged || previousTicketFailure!=null) {
+            if(previousTicketFailure!=null && (previousTicketFailure.retryAt==null ||
+                SystemClock.elapsedRealtime()<previousTicketFailure.retryAt)) return
+            val position=previousTicketFailure?.position ?: if(loadedKey==key && !seekChanged) absolutePosition() else
                 reloadPosition?.takeIf {it.first==key && !seekChanged}?.second ?: (incoming.getDouble("desired_position")*1000).toLong()
             discardPrepared();prefetch.cancel()
             recovery.reset()
             decoder.pause()
-            val ticket = returnTicket?.takeIf {it.optString("playback_id")==incoming.getString("playback_id")} ?: api.request("/playback/sessions/${held.session}/output/ticket", "POST",
-                leaseBody(held).put("context",context).put("start",position/1000.0),held.origin)
+            val ticket = try {
+                returnTicket?.takeIf {it.optString("playback_id")==playbackId} ?: api.request("/playback/sessions/${held.session}/output/ticket", "POST",
+                    leaseBody(held).put("context",context).put("start",position/1000.0),held.origin)
+            } catch(cancelled:CancellationException) {throw cancelled}
+              catch(failure:Exception) {
+                if (failure is CoreApi.Failure && failure.status in listOf(401,403)) throw failure
+                if (!validLease(held)) return
+                val transient=when(failure) {
+                    is CoreApi.Failure -> failure.status in listOf(408,409,429,500,502,503,504)
+                    is javax.net.ssl.SSLException -> false
+                    is java.io.IOException -> true
+                    else -> false
+                }
+                val attempts=(previousTicketFailure?.attempts ?: 0)+1
+                val retryAt=if(transient && attempts<=3 && desiredPlaying)
+                    SystemClock.elapsedRealtime()+(1000L shl (attempts-1)) else null
+                val reason=when {
+                    transient || failure is javax.net.ssl.SSLException -> "network"
+                    failure is CoreApi.Failure && failure.status in listOf(404,410,422) -> "file_unavailable"
+                    else -> "unknown"
+                }
+                ticketFailure=TicketFailure(revision,position,attempts,reason,retryAt)
+                appliedRevision=revision
+                controls.refresh()
+                return
+            }
             returnTicket=null
             if (!validLease(held)) return
+            ticketFailure=null
             if (ticket.getString("playback_id") != incoming.getString("playback_id")) return
             rememberOfflineResources(ticket)
             val url = ticket.getString("url")
@@ -677,9 +971,10 @@ class CorePlaybackService: MediaLibraryService() {
             reloadPosition=null
             loadedKey = key
             appliedSeek = incoming.getInt("seek_revision")
+            tools.trackLevel((level as? TrackLevelDecision.Fixed)?.multiplier)
             decoder.setMediaItem(MediaItem.Builder().setMediaId(incoming.getJSONObject("current").getString("asset_id"))
                 .setCustomCacheKey(ticket.optJSONObject("cache_current")?.let {PlaybackCache.key(api,it.getString("sha256"))})
-                .setUri(held.origin + url).setMediaMetadata(metadata(incoming.getJSONObject("current").getJSONObject("track"))).build(),
+                .setUri(held.origin + url).setMediaMetadata(entryMetadata(incoming.getJSONObject("current"))).build(),
                 if(converted) 0 else position)
             decoder.prepare()
             decoder.playWhenReady=localIntent==null && incoming.getString("desired_state")=="playing"
@@ -751,8 +1046,13 @@ class CorePlaybackService: MediaLibraryService() {
         if (appliedRevision != current.getInt("transport_revision")) return
         val started = SystemClock.elapsedRealtime()
         if (!validLease(held)) { stopOutput(); return }
+        val checkingLevel = current.optString("desired_state") == "playing" && !tools.blocked
+        val failedTicket=ticketFailure?.takeIf {it.revision==appliedRevision}
         val observed = when {
             tools.blocked -> "paused"
+            trackLevelGate.decision==TrackLevelDecision.Pending && checkingLevel -> "loading"
+            trackLevelGate.decision==TrackLevelDecision.Unavailable && checkingLevel -> "error"
+            failedTicket!=null -> if(failedTicket.retryAt!=null) "loading" else "error"
             recovery.pending -> "loading"
             decoder.playerError != null -> "error"
             current.isNull("current") || current.optString("desired_state") == "stopped" -> "stopped"
@@ -763,9 +1063,15 @@ class CorePlaybackService: MediaLibraryService() {
         }
         val body = leaseBody(held).put("sequence", ++held.sequence).put("transport_revision", appliedRevision)
             .put("entry_id", current.opt("current_entry_id")).put("state", observed)
-            .put("position",(absolutePosition()/1000.0).coerceAtMost(current.optJSONObject("current")?.optJSONObject("track")?.optJSONObject("metadata")?.optDouble("duration",Double.MAX_VALUE) ?: Double.MAX_VALUE))
+            .put("position",(if(awaitingPlay || trackLevelGate.isBlocked())current.optDouble("desired_position",0.0) else (failedTicket?.position ?: absolutePosition())/1000.0).coerceAtMost(current.optJSONObject("current")?.optJSONObject("track")?.optJSONObject("metadata")?.optDouble("duration",Double.MAX_VALUE) ?: Double.MAX_VALUE))
             .put("context",route.snapshot(api.clientId))
-        if (!recovery.pending) decoder.playerError?.let {body.put("error",StreamFailure.category(it))}
+        val levelReason = if (checkingLevel && current.optBoolean("track_level_reporting")) when (trackLevelGate.decision) {
+            TrackLevelDecision.Pending -> "track_level_pending"
+            TrackLevelDecision.Unavailable -> "track_level_failed"
+            else -> null
+        } else null
+        val reason = levelReason ?: failedTicket?.takeIf {it.retryAt==null}?.reason ?: decoder.playerError?.takeUnless { recovery.pending }?.let { StreamFailure.category(it) }
+        if (reason != null) body.put("error", reason)
         val result = api.request("/playback/sessions/${held.session}/output/report?known_version=${current.getInt("version")}&${QueueSync.hint(current)}", "POST", body,held.origin)
         if (!validLease(held)) return
         held.deadline = started + (result.getDouble("lease_seconds") * 1000).toLong()
@@ -815,7 +1121,31 @@ class CorePlaybackService: MediaLibraryService() {
         } else apply(updated)
     }
 
+    private suspend fun previousButton() {
+        val snapshot=state
+        val position=if(offline!=null)decoder.currentPosition
+            else if(snapshot!=null && appliedSeek!=snapshot.optInt("seek_revision"))
+                (snapshot.optDouble("desired_position",0.0)*1000).toLong()
+            else absolutePosition()
+        if(PreviousTrackPolicy(this).restart(position))command("seek",JSONObject().put("position",0))
+        else command("previous")
+    }
+
+    private suspend fun syncRoutePause() {
+        val marker=routePause ?: return
+        if(marker==localIntent?.id) {
+            // Keep the decoder silent until Core has acknowledged the route pause.
+            command("pause")
+            finishImmediate(marker)
+        }
+        if(routePause==marker)routePause=null
+    }
+
     private fun beginImmediate(action:String,id:String=UUID.randomUUID().toString()):String? {
+        interrupted=null
+        if(action=="play" && routePause!=null && localIntent?.id==routePause) {
+            localIntent=null;routePause=null
+        }
         if(offline!=null) {
             ++operationEpoch
             if(action in setOf("pause","stop","release_output"))decoder.pause()
@@ -863,18 +1193,24 @@ class CorePlaybackService: MediaLibraryService() {
             val audibleEntry=prepared?.takeIf {it.pending}?.entryId ?: current?.optString("current_entry_id")
             val items=offline?.playlist ?: playlist
             val builder=timeline.builder(items)
+            val failedTicket=ticketFailure?.takeIf {it.revision==current?.optInt("transport_revision")}
             val index = if(offline!=null) decoder.currentMediaItemIndex else timeline.index(audibleEntry)
             return builder.setAvailableCommands(commands).setCurrentMediaItemIndex(if (items.isEmpty()) C.INDEX_UNSET else index)
-                .setPlaybackState(if (playlist.isEmpty()) Player.STATE_IDLE else if(recovery.pending) Player.STATE_BUFFERING else decoder.playbackState)
+                .setPlaybackState(if (playlist.isEmpty()) Player.STATE_IDLE else if(recovery.pending || failedTicket?.retryAt!=null ||
+                    trackLevelGate.decision==TrackLevelDecision.Pending && current?.optString("desired_state")=="playing") Player.STATE_BUFFERING else decoder.playbackState)
                 .setPlayWhenReady(decoder.playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
                 .setContentPositionMs { absolutePosition() }.setContentBufferedPositionMs { streamOffsetMs+decoder.bufferedPosition.coerceAtLeast(0) }
                 .setTotalBufferedDurationMs { decoder.totalBufferedDuration.coerceAtLeast(0) }.setIsLoading(decoder.isLoading)
-                .setPlayerError(if(recovery.pending) null else decoder.playerError)
+                .setPlayerError(if(trackLevelGate.decision==TrackLevelDecision.Unavailable)
+                    androidx.media3.common.PlaybackException("곡 음량을 확인하지 못했습니다. 연결을 확인하고 다시 시도하세요.",null,androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
+                    else if(failedTicket!=null && failedTicket.retryAt==null)
+                        PlaybackException("음원 연결을 열지 못했습니다. 다시 시도하세요.",null,PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
+                    else if(recovery.pending || failedTicket!=null) null else decoder.playerError)
                 .setAudioAttributes(decoder.audioAttributes).setAudioSessionId(decoder.audioSessionId)
                 .setRepeatMode(if(offline!=null) decoder.repeatMode else when (current?.optString("repeat_mode")) { "one" -> Player.REPEAT_MODE_ONE; "all" -> Player.REPEAT_MODE_ALL; else -> Player.REPEAT_MODE_OFF })
                 .setShuffleModeEnabled(if(offline!=null) decoder.shuffleModeEnabled else current?.optBoolean("shuffled") == true).build()
         }
-        override fun handleSetPlayWhenReady(playWhenReady: Boolean) = future(if(playWhenReady) null else "pause") {
+        override fun handleSetPlayWhenReady(playWhenReady: Boolean) = future(if(playWhenReady) "play" else "pause") {
             if(playWhenReady && resumeFailurePending) {resumeFailurePending=false;error("저장곡 재개가 취소됐습니다. 다시 선택하세요.")}
             // Media3 calls play even after a failed resumption callback. Do not claim an unrelated Core queue.
             require(!playWhenReady || playlist.isNotEmpty()) {"재생할 저장곡이나 선택한 곡이 없습니다."}
@@ -897,10 +1233,7 @@ class CorePlaybackService: MediaLibraryService() {
         }) {
             when(seekCommand) {
                 Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> command("next")
-                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> {
-                    if(PreviousTrackPolicy(this@CorePlaybackService).restart(absolutePosition()))command("seek",JSONObject().put("position",0))
-                    else command("previous",JSONObject().put("previous_item",true))
-                }
+                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> previousButton()
                 else -> {
                     if(offline!=null) {
                         if(mediaItemIndex!=decoder.currentMediaItemIndex) command("select",JSONObject().put("index",mediaItemIndex).put("play_when_ready",decoder.playWhenReady))

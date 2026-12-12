@@ -33,6 +33,7 @@ type principal struct {
 	Digest    string
 }
 type server struct {
+	outputRegistry playbackOutputRegistry
 	pool           *pgxpool.Pool
 	adminDigest    [32]byte
 	mediaSecret    []byte
@@ -47,6 +48,8 @@ type server struct {
 	playback       *playbackRuntime
 	discovery      *discoveryRuntime
 	scans          *scanJobsRuntime
+	scanRootOpens  scanRootOpens
+	trackLevels    trackLevelRuntime
 	metadata       *scanLocalMetadataRuntime
 	lifecycle      *standaloneLifecycle
 	trusted        *trustedAccess
@@ -163,7 +166,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveSubsonic(w, r) {
 		return
 	}
-	if s.serveLibraryDiagnostics(w, r) || s.serveStandaloneAdmin(w, r) || s.serveStandaloneController(w, r) {
+	if s.serveLibraryDiagnostics(w, r) || s.serveRootRecovery(w, r) || s.serveStandaloneAdmin(w, r) || s.serveStandaloneController(w, r) {
 		return
 	}
 	if s.serveStandaloneHealth(w, r) {
@@ -207,7 +210,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `{"status":"ok","mode":"catalog-pilot","database":"postgresql","full_core_migrated":false}`)
 		return
 	}
-	if s.serveMedia(w, r) {
+	if s.serveTrackLevel(w, r) || s.serveMedia(w, r) {
 		return
 	}
 	if s.serveTokens(w, r) {
@@ -243,6 +246,12 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.servePlaylists(w, r) {
 		return
 	}
+	if s.serveArtistNameRules(w, r) {
+		return
+	}
+	if s.serveArtistReview(w, r) {
+		return
+	}
 	if s.serveArtistEdits(w, r) {
 		return
 	}
@@ -267,6 +276,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveTracks(w, r) {
 		return
 	}
+	if s.serveAlbumEditionReview(w, r) {
+		return
+	}
 	if s.serveAlbumFacets(w, r) {
 		return
 	}
@@ -280,7 +292,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		err = parseErr
 	}
 	if err != nil {
-		if !s.rejectCoreValidation(w, r, nil, false) {
+		if values.Has("artist_role") {
+			s.rejectParsedCoreValidation(w, r, nil, false, 1<<20)
+		} else if !s.rejectCoreValidation(w, r, nil, false) {
 			s.serveFallback(w, r)
 		}
 		return
@@ -310,10 +324,13 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					detail(w, 401, "토큰이 유효하지 않거나 폐기됐습니다.")
 					return
 				}
-				s.serveFallback(w, r)
-				return
+				break
 			}
 		}
+	}
+	if q.ArtistRole != "" {
+		detail(w, 503, "아티스트 역할별 앨범을 조회할 수 없습니다.")
+		return
 	}
 	// Catalog changed again, or an obsolete-scope eviction raced publication.
 	// Return the original authorized endpoint rather than stale summaries.

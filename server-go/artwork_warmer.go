@@ -204,7 +204,9 @@ func (r *artworkWarmer) warmAsset(parent context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	_, err = r.s.artwork.get(ctx, string(key), 384, 0, local.load)
+	_, err = r.s.artwork.get(ctx, string(key), 384, 0, func(ctx context.Context) (artworkBytes, error) {
+		return local.loadWithRenderer(ctx, r.s.artwork.render)
+	})
 	return err
 }
 func (s *server) artworkForeground(path string) {

@@ -54,11 +54,7 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
     }
     suspend fun playerUpdates():JSONObject {
         val (target,token)=updateConnection()
-        var (status,text)=CoreHttp.shared.exchange(target+"/api/player-updates/player-update.json","/player-updates","GET",null,token)
-        val installable=status==200
-        if(status==404) {val old=CoreHttp.shared.exchange(target+"/assets/player-update.json","/player-updates","GET",null,token);status=old.first;text=old.second}
-        require(status==200&&text.length<=16384) {"업데이트 정보를 확인하지 못했습니다."}
-        return JSONObject(text).put("installable",installable)
+        return CoreHttp.shared.playerUpdateFeed(target,token)
     }
     fun context():JSONObject? = current().takeIf {it.isNotBlank()}?.let {id->
         JSONObject(item(id).toString()).apply {remove("secret");remove("iv");remove("transportSecret");remove("transportIv")}
@@ -95,7 +91,34 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
     fun transportRow(id:String=current())=JSONObject(item(id).toString()).put("transport",transport(id))
     fun configuration(id:String):JSONObject {
         val row=item(id);val config=transport(id);config.optJSONObject("basic")?.put("password","")
+        config.optJSONArray("headers")?.let {headers->for(i in 0 until headers.length())headers.getJSONObject(i).put("value","")}
+        config.optJSONObject("certificate")?.remove("alias")
         return JSONObject().put("id",id).put("name",row.getString("name")).put("url",row.getString("url")).put("kind",row.getString("kind")).put("username",row.optString("username")).put("auth",row.optString("auth","password")).put("remember",row.has("secret")||row.has("transportSecret")).put("advanced",config).put("source",SourceTransport.source(row.optJSONObject("source")))
+    }
+    private fun sameScope(previous:JSONObject,row:JSONObject,old:JSONObject,config:JSONObject,token:String):Boolean {
+        val kind=row.getString("kind")
+        if(previous.optString("kind")!=kind||previous.optString("url")!=row.getString("url"))return false
+        if(kind=="core")return true
+        val username=row.optString("username");val auth=row.optString("auth")
+        if(previous.optString("username")!=username||previous.optString("auth","password")!=auth)return false
+        val oldSource=previous.optJSONObject("source");val source=row.optJSONObject("source")
+        if(listOf("libraryId","rootPath","region").any {oldSource?.optString(it).orEmpty()!=source?.optString(it).orEmpty()})return false
+        fun headers(value:JSONObject):Map<String,String> {
+            val rows=value.optJSONArray("headers")?:return emptyMap()
+            return (0 until rows.length()).associate {val header=rows.getJSONObject(it);header.getString("name") to header.getString("value")}
+        }
+        fun basicUser(value:JSONObject)=value.optJSONObject("basic")?.takeIf {it.optBoolean("enabled")}?.let {
+            if(it.optBoolean("sameCredentials",true))username else it.optString("username")
+        }
+        if(headers(old)!=headers(config)||basicUser(old)!=basicUser(config)||
+            old.optJSONObject("certificate")?.optString("alias")!=config.optJSONObject("certificate")?.optString("alias"))return false
+        val owner=oldSource?.optString("userId").orEmpty();val verifiedOwner=source?.optString("userId").orEmpty()
+        if(owner.isNotEmpty()&&verifiedOwner.isNotEmpty()){
+            if(owner!=verifiedOwner)return false
+            if(kind in setOf("jellyfin","emby","audiobookshelf"))return true
+        }
+        // Opaque replacement credentials cannot prove that the previous account owns the new login.
+        return (auth=="password"&&username.isNotEmpty())||runCatching {credential(previous.getString("id"))==token}.getOrDefault(false)
     }
     suspend fun add(body:JSONObject):JSONObject {
         val kind=body.optString("kind","core");require(kind=="core"||kind=="subsonic"||kind in SourceTransport.kinds) {"지원하지 않는 연결 종류입니다."}
@@ -116,12 +139,26 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
             token=credential(previous.getString("id"))
         }
         require(name.isNotBlank()&&name.length<=100&&token.length<=16384) {"이름과 접속 토큰을 확인하세요."}
-        val id=previous?.getString("id") ?: UUID.randomUUID().toString()
-        val old=if(previous!=null)transport(id) else JSONObject()
-        val config=ConnectionTransport.options(body.optJSONObject("advanced") ?: old)
+        val sameEndpoint=previous!=null&&previous.getString("url")==url&&previous.optString("kind")==kind
+        val previousId=previous?.getString("id")
+        val newId=UUID.randomUUID().toString()
+        val old=if(sameEndpoint&&previousId!=null)transport(previousId) else JSONObject()
+        val supplied=body.optJSONObject("advanced") ?: old
+        if(supplied.optJSONObject("certificate")?.optString("alias")=="")
+            supplied.put("certificate",old.optJSONObject("certificate") ?: error("이 서버에 사용할 인증서를 다시 선택하세요."))
+        val config=ConnectionTransport.options(supplied)
+        val oldHeaders=old.optJSONArray("headers")
+        if(oldHeaders!=null) {
+            val saved=(0 until oldHeaders.length()).associate {val header=oldHeaders.getJSONObject(it);header.getString("name") to header.getString("value")}
+            val headers=config.getJSONArray("headers")
+            for(i in 0 until headers.length()) {
+                val header=headers.getJSONObject(i)
+                if(header.optString("value").isEmpty())saved[header.getString("name")]?.let {header.put("value",it)}
+            }
+        }
         config.optJSONObject("basic")?.let {b->if(b.optBoolean("enabled")&&!b.optBoolean("sameCredentials",true)&&b.optString("password").isBlank()&&old.optJSONObject("basic")?.optString("username")==b.optString("username"))b.put("password",old.getJSONObject("basic").optString("password"))}
         require(!config.optBoolean("legacy")||auth=="password") {"레거시 인증은 사용자 이름·비밀번호 방식에서 사용하세요."}
-        val row=JSONObject().put("id",id).put("name",name).put("url",url).put("kind",kind).put("username",username).put("auth",if(reused&&kind in SourceTransport.kinds)previous!!.optString("auth",auth) else auth)
+        val row=JSONObject().put("id",if(sameEndpoint)previousId else newId).put("name",name).put("url",url).put("kind",kind).put("username",username).put("auth",if(reused&&kind in SourceTransport.kinds)previous!!.optString("auth",auth) else auth)
         if(kind=="subsonic"){require(token.isNotBlank()&&auth in setOf("password","apiKey")&&(auth=="apiKey"||username.isNotBlank()));SubsonicTransport.json(JSONObject(row.toString()).put("transport",config),token,"ping")}
         else if(kind in SourceTransport.kinds){
             val source=if(body.has("source"))suppliedSource else SourceTransport.source(previous?.optJSONObject("source"));row.put("source",source)
@@ -138,6 +175,8 @@ internal class ConnectionProfiles(private val appContext:Context, private val ap
             require(status in 200..299&&text.length<=65536) {"Core 연결 실패 ($status)."}
             val response=JSONObject(text);require(response.opt("user_id") is String&&response.opt("file_count") is Number) {"Music Core 서버 주소인지 확인하세요."}
         }
+        val id=if(previous!=null&&previousId!=null&&sameScope(previous,row,old,config,token))previousId else newId
+        row.put("id",id)
         val remember=body.optBoolean("remember",true)
         if(remember){if(token.isNotEmpty())encrypt(row,"secret","iv",token);encrypt(row,"transportSecret","transportIv",config.toString())}
         val next=JSONArray();for(i in 0 until all.length())if(all.getJSONObject(i).getString("id")!=id)next.put(all.getJSONObject(i));next.put(row);save(next)

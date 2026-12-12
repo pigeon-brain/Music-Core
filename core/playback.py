@@ -132,7 +132,7 @@ class Report(Lease):
     entry_id: UUID | None = None
     state: Literal["loading", "playing", "paused", "stopped", "ended", "blocked", "error"]
     position: float = Field(ge=0, le=86400, allow_inf_nan=False)
-    error: Literal["autoplay", "media_unsupported", "network", "file_unavailable", "decode", "unknown"] | None = None
+    error: Literal["autoplay", "media_unsupported", "network", "file_unavailable", "decode", "unknown", "track_level_pending", "track_level_failed"] | None = None
 
 
 class PrepareNext(Lease):
@@ -266,6 +266,7 @@ class PlaybackService:
         observed = row.reported_state if connected and acknowledged else "pending" if connected else "offline"
         result = {"id": row.id, "name": row.name, "version": row.version,
                 "prepared_transitions": True,
+                "track_level_reporting": True,
                 "repeat_mode": row.repeat_mode, "shuffled": row.shuffled,
                 "auto_dj": public_state(row.auto_dj, self.awaiting_autodj(row)),
                 "queue_version": row.queue_version,
@@ -514,7 +515,9 @@ class PlaybackService:
                 self.select_entry(state, selected["id"], "playing")
             else:
                 state.update(desired_state="playing", desired_position=self.position(row))
-                self.bump_transport(state)
+                retry = (row.reported_state == "error" and row.reported_entry_id == row.current_entry_id and
+                         row.reported_revision == row.transport_revision)
+                self.bump_transport(state, seek=retry)
         elif action in {"pause", "stop"}:
             state.update(desired_state="paused" if action == "pause" and row.current_entry_id else "stopped",
                          desired_position=self.position(row) if action == "pause" else 0)

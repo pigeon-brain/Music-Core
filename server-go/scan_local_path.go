@@ -4,10 +4,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -19,6 +22,9 @@ type scanLocalRoot struct {
 	root, canonical, identity string
 	directory                 *os.File
 	info                      os.FileInfo
+	scope                     string
+	scopeDirs                 []*os.File
+	scopeEdges                []scanLocalEdge
 }
 
 type scanLocalEntry struct {
@@ -46,7 +52,11 @@ func openLocalScanRoot(root, identity string) (*scanLocalRoot, error) {
 		return nil, localScanPathError(".", err)
 	}
 	info, err := directory.Stat()
-	if err != nil || !info.IsDir() {
+	if err != nil {
+		directory.Close()
+		return nil, localScanPathError(".", err)
+	}
+	if !info.IsDir() {
 		directory.Close()
 		return nil, localScanPathError(".", errOriginalUnavailable)
 	}
@@ -65,11 +75,75 @@ func (r *scanLocalRoot) validate() error {
 	if _, err := r.directory.Stat(); err != nil {
 		return localScanPathError(".", err)
 	}
-	return checkOriginalRoot(r.root, r.canonical, r.identity, r.info)
+	if err := checkOriginalRootWithDirectory(r.root, r.canonical, r.identity, r.info, r.directory); err != nil {
+		return err
+	}
+	return localScanCheckEdges(r.scopeEdges)
+}
+
+// Match the stored path spelling, including on case-insensitive filesystems.
+func localScanExactDirectoryName(parent *os.File, name string) error {
+	dir, err := localScanDirectoryAt(parent, ".")
+	if err != nil {
+		return localScanPathError(".", err)
+	}
+	defer dir.Close()
+	for {
+		names, err := dir.Readdirnames(128)
+		if slices.Contains(names, name) {
+			return nil
+		}
+		if err != nil {
+			return errOriginalUnavailable
+		}
+	}
+}
+
+func (r *scanLocalRoot) selectScope(ctx context.Context, relative string) error {
+	if err := relativeFolder(relative); err != nil {
+		return err
+	}
+	parent := r.directory
+	for part := range strings.SplitSeq(relative, "/") {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if err := localScanExactDirectoryName(parent, part); err != nil {
+			return err
+		}
+		child, err := localScanDirectoryAt(parent, part)
+		if err != nil {
+			return localScanPathError(relative, err)
+		}
+		r.scopeDirs = append(r.scopeDirs, child)
+		info, err := localScanFileInfo(child)
+		if err != nil || !info.IsDir() || localScanLink(info) {
+			return errOriginalUnavailable
+		}
+		r.scopeEdges = append(r.scopeEdges, scanLocalEdge{parent, part, info})
+		parent = child
+	}
+	r.scope = relative
+	return r.validate()
+}
+
+func (r *scanLocalRoot) validatePublication() error {
+	if err := r.validate(); err != nil {
+		return err
+	}
+	for _, edge := range r.scopeEdges {
+		if err := localScanExactDirectoryName(edge.parent, edge.name); err != nil {
+			return err
+		}
+	}
+	return localScanCheckEdges(r.scopeEdges)
 }
 
 func (r *scanLocalRoot) close() {
 	if r != nil && r.directory != nil {
+		for _, dir := range r.scopeDirs {
+			dir.Close()
+		}
 		r.directory.Close()
 		r.directory = nil
 	}
@@ -90,12 +164,16 @@ func (r *scanLocalRoot) walk(ctx context.Context, visit func(scanLocalFile) erro
 		return err
 	}
 	// Open a fresh description so repeated walks have independent readdir offsets.
-	directory, err := localScanDirectoryAt(r.directory, ".")
+	parent := r.directory
+	if len(r.scopeDirs) != 0 {
+		parent = r.scopeDirs[len(r.scopeDirs)-1]
+	}
+	directory, err := localScanDirectoryAt(parent, ".")
 	if err != nil {
 		return localScanPathError(".", err)
 	}
 	defer directory.Close()
-	if err := r.walkDirectory(ctx, directory, "", nil, visit); err != nil {
+	if err := r.walkDirectory(ctx, directory, r.scope, r.scopeEdges, visit); err != nil {
 		return err
 	}
 	if err := ctx.Err(); err != nil {
@@ -111,9 +189,22 @@ func (r *scanLocalRoot) walkDirectory(ctx context.Context, directory *os.File, r
 	if err := localScanCheckEdges(edges); err != nil {
 		return err
 	}
-	entries, err := directory.ReadDir(-1)
-	if err != nil {
-		return localScanPathError(relative, err)
+	var entries []os.DirEntry
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		batch, err := directory.ReadDir(256)
+		entries = append(entries, batch...)
+		if len(batch) != 0 {
+			scanLocalIOProgress(ctx)
+		}
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return localScanPathError(relative, err)
+		}
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
 	var files, dirs []scanLocalEntry
@@ -126,6 +217,7 @@ func (r *scanLocalRoot) walkDirectory(ctx context.Context, directory *os.File, r
 		if err != nil {
 			return localScanPathError(path.Join(relative, name), err)
 		}
+		scanLocalIOProgress(ctx)
 		if localScanLink(info) {
 			continue
 		}

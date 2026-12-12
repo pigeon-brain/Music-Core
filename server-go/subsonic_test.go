@@ -243,8 +243,12 @@ func TestSubsonicPostgresHTTP(t *testing.T) {
 	}
 	stream := func(endpoint string, p url.Values, rangeHeader string) (int, []byte) {
 		t.Helper()
-		p.Set("apiKey", sourcePlaylistTestReader)
-		p.Set("id", sourcePlaylistTestAsset)
+		if !p.Has("apiKey") {
+			p.Set("apiKey", sourcePlaylistTestReader)
+		}
+		if !p.Has("id") {
+			p.Set("id", sourcePlaylistTestAsset)
+		}
 		r, e := http.NewRequest("GET", owner.URL+"/rest/"+endpoint+".view?"+p.Encode(), nil)
 		if e != nil {
 			t.Fatal(e)
@@ -288,15 +292,98 @@ func TestSubsonicPostgresHTTP(t *testing.T) {
 	if e = xml.Unmarshal(raw, &xmlBody); e != nil || xmlBody.Status != "ok" || xmlBody.XMLName.Space != "http://subsonic.org/restapi" {
 		t.Fatal("standard XML envelope differs", e, string(raw))
 	}
-	scanJobsSQL(t, ctx, s.pool, `UPDATE api_tokens SET library_ids='[]'`)
+	const otherKey = "synthetic-second-subsonic-reader"
+	const privateLibrary = "00000000-0000-4000-8000-000000000121"
+	const privateAsset = "00000000-0000-4000-8000-000000000122"
+	privateRoot, e := filepath.EvalSymlinks(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	privateData := bytes.Clone(data)
+	privateData[44] = 7
+	privatePath := filepath.Join(privateRoot, "private.wav")
+	if e = os.WriteFile(privatePath, privateData, 0600); e != nil {
+		t.Fatal(e)
+	}
+	privateStat, e := os.Stat(privatePath)
+	if e != nil {
+		t.Fatal(e)
+	}
+	privateDirectory, privateIdentity, validatePrivate, e := standaloneRegistrationRoot(privateRoot, privateRoot)
+	if e != nil {
+		t.Fatal(e)
+	}
+	e = validatePrivate()
+	privateDirectory.Close()
+	if e != nil {
+		t.Fatal(e)
+	}
+	privateHash := sha256.Sum256(privateData)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO libraries(id,name,root,root_identity,status,scan_report,catalog_revision) VALUES($1,'Restricted synthetic',$2,$3,'complete','{}',1)`, privateLibrary, privateRoot, privateIdentity)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO recordings(id) VALUES($1)`, privateAsset)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO releases(id,library_id,grouping_key,title) VALUES($1,$2,'restricted','Restricted synthetic')`, privateAsset, privateLibrary)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO release_tracks(id,release_id,recording_id) VALUES($1,$1,$1)`, privateAsset)
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO file_assets(id,library_id,release_track_id,relative_path,size,mtime_ns,content_hash,status,tags,raw_tags,search_text,added_at) VALUES($1,$2,$1,'private.wav',$3,$4,$5,'available',$6,'{}','restricted','2000')`, privateAsset, privateLibrary, strconv.FormatInt(privateStat.Size(), 10), strconv.FormatInt(privateStat.ModTime().UnixNano(), 10), hex.EncodeToString(privateHash[:]), []byte(`{"title":"Restricted synthetic","duration":2,"codec":"WAV"}`))
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO catalog_index(asset_id,title,artist,album,texts) VALUES($1,'restricted synthetic','','restricted synthetic','{}')`, privateAsset)
+	digest := sha256.Sum256([]byte(otherKey))
+	grants, _ := json.Marshal([]string{sourcePlaylistTestLibrary, privateLibrary})
+	scanJobsSQL(t, ctx, s.pool, `INSERT INTO api_tokens(id,user_id,digest,library_ids,revoked) VALUES($1,'synthetic-other',$2,$3,false)`, "00000000-0000-4000-8000-000000000123", hex.EncodeToString(digest[:]), grants)
+	other := func(endpoint string, p url.Values, want string) map[string]any {
+		t.Helper()
+		params := url.Values{"apiKey": {otherKey}}
+		for k, v := range p {
+			params[k] = v
+		}
+		return api(endpoint, params, want)
+	}
+	privateID := url.Values{"id": {privateAsset}}
+	api("getSong", privateID, "failed")
+	api("stream", privateID, "failed")
+	other("getSong", privateID, "ok")
+	status, raw = stream("download", url.Values{"apiKey": {otherKey}, "id": {privateAsset}}, "bytes=40-49")
+	if status != 206 || !bytes.Equal(raw, privateData[40:50]) {
+		t.Fatal("second account original Range differs", status)
+	}
+	other("setRating", url.Values{"id": {sourcePlaylistTestAsset}, "rating": {"2"}}, "ok")
+	other("star", ids, "ok")
+	other("scrobble", scrobbles, "ok")
+	other("scrobble", scrobbles, "ok")
+	readerSong := api("getSong", ids, "ok")["song"].(map[string]any)
+	otherSong := other("getSong", ids, "ok")["song"].(map[string]any)
+	if readerSong["userRating"] != float64(4) || otherSong["userRating"] != float64(2) ||
+		readerSong["playCount"] != float64(1) || otherSong["playCount"] != float64(1) ||
+		readerSong["starred"] != nil || otherSong["starred"] == nil {
+		t.Fatal("shared song state crossed account boundaries", readerSong, otherSong)
+	}
+	readerList := api("createPlaylist", url.Values{"name": {"Reader list"}, "songId": {sourcePlaylistTestAsset}}, "ok")["playlist"].(map[string]any)
+	otherList := other("createPlaylist", url.Values{"name": {"Other list"}, "songId": {privateAsset}}, "ok")["playlist"].(map[string]any)
+	api("getPlaylist", url.Values{"id": {otherList["id"].(string)}}, "failed")
+	other("getPlaylist", url.Values{"id": {readerList["id"].(string)}}, "failed")
+	for _, result := range []struct {
+		rows map[string]any
+		id   any
+	}{{api("getPlaylists", nil, "ok"), readerList["id"]}, {other("getPlaylists", nil, "ok"), otherList["id"]}} {
+		items := result.rows["playlists"].(map[string]any)["playlist"].([]any)
+		if len(items) != 1 || items[0].(map[string]any)["id"] != result.id {
+			t.Fatal("playlist list crossed account boundaries", items)
+		}
+	}
+	other("savePlayQueue", url.Values{"id": {privateAsset}, "current": {privateAsset}, "position": {"2010"}}, "ok")
+	if got := api("getPlayQueue", nil, "ok")["playQueue"].(map[string]any); got["position"] != float64(41250) || len(got["entry"].([]any)) != 2 {
+		t.Fatal("other account replaced the reader queue", got)
+	}
+	scanJobsSQL(t, ctx, s.pool, `UPDATE api_tokens SET library_ids='[]' WHERE user_id='synthetic-reader'`)
 	queueResult := api("getPlayQueue", nil, "ok")["playQueue"].(map[string]any)
 	if len(queueResult["entry"].([]any)) != 0 || queueResult["position"] != float64(0) {
 		t.Fatal("queue persisted authority", queueResult)
 	}
 	api("getSong", ids, "failed")
-	scanJobsSQL(t, ctx, s.pool, `UPDATE api_tokens SET revoked=true`)
+	scanJobsSQL(t, ctx, s.pool, `UPDATE api_tokens SET revoked=true WHERE user_id='synthetic-reader'`)
 	revoked := api("ping", nil, "failed")
 	if revoked["error"].(map[string]any)["code"] != float64(44) {
 		t.Fatal(revoked)
+	}
+	if got := other("getPlayQueue", nil, "ok")["playQueue"].(map[string]any); got["current"] != privateAsset || got["position"] != float64(2010) {
+		t.Fatal("reader revocation changed the other account queue", got)
 	}
 }

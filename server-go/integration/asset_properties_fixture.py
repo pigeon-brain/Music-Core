@@ -101,6 +101,8 @@ for root,snapshot in [('/srv/music',''),('/srv/music/Album','1 0 0:1 / /srv/musi
     ('/srv/music/sub/Album','1 0 0:1 / /srv/music rw - cifs //server/one rw\n2 1 0:2 / /srv/music/sub rw - cifs //server/two rw'),
     ('/srv/music','1 0 0:1 / /srv/music rw - ext4 /dev/synthetic rw'),
     ('/srv/music','1 0 0:1 / /srv/music rw - cifs //server/a rw\n2 1 0:2 / /srv/music rw - cifs //server/z rw'),
+    ('/srv/library/Album','1 0 0:1 /Music\\040Files/releases /srv/library rw - cifs //server/share rw'),
+    ('/srv/library','1 0 0:1 /Music/releases /srv/library rw - cifs //server/share/Music rw'),
 ]:
     with patch.object(Path,'is_file',return_value=True),patch.object(Path,'read_text',return_value=snapshot):result=windows_root(root)
     mounts.append(dict(root=root,snapshot=snapshot,result=result))

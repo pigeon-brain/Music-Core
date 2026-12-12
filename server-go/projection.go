@@ -144,20 +144,29 @@ func projectionRow(key, id string, raw json.RawMessage, genreValues, formatValue
 	}
 	artists, genres, formats := map[string]struct{}{}, map[string]struct{}{}, map[string]struct{}{}
 	ids, names := map[string]struct{}{}, map[string]struct{}{}
-	refs := make([]projectionArtist, 0)
-	refPositions := map[string]int{}
+	byArtist := map[string]string{}
 	for _, credit := range credits {
 		ids[credit.ID], names[credit.Key] = struct{}{}, struct{}{}
 		if credit.Display {
 			artists[credit.Name] = struct{}{}
-			if at, ok := refPositions[credit.ID]; ok {
-				refs[at].Name = credit.Name
-			} else {
-				refPositions[credit.ID] = len(refs)
-				refs = append(refs, projectionArtist{ID: credit.ID, Name: credit.Name})
+			if name, ok := byArtist[credit.ID]; !ok || credit.Name < name {
+				byArtist[credit.ID] = credit.Name
 			}
 		}
 	}
+	// An artist can have several aliases on the same release. Choose one
+	// deterministic link per identity without merging homonyms.
+	refs := make([]projectionArtist, 0, len(byArtist))
+	for id, name := range byArtist {
+		refs = append(refs, projectionArtist{ID: id, Name: name})
+	}
+	sort.Slice(refs, func(i, j int) bool {
+		first, second := normalized(refs[i].Name), normalized(refs[j].Name)
+		if first != second {
+			return first < second
+		}
+		return refs[i].ID < refs[j].ID
+	})
 	for _, genre := range genreValues {
 		if genre == "" {
 			continue

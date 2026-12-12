@@ -1,5 +1,9 @@
 import {readArtworkBlob} from './artworkResponse';
-type Entry = {url: string; bytes: number; pixels: number; expires: number; users: number; visibleUsers:number; retryable?:boolean; pending?: Promise<string>; abort?: AbortController};
+export type ArtworkFailure =
+  | {kind: 'error'; reason: 'http'; status: number; retryable: boolean}
+  | {kind: 'error'; reason: 'invalid-payload' | 'timeout' | 'network'; retryable: boolean};
+export type ArtworkOutcome = {kind: 'pending' | 'image' | 'absent' | 'cancelled'} | ArtworkFailure;
+type Entry = {url: string; bytes: number; pixels: number; expires: number; users: number; visibleUsers:number; outcome: ArtworkOutcome; pending?: Promise<string>; abort?: AbortController};
 export const artworkCacheLimits={entries:96,compressedBytes:12*1024*1024,rgbaEstimateBytes:24*1024*1024};
 const entries = new Map<string, Entry>();
 let idleTimer:ReturnType<typeof setTimeout>|undefined;
@@ -64,33 +68,59 @@ export function acquireArtwork(url: string, token: string, user: string, size = 
   let entry = entries.get(key);
   if (entry && !entry.users && !entry.pending && entry.expires <= Date.now()) { discard(key, entry); entry = undefined; }
   if (!entry) {
-    const created: Entry = {url: '', bytes: 0, pixels: size * size * 4, expires: 0, users: 0, visibleUsers:0, abort: new AbortController()};
+    const created: Entry = {url: '', bytes: 0, pixels: size * size * 4, expires: 0, users: 0, visibleUsers:0, outcome:{kind:'pending'}, abort: new AbortController()};
     entry = created;
     entries.set(key, created);
     created.pending = (async () => {
       await slot(created);
       const abort = created.abort!;
-      const timeout = setTimeout(() => abort.abort(), 15000);
-      let retryable=true;
+      let timedOut = false;
+      const timeout = setTimeout(() => { timedOut = true; abort.abort(); }, 15000);
+      const active = () => created.users > 0 && entries.get(key) === created;
+      const fail = (failure: ArtworkFailure) => {
+        created.outcome = active() ? failure : {kind:'cancelled'};
+        discard(key, created);
+        return '';
+      };
       try {
-        if(abort.signal.aborted || !created.users) return '';
+        if (abort.signal.aborted || !active()) return '';
         const response = await fetch(url, {signal: abort.signal, redirect: 'error', headers: {
           ...(token ? {Authorization: `Bearer ${token}`} : {}), 'X-Music-User': user,
         }});
-        if (response.status === 204) { created.pixels = 0; created.expires = Date.now() + 60000; return ''; }
-        retryable=response.ok||response.status===408||response.status===429||response.status>=500;
-        if(!response.ok){await response.body?.cancel();throw new Error('Artwork request failed');}
+        if (abort.signal.aborted || !active()) {
+          await response.body?.cancel().catch(() => {});
+          return '';
+        }
+        if (response.status === 204) {
+          created.outcome = {kind:'absent'};
+          created.pixels = 0;
+          created.expires = Date.now() + 60000;
+          return '';
+        }
+        if (!response.ok) {
+          await response.body?.cancel().catch(() => {});
+          const status = response.status;
+          return fail({kind:'error', reason:'http', status, retryable:status===408||status===429||status>=500});
+        }
         const blob = await readArtworkBlob(response,{signal:abort.signal});
-        if (abort.signal.aborted || !created.users || entries.get(key) !== created) return '';
+        if (abort.signal.aborted || !active()) return '';
+        if (!blob.size) return fail({kind:'error', reason:'invalid-payload', retryable:false});
         created.bytes = blob.size;
         created.url = URL.createObjectURL(blob);
+        created.outcome = {kind:'image'};
         created.expires = Date.now() + 5 * 60000;
         return created.url;
       } catch(error) {
-        created.retryable=retryable&&created.users>0&&entries.get(key)===created&&!(error instanceof Error&&error.message==='Invalid artwork');
-        discard(key, created); return '';
+        const invalid = error instanceof Error && error.message === 'Invalid artwork';
+        return fail(timedOut ? {kind:'error', reason:'timeout', retryable:true}
+          : invalid ? {kind:'error', reason:'invalid-payload', retryable:false}
+          : {kind:'error', reason:'network', retryable:true});
       }
       finally {
+        if (created.outcome.kind === 'pending') {
+          if (timedOut && active()) fail({kind:'error', reason:'timeout', retryable:true});
+          else created.outcome = {kind:'cancelled'};
+        }
         clearTimeout(timeout); freeSlot(); created.pending = undefined;
         if (entries.get(key) !== created && !created.users) discard(key, created);
         trim();
@@ -102,7 +132,9 @@ export function acquireArtwork(url: string, token: string, user: string, size = 
   if(onScreen)chosen.visibleUsers++;
   entries.delete(key); entries.set(key, chosen);
   let released = false, visible = onScreen;
-  return {source: chosen.url, loaded: chosen.pending || Promise.resolve(chosen.url), retryable:()=>!!chosen.retryable, setVisible: (value:boolean) => {
+  return {source: chosen.url, loaded: chosen.pending || Promise.resolve(chosen.url), outcome:()=>chosen.outcome,
+    retryable:()=>chosen.outcome.kind==='error'&&chosen.outcome.retryable,
+    invalidate:()=>{if(!released&&!chosen.pending)discard(key,chosen);}, setVisible: (value:boolean) => {
     if(released||value===visible)return;
     chosen.visibleUsers+=value?1:-1;visible=value;
   }, release: () => {

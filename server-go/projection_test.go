@@ -65,3 +65,25 @@ func TestProjectionRowEmptyListsAndInvalidGenre(t *testing.T) {
 		}
 	}
 }
+
+func TestProjectionArtistLinksStayStableAcrossAliasesAndKeepHomonyms(t *testing.T) {
+	raw := json.RawMessage(`{"title":"Album"}`)
+	const x = `{"id":"one","name":"Z alias","key":"z alias","display":true}`
+	const y = `{"id":"one","name":"Same Name","key":"same name","display":true}`
+	const z = `{"id":"two","name":"Same Name","key":"same name","display":true}`
+	for _, credits := range []string{x + "," + y + "," + z, z + "," + y + "," + x} {
+		row, err := projectionRow("scope", "album", raw, nil, nil, json.RawMessage("["+credits+"]"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var payload struct {
+			Refs []projectionArtist `json:"artist_refs"`
+		}
+		if err := json.Unmarshal(row[2].([]byte), &payload); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(payload.Refs, []projectionArtist{{"one", "Same Name"}, {"two", "Same Name"}}) {
+			t.Fatalf("unstable artist links or merged homonyms: %v", payload.Refs)
+		}
+	}
+}

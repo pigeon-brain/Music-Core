@@ -1,12 +1,18 @@
 import hashlib
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
+
+import pytest
 from sqlalchemy import select
 from mutagen.wave import WAVE
-from mutagen.id3 import TPOS, TRCK, TPE2
+from mutagen.id3 import TPOS, TRCK, TPE2, TXXX
 from conftest import make_song
-from core.album_groups import album_folder, reconcile
-from core.models import FileAsset, Release, ReleaseTrack, AlbumUserState, ArtworkOverride
+from core.album_groups import album_folder, musicbrainz_release_id, reconcile
+from core import album_groups, artwork_actions, scanner
+from core.models import FileAsset, Release, ReleaseRedirect, ReleaseTrack, AlbumUserState, ArtworkOverride
+from core.scanner import album_group_key
 
 
 def song(path,title='One',disc=1,track=1,album='Example'):
@@ -71,6 +77,151 @@ def test_unrelated_editions_formats_and_wrong_disk_tags_stay_separate(environmen
             x.tags={**x.tags,'codec':'MP3' if 'Edition B' in x.relative_path else 'FLAC'}
         db.flush();reconcile(db,lid);db.commit()
     assert len(albums(c))==4
+
+
+def test_musicbrainz_editions_separate_new_tracks_without_reassigning_legacy_album(environment):
+    client, root, library, app = environment
+    first = '00000000-0000-4000-8000-0000000002a1'
+    second = '00000000-0000-4000-8000-000000000202'
+
+    def track(name, edition, title='Synthetic'):
+        path = root / 'Example' / name
+        song(path, title=title)
+        audio = WAVE(path)
+        audio.tags.add(TXXX(encoding=3, desc='MusicBrainz Album Id', text=edition))
+        audio.save()
+
+    for name, edition in (('first.wav', first), ('first-extra.wav', first.upper()), ('second.wav', second)):
+        track(name, edition, name)
+    route = f'/api/libraries/{library}/scan'
+    assert client.post(route).json()['added'] == 3
+
+    def placements(db):
+        rows = db.execute(select(FileAsset.relative_path, FileAsset.id, ReleaseTrack.recording_id, ReleaseTrack.release_id)
+                          .join(ReleaseTrack)).all()
+        return {Path(name).name: (asset, recording, release) for name, asset, recording, release in rows}
+
+    with app.state.factory() as db:
+        before = placements(db)
+        assert before['first.wav'][2] == before['first-extra.wav'][2] != before['second.wav'][2]
+    assert client.post(route).json()['unchanged'] == 3
+    with app.state.factory() as db:
+        assert placements(db) == before
+        legacy = Release(library_id=library, grouping_key='synthetic-legacy-mixed', title='Example')
+        db.add(legacy)
+        db.flush()
+        legacy_id = legacy.id
+        for item in db.scalars(select(ReleaseTrack)):
+            item.release_id = legacy_id
+        db.add(AlbumUserState(user_id='owner', release_id=legacy_id, values={'favorite': True}, version=4))
+        db.add(ArtworkOverride(user_id='owner', release_id=legacy_id, data=b'original', digest='a'*64))
+        db.commit()
+
+    track('second.wav', second, 'Synthetic Retag')
+    (root / 'Example' / 'first.wav').unlink()
+    (root / 'Example' / 'first-extra.wav').unlink()
+    track('second-extra.wav', second, 'Synthetic New')
+    result = client.post(route).json()
+    assert result['added'] == 1 and result['updated'] == 1 and result['missing'] == 2
+    with app.state.factory() as db:
+        after = placements(db)
+        assert {name: after[name] for name in before} == {
+            name: (asset, recording, legacy_id) for name, (asset, recording, _) in before.items()
+        }
+        assert after['second-extra.wav'][2] == before['second.wav'][2]
+        assert db.get(AlbumUserState, ('owner', legacy_id)).values == {'favorite': True}
+        assert db.get(ArtworkOverride, ('owner', legacy_id)).data == b'original'
+        assert len(list(db.scalars(select(AlbumUserState)))) == len(list(db.scalars(select(ArtworkOverride)))) == 1
+
+
+def test_musicbrainz_album_key_requires_canonical_unambiguous_evidence():
+    first = '00000000-0000-4000-8000-0000000002a1'
+    second = '00000000-0000-4000-8000-000000000202'
+    legacy = album_group_key('Example/song.wav', {'album': 'Example'})
+    def key(values):
+        return album_group_key('Example/song.wav', {'album': 'Example', 'musicbrainz_release_id': values})
+    assert musicbrainz_release_id([first, first.upper()]) == first
+    assert key([first]) == key([first.upper(), first])
+    assert key([first]) != legacy != key([second])
+    assert key([first, second]) == key([first, 'invalid']) == key([first.replace('-', '')]) == legacy
+    assert key(['00000000-0000-0000-0000-000000000000']) == legacy
+
+
+@pytest.mark.parametrize('cover', [False, True], ids=['favorite', 'cover'])
+def test_scan_sees_album_state_committed_while_waiting_for_library(environment, monkeypatch, cover):
+    client, root, library, app = environment
+    path = root / 'recording.wav'
+    song(path, album='Original Album')
+    assert client.post(f'/api/libraries/{library}/scan').json()['added'] == 1
+    factory = app.state.factory
+    with factory() as db:
+        original = db.scalar(select(ReleaseTrack.release_id))
+    path.unlink()
+    song(path, album='Retagged Album')
+
+    publish_started = Event()
+    lock_album_library = scanner.lock_album_library
+
+    def scanner_lock(db, library_id):
+        publish_started.set()
+        return lock_album_library(db, library_id)
+
+    monkeypatch.setattr(scanner, 'lock_album_library', scanner_lock)
+    with ThreadPoolExecutor(max_workers=1) as executor, factory() as writer:
+        assert lock_album_library(writer, library)
+        if cover:
+            writer.add(ArtworkOverride(user_id='owner', release_id=original, data=b'original', digest='a'*64))
+        else:
+            writer.add(AlbumUserState(user_id='owner', release_id=original, values={'favorite': True}, version=1))
+        writer.flush()
+        future = executor.submit(scanner.scan, factory, library)
+        assert publish_started.wait(timeout=4)
+        writer.commit()
+        assert future.result(timeout=5)['updated'] == 1
+    with factory() as db:
+        assert db.scalar(select(ReleaseTrack.release_id)) == original
+
+
+@pytest.mark.parametrize('cover', [False, True], ids=['favorite', 'cover'])
+def test_album_writers_recheck_after_catalog_publication(environment, monkeypatch, cover):
+    client, root, library, app = environment
+    song(root / 'recording.wav')
+    assert client.post(f'/api/libraries/{library}/scan').json()['added'] == 1
+    factory = app.state.factory
+    queued = Event()
+    touch = album_groups.lock_album_library
+
+    def writer_lock(db, library_id):
+        queued.set()
+        return touch(db, library_id)
+
+    monkeypatch.setattr(artwork_actions if cover else album_groups, 'lock_album_library', writer_lock)
+    with ThreadPoolExecutor(max_workers=1) as executor, factory() as publication:
+        assert touch(publication, library)
+        asset = publication.scalar(select(FileAsset))
+        track = publication.get(ReleaseTrack, asset.release_track_id)
+        original = track.release_id
+        target = Release(library_id=library, grouping_key='synthetic-move-target', title='Published Album')
+        publication.add(target)
+        publication.flush()
+        target_id = target.id
+        track.release_id = target_id
+        publication.add(ReleaseRedirect(source_id=original, target_id=target_id))
+        publication.flush()
+        if cover:
+            future = executor.submit(client.put, f'/api/assets/{asset.id}/artwork-override',
+                                     json={'expected_version': 0, 'reset': True})
+        else:
+            future = executor.submit(client.patch, f'/api/browse/albums/{original}/preferences',
+                                     json={'expected_version': 0, 'favorite': True})
+        assert queued.wait(timeout=4)
+        publication.commit()
+        response = future.result(timeout=5)
+        assert response.status_code == (409 if cover else 200)
+    with factory() as db:
+        if not cover:
+            assert db.get(AlbumUserState, ('owner', original)) is None
+            assert db.get(AlbumUserState, ('owner', target_id)).values['favorite'] is True
 
 
 def test_existing_album_alias_preserves_ratings_cover_and_asset_records(environment):

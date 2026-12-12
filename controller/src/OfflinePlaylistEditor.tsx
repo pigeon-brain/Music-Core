@@ -1,9 +1,12 @@
+import CountInput from './CountInput';
 import {useBackAction} from './useBackAction';
 import {useEffect,useState} from 'react';
 import {ArrowUp,ArrowDown,Copy,Plus,Trash2} from 'lucide-react';
 import {nativeRequest} from './playback/NativeEndpoint';
-import {display,type Track} from './types';
+import {defaultRule,display,type Track} from './types';
+import TitleExclusions from './TitleExclusions';
 import RuleEditor from './RuleEditor';
+import {smartStarters} from './smartPreview';
 import {documentDraft,newDraft,draftError,sortOptions,type Draft,type Document,type Definition} from './offlinePlaylist';
 
 const call=<T,>(action:string,body:Record<string,unknown>={})=>nativeRequest<T>('offline',{action,...body});
@@ -38,8 +41,15 @@ export default function OfflinePlaylistEditor({planId,close,newKind='STATIC'}:{p
     {confirmation&&<div className="panel" role="alertdialog" aria-label="편집 확인"><p>{confirmation.message}</p><div className="row"><button onClick={()=>setConfirmation(null)}>돌아가기</button><button onClick={()=>{const apply=confirmation.apply;setConfirmation(null);apply();}}>확인하고 적용</button></div></div>}
     <fieldset disabled={busy||!!confirmation} style={{border:0,padding:0,minWidth:0}}>
     <label>목록 이름<input aria-label="오프라인 목록 이름" maxLength={200} value={draft.name} onChange={e=>setDraft(v=>({...v,name:e.target.value}))}/></label>
+    {smart&&!doc&&!planId&&<details className="smart-starters"><summary>예시 조건으로 시작</summary>
+      <div className="smart-starter-list">{smartStarters.map(starter=><button key={starter.name} onClick={event=>{
+        setDraft(value=>({...value,name:starter.name,rule:structuredClone(starter.rule),sort_by:'title'}));
+        const panel=event.currentTarget.closest('details');if(panel)panel.open=false;
+      }}><strong>{starter.name}</strong><span className="small muted">{starter.description}</span></button>)}</div>
+    </details>}
     {smart&&<><div className="row"><label>정렬<select aria-label="스마트 목록 정렬" value={draft.sort_by} onChange={e=>setDraft(v=>({...v,sort_by:e.target.value}))}>{Object.entries(sortOptions).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-      <label>최대 곡 수<input aria-label="스마트 목록 최대 곡 수" type="number" min={1} max={5000} step={1} value={draft.limit??''} onChange={e=>setDraft(v=>({...v,limit:Number(e.target.value)}))}/></label></div>
+      <label>최대 곡 수<CountInput aria-label="스마트 목록 최대 곡 수" min={1} max={5000} value={draft.limit} onChange={limit=>setDraft(v=>({...v,limit}))}/></label></div>
+      <TitleExclusions rule={draft.rule} onChange={rule=>setDraft(v=>({...v,rule:rule??defaultRule()}))}/>
       <RuleEditor rule={draft.rule!} onChange={rule=>setDraft(v=>({...v,rule}))}/></>}
     {draft.name&&validation&&<p className="error" role="alert">{validation}</p>}
     <div className="row"><button disabled={busy||!canSave||(!dirty&&!!doc)} onClick={()=>void run(()=>call<Document>(doc?'playlist-save':'playlist-create',doc?{plan_id:doc.plan_id,version:doc.version,draft}:{draft}),'기기에 저장했습니다. 연결 후 동기화됩니다.')}>기기에 저장</button>

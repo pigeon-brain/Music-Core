@@ -1,29 +1,31 @@
+import TrackRetention from './TrackRetention';
 import {useBackAction} from './useBackAction';
 import ListPagination, {usePageSize} from './ListPagination';
 import {pageOffset} from './listPage';
-import {useEffect, useState} from 'react';
-import {Download, Play, Pause, SkipBack, SkipForward, RefreshCw, Trash2} from 'lucide-react';
-import {nativeRequest, NativeEndpoint} from './playback/NativeEndpoint';
+import {useEffect, useMemo, useState} from 'react';
+import {Play, Pause, SkipBack, SkipForward, RefreshCw, Trash2} from 'lucide-react';
+import {nativeRequest} from './playback/NativeEndpoint';
 import {display, duration, type Track} from './types';
 import Artwork from './Artwork';
-import {LyricsContent,type Lyrics} from './TrackExtras';
+import {LyricsContent} from './TrackExtras';
+import {decodeLyrics, type Lyrics} from './lyricsWindow';
 import OfflinePlaylistEditor from './OfflinePlaylistEditor';
 import StreamCacheSettings,{type StreamCache} from './StreamCacheSettings';
-import type {Api} from './playback/types';
 import {isDirectConnection} from './connectionBridge';
 import {useScreenAwake} from './playback/useScreenAwake';
-import {previousAction,readPlaybackPreferences} from './playback/preferences';
+import {formatMiB as bytes,formatStorageSize} from './offlineStorageSize';
 
 type SavedTrack = Track & {sha256:string;offline_media_id?:string;preferences:{favorite:boolean;rating:number;version:number};pending_preferences?:{favorite?:boolean;rating?:number}};
-type Plan = {kind?:'STATIC'|'SMART';editable?:boolean;draft_status?:string;id:string;name:string;status:string;error:string|null;count:number;downloaded:number;missing_files?:number;playable_count?:number;playback_count?:number;updating_snapshot?:boolean;bytes:number;automatic:boolean;unavailable:number;next_retry_at?:number};
+type Plan = {retry_available?:boolean;kind?:'STATIC'|'SMART';editable?:boolean;draft_status?:string;id:string;name:string;status:string;error:string|null;count:number;downloaded:number;missing_files?:number;playable_count?:number;playback_count?:number;updating_snapshot?:boolean;bytes:number;automatic:boolean;unavailable:number;next_retry_at?:number;
+  remove_blocked?:boolean;storage?:{stored_bytes:number;shared_bytes:number;reclaimable_bytes:number;clears_resume:boolean}};
 type Output = {active:boolean;index?:number;track?:SavedTrack;count?:number;playing?:boolean;position?:number;repeat_mode?:string;shuffled?:boolean;error?:string};
-type Snapshot = {stream_cache?:StreamCache;plans:Plan[];used_bytes:number;max_bytes:number;extras_bytes?:number;extras_limit_bytes?:number;wifi_only:boolean;downloads_paused?:boolean;system_resume_enabled?:boolean;cached_tracks:number;outbox:{id:string;asset_id:string;kind:string;status:string;error?:string}[];playback?:Output;resume?:{track:SavedTrack;count:number;index:number;position:number;available:boolean}|null};
-const bytes=(value:number)=>`${(value/1024/1024).toLocaleString(undefined,{maximumFractionDigits:1})} MiB`;
+type Snapshot = {capabilities?:{offline_plan_retry?:boolean;offline_track_retention?:boolean};stream_cache?:StreamCache;plans:Plan[];used_bytes:number;max_bytes:number;trim_audio_bytes?:number;extras_bytes?:number;extras_limit_bytes?:number;wifi_only:boolean;waiting_for_unmetered?:boolean;downloads_paused?:boolean;system_resume_enabled?:boolean;cached_tracks:number;outbox:{id:string;asset_id:string;kind:string;status:string;error?:string}[];playback?:Output;resume?:{track:SavedTrack;count:number;index:number;position:number;available:boolean}|null};
 const statuses:Record<string,string>={pending:'대기',updating:'다운로드 중',ready:'저장 완료',error:'확인 필요',retry_wait:'재시도 대기',blocked:'확인 필요',auth_required:'인증 확인 필요'};
 const call=<T,>(action:string,body:Record<string,unknown>={})=>nativeRequest<T>('offline',{action,...body});
+const emptyLyrics: Lyrics = {source:null,synced:false,text:'',lines:[]};
 
 function SavedExtras({track,position,seek}:{track:SavedTrack;position?:number;seek?:(seconds:number)=>void}) {
-  type Extras={artwork:{status:string;url?:string;error?:string};lyrics:{status:string;value?:Lyrics;error?:string}};
+  type Extras={artwork:{status:string;url?:string;error?:string};lyrics:{status:string;value?:unknown;error?:string}};
   const [data,setData]=useState<Extras|null>(null),[error,setError]=useState('');
   useEffect(()=>{
     let active=true;let timer:ReturnType<typeof setTimeout>;setData(null);setError('');
@@ -33,22 +35,19 @@ function SavedExtras({track,position,seek}:{track:SavedTrack;position?:number;se
     void poll();return()=>{active=false;clearTimeout(timer);};
   },[track.id,track.sha256]);
   const labels:Record<string,string>={pending:'아직 저장되지 않았습니다. 연결 후 갱신하세요.',error:'저장하지 못했습니다. 연결·저장 공간을 확인하고 갱신하세요.',evicted:'저장 공간 정리로 삭제됐습니다. 연결 후 갱신하세요.',empty:'등록된 자료 없음'};
+  const stored = data?.lyrics;
+  const lyrics = useMemo(() => decodeLyrics(stored?.value), [stored?.value]);
+  let lyricsError = error;
+  if (!lyricsError && stored && !lyrics && stored.status !== 'empty') {
+    lyricsError = stored.value != null || stored.status === 'ready'
+      ? '저장된 가사 형식을 읽을 수 없습니다.' : labels[stored.status];
+  }
   return <div className="saved-extras">
     <Artwork localUrl={data?.artwork.url} label={`${display(track.metadata.album)} 커버`} className="saved-cover"/>
     {data&&data.artwork.status!=='ready'&&<p className="small muted">커버: {labels[data.artwork.status]}</p>}
     {(data?.artwork.error||data?.lyrics.error)&&<p className="small muted">커버·가사 갱신 실패 · 기존 저장 자료를 표시합니다. 연결 후 갱신하세요.</p>}
-    <LyricsContent value={data?.lyrics.value??(data?.lyrics.status==='empty'?{source:null,synced:false,text:'',lines:[]}:null)}
-      error={error||(data&&!data.lyrics.value&&data.lyrics.status!=='empty'?labels[data.lyrics.status]:'')} position={position} seek={seek}/>
+    <LyricsContent value={lyrics??(stored?.status==='empty'?emptyLyrics:null)} error={lyricsError} position={position} seek={seek}/>
   </div>;
-}
-
-export function SaveOffline({name,source,done,api}:{name:string;source:{asset_ids:string[]}|{playlist_id:string};done:()=>void;api?:Api}) {
-  const [busy,setBusy]=useState(false),[error,setError]=useState('');
-  const direct=isDirectConnection();
-  if(!NativeEndpoint.present()&&!direct&&!window.MusicCoreHost) return null;
-  return <span className="offline-save"><button disabled={busy || ('asset_ids' in source && !source.asset_ids.length)} onClick={()=>{
-    setBusy(true);setError('');void ((direct||!!window.MusicCoreHost)&&api?api('/player/offline','POST',{action:'save',name,source}):call('save',{name,source,automatic:'playlist_id' in source})).then(done).catch(e=>setError(e.message)).finally(()=>setBusy(false));
-  }}><Download size={16}/>{busy?'등록 중…':'오프라인 보관'}</button>{error&&<small role="alert">{error}</small>}</span>;
 }
 
 export default function OfflineView({back}:{back?:()=>void}) {
@@ -73,20 +72,12 @@ export default function OfflineView({back}:{back?:()=>void}) {
   async function run(work:()=>Promise<unknown>,reloadTracks=true) {setBusy(true);setError('');try{await work();setData(await call<Snapshot>('state'));if(plan&&reloadTracks)await refreshTracks(plan.id);}catch(e){setError(e instanceof Error?e.message:'처리 실패');}finally{setBusy(false);}}
   const playback=data?.playback;
   useScreenAwake(!!playback?.active&&!!playback.playing);
-  const command=(action:string,values:Record<string,unknown>={})=>{
-    if(action==='previous'&&playback){
-      const preferences=readPlaybackPreferences();
-      const resolved=previousAction(preferences.restartPrevious,!!playback.track,playback.position||0,preferences.restartPreviousSeconds);
-      if(resolved==='seek')return nativeRequest('offline-command',{action:'seek',position:0});
-      // Explicit item navigation lets the common preference choose restart semantics.
-      values={...values,previous_item:true};
-    }
-    return nativeRequest('offline-command',{action,...values});
-  };
+  const command=(action:string,values:Record<string,unknown>={})=>
+    nativeRequest('offline-command',{action,...values});
   if(editor) return <OfflinePlaylistEditor planId={editor.id} newKind={editor.kind} close={()=>setEditor(null)}/>;
   return <section className="offline-view">
     {back&&<div className="row between"><h1>저장된 음악</h1><button onClick={back}>{direct?'음악 소스':'Core 연결'}</button></div>}
-    <p className="muted">{direct?'이 기기에 원본 파일을 저장합니다. 선택한 음악 소스에 연결해 보관 목록을 갱신할 수 있습니다.':'이 기기에 원본 파일을 저장합니다. 재생목록 자동 갱신은 Core에 연결됐을 때 실행됩니다.'}</p>
+    <p className="muted">{direct?'이 기기에 원본 파일을 저장합니다. 선택한 음악 소스에 연결해 보관 목록을 갱신할 수 있습니다.':'이 기기에 원본 파일을 저장합니다. 보관 목록 자동 갱신은 Core에 연결됐을 때 실행됩니다.'}</p>
     {error&&<p className="error" role="alert">{error}</p>}
     {data&&<>
       {data.stream_cache&&<StreamCacheSettings key={data.stream_cache.scope} value={data.stream_cache} busy={busy}
@@ -94,6 +85,7 @@ export default function OfflineView({back}:{back?:()=>void}) {
         clear={()=>void run(()=>call('stream-cache-clear'),false)}/>}
       <div className="panel offline-settings"><strong>{bytes(data.used_bytes)} / {bytes(data.max_bytes)} · {data.cached_tracks}곡</strong>
         {data.extras_limit_bytes!==undefined&&<p className="small muted">커버·가사 {bytes(data.extras_bytes??0)} / {bytes(data.extras_limit_bytes)} · 전체 저장 한도에 포함</p>}
+        <details className="offline-download-settings"><summary>저장 및 다운로드 설정</summary>
         <div className="row"><label>저장 한도 (MiB)<input type="number" min="50" max="102400" value={limit} onChange={e=>setLimit(e.target.value)}/></label>
           <label className="row"><input type="checkbox" checked={wifi} onChange={e=>setWifi(e.target.checked)}/>무제한 네트워크에서만 다운로드</label>
           <label className="row"><input type="checkbox" checked={paused} onChange={e=>setPaused(e.target.checked)}/>다운로드 일시정지</label>
@@ -102,9 +94,11 @@ export default function OfflineView({back}:{back?:()=>void}) {
         </div>
         <div className="row"><button disabled={busy} onClick={()=>void run(()=>call('sync'))}><RefreshCw size={16}/>지금 갱신·동기화</button>
           <button disabled={busy} onClick={()=>void run(()=>call('trim'))}>보관하지 않는 캐시 정리</button></div>
+        {data.trim_audio_bytes!==undefined&&<p className="small muted">정리 시 음원 약 {formatStorageSize(data.trim_audio_bytes)} 확보</p>}
         <small>Android가 데이터 사용량을 제한하지 않는 연결에서 다운로드합니다. 종량제 Wi-Fi는 제외됩니다. 일시정지는 파일 다운로드에 적용하며 좋아요·별점·재생 기록은 연결 시 동기화합니다. 절전 상태에서는 작업이 늦어질 수 있습니다.</small>
         <small>시스템 이어 듣기는 마지막으로 저장곡을 재생했을 때만 적용합니다. 재부팅·정보 조회만으로는 재생하지 않습니다. {direct?'스트리밍은 앱에서 재생하세요.':'Core 스트리밍은 앱에서 출력을 다시 연결하세요.'}</small>
-        {data.downloads_paused&&<p>다운로드 일시정지 중</p>}
+        </details>
+        {data.downloads_paused?<p role="status">다운로드 일시정지 중</p>:data.waiting_for_unmetered&&data.plans.some(p=>['pending','updating','retry_wait'].includes(p.status))&&<p role="status">비종량제 네트워크 연결을 기다리는 중입니다.</p>}
       </div>
       {!playback?.active&&data.resume&&<section className="panel" aria-label="저장곡 재생 복원">
         <h2>마지막 저장곡 재생</h2><p>{display(data.resume.track.metadata.title)} · {duration(data.resume.position)} · {data.resume.index+1}/{data.resume.count}곡</p>
@@ -115,12 +109,17 @@ export default function OfflineView({back}:{back?:()=>void}) {
       </section>}
       <div className="row"><button disabled={busy} onClick={()=>setEditor({id:null})}>새 일반 재생목록</button><button disabled={busy} onClick={()=>setEditor({id:null,kind:"SMART"})}>새 스마트 재생목록</button></div>
       <div className="offline-plans">{data.plans.map(p=><article className="panel" key={p.id}>
-        <div className="row between"><button className="track-name" onClick={()=>{setPlan(p);void run(()=>refreshTracks(p.id),false);}}><strong>{p.name}</strong><span>{p.status==='ready'&&p.missing_files?'저장 파일 누락':statuses[p.status]||p.status} · {p.downloaded}/{p.count}곡 · {bytes(p.bytes)}{p.automatic?' · 자동 갱신':''}</span></button>
+        <div className="row between"><button className="track-name" onClick={()=>{setPlan(p);void run(()=>refreshTracks(p.id),false);}}><strong>{p.name}</strong><span>{p.status==='ready'&&p.missing_files?'저장 파일 누락':statuses[p.status]||p.status} · {p.downloaded}/{p.count}곡 · {p.storage?formatStorageSize(p.storage.stored_bytes):bytes(p.bytes)} · {p.automatic?'자동 갱신':'수동 보관'}</span></button>
           <div className="row"><button disabled={busy||!(p.playable_count??p.downloaded)} aria-label={`${p.name} 저장곡 재생`} onClick={()=>void run(()=>nativeRequest('offline-play',{plan_id:p.id,index:0}))}><Play size={18}/></button>
-          <button disabled={busy} aria-label={`${p.name} 보관 해제`} onClick={()=>{if(confirm(`‘${p.name}’의 기기 보관을 해제할까요?`))void run(async()=>{await call('remove',{plan_id:p.id});if(plan?.id===p.id){setPlan(null);setTracks([]);}},false);}}><Trash2 size={16}/></button></div></div>
+          <button disabled={busy||p.remove_blocked} aria-label={`${p.name} 보관 해제`} onClick={()=>{if(confirm(`‘${p.name}’의 기기 보관을 해제할까요?${p.storage?.clears_resume?' 이 목록의 이어 듣기 기록도 지워집니다.':''}`))void run(async()=>{await call('remove',{plan_id:p.id});if(plan?.id===p.id){setPlan(null);setTracks([]);}},false);}}><Trash2 size={16}/></button></div></div>
+        {p.remove_blocked?<p className="small muted">목록 변경을 동기화하거나 충돌을 해결한 뒤 보관을 해제할 수 있습니다.</p>:p.storage&&<p className="small muted">해제 시 이 목록에서 약 {formatStorageSize(p.storage.reclaimable_bytes)} 확보{p.storage.shared_bytes>0&&` · 다른 목록에 ${formatStorageSize(p.storage.shared_bytes)} 유지`}{p.storage.stored_bytes>p.storage.shared_bytes+p.storage.reclaimable_bytes&&' · 재생 중인 원본 유지'}</p>}
+        {data.capabilities?.offline_plan_retry&&p.retry_available&&<div className="offline-plan-retry">
+          <button disabled={busy||data.downloads_paused} aria-label={`${p.name} 남은 곡 다시 받기`} onClick={()=>void run(()=>call('retry-plan',{plan_id:p.id}),plan?.id===p.id)}><RefreshCw size={16}/>이 목록 다시 받기</button>
+          <p className="small muted">{data.downloads_paused?'다운로드 일시정지를 해제한 뒤 다시 받을 수 있습니다.':p.status==='auth_required'?'현재 계정의 인증을 확인한 뒤 이 목록만 다시 받습니다.':'완료된 원본을 유지하고 이 목록의 남은 파일을 다시 받습니다. 설정한 네트워크 조건을 따릅니다.'}</p>
+        </div>}
         {p.editable&&<button disabled={busy} onClick={()=>setEditor({id:p.id})}>목록 편집</button>}{p.draft_status==='pending'&&<small>{p.kind==='SMART'?' 규칙 전송 대기 · 이전 저장 결과':' 목록 편집 전송 대기'}</small>}{p.draft_status==='conflict'&&<p className="error">목록 편집 충돌 · 편집 화면에서 내용을 비교하세요.</p>}
         {p.playable_count!==undefined&&<p className="small">현재 재생 가능 {p.playable_count}/{p.playback_count??p.count}곡{p.updating_snapshot?' · 새 다운로드가 완료되면 저장 목록을 교체합니다.':''}</p>}
-        {p.status==='ready'&&!!p.missing_files&&<p className="small">파일이 없거나 크기가 다릅니다. {direct?'음악 소스':'Core'}에 연결한 뒤 ‘지금 갱신·동기화’를 누르세요.</p>}
+        {p.status==='ready'&&!!p.missing_files&&<p className="small">파일이 없거나 크기가 다릅니다. {direct?'음악 소스':'Core'}에 연결한 뒤 ‘{data.capabilities?.offline_plan_retry&&p.retry_available?'이 목록 다시 받기':'지금 갱신·동기화'}’를 누르세요.</p>}
         {!!p.unavailable&&<p className="small">원본에 연결되지 않는 {p.unavailable}곡은 재생에서 제외됐습니다. 편집본에는 유지됩니다.</p>}{p.error&&<p className="error">{p.error}</p>}
         {p.status==='retry_wait'&&!!p.next_retry_at&&<p className="small">{new Date(p.next_retry_at).toLocaleTimeString()} 이후 재시도 · 절전 상태에서는 늦어질 수 있습니다.</p>}
       </article>)}</div>
@@ -130,7 +129,7 @@ export default function OfflineView({back}:{back?:()=>void}) {
 <ListPagination size={pageSize} resize={n=>{setPageSize(n);changePage(0);}} offset={offset} total={tracks.length} change={changePage} disabled={busy} label="저장곡 위 페이지"/>
         <div className="offline-tracks">{tracks.slice(offset,offset+pageSize).map((t,row)=>{const i=offset+row;return <div className="offline-track" key={`${t.id}:${i}`}>
           <button aria-label={`${display(t.metadata.title)} 저장곡 재생`} onClick={()=>void run(()=>nativeRequest('offline-play',{plan_id:plan.id,index:i,...(t.offline_media_id?{media_id:t.offline_media_id}:{})}))}><Play size={16}/></button>
-          <div className="grow"><strong>{display(t.metadata.title)}</strong><small>{display(t.metadata.artist)} · {duration(t.metadata.duration)} · {display(t.metadata.codec)}</small></div>
+          <div className="grow"><strong>{display(t.metadata.title)}</strong><small>{display(t.metadata.artist)} · {duration(t.metadata.duration)} · {display(t.metadata.codec)}</small>{data.capabilities?.offline_track_retention&&<TrackRetention native assetId={t.id} planId={plan.id}/>}</div>
           <button disabled={busy||!!t.pending_preferences} aria-label={`${display(t.metadata.title)} 좋아요`} aria-pressed={t.pending_preferences?.favorite??t.preferences.favorite} onClick={()=>void run(()=>call('preferences',{asset_id:t.id,changes:{favorite:!t.preferences.favorite}}))}>{(t.pending_preferences?.favorite??t.preferences.favorite)?'♥':'♡'}</button>
           <select aria-label={`${display(t.metadata.title)} 별점`} disabled={busy||!!t.pending_preferences} value={t.pending_preferences?.rating??t.preferences.rating} onChange={e=>void run(()=>call('preferences',{asset_id:t.id,changes:{rating:Number(e.target.value)}}))}>{t.preferences.rating % 1 !== 0 && <option value={t.preferences.rating}>{t.preferences.rating}점 (가져옴)</option>}{[0,1,2,3,4,5].map(n=><option key={n} value={n}>{n?`${n}점`:'별점 없음'}</option>)}</select>
           {t.pending_preferences&&<small>동기화 대기</small>}

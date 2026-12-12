@@ -8,6 +8,13 @@ from fastapi import Depends, HTTPException, Query
 from .rules import normalize
 
 
+def collection_number(value, default):
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return default
+
+
 class CollectionCatalog:
     def __init__(self, playlist_items, owned_playlist, album_items):
         self.playlist_items, self.owned_playlist, self.album_items = playlist_items, owned_playlist, album_items
@@ -25,11 +32,8 @@ class CollectionCatalog:
             rows = result['items']
             if not rows:
                 raise HTTPException(404, '앨범을 찾을 수 없습니다.')
-            def number(value, default):
-                try: return max(0, int(value))
-                except (TypeError, ValueError): return default
-            rows.sort(key=lambda t: (number(t['metadata'].get('disc_number'), 1) or 1,
-                number(t['metadata'].get('track_number'), 0), normalize(t['metadata'].get('title') or ''), t['id']))
+            rows.sort(key=lambda t: (collection_number(t['metadata'].get('disc_number'), 1) or 1,
+                collection_number(t['metadata'].get('track_number'), 0), normalize(t['metadata'].get('title') or ''), t['id']))
             name = rows[0]['metadata'].get('album') or '알 수 없는 앨범'
         # Availability is part of the revision: filtering a missing track must not shift
         # a cached browser index onto a different occurrence without a conflict.
@@ -46,8 +50,15 @@ def install_collection_routes(app, collections, auth, session):
     def collection(kind: Literal['album', 'playlist'], collection_id: UUID,
                    offset: int = Query(default=0, ge=0), limit: int = Query(default=100, ge=1, le=100),
                    expected_revision: str | None = Query(default=None, pattern='^[0-9a-f]{64}$'),
+                   disc_number: int | None = Query(default=None, ge=1),
                    actor=Depends(auth), db=Depends(session)):
+        if disc_number is not None and kind != 'album':
+            raise HTTPException(422, '디스크는 앨범에서만 선택할 수 있습니다.')
         result = collections.resolve(db, actor, kind, str(collection_id))
         if expected_revision is not None and expected_revision != result['revision']:
             raise HTTPException(409, '목록이 변경됐습니다. 다시 여세요.')
+        if disc_number is not None:
+            items = [row for row in result['items']
+                     if (collection_number(row['metadata'].get('disc_number'), 1) or 1) == disc_number]
+            result = {**result, 'items': items, 'total': len(items), 'disc_number': disc_number}
         return {**result, 'offset': offset, 'items': result['items'][offset:offset+limit]}

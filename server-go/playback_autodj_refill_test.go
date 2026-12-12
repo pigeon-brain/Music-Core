@@ -6,6 +6,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"strings"
@@ -150,11 +152,17 @@ func TestPlaybackAutoDJRefillPostgres(t *testing.T) {
 	s.discovery = &discoveryRuntime{}
 	var calls int
 	var during func(context.Context, *pgxpool.Conn) error
+	var duringCommand func(context.Context) error
 	var emptyCandidates bool
 	s.discovery.provider = playbackAutoDJRefillProviderFunc(func(providerCtx context.Context, external string, maximum int) ([]sonicCandidate, error) {
 		calls++
 		if external != "seed-before" || maximum != 1000 || pool.Stat().AcquiredConns() != 0 {
 			t.Error("refill provider boundary retained a transaction or used the wrong seed")
+		}
+		if duringCommand != nil {
+			if err := duringCommand(providerCtx); err != nil {
+				return nil, err
+			}
 		}
 		acquireCtx, done := context.WithTimeout(providerCtx, 2*time.Second)
 		defer done()
@@ -210,6 +218,11 @@ func TestPlaybackAutoDJRefillPostgres(t *testing.T) {
 			if entry["asset_id"] != "b" && entry["asset_id"] != "c" {
 				t.Fatal("unavailable/duplicate/private/unrelated candidate selected")
 			}
+		}
+		history, err := s.playbackAutoDJHistory(ctx, "Bearer "+token, sessionID)
+		if err != nil || len(history.Entries) != 2 || history.Entries[0].Method != "metadata" ||
+			history.Entries[1].Method != "metadata" {
+			t.Fatal("addition history must report actual metadata fallback for a sonic recipe")
 		}
 		if row["desired_state"] != "playing" || row["current_entry_id"] == entryID || !strings.Contains(row["auto_dj"].(map[string]any)["message"].(string), "아티스트·장르") {
 			t.Fatal("waiting continuation did not resume or concealed recommendation method")
@@ -281,6 +294,120 @@ func TestPlaybackAutoDJRefillPostgres(t *testing.T) {
 			}
 		})
 	}
+	t.Run("refill_keeps_manual_next_and_tracks_only_automatic_occurrence", func(t *testing.T) {
+		reset("library", false)
+		const manual = "00000000-0000-0000-0000-000000004099"
+		exec(`UPDATE playback_sessions SET queue=(queue::jsonb || jsonb_build_array(jsonb_build_object(
+          'id',$2::varchar,'asset_id','b')))::json,
+ auto_dj=jsonb_set(auto_dj::jsonb,'{low_water}','1')::json WHERE id=$1`, sessionID, manual)
+		row := refill(2 * time.Second)
+		queue, err := playbackQueue(row["queue"])
+		if err != nil || len(queue) != 3 || queue[0]["id"] != entryID || queue[1]["id"] != manual ||
+			queue[1]["asset_id"] != "b" || queue[2]["asset_id"] != "c" || row["current_entry_id"] != entryID {
+			t.Fatal("refill changed the current or the upcoming manual entry")
+		}
+		history, err := s.playbackAutoDJHistory(ctx, "Bearer "+token, sessionID)
+		if err != nil || len(history.Entries) != 1 || history.Entries[0].EntryID != queue[2]["id"] {
+			t.Fatal("history recorded a manual entry instead of the automatic addition")
+		}
+	})
+
+	t.Run("stale_database_cas_writes_no_recommendation_history", func(t *testing.T) {
+		before := reset("library", false)
+		state := playbackClone(before).(map[string]any)
+		queue, err := playbackQueue(state["queue"])
+		if err != nil {
+			t.Fatal(err)
+		}
+		state["queue"] = append(queue, map[string]any{"id": "synthetic-candidate-entry", "asset_id": "b"})
+		state["version"] = playbackInteger(before["version"]) + 1
+		now := time.Now()
+		items := []any{map[string]any{"track": map[string]any{"id": "b", "recording_id": "rb"}, "method": "library"}}
+		if err := recordAutoDJAdditions(state, items, now); err != nil {
+			t.Fatal(err)
+		}
+		exec(`UPDATE playback_sessions SET version=version+1 WHERE id=$1`, sessionID)
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback(ctx)
+		written, err := playbackAutoDJWrite(ctx, tx, before, state, &playbackAutoDJRefillPlan{}, now)
+		if err != nil || written {
+			t.Fatalf("stale refill must not write: %v", err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			t.Fatal(err)
+		}
+		stored := read()
+		config := stored["auto_dj"].(map[string]any)
+		if !playbackJSONEqual(stored["queue"], before["queue"]) ||
+			config["addition_history"] != nil || config["recent_addition_recordings"] != nil {
+			t.Fatal("failed CAS persisted an uncommitted recommendation")
+		}
+	})
+
+	t.Run("removed_unplayed_recommendations_remain_excluded_and_private", func(t *testing.T) {
+		before := reset("library", false)
+		during, duringCommand, emptyCandidates = nil, nil, false
+		s.playback = &playbackRuntime{}
+		defer s.playback.events.close()
+		row := refill(2 * time.Second)
+		queue, err := playbackQueue(row["queue"])
+		if err != nil || len(queue) != 3 {
+			t.Fatal("test requires two successful additions")
+		}
+		history, err := s.playbackAutoDJHistory(ctx, "Bearer "+token, sessionID)
+		if err != nil || len(history.Entries) != 2 || history.Entries[0].EntryID != queue[2]["id"] ||
+			history.Entries[1].EntryID != queue[1]["id"] || history.Entries[0].Method != "library" {
+			t.Fatal("actual committed entries and their methods are not recorded")
+		}
+		exec(`INSERT INTO file_assets SELECT 'alternate-b',library_id,release_track_id,'synthetic/alternate.flac',status,tags,added_at,search_text,false FROM file_assets WHERE id='b'`)
+		exec(`INSERT INTO catalog_index SELECT 'alternate-b',title,artist,album,texts FROM catalog_index WHERE asset_id='b'`)
+		defer exec(`DELETE FROM catalog_index WHERE asset_id='alternate-b';DELETE FROM file_assets WHERE id='alternate-b'`)
+		// Remove both picks before playing them. Keep the manual occurrence as-is.
+		exec(`UPDATE playback_sessions SET queue=(queue::jsonb - 2 - 1)::json,version=version+1,
+ auto_dj=jsonb_set(auto_dj::jsonb,'{recipe,exclude_recent}','1000'::jsonb)::json WHERE id=$1`, sessionID)
+		blocked := refill(30 * time.Second)
+		if !playbackJSONEqual(blocked["queue"], before["queue"]) ||
+			!playbackJSONEqual(blocked["auto_dj"].(map[string]any)["addition_history"], row["auto_dj"].(map[string]any)["addition_history"]) {
+			t.Fatal("a removed recording, including a different file, was re-added or failure recorded an addition")
+		}
+		request := func(credentials string, code int) playbackAutoDJHistory {
+			t.Helper()
+			req := httptest.NewRequest(http.MethodGet, "/api/playback/sessions/"+sessionID+"/autodj/history", nil)
+			req.Header.Set("Authorization", "Bearer "+credentials)
+			response := httptest.NewRecorder()
+			s.ServeHTTP(response, req)
+			if response.Code != code || response.Header().Get("Cache-Control") != "no-store" {
+				t.Fatalf("unexpected history status %d", response.Code)
+			}
+			if strings.Contains(response.Body.String(), "credential_digest") || strings.Contains(response.Body.String(), "recording_id") {
+				t.Fatal("history exposed internal attribution")
+			}
+			var result playbackAutoDJHistory
+			if code == 200 && json.Unmarshal(response.Body.Bytes(), &result) != nil {
+				t.Fatal("invalid history contract")
+			}
+			return result
+		}
+		if len(request(token, 200).Entries) != 2 {
+			t.Fatal("success history disappeared when its queue rows were removed")
+		}
+		exec(`UPDATE api_tokens SET user_id='other'`)
+		request(token, 404)
+		exec(`UPDATE api_tokens SET user_id='owner',library_ids='[]'::json`)
+		if len(request(token, 200).Entries) != 0 {
+			t.Fatal("revoked tracks remained visible in owner history")
+		}
+		exec(`UPDATE api_tokens SET library_ids='["public"]'::json;
+ UPDATE playback_sessions SET auto_dj=jsonb_set(auto_dj::jsonb,'{recipe,exclude_recent}','0'::jsonb)::json`)
+		repeated := refill(2 * time.Second)
+		if picks, _ := playbackQueue(repeated["queue"]); len(picks) != 3 || picks[0]["id"] != entryID {
+			t.Fatal("exclude_recent=0 did not restore eligibility, or changed the manual entry")
+		}
+	})
+
 	s.playback = nil
 	for _, title := range []struct {
 		name string
@@ -330,6 +457,97 @@ func TestPlaybackAutoDJRefillPostgres(t *testing.T) {
 		for _, key := range []string{"report_sequence", "reported_entry_id", "reported_revision", "reported_state", "reported_position", "reported_at", "listened_seconds", "desired_position"} {
 			if !playbackJSONEqual(row[key], report[key]) {
 				t.Fatalf("refill overwrote newer same-version output report field %s", key)
+			}
+		}
+	})
+
+	sendCommand := func(commandCtx context.Context, action string, row map[string]any, assets ...string) (map[string]any, error) {
+		id, err := documentID()
+		if err != nil {
+			return nil, err
+		}
+		payload := map[string]any{"action": action, "command_id": id, "expected_version": row["version"]}
+		if len(assets) != 0 {
+			payload["source"] = map[string]any{"asset_ids": assets}
+		}
+		raw, err := json.Marshal(payload)
+		if err != nil {
+			return nil, err
+		}
+		command, err := parsePlaybackCommand(raw)
+		if err != nil {
+			return nil, err
+		}
+		mutation, err := s.executePlaybackCommand(commandCtx, "Bearer "+token, sessionID, command, resolvePlaybackQueueSource)
+		return mutation.Row, err
+	}
+	manualQueue := func(t *testing.T, row map[string]any) []map[string]any {
+		t.Helper()
+		queue, err := playbackQueue(row["queue"])
+		if err != nil || len(queue) != 3 || queue[0]["id"] != entryID ||
+			queue[1]["asset_id"] != seedID || queue[2]["asset_id"] != seedID ||
+			queue[1]["id"] == queue[2]["id"] || queue[1]["id"] == entryID || queue[2]["id"] == entryID {
+			t.Fatalf("expected distinct, ordered duplicate occurrences from insert_next: %v", err)
+		}
+		return queue
+	}
+	t.Run("real_insert_next_during_refill_preserves_manual_occurrences", func(t *testing.T) {
+		reset("sonic", false)
+		exec(`UPDATE playback_sessions SET auto_dj=jsonb_set(jsonb_set(auto_dj::jsonb,'{target}','4'),'{low_water}','2')::json WHERE id=$1`, sessionID)
+		before := read()
+		calls, during = 0, nil
+		var inserted map[string]any
+		duringCommand = func(providerCtx context.Context) error {
+			var err error
+			inserted, err = sendCommand(providerCtx, "insert_next", before, seedID, seedID)
+			if err != nil {
+				t.Errorf("queue command while analysis was in flight: %v", err)
+			}
+			return err
+		}
+		t.Cleanup(func() { duringCommand = nil })
+		after := refill(0)
+		manual := manualQueue(t, after)
+		if calls != 1 || !playbackJSONEqual(inserted, after) {
+			t.Fatal("stale refill changed a committed manual queue command")
+		}
+		duringCommand = nil
+		next := refill(2 * time.Second)
+		queue, err := playbackQueue(next["queue"])
+		if err != nil || len(queue) != 5 || !playbackJSONEqual(queue[:3], manual) ||
+			next["current_entry_id"] != entryID || next["playback_id"] != playbackID || next["desired_state"] != "playing" {
+			t.Fatal("fresh recommendations failed to append after both manual occurrences")
+		}
+		if _, err := sendCommand(ctx, "next", next); err != nil {
+			t.Fatal(err)
+		}
+		if read()["current_entry_id"] != manual[1]["id"] {
+			t.Fatal("next did not select the first manual occurrence")
+		}
+	})
+	t.Run("analysis_failure_preserves_manual_occurrences_and_next", func(t *testing.T) {
+		reset("sonic", false)
+		exec(`UPDATE playback_sessions SET auto_dj=jsonb_set(jsonb_set(auto_dj::jsonb,'{target}','4'),'{low_water}','2')::json WHERE id=$1`, sessionID)
+		before, err := sendCommand(ctx, "insert_next", read(), seedID, seedID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		manual := manualQueue(t, before)
+		calls, during = 0, nil
+		duringCommand = func(context.Context) error { return errors.New("synthetic analysis unavailable") }
+		t.Cleanup(func() { duringCommand = nil })
+		after := refill(30 * time.Second)
+		if calls != 1 || !playbackJSONEqual(before["queue"], after["queue"]) ||
+			after["current_entry_id"] != entryID || after["desired_state"] != "playing" || after["playback_id"] != playbackID {
+			t.Fatal("analysis failure changed playback identity or manual queue order")
+		}
+		for _, entry := range manual[1:] {
+			if _, err := sendCommand(ctx, "next", read()); err != nil {
+				t.Fatal(err)
+			}
+			now := read()
+			if now["current_entry_id"] != entry["id"] || now["desired_state"] != "playing" {
+				t.Fatal("ordinary next could not play a duplicate manual occurrence")
 			}
 		}
 	})
@@ -603,6 +821,94 @@ func TestPlaybackAutoDJRefillPostgres(t *testing.T) {
 		if !playbackJSONEqual(before, read()) {
 			t.Fatal("owner shutdown wrote an error or queue after cancellation")
 		}
+	})
+	t.Run("recommendation_history_browser", func(t *testing.T) {
+		node := os.Getenv("MUSIC_GO_AUTODJ_BROWSER_NODE")
+		if node == "" {
+			t.Skip("requires Node and Playwright via MUSIC_GO_AUTODJ_BROWSER_NODE")
+		}
+		const candidate = "00000000-0000-0000-0000-000000004011"
+		const historicalID = "00000000-0000-0000-0000-000000004012"
+		exec(`INSERT INTO file_assets SELECT $1,library_id,release_track_id,'synthetic/private-candidate.flac',
+ status,'{"title":"Repeated suggestion","artist":"Synthetic artist"}'::jsonb,added_at,search_text,false
+ FROM file_assets WHERE id='b'`, candidate)
+		exec(`INSERT INTO catalog_index VALUES($1,'repeated suggestion','synthetic artist','synthetic album','{}')`, candidate)
+		prepare := func() {
+			reset("sonic", false)
+			exec(`UPDATE provider_mappings SET asset_id=$1 WHERE external_id='candidate-b'`, candidate)
+			exec(`UPDATE playback_sessions SET auto_dj=jsonb_set(auto_dj::jsonb,'{target}','1')::json WHERE id=$1`, sessionID)
+		}
+		added := func(row map[string]any) string {
+			queue, err := playbackQueue(row["queue"])
+			if err != nil || len(queue) != 2 || queue[0]["id"] != entryID || queue[1]["asset_id"] != candidate {
+				t.Fatal("actual refill did not append exactly the synthetic candidate after the manual song")
+			}
+			return queue[1]["id"].(string)
+		}
+
+		prepare()
+		s.discovery = &discoveryRuntime{provider: playbackAutoDJRefillProviderFunc(func(context.Context, string, int) ([]sonicCandidate, error) {
+			return []sonicCandidate{{ExternalID: "candidate-b", Similarity: 0.8}}, nil
+		})}
+		first := added(refill(2 * time.Second))
+		// This recipe explicitly permits repeats. Remove the first occurrence
+		// while leaving its committed ledger row and the manual song intact.
+		exec(`UPDATE playback_sessions SET queue=(queue::jsonb-1)::json,version=version+1,
+ auto_dj=jsonb_set(auto_dj::jsonb,'{recipe,sources,0}','{"name":"Synthetic source","kind":"library","weight":100}')::json WHERE id=$1`, sessionID)
+		exec(`UPDATE file_assets SET status='missing' WHERE id NOT IN ($1,$2)`, candidate, seedID)
+		secondRow := refill(2 * time.Second)
+		second := added(secondRow)
+		if first == second {
+			t.Fatal("repeat used the previous queue occurrence ID")
+		}
+		historical := playbackClone(secondRow).(map[string]any)
+		historical["id"] = historicalID
+
+		prepare()
+		exec(`UPDATE file_assets SET status='available' WHERE id=$1`, candidate)
+		var providerHit bool
+		s.discovery.provider = playbackAutoDJRefillProviderFunc(func(providerCtx context.Context, _ string, _ int) ([]sonicCandidate, error) {
+			providerHit = true
+			_, err := pool.Exec(providerCtx, `UPDATE playback_sessions SET version=version+1 WHERE id=$1`, sessionID)
+			return []sonicCandidate{{ExternalID: "candidate-b", Similarity: 0.8}}, err
+		})
+		stale := refill(0)
+		if !providerHit {
+			t.Fatal("stale case did not reach the provider after planning")
+		}
+		if queue, _ := playbackQueue(stale["queue"]); len(queue) != 1 || queue[0]["id"] != entryID {
+			t.Fatal("failed refill CAS modified the actual queue")
+		}
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := playbackInsertSession(ctx, tx, historical); err != nil {
+			_ = tx.Rollback(ctx)
+			t.Fatalf("could not preserve real refill result as independent history session: %T", err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			t.Fatal(err)
+		}
+		tokens := map[string]string{"owner": token}
+		for _, account := range []struct {
+			role, user, libraries string
+			revoked               bool
+		}{
+			{"limited", "owner", "[]", false},
+			{"foreign", "other", `["public"]`, false},
+			{"revoked", "owner", `["public"]`, true},
+		} {
+			value := "synthetic-history-" + account.role + "-token"
+			hash := sha256.Sum256([]byte(value))
+			exec(`INSERT INTO api_tokens VALUES($1,$2,$3::json,$4)`, hex.EncodeToString(hash[:]), account.user, account.libraries, account.revoked)
+			tokens[account.role] = value
+		}
+		s.playback = &playbackRuntime{}
+		s.upstream, s.proxy = nil, nil
+		runAutoDJHistoryBrowser(t, ctx, s, node, autoDJBrowserFixture{
+			HistoryID: historicalID, StaleID: sessionID, AssetID: candidate, EntryIDs: []string{second, first}, Tokens: tokens,
+		})
 	})
 	t.Log("native library/sonic fills; stored credential and whole queue authorization; provider connection release; stale edits and waiting fences; candidate availability; owner scheduler lifecycle")
 }

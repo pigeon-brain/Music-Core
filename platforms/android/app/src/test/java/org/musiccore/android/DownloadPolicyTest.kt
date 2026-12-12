@@ -35,4 +35,26 @@ class DownloadPolicyTest {
         assertEquals(1_800_000L,DownloadPolicy.delayMillis(Int.MAX_VALUE))
         assertTrue(DownloadPolicy.waiting(listOf(plan("later","retry_wait",retryAt=500)),100))
     }
+    @Test fun selectedRetryBypassesOnlyItsOwnBackoffAndDoesNotWakeNeighbors() {
+        val queue=listOf(plan("target","retry_wait",retryAt=1000),plan("other","retry_wait",retryAt=5000),
+            plan("eligible","pending"),plan("automatic","ready",true))
+        assertTrue(DownloadPolicy.eligible(queue,false,0,"target").isEmpty())
+        assertEquals(listOf("target"),DownloadPolicy.eligible(queue,true,0,"target").map {it.id})
+        assertEquals(listOf("target"),DownloadPolicy.eligible(queue,false,1000,"target").map {it.id})
+        assertFalse(DownloadPolicy.waiting(queue,1000,"target"))
+        assertTrue(DownloadPolicy.waiting(queue,1000))
+        assertTrue(DownloadPolicy.eligible(queue,true,1000,"deleted").isEmpty())
+        val interrupted=plan("target","updating")
+        assertEquals(listOf(interrupted),DownloadPolicy.eligible(queue.filter {it.id!="target"}+interrupted,false,0,"target"))
+    }
+    @Test fun scopedRetrySupportsRepairAndAuthenticationButNotHealthyOrLiveDownloads() {
+        for(status in listOf("pending","retry_wait","blocked","auth_required","error"))assertTrue(DownloadPolicy.canRetry(status))
+        for(status in listOf("ready","updating"))assertFalse(DownloadPolicy.canRetry(status))
+        val healthy=plan("healthy","ready",true)
+        val repair=plan("repair","ready").copy(missingFiles=true)
+        assertTrue(DownloadPolicy.eligible(listOf(healthy,repair),true,0,healthy.id).isEmpty())
+        assertEquals(listOf(repair),DownloadPolicy.eligible(listOf(healthy,repair),true,0,repair.id))
+        assertEquals(listOf(repair),DownloadPolicy.eligible(listOf(healthy,repair),false,0,repair.id))
+    }
+
 }

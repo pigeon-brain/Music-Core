@@ -121,6 +121,14 @@ func playbackAutoDJConfigureState(row, body map[string]any, recipe *playbackAuto
 		"recipe": playbackClone(recipe.Config), "target": body["target"], "low_water": body["low_water"], "credential_digest": digest,
 		"sonic_seed_mode": body["sonic_seed_mode"], "last_seed": nil, "distribution": map[string]any{"version": 1, "counts": counts, "since": playbackStamp(now)},
 		"message": "남은 곡 수를 확인합니다.", "added": 0, "last_fill": nil}
+	if previous, ok := row["auto_dj"].(map[string]any); ok {
+		next := state["auto_dj"].(map[string]any)
+		for key, limit := range map[string]int{"addition_history": autoDJAdditionHistoryLimit, "recent_addition_recordings": autoDJRepeatExclusionLimit} {
+			if values := recentAutoDJValues(previous, key, limit); len(values) > 0 {
+				next[key] = playbackClone(values)
+			}
+		}
+	}
 	return state, normalized, nil
 }
 

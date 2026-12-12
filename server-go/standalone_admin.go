@@ -19,6 +19,19 @@ func standalonePathWithin(root, candidate string) bool {
 	return err == nil && relative != ".." && !filepath.IsAbs(relative) && !strings.HasPrefix(relative, ".."+string(filepath.Separator))
 }
 
+func (s *server) standaloneRootAllowed(root string) bool {
+	for _, configured := range s.standaloneAllowedRoots() {
+		resolved, err := filepath.EvalSymlinks(configured)
+		if err == nil {
+			resolved, err = filepath.Abs(resolved)
+			if err == nil && standalonePathWithin(resolved, root) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (s *server) standaloneStatus(ctx context.Context, tx pgx.Tx, actor principal) (map[string]any, error) {
 	var libraries, files int64
 	if err := tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM libraries WHERE id=ANY($1::varchar[])),(SELECT count(*) FROM file_assets WHERE library_id=ANY($1::varchar[]))`, actor.Libraries).Scan(&libraries, &files); err != nil {
@@ -33,14 +46,29 @@ func (s *server) standaloneStatus(ctx context.Context, tx pgx.Tx, actor principa
 	if trusted, ok := ctx.Value(trustedModeKey{}).(string); ok {
 		mode = trusted
 	}
+	var analysisRetry bool
+	if actor.Digest == hex.EncodeToString(s.adminDigest[:]) && s.analysisProvider() != nil {
+		if err := tx.QueryRow(ctx, `SELECT to_regclass('analysis_retry_receipts') IS NOT NULL
+			AND to_regclass('ix_analysis_retry_failure_fence') IS NOT NULL`).Scan(&analysisRetry); err != nil {
+			return nil, err
+		}
+	}
 	return map[string]any{"user_id": actor.User, "admin": actor.Digest == hex.EncodeToString(s.adminDigest[:]), "auth_mode": mode, "library_count": libraries, "file_count": files, "storage": storage,
 		"protocols":            map[string]any{"core": map[string]any{"version": 1, "base": "/api"}, "opensubsonic": map[string]any{"version": "1.16.1", "base": "/rest"}},
-		"capabilities":         map[string]bool{"catalog": true, "nested_rules": true, "user_tags": true, "playback_sessions": s.playback != nil, "standard_saved_queue": true, "shared_queue": s.playback != nil, "direct_player_required": false, "server_playback": false, "dsp": false, "endpoints": false, "sonic_recommendations": s.discovery != nil && s.discovery.provider != nil, "playlist_mixer": true, "filter_presets": true, "autodj": s.playback != nil && s.playback.autodj != nil, "offline_manifest": s.offline != nil, "offline_history_progress": true},
+		"capabilities":         map[string]bool{"catalog": true, "catalog_selection_storage": true, "artist_role_filter": true, "artist_album_role_filter": true, "album_edition_review": true, "nested_rules": true, "user_tags": true, "playback_sessions": s.playback != nil, "standard_saved_queue": true, "shared_queue": s.playback != nil, "direct_player_required": false, "server_playback": false, "dsp": false, "endpoints": false, "sonic_recommendations": s.discovery != nil && s.discovery.provider != nil, "discovery_track_analysis": true, "discovery_analysis_retry": analysisRetry, "playlist_mixer": true, "filter_presets": true, "autodj": s.playback != nil && s.playback.autodj != nil, "autodj_addition_history": s.playback != nil && s.playback.autodj != nil, "offline_manifest": s.offline != nil, "offline_artist_selection": s.offline != nil, "offline_genre_selection": s.offline != nil, "offline_favorites_selection": s.offline != nil, "offline_history_progress": true, "library_root_recovery": s.scans != nil && s.localScanEnabled(), "library_verify_contents": s.scans != nil && s.localScanEnabled(), "library_folder_scan": s.scans != nil && s.localScanEnabled()},
 		"navidrome_configured": c.navidromeURL != "", "full_core_migrated": false}, nil
 }
 
 func standaloneLibraries(ctx context.Context, tx pgx.Tx, actor principal, admin bool) ([]map[string]any, error) {
-	rows, err := tx.Query(ctx, `SELECT id,name,status,last_scan,root,scan_report FROM libraries WHERE id=ANY($1::varchar[]) ORDER BY id`, actor.Libraries)
+	rows, err := tx.Query(ctx, `SELECT l.id,l.name,l.status,l.last_scan,l.root,l.scan_report,
+ (SELECT j.finished_at FROM scan_jobs j
+  WHERE j.library_id=l.id AND j.status='complete' AND j.finished_at IS NOT NULL
+  AND j.finished_at ~ $2
+  AND j.progress->>'status'='complete' AND j.progress->>'finished_at' IS NOT NULL
+  AND coalesce(j.progress->>'folder_path','')='' AND coalesce(j.progress->>'recovery','')=''
+  ORDER BY j.finished_at::timestamptz DESC,j.id DESC LIMIT 1)
+ FROM libraries l WHERE l.id=ANY($1::varchar[]) ORDER BY l.id`, actor.Libraries,
+		`^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
 	if err != nil {
 		return nil, err
 	}
@@ -48,16 +76,16 @@ func standaloneLibraries(ctx context.Context, tx pgx.Tx, actor principal, admin 
 	values := []map[string]any{}
 	for rows.Next() {
 		var id, name, state, root string
-		var last *string
+		var last, lastSuccessful *string
 		var report json.RawMessage
-		if err = rows.Scan(&id, &name, &state, &last, &root, &report); err != nil {
+		if err = rows.Scan(&id, &name, &state, &last, &root, &report, &lastSuccessful); err != nil {
 			return nil, err
 		}
 		kind := "folder"
 		if strings.HasPrefix(root, "navidrome:") {
 			kind = "navidrome"
 		}
-		item := map[string]any{"id": id, "name": name, "status": state, "last_scan": last, "kind": kind, "path": nil, "scan_report": nil}
+		item := map[string]any{"id": id, "name": name, "status": state, "last_scan": last, "last_successful_scan": lastSuccessful, "kind": kind, "path": nil, "scan_report": nil}
 		if admin {
 			item["path"] = root
 			item["scan_report"] = report
@@ -133,20 +161,7 @@ func (s *server) registerStandaloneLibrary(ctx context.Context, auth string, inp
 	if err != nil {
 		return nil, &coreHTTPError{400, "음악 폴더에 접근할 수 없습니다."}
 	}
-	allowed := func() bool {
-		for _, configured := range s.standaloneAllowedRoots() {
-			resolved, e := filepath.EvalSymlinks(configured)
-			if e != nil {
-				continue
-			}
-			resolved, e = filepath.Abs(resolved)
-			if e == nil && standalonePathWithin(resolved, root) {
-				return true
-			}
-		}
-		return false
-	}
-	if !allowed() {
+	if !s.standaloneRootAllowed(root) {
 		return nil, &coreHTTPError{403, "서버의 MUSIC_ALLOWED_ROOTS에 등록된 경로만 추가할 수 있습니다."}
 	}
 	directory, identity, validate, err := standaloneRegistrationRoot(input.Path, root)
@@ -208,7 +223,7 @@ func (s *server) registerStandaloneLibrary(ctx context.Context, auth string, inp
 	if _, err = tx.Exec(ctx, `INSERT INTO libraries(id,name,root,root_identity,status,last_scan,scan_report,catalog_revision) VALUES($1,$2,$3,$4,'not_scanned',NULL,'{}',1)`, id, input.Name, root, identity); err != nil {
 		return nil, err
 	}
-	if !allowed() || validate() != nil {
+	if !s.standaloneRootAllowed(root) || validate() != nil {
 		return nil, &coreHTTPError{409, "음악 폴더 연결이 변경됐습니다. 다시 등록하세요."}
 	}
 	if err = tx.Commit(ctx); err != nil {
@@ -263,7 +278,19 @@ func (s *server) serveStandaloneAdmin(w http.ResponseWriter, r *http.Request) bo
 				case "/api/status":
 					value, err = s.standaloneStatus(ctx, tx, actor)
 				case "/api/libraries":
-					value, err = standaloneLibraries(ctx, tx, actor, actor.Digest == hex.EncodeToString(s.adminDigest[:]))
+					admin := actor.Digest == hex.EncodeToString(s.adminDigest[:])
+					var libraries []map[string]any
+					libraries, err = standaloneLibraries(ctx, tx, actor, admin)
+					if err == nil && admin && s.scans != nil {
+						stamp := time.Now()
+						for _, library := range libraries {
+							library["auto_scan"], err = s.scans.autoScanState(ctx, tx, library["id"].(string), stamp, scanScheduled)
+							if err != nil {
+								break
+							}
+						}
+					}
+					value = libraries
 				case "/api/rule-fields":
 					value = standaloneRuleFields()
 				case "/api/scan-settings":

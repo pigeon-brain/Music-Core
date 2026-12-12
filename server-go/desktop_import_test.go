@@ -135,6 +135,38 @@ func TestDesktopImportPostgres(t *testing.T) {
 		scanJobsSQL(t, ctx, pool, `DELETE FROM libraries WHERE id='keep'`)
 		empty(t)
 	})
+	t.Run("existing retry receipt preserved", func(t *testing.T) {
+		scanJobsSQL(t, ctx, pool, `INSERT INTO analysis_retry_receipts
+			(command_id,owner_id,provider_key,failure_version,state,created_at)
+			VALUES ('keep','owner','fixture','fixture','unconfirmed',NOW())`)
+		t.Cleanup(func() { scanJobsSQL(t, ctx, pool, `DELETE FROM analysis_retry_receipts WHERE command_id='keep'`) })
+		if _, e := call(raw, desktopSHA(raw), token); e == nil {
+			t.Fatal("target with a retry receipt admitted")
+		}
+		var state string
+		if e := pool.QueryRow(ctx, `SELECT state FROM analysis_retry_receipts WHERE command_id='keep'`).Scan(&state); e != nil || state != "unconfirmed" {
+			t.Fatal("existing retry receipt changed")
+		}
+		empty(t)
+	})
+	t.Run("unexpected target table refused", func(t *testing.T) {
+		scanJobsSQL(t, ctx, pool, `CREATE TABLE desktop_unexpected (id integer)`)
+		t.Cleanup(func() { scanJobsSQL(t, ctx, pool, `DROP TABLE desktop_unexpected`) })
+		if _, e := call(raw, desktopSHA(raw), token); e == nil || !strings.Contains(e.Error(), "target schema validation") {
+			t.Fatalf("unexpected target table was not refused by schema validation: %v", e)
+		}
+		empty(t)
+	})
+	t.Run("changed retry index refused", func(t *testing.T) {
+		scanJobsSQL(t, ctx, pool, `ALTER INDEX ix_analysis_retry_failure_fence RENAME TO desktop_wrong_retry_index`)
+		t.Cleanup(func() {
+			scanJobsSQL(t, ctx, pool, `ALTER INDEX desktop_wrong_retry_index RENAME TO ix_analysis_retry_failure_fence`)
+		})
+		if _, e := call(raw, desktopSHA(raw), token); e == nil || !strings.Contains(e.Error(), "target schema validation") {
+			t.Fatalf("changed retry index was not refused by schema validation: %v", e)
+		}
+		empty(t)
+	})
 	t.Run("atomic import preserves typed rows", func(t *testing.T) {
 		result, e := call(raw, desktopSHA(raw), token)
 		if e != nil {

@@ -6,9 +6,10 @@ import (
 )
 
 type discoveryPreviewInput struct {
-	Recipe         map[string]any `json:"recipe"`
-	Seed           string         `json:"seed"`
-	RecentAssetIDs []string       `json:"recent_asset_ids"`
+	Recipe                   map[string]any `json:"recipe"`
+	Seed                     string         `json:"seed"`
+	RecentAssetIDs           []string       `json:"recent_asset_ids"`
+	RecentAdditionRecordings []string       `json:"-"`
 }
 
 // The saved recipe normalizer uses the older catalog UUID helper. Preview's

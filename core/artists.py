@@ -21,7 +21,21 @@ VERSION = 5
 
 _BRACKETS = dict(zip('([｛（［{「『【〈《', ')]｝）］}」』】〉》'))
 _EXPLICIT = re.compile(r'[;；]\s+|、\s*|\s+(?:feat\.?|ft\.?|featuring)\s+', re.I)
-_AMBIGUOUS = re.compile(r'\s+&\s+|[,，]\s+|\s+with\s+', re.I)
+_AMBIGUOUS = re.compile(r'\s*[&＆]\s*|[,，;；]\s*|\s+with\s+', re.I)
+_DERIVED_CREDIT_SOURCES = ('split_tag', 'identified_name')
+_PRIMARY_TAGS = (('artists', 'TXXX:ARTISTS', '----:com.apple.iTunes:ARTISTS'), ('artist', 'TPE1', '©ART'))
+_ALBUM_TAGS = (('albumartists', 'TXXX:ALBUMARTISTS', '----:com.apple.iTunes:ALBUMARTISTS'), ('albumartist', 'album artist', 'TPE2', 'aART'))
+_COMPOSER_TAGS = ('composer', 'TCOM', '©wrt')
+
+
+def _id_tags(field, title):
+    return ('musicbrainz_' + field, 'TXXX:MusicBrainz ' + title + ' Id',
+            '----:com.apple.iTunes:MusicBrainz ' + title + ' Id')
+
+
+_SLOT_TAGS = frozenset(map(normalize, (*_PRIMARY_TAGS[0], *_PRIMARY_TAGS[1], *_ALBUM_TAGS[0], *_ALBUM_TAGS[1],
+                                      *_COMPOSER_TAGS, *_id_tags('artistid', 'Artist'),
+                                      *_id_tags('albumartistid', 'Album Artist'), *_id_tags('composerid', 'Composer'))))
 
 
 def _outside_parts(name, separator):
@@ -69,10 +83,13 @@ def resolution_context(db, exclude_asset_id=None):
     if exclude_asset_id:statement=statement.where(TrackArtist.asset_id!=exclude_asset_id)
     rows=db.execute(statement)
     for name,source,ident in rows:
+        # A derived credit cannot supply independent evidence for itself.
+        if source in _DERIVED_CREDIT_SOURCES:
+            continue
         key=normalize(name)
-        if source in ('artists_tag','manual') or ident and source!='identified_name':literal.add(key)
-        if source not in ('identified_name','split_tag') and ident:identified[key].add(ident)
-        if not re.search(r'\s+&\s+|,\s+|\s+with\s+',name,re.I) or key in literal:known.add(key)
+        if source in ('artists_tag','manual') or ident:literal.add(key)
+        if ident:identified[key].add(ident)
+        if not _AMBIGUOUS.search(name) or key in literal:known.add(key)
     return known, {k:next(iter(v)) for k,v in identified.items() if len(v)==1}, literal
 
 
@@ -82,8 +99,11 @@ def split_name(name):
 
 
 def strings(value):
-    return [str(v).strip() for v in (value if isinstance(value, (list, tuple)) else [value])
-            if isinstance(v, str) and v.strip()]
+    return [slot for slot in _slots(value) if slot]
+
+
+def _slots(value):
+    return [v.strip() if isinstance(v, str) else '' for v in (value if isinstance(value, (list, tuple)) else [value])]
 
 
 def mbid(value):
@@ -99,27 +119,44 @@ def identity(name, musicbrainz_id=None):
 
 
 def parse(tags, raw):
-    lookup = {normalize(k): strings(v) for k, v in raw.items()}
+    lookup = {}
+    for key, value in raw.items():
+        key = normalize(key)
+        slots = _slots(value)
+        previous = lookup.get(key)
+        if previous is not None and previous != slots and strings(previous) == strings(slots):
+            slots = strings(slots) + ['']
+        lookup[key] = slots
+
     def get(*keys):
-        return next((lookup[normalize(k)] for k in keys if lookup.get(normalize(k))), [])
+        for key in keys:
+            values = lookup.get(normalize(key), [])
+            if any(values):
+                return values
+        return []
     def names(field, multi, single):
-        return (get(*multi), 'artists_tag') if get(*multi) else (get(*single) or strings(tags.get(field)), 'artist_tag')
+        values = get(*multi)
+        return (values, 'artists_tag') if values else (get(*single) or strings(tags.get(field)), 'artist_tag')
+
     def ids(field, title):
-        return get('musicbrainz_' + field, 'TXXX:MusicBrainz ' + title + ' Id',
-                   '----:com.apple.iTunes:MusicBrainz ' + title + ' Id')
+        return next((values for key in _id_tags(field, title) if (values := lookup.get(normalize(key)))), [])
+
     specs = [
-        ('primary', *names('artist', ('artists', 'TXXX:ARTISTS', '----:com.apple.iTunes:ARTISTS'), ('artist', 'TPE1', '©ART')), ids('artistid', 'Artist')),
-        ('album', *names('album_artist', ('albumartists', 'TXXX:ALBUMARTISTS', '----:com.apple.iTunes:ALBUMARTISTS'), ('albumartist', 'album artist', 'TPE2', 'aART')), ids('albumartistid', 'Album Artist')),
+        ('primary', *names('artist', *_PRIMARY_TAGS), ids('artistid', 'Artist')),
+        ('album', *names('album_artist', *_ALBUM_TAGS), ids('albumartistid', 'Album Artist')),
         ('featured', get('featuredartist', 'featured artist', 'guestartist', 'TXXX:FEATUREDARTIST'), 'featured_tag', []),
-        ('composer', get('composer', 'TCOM', '©wrt') or strings(tags.get('composer')), 'composer_tag', ids('composerid', 'Composer')),
+        ('composer', get(*_COMPOSER_TAGS) or strings(tags.get('composer')), 'composer_tag', ids('composerid', 'Composer')),
     ]
     credits, issues = [], []
     for role, values, source, identifiers in specs:
+        has_name_gap = '' in values
+        values = [value for value in values if value]
+        aligned = not has_name_gap and len(values) == len(identifiers) and all(mbid(v) for v in identifiers)
         # Explicit multi-value tags and a valid single MBID identify a literal
         # name. Never destroy these boundaries with punctuation heuristics.
-        if source not in ('artists_tag',) and not (len(values) == len(identifiers) and identifiers and all(mbid(v) for v in identifiers)):
+        if source != 'artists_tag' and not (aligned and identifiers):
             values = [part for value in values for part in split_name(value)]
-        aligned = len(values) == len(identifiers) and all(mbid(v) for v in identifiers)
+        aligned = not has_name_gap and len(values) == len(identifiers) and all(mbid(v) for v in identifiers)
         if identifiers and not aligned:
             issues.append(role + ':mbid_mismatch')
         for position, name in enumerate(values):
@@ -165,7 +202,10 @@ def index_asset(db, asset, *, override_change=False, override=None, expected=Non
     saved_evidence=evidence if evidence_change else (old.file_credits or {}).get('evidence') if old else None
     metadata_hash=hashlib.sha256(json.dumps([asset.tags,raw],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     if saved_evidence and saved_evidence.get('source_hash')!=metadata_hash:saved_evidence=None
-    source_hash = hashlib.sha256(json.dumps([VERSION, asset.tags, raw,saved_evidence], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    source = [VERSION, asset.tags, raw, saved_evidence]
+    if any(normalize(key) in _SLOT_TAGS and '' in _slots(value) for key, value in raw.items()):
+        source.append('artist-credit-slots-v1')
+    source_hash = hashlib.sha256(json.dumps(source, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     if not force and not override_change and not evidence_change and old and old.source_hash == source_hash:
         return old
     chosen = override if override_change else old.override if old else None
@@ -202,7 +242,9 @@ def index_asset(db, asset, *, override_change=False, override=None, expected=Non
             protected=c['musicbrainz_id'] or c['source']=='artists_tag' or normalize(c['name']) in literal
             parts=[c['name']] if protected else collaboration_parts(c['name'],known)
             for name in parts:
-                ident=c['musicbrainz_id'] or identified.get(normalize(name))
+                ident = c['musicbrainz_id']
+                if ident is None and c['role'] + ':mbid_mismatch' not in issues:
+                    ident = identified.get(normalize(name))
                 source='split_tag' if len(parts)>1 else c['source']
                 if ident and not c['musicbrainz_id']:source='identified_name'
                 resolved.append({**c,'name':name,'musicbrainz_id':ident,'source':source,'position':positions[c['role']]})
@@ -292,8 +334,12 @@ def reconcile(db):
     for aid,name,source,artist_id,ident in db.execute(select(TrackArtist.asset_id,TrackArtist.credited_name,
             TrackArtist.source,TrackArtist.artist_id,Artist.musicbrainz_id).join(Artist,TrackArtist.artist_id==Artist.id)):
         key=normalize(name)
-        if source=='identified_name' and identified.get(key)!=ident or (ident is None and key in identified):candidates.add(aid)
-        if not ident and source!='artists_tag' and key not in literal and len(collaboration_parts(name,known))>1:candidates.add(aid)
+        # Re-read the original compound spelling even if its split components
+        # still have the same names or inferred MBIDs.
+        if source in _DERIVED_CREDIT_SOURCES or (ident is None and key in identified):
+            candidates.add(aid)
+        elif not ident and source!='artists_tag' and key not in literal and len(collaboration_parts(name,known))>1:
+            candidates.add(aid)
     manual_ids=set(db.scalars(select(TrackArtist.artist_id).where(TrackArtist.source=='manual')))
     for artist_id,name,key in db.execute(select(Artist.id,Artist.name,Artist.name_key).where(Artist.musicbrainz_id.is_(None))):
         if key in identified and artist_id not in manual_ids:redirects[artist_id]=identity(name,identified[key])
@@ -308,6 +354,10 @@ def reconcile(db):
             if old.override is not None:continue
             version=old.version
             index_asset(db,asset,resolution=(known,identified,literal),force=True)
+            issues = old.values['artist_credit_issues']
+            for credit in old.values['artist_credits']:
+                if credit['musicbrainz_id'] is None and credit['role'] + ':mbid_mismatch' in issues:
+                    redirects.pop(credit['id'], None)
             changed+=old.version!=version
     db.flush()
     existing=dict(db.execute(select(ArtistRedirect.source_id,ArtistRedirect.target_id)).all())
@@ -361,7 +411,8 @@ def browse(db, permitted, query, offset, limit):
     groups = select(scope.c.id, func.min(scope.c.name).label('name'), func.min(scope.c.name_key).label('name_key'), func.count(func.distinct(scope.c.asset)).label('tracks'),
                     func.count(func.distinct(scope.c.album)).label('albums'), func.min(scope.c.asset).label('cover_id')).group_by(scope.c.id).subquery()
     total = db.scalar(select(func.count()).select_from(groups))
-    rows = db.execute(select(Artist.id, groups.c.name, Artist.musicbrainz_id, groups.c.tracks, groups.c.albums, groups.c.cover_id)
+    homonym = (func.count().over(partition_by=groups.c.name) > 1).label('homonym')
+    rows = db.execute(select(Artist.id, groups.c.name, Artist.musicbrainz_id, groups.c.tracks, groups.c.albums, groups.c.cover_id, homonym)
                       .join(groups, Artist.id == groups.c.id).order_by(groups.c.name_key, Artist.id).offset(offset).limit(limit))
     return {'total': total, 'items': [dict(r._mapping) for r in rows]}
 
