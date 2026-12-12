@@ -655,7 +655,7 @@ FLAC 전체 SHA 재생→재스캔 동일 asset→Go 프로세스 종료/재시�
 커버/버전 보존→다시 원음 재생을 연결했다. 새 fixture DB는 삭제하고 원본/측정
 증거는 로컬에 보존했다. 브라우저 속성 dialog 조작 자체는 이번에 검사하지
 않았고 JS/TS 변경은 없다. API 입력/실패 전체 호환·장기 재생·동일 조건 성능·
-패키징/라이선스·218 실제 운영 교체는 계속 진행해야 한다.
+패키징과 라이선스 검토, 실제 서버 교체가 아직 남아 있었다.
 
 ## Native 요청 오류·인증 순서 — 2026-10-07
 
@@ -756,14 +756,7 @@ ABBA 응답·성능, Go 단독 동시 원음/Range/catalog+ticket 갱신+SSE rev
 정제 숫자/범위는 [전체 Core workload](performance/Go-full-runtime-candidate-2026-10-07.md).
 Linux build/vet 통과, 새 합성 DB와 시험 process/cache/음악은 정리했다.
 
-현재 측정은 개발 VM·합성 HTTP 전송이다. 다른 handler의 상세 실패 계약,
-패키지 WASM 실제 rebuild, Windows와
-운영 환경 인증/PG roles·ACL/NAS·실제 크기 복구·service 교체/rollback은 남아 있다.
-8시간 장기 검증과 타 서비스 성능 비교는 최신 지시로 취소됐다. 기존 관리 연결이
-이 실행 환경에 없어218 단계는 진행할 수 없으며 로컬 Go 구현/검증까지 차단하는
-사유는 아니다. 운영은 여전히
-Python0.3.107이다. 기존 Linux archive는 앞선 source tree의 candidate이며,
-이번 변경을 포함한 운영 release로 취급하지 않는다. 전체 목표와0.4.0은 미완료다.
+이 측정은 합성 HTTP 전송을 사용했다. 다른 핸들러의 실패 처리, 패키지 WASM 재빌드, Windows와 데이터 복구 검증은 당시 남아 있었다.
 
 
 ## 공급자·오프라인 목록·가져오기 오류와 스캔 HTTP 원인 — 2026-10-07
@@ -786,11 +779,7 @@ MusicBee preview/apply/replay→실제 재시작 후 목록/가져오기/태그/
 원음 SHA 일치를 확인했다. 시험 DB와 process는 종료·정리했다.
 검증 binary SHA256 `3c7cbce15372b3aa3b300daf45b16cdd9b88fc97c1c7aa72f2346e33b87b738c`.
 
-8시간 장기 검증·타 서비스 비교는 취소됐으며 필수 gate가 아니다. 로컬 Go 작업은
-진행 중이며운영 환경  접근 부재를 전체 차단으로 취급하지 않는다.218 운영은 아직
-Python0.3.107이고 실제 교체/운영 크기 복구/OS 패키징·WASM rebuild는 미완료다.
-218 작업에는 원본 Windows/로컬 운영 문서의 기존 승인된 관리 실행 연결이 필요하다.
-새 로그인·SSH 설정 변경·비밀 파일 복사 대신 그 실행 환경/도구를 다시 연결한다.
+이 단계에서는 Go 구현을 검증했고 서버 교체와 복구, 패키징, WASM 재빌드는 남아 있었다.
 
 
 ### 현재 source의 Linux 후보 패키지
@@ -854,7 +843,7 @@ build/vet 및 diff whitespace 검사를 통과했고 JS/TS는 수정하지 않�
 패키지 내부 실행파일/Controller와 새 합성 DB로16단계 통합을 다시 확인했다.
 DB/process와 합성 파일/cache/unpacked runtime, 이전92101198 압축본을 정리해
 87,353,447B를 제거했다. 현재 압축본·결과·개발 의존성과 사용자 작업은 보존한다.
-현재 archive는 검증한 개발 후보이며 실제218 배포나0.4.0 release가 아니다.
+현재 아카이브는 검증한 개발 후보이며 정식 배포본은 아니다.
 WASI SDK/CMake/Binaryen이 이 환경에 없어 WASM 재빌드를 수행하지 않았다.
 비Linux 로컬 스캔/metadata adapter는 아직 unsupported이며 Windows 실행 검증도
 남는다. 이 범위를 완료로 처리하거나 Linux 검증과 혼동하지 않는다.

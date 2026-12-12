@@ -6,7 +6,7 @@
 
 - 실제 기기: Samsung Android 테스트 기기, Android 16, API 36.
 - Chrome: 153.0.8010.52. User-Agent의 축약된 Android 10 표기와 실제 OS 버전을 구분했다.
-- 운영 VM의 HTTPS 주소로 접속. USB는 디버깅에 사용했으며 음악 요청을 PC localhost로 우회하지 않았다.
+- 서버의 HTTPS 주소로 접속. USB는 디버깅에 사용했으며 음악 요청을 PC localhost로 우회하지 않았다.
 - ADB로 연결한 Chrome DevTools와 화면의 네이티브 터치·키보드 조작을 사용했다. 다른 웹페이지의 내용은 검사하지 않았다.
 
 ## 통과한 항목
